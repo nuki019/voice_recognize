@@ -64,3 +64,16 @@ Local A-set checkpoints:
 | SenseVoice + VAD + CAM++ t=0.28 on negatives | - | 0.896624 | 46.6s |
 
 Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` objective. Use `0.24-0.26` if the priority is to reduce false rejection on positives.
+
+## Experimental Speaker-Aware V2
+
+Stage 1 of the optimization plan adds a gray-zone decision policy. Scores below
+`gray_zone_low` are rejected before ASR, scores above `gray_zone_high` are accepted
+after ASR, and scores in between run ASR first and use domain grammar signals before
+deciding whether to reject.
+
+The profile is documented in `configs/speaker_aware_v2.yaml`. Example:
+
+```powershell
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_gray.json --error-csv outputs\pos_v2_gray_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy gray_zone --gray-zone-low 0.18 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.45 --command-lexicon-file configs\commands_from_dev.txt --with-label
+```

@@ -12,6 +12,8 @@ from .asr import build_asr_backend
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
 from .decision import decide
+from .decision import decide_with_gray_zone
+from .domain_grammar import score_domain_command
 from .metrics import cer, cer_counts, rejection_correct
 from .postprocess import postprocess_text
 from .speaker import build_speaker_verifier
@@ -52,6 +54,15 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--reject-threshold", type=float, default=None)
     parser.add_argument("--accept-threshold", type=float, default=None)
+    parser.add_argument(
+        "--decision-policy",
+        default="static_threshold",
+        choices=["static_threshold", "gray_zone"],
+        help="Reject/accept policy. gray_zone runs ASR before rejecting borderline speaker scores.",
+    )
+    parser.add_argument("--gray-zone-low", type=float, default=0.18)
+    parser.add_argument("--gray-zone-high", type=float, default=0.34)
+    parser.add_argument("--gray-zone-domain-threshold", type=float, default=0.45)
     parser.add_argument("--command-lexicon-file", default=None, help="Optional command candidate list for text correction.")
     parser.add_argument("--lexicon-max-normalized-distance", type=float, default=0.45)
     parser.add_argument("--lexicon-max-length-ratio", type=float, default=2.4)
@@ -95,7 +106,7 @@ def main() -> None:
         )
 
     results: list[dict[str, str]] = []
-    error_rows: list[dict[str, str | float | bool | None]] = []
+    error_rows: list[dict[str, str | float | int | bool | None]] = []
     edit_sum = 0
     ref_char_sum = 0
     pos_count = 0
@@ -112,14 +123,32 @@ def main() -> None:
         lexicon_candidate = ""
         lexicon_distance: int | None = None
         lexicon_normalized_distance: float | None = None
-        if args.reject_threshold is not None and speaker_score.score < args.reject_threshold:
+        domain_signals = score_domain_command("")
+        use_gray_zone = args.decision_policy == "gray_zone"
+        strong_gray_reject = use_gray_zone and speaker_score.score < args.gray_zone_low
+        static_reject = (
+            not use_gray_zone
+            and args.reject_threshold is not None
+            and speaker_score.score < args.reject_threshold
+        )
+        if strong_gray_reject or static_reject:
             asr_result = ASRResult(text="")
-            final = decide(
-                asr_result=asr_result,
-                speaker_score=speaker_score,
-                reject_threshold=args.reject_threshold,
-                accept_threshold=args.accept_threshold,
-            )
+            if use_gray_zone:
+                final = decide_with_gray_zone(
+                    asr_result=asr_result,
+                    speaker_score=speaker_score,
+                    domain_signals=domain_signals,
+                    gray_zone_low=args.gray_zone_low,
+                    gray_zone_high=args.gray_zone_high,
+                    min_domain_score=args.gray_zone_domain_threshold,
+                )
+            else:
+                final = decide(
+                    asr_result=asr_result,
+                    speaker_score=speaker_score,
+                    reject_threshold=args.reject_threshold,
+                    accept_threshold=args.accept_threshold,
+                )
         else:
             asr_result = asr.transcribe(cmd_path, sample=sample)
             asr_result.text = postprocess_text(asr_result.text)
@@ -130,12 +159,23 @@ def main() -> None:
                 lexicon_candidate = lexicon_decision.candidate
                 lexicon_distance = lexicon_decision.distance
                 lexicon_normalized_distance = lexicon_decision.normalized_distance
-            final = decide(
-                asr_result=asr_result,
-                speaker_score=speaker_score,
-                reject_threshold=args.reject_threshold,
-                accept_threshold=args.accept_threshold,
-            )
+            domain_signals = score_domain_command(asr_result.text)
+            if use_gray_zone:
+                final = decide_with_gray_zone(
+                    asr_result=asr_result,
+                    speaker_score=speaker_score,
+                    domain_signals=domain_signals,
+                    gray_zone_low=args.gray_zone_low,
+                    gray_zone_high=args.gray_zone_high,
+                    min_domain_score=args.gray_zone_domain_threshold,
+                )
+            else:
+                final = decide(
+                    asr_result=asr_result,
+                    speaker_score=speaker_score,
+                    reject_threshold=args.reject_threshold,
+                    accept_threshold=args.accept_threshold,
+                )
 
         row: dict[str, str] = {"id": sample.submit_id, "content": final.content}
         sample_cer: float | None = None
@@ -172,6 +212,12 @@ def main() -> None:
                     "rejected": final.rejected,
                     "reason": final.reason,
                     "speaker_score": speaker_score.score,
+                    "domain_score": domain_signals.score,
+                    "domain_reason": domain_signals.reason,
+                    "domain_device_hits": domain_signals.device_hits,
+                    "domain_action_hits": domain_signals.action_hits,
+                    "domain_unit_hits": domain_signals.unit_hits,
+                    "domain_scene_hits": domain_signals.scene_hits,
                     "lexicon_changed": lexicon_changed,
                     "lexicon_candidate": lexicon_candidate,
                     "lexicon_distance": lexicon_distance,
@@ -200,6 +246,12 @@ def main() -> None:
                 "rejected",
                 "reason",
                 "speaker_score",
+                "domain_score",
+                "domain_reason",
+                "domain_device_hits",
+                "domain_action_hits",
+                "domain_unit_hits",
+                "domain_scene_hits",
                 "lexicon_changed",
                 "lexicon_candidate",
                 "lexicon_distance",
