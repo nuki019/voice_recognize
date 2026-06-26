@@ -1,0 +1,37 @@
+# Local datasets and generated experiment artifacts
+datasetA/
+outputs/
+work/
+tmp/
+
+# Python caches and test/build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local secrets
+.env
+.env.*
+.venv/
+venv/
+env/
+
+# Local model/dependency artifacts
+*.whl
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

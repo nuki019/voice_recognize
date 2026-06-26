@@ -1,0 +1,8 @@
+data_root: datasetA
+asr_backend: funasr
+asr_model: paraformer-zh
+device: cuda
+reject_threshold: null
+accept_threshold: null
+normalize_text: true
+use_labels_for_metrics: true

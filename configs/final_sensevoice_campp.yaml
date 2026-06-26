@@ -1,0 +1,19 @@
+profile: final_sensevoice_campp_t028
+data_root: datasetA
+asr_backend: funasr
+asr_model: iic/SenseVoiceSmall
+speaker_backend: funasr_campp
+device: cuda
+vad_model: fsmn-vad
+merge_vad: true
+batch_size_s: 60
+language: zh
+use_itn: true
+reject_threshold: 0.28
+command_lexicon_file: configs/commands_from_dev.txt
+lexicon_max_normalized_distance: 0.45
+lexicon_max_length_ratio: 2.4
+notes:
+  - "0.28 is the current local A weighted optimum for CER/RR."
+  - "Try 0.24-0.26 if hidden set needs fewer false rejects."
+  - "The command lexicon is built from labeled dev data; keep it optional if generalization risk is a concern."

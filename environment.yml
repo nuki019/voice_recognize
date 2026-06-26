@@ -1,0 +1,20 @@
+name: voice-recognize
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pyyaml
+  - tqdm
+  - pip:
+      - torch
+      - torchvision
+      - torchaudio
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - funasr
+      - modelscope
+      - soundfile
+      - onnxruntime-gpu
+      - silero-vad
