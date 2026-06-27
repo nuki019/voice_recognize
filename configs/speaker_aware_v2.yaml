@@ -1,4 +1,4 @@
-profile: speaker_aware_v2_conservative_gray_zone
+profile: speaker_aware_v2_calibrated_dynamic
 data_root: datasetA
 asr_backend: funasr
 asr_model: iic/SenseVoiceSmall
@@ -10,22 +10,37 @@ batch_size_s: 60
 language: zh
 use_itn: true
 reject_threshold: 0.28
-decision_policy: gray_zone
-gray_zone_low: 0.28
-gray_zone_high: 0.34
+decision_policy: calibrated_dynamic
+gray_zone_low: 0.22
+gray_zone_high: 0.38
 gray_zone_domain_threshold: 0.30
 gray_zone_relaxed_domain_threshold: null
-enhancer_backend: segment_gate
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.0
+dynamic_low_domain_threshold: 0.65
+dynamic_allow_low_score_rescue: true
+dynamic_low_rescue_min_speaker_score: 0.14
+dynamic_max_command_chars: 60
+dynamic_min_unique_char_ratio: 0.30
+dynamic_repetitive_min_chars: 12
+enhancer_backend: none
+enhancer_apply_before_reject: false
+enhancer_min_speaker_score: null
+enhancer_max_speaker_score: null
+enhancer_score_mode: original
 segment_gate_threshold: 0.28
 segment_gate_window_s: 1.2
 segment_gate_min_rms: 0.002
 segment_gate_pad_s: 0.08
 segment_gate_output_dir: outputs/segment_gate
+segment_gate_empty_action: reject
+segment_gate_fallback_kept_ratio: 0.85
 command_lexicon_file: configs/commands_from_dev.txt
+lexicon_apply_stage: after_decision
 lexicon_max_normalized_distance: 0.45
 lexicon_max_length_ratio: 2.4
 notes:
-  - "Stage 1 conservative profile: keep the proven 0.28 lower reject boundary to control CER and runtime."
-  - "Scores in 0.28-0.34 run ASR first, then use domain grammar signals to accept or reject."
-  - "A broader 0.18-0.34 gray zone improved RR to 0.909283 but worsened CER to 0.463835 and raised runtime."
-  - "Keep commands_from_dev.txt as an ablation dependency; replace with grammar correction before final hidden-set submission."
+  - "Default V2 is calibrated_dynamic, not raw segment_gate. Segment gate remains an ablation because probe tests harmed positive ASR."
+  - "Lexicon correction is applied after rejection decision so dev labels do not decide whether a negative sample is accepted."
+  - "A low-score rescue needs dynamic_low_rescue_min_speaker_score; unrestricted low-score rescue gave positive CER 0.330425 but negative RR 0.683544."
+  - "Offline replay from raw-ASR dynamic CSV estimates this profile at positive CER about 0.445858 and negative RR about 0.898734, slightly improving both static A-set metrics."

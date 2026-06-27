@@ -11,13 +11,16 @@ from .asr import ASRResult
 from .asr import build_asr_backend
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
+from .decision import Decision
 from .decision import decide
+from .decision import decide_calibrated_dynamic
 from .decision import decide_with_gray_zone
 from .domain_grammar import score_domain_command
 from .enhance import build_enhancer
 from .enhance import EnhancementResult
 from .metrics import cer, cer_counts, rejection_correct
 from .postprocess import postprocess_text
+from .speaker import SpeakerScore
 from .speaker import build_speaker_verifier
 from .submission import write_submission
 
@@ -59,7 +62,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--decision-policy",
         default="static_threshold",
-        choices=["static_threshold", "gray_zone"],
+        choices=["static_threshold", "gray_zone", "calibrated_dynamic"],
         help="Reject/accept policy. gray_zone runs ASR before rejecting borderline speaker scores.",
     )
     parser.add_argument("--gray-zone-low", type=float, default=0.18)
@@ -71,13 +74,63 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional secondary threshold for balanced gray-zone acceptance.",
     )
+    parser.add_argument("--dynamic-gray-domain-threshold", type=float, default=0.30)
+    parser.add_argument("--dynamic-high-domain-threshold", type=float, default=None)
+    parser.add_argument("--dynamic-low-domain-threshold", type=float, default=0.65)
+    parser.add_argument("--dynamic-allow-low-score-rescue", type=parse_optional_bool, default=False)
+    parser.add_argument("--dynamic-low-rescue-min-speaker-score", type=float, default=0.0)
+    parser.add_argument("--dynamic-max-command-chars", type=int, default=40)
+    parser.add_argument("--dynamic-min-unique-char-ratio", type=float, default=0.32)
+    parser.add_argument("--dynamic-repetitive-min-chars", type=int, default=12)
     parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate"])
+    parser.add_argument(
+        "--enhancer-apply-before-reject",
+        type=parse_optional_bool,
+        default=False,
+        help="Run enhancer for eligible low-score samples before hard rejection.",
+    )
+    parser.add_argument(
+        "--enhancer-min-speaker-score",
+        type=float,
+        default=None,
+        help="Only run enhancer when the original speaker score is at least this value.",
+    )
+    parser.add_argument(
+        "--enhancer-max-speaker-score",
+        type=float,
+        default=None,
+        help="Only run enhancer when the original speaker score is below this value.",
+    )
+    parser.add_argument(
+        "--enhancer-score-mode",
+        default="original",
+        choices=["original", "max_segment"],
+        help="Speaker score used by the final decision after enhancement.",
+    )
     parser.add_argument("--segment-gate-threshold", type=float, default=0.28)
     parser.add_argument("--segment-gate-window-s", type=float, default=1.2)
     parser.add_argument("--segment-gate-min-rms", type=float, default=0.002)
     parser.add_argument("--segment-gate-pad-s", type=float, default=0.08)
     parser.add_argument("--segment-gate-output-dir", default="outputs/segment_gate")
+    parser.add_argument(
+        "--segment-gate-empty-action",
+        default="silent",
+        choices=["silent", "reject", "original"],
+        help="Action when segment gate keeps no target-speaker segments.",
+    )
+    parser.add_argument(
+        "--segment-gate-fallback-kept-ratio",
+        type=float,
+        default=None,
+        help="Use original audio for ASR when gated segments cover at least this ratio.",
+    )
     parser.add_argument("--command-lexicon-file", default=None, help="Optional command candidate list for text correction.")
+    parser.add_argument(
+        "--lexicon-apply-stage",
+        default="before_decision",
+        choices=["before_decision", "after_decision"],
+        help="Apply command lexicon before rejection decision or only after a sample is accepted.",
+    )
     parser.add_argument("--lexicon-max-normalized-distance", type=float, default=0.45)
     parser.add_argument("--lexicon-max-length-ratio", type=float, default=2.4)
     parser.add_argument("--lexicon-min-input-chars", type=int, default=2)
@@ -128,6 +181,61 @@ def main() -> None:
             min_input_chars=args.lexicon_min_input_chars,
         )
 
+    def should_apply_enhancer(score: float) -> bool:
+        if args.enhancer_backend == "none":
+            return False
+        if args.enhancer_min_speaker_score is not None and score < args.enhancer_min_speaker_score:
+            return False
+        if args.enhancer_max_speaker_score is not None and score >= args.enhancer_max_speaker_score:
+            return False
+        return True
+
+    def make_decision(asr_result: ASRResult, score: SpeakerScore, signals) -> Decision:
+        if args.decision_policy == "gray_zone":
+            return decide_with_gray_zone(
+                asr_result=asr_result,
+                speaker_score=score,
+                domain_signals=signals,
+                gray_zone_low=args.gray_zone_low,
+                gray_zone_high=args.gray_zone_high,
+                min_domain_score=args.gray_zone_domain_threshold,
+                relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
+            )
+        if args.decision_policy == "calibrated_dynamic":
+            return decide_calibrated_dynamic(
+                asr_result=asr_result,
+                speaker_score=score,
+                domain_signals=signals,
+                gray_zone_low=args.gray_zone_low,
+                gray_zone_high=args.gray_zone_high,
+                gray_domain_score=args.dynamic_gray_domain_threshold,
+                high_domain_score=args.dynamic_high_domain_threshold,
+                low_score_domain_score=args.dynamic_low_domain_threshold,
+                allow_low_score_rescue=args.dynamic_allow_low_score_rescue,
+                low_score_rescue_min_score=args.dynamic_low_rescue_min_speaker_score,
+                max_command_chars=args.dynamic_max_command_chars,
+                min_unique_char_ratio=args.dynamic_min_unique_char_ratio,
+                repetitive_min_chars=args.dynamic_repetitive_min_chars,
+            )
+        return decide(
+            asr_result=asr_result,
+            speaker_score=score,
+            reject_threshold=args.reject_threshold,
+            accept_threshold=args.accept_threshold,
+        )
+
+    def apply_lexicon(text: str) -> tuple[str, bool, str, int | None, float | None]:
+        if command_lexicon is None or not text:
+            return text, False, "", None, None
+        lexicon_decision = command_lexicon.correct(text)
+        return (
+            lexicon_decision.text,
+            lexicon_decision.changed,
+            lexicon_decision.candidate,
+            lexicon_decision.distance,
+            lexicon_decision.normalized_distance,
+        )
+
     results: list[dict[str, str]] = []
     error_rows: list[dict[str, str | float | int | bool | None]] = []
     edit_sum = 0
@@ -157,62 +265,87 @@ def main() -> None:
             mean_kept_score=None,
         )
         domain_signals = score_domain_command("")
+        decision_speaker_score = speaker_score
+        asr_audio_path = cmd_path
         use_gray_zone = args.decision_policy == "gray_zone"
-        strong_gray_reject = use_gray_zone and speaker_score.score < args.gray_zone_low
+        use_dynamic = args.decision_policy == "calibrated_dynamic"
+        enhancer_requested = should_apply_enhancer(speaker_score.score)
+        enhancer_can_rescue = enhancer_requested and args.enhancer_apply_before_reject
+        dynamic_low_score_can_rescue = (
+            use_dynamic
+            and args.dynamic_allow_low_score_rescue
+            and speaker_score.score >= args.dynamic_low_rescue_min_speaker_score
+        )
+        strong_gray_reject = (
+            (use_gray_zone or use_dynamic)
+            and speaker_score.score < args.gray_zone_low
+            and not enhancer_can_rescue
+            and not dynamic_low_score_can_rescue
+        )
         static_reject = (
-            not use_gray_zone
+            args.decision_policy == "static_threshold"
             and args.reject_threshold is not None
             and speaker_score.score < args.reject_threshold
+            and not enhancer_can_rescue
         )
         if strong_gray_reject or static_reject:
             asr_result = ASRResult(text="")
-            if use_gray_zone:
-                final = decide_with_gray_zone(
-                    asr_result=asr_result,
-                    speaker_score=speaker_score,
-                    domain_signals=domain_signals,
-                    gray_zone_low=args.gray_zone_low,
-                    gray_zone_high=args.gray_zone_high,
-                    min_domain_score=args.gray_zone_domain_threshold,
-                    relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
-                )
-            else:
-                final = decide(
-                    asr_result=asr_result,
-                    speaker_score=speaker_score,
-                    reject_threshold=args.reject_threshold,
-                    accept_threshold=args.accept_threshold,
-                )
+            final = make_decision(asr_result, decision_speaker_score, domain_signals)
         else:
-            enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
-            asr_result = asr.transcribe(enhancement.audio_path, sample=sample)
-            asr_result.text = postprocess_text(asr_result.text)
-            raw_asr_text = asr_result.text
-            if command_lexicon is not None and asr_result.text:
-                lexicon_decision = command_lexicon.correct(asr_result.text)
-                asr_result.text = lexicon_decision.text
-                lexicon_changed = lexicon_decision.changed
-                lexicon_candidate = lexicon_decision.candidate
-                lexicon_distance = lexicon_decision.distance
-                lexicon_normalized_distance = lexicon_decision.normalized_distance
-            domain_signals = score_domain_command(asr_result.text)
-            if use_gray_zone:
-                final = decide_with_gray_zone(
-                    asr_result=asr_result,
-                    speaker_score=speaker_score,
-                    domain_signals=domain_signals,
-                    gray_zone_low=args.gray_zone_low,
-                    gray_zone_high=args.gray_zone_high,
-                    min_domain_score=args.gray_zone_domain_threshold,
-                    relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
-                )
+            skip_asr_reason = ""
+            if enhancer_requested:
+                enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
+                asr_audio_path = enhancement.audio_path
+                if enhancement.max_segment_score is not None and args.enhancer_score_mode == "max_segment":
+                    effective_score = max(speaker_score.score, enhancement.max_segment_score)
+                    decision_speaker_score = SpeakerScore(
+                        score=effective_score,
+                        details={
+                            "original_score": speaker_score.score,
+                            "max_segment_score": enhancement.max_segment_score,
+                        },
+                    )
+                if enhancement.kept_segments == 0:
+                    if args.segment_gate_empty_action == "reject":
+                        skip_asr_reason = "segment_gate_reject_no_target"
+                    elif args.segment_gate_empty_action == "original":
+                        asr_audio_path = cmd_path
+                elif (
+                    args.segment_gate_fallback_kept_ratio is not None
+                    and enhancement.kept_ratio >= args.segment_gate_fallback_kept_ratio
+                ):
+                    asr_audio_path = cmd_path
+
+            if skip_asr_reason:
+                asr_result = ASRResult(text="")
+                final = Decision(content="", rejected=True, reason=skip_asr_reason)
             else:
-                final = decide(
-                    asr_result=asr_result,
-                    speaker_score=speaker_score,
-                    reject_threshold=args.reject_threshold,
-                    accept_threshold=args.accept_threshold,
-                )
+                asr_result = asr.transcribe(asr_audio_path, sample=sample)
+                asr_result.text = postprocess_text(asr_result.text)
+                raw_asr_text = asr_result.text
+                if args.lexicon_apply_stage == "before_decision":
+                    (
+                        asr_result.text,
+                        lexicon_changed,
+                        lexicon_candidate,
+                        lexicon_distance,
+                        lexicon_normalized_distance,
+                    ) = apply_lexicon(asr_result.text)
+                domain_signals = score_domain_command(asr_result.text)
+                final = make_decision(asr_result, decision_speaker_score, domain_signals)
+                if (
+                    args.lexicon_apply_stage == "after_decision"
+                    and not final.rejected
+                    and final.content
+                ):
+                    (
+                        corrected_text,
+                        lexicon_changed,
+                        lexicon_candidate,
+                        lexicon_distance,
+                        lexicon_normalized_distance,
+                    ) = apply_lexicon(final.content)
+                    final.content = corrected_text
 
         row: dict[str, str] = {"id": sample.submit_id, "content": final.content}
         sample_cer: float | None = None
@@ -250,8 +383,10 @@ def main() -> None:
                     "rejected": final.rejected,
                     "reason": final.reason,
                     "speaker_score": speaker_score.score,
+                    "decision_speaker_score": decision_speaker_score.score,
                     "enhancer_backend": enhancement.backend,
                     "enhanced_audio": str(enhancement.audio_path),
+                    "asr_audio": str(asr_audio_path),
                     "enhancer_kept_segments": enhancement.kept_segments,
                     "enhancer_total_segments": enhancement.total_segments,
                     "enhancer_kept_ratio": enhancement.kept_ratio,
@@ -263,6 +398,8 @@ def main() -> None:
                     "domain_action_hits": domain_signals.action_hits,
                     "domain_unit_hits": domain_signals.unit_hits,
                     "domain_scene_hits": domain_signals.scene_hits,
+                    "domain_media_hits": domain_signals.media_hits,
+                    "domain_life_hits": domain_signals.life_hits,
                     "lexicon_changed": lexicon_changed,
                     "lexicon_candidate": lexicon_candidate,
                     "lexicon_distance": lexicon_distance,
@@ -292,8 +429,10 @@ def main() -> None:
                 "rejected",
                 "reason",
                 "speaker_score",
+                "decision_speaker_score",
                 "enhancer_backend",
                 "enhanced_audio",
+                "asr_audio",
                 "enhancer_kept_segments",
                 "enhancer_total_segments",
                 "enhancer_kept_ratio",
@@ -305,6 +444,8 @@ def main() -> None:
                 "domain_action_hits",
                 "domain_unit_hits",
                 "domain_scene_hits",
+                "domain_media_hits",
+                "domain_life_hits",
                 "lexicon_changed",
                 "lexicon_candidate",
                 "lexicon_distance",

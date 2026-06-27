@@ -58,6 +58,7 @@ class SegmentGateEnhancer(AudioEnhancer):
     def enhance(self, kws_audio: Path, cmd_audio: Path, submit_id: str) -> EnhancementResult:
         audio, sample_rate = read_wav_mono(cmd_audio)
         window = max(int(self.window_s * sample_rate), 1)
+        min_score_samples = max(int(0.05 * sample_rate), 2)
         pad = np.zeros(max(int(self.pad_s * sample_rate), 0), dtype=np.float32)
         safe_id = submit_id.replace("/", "_").replace("\\", "_").replace(":", "_")
         work_dir = self.output_dir / safe_id
@@ -78,6 +79,9 @@ class SegmentGateEnhancer(AudioEnhancer):
             if segment.size == 0:
                 continue
             total_segments += 1
+            if segment.size < min_score_samples:
+                all_scores.append(-1.0)
+                continue
             rms = float(np.sqrt(np.mean(np.square(segment)) + 1e-12))
             if rms < self.min_rms:
                 all_scores.append(-1.0)

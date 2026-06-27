@@ -59,3 +59,90 @@ def decide_with_gray_zone(
     ):
         return Decision(content=text, rejected=False, reason="gray_accept_balanced_score")
     return Decision(content="", rejected=True, reason="gray_reject_low_domain_score")
+
+
+def _has_repetitive_text(domain_signals: DomainSignals, min_unique_char_ratio: float, min_chars: int) -> bool:
+    text = domain_signals.normalized_text
+    if len(text) < min_chars:
+        return False
+    unique_ratio = len(set(text)) / max(len(text), 1)
+    return unique_ratio < min_unique_char_ratio
+
+
+def _passes_text_gate(
+    domain_signals: DomainSignals,
+    min_domain_score: float,
+    max_chars: int,
+    min_unique_char_ratio: float,
+    repetitive_min_chars: int,
+) -> tuple[bool, str]:
+    if domain_signals.char_count == 0:
+        return False, "empty_asr"
+    if domain_signals.char_count > max_chars:
+        return False, "too_long"
+    if _has_repetitive_text(domain_signals, min_unique_char_ratio, repetitive_min_chars):
+        return False, "repetitive_text"
+    if domain_signals.score < min_domain_score:
+        return False, "low_domain_score"
+    return True, "domain_match"
+
+
+def decide_calibrated_dynamic(
+    asr_result: ASRResult,
+    speaker_score: SpeakerScore,
+    domain_signals: DomainSignals,
+    gray_zone_low: float = 0.28,
+    gray_zone_high: float = 0.34,
+    gray_domain_score: float = 0.30,
+    high_domain_score: float | None = None,
+    low_score_domain_score: float = 0.65,
+    allow_low_score_rescue: bool = False,
+    low_score_rescue_min_score: float = 0.0,
+    max_command_chars: int = 40,
+    min_unique_char_ratio: float = 0.32,
+    repetitive_min_chars: int = 12,
+) -> Decision:
+    score = speaker_score.score
+    text = asr_result.text.strip()
+
+    if score < gray_zone_low:
+        if not allow_low_score_rescue:
+            return Decision(content="", rejected=True, reason="dynamic_reject_below_low")
+        if score < low_score_rescue_min_score:
+            return Decision(content="", rejected=True, reason="dynamic_low_reject_below_rescue_min")
+        passed, reason = _passes_text_gate(
+            domain_signals,
+            min_domain_score=low_score_domain_score,
+            max_chars=max_command_chars,
+            min_unique_char_ratio=min_unique_char_ratio,
+            repetitive_min_chars=repetitive_min_chars,
+        )
+        if passed:
+            return Decision(content=text, rejected=False, reason="dynamic_low_score_domain_rescue")
+        return Decision(content="", rejected=True, reason=f"dynamic_low_reject_{reason}")
+
+    if score < gray_zone_high:
+        passed, reason = _passes_text_gate(
+            domain_signals,
+            min_domain_score=gray_domain_score,
+            max_chars=max_command_chars,
+            min_unique_char_ratio=min_unique_char_ratio,
+            repetitive_min_chars=repetitive_min_chars,
+        )
+        if passed:
+            return Decision(content=text, rejected=False, reason="dynamic_gray_accept_domain_match")
+        return Decision(content="", rejected=True, reason=f"dynamic_gray_reject_{reason}")
+
+    if not text:
+        return Decision(content="", rejected=True, reason="dynamic_reject_empty_high_score")
+    if high_domain_score is not None:
+        passed, reason = _passes_text_gate(
+            domain_signals,
+            min_domain_score=high_domain_score,
+            max_chars=max_command_chars,
+            min_unique_char_ratio=min_unique_char_ratio,
+            repetitive_min_chars=repetitive_min_chars,
+        )
+        if not passed:
+            return Decision(content="", rejected=True, reason=f"dynamic_high_reject_{reason}")
+    return Decision(content=text, rejected=False, reason="dynamic_accept_high_score")

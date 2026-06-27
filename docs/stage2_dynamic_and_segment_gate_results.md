@@ -1,0 +1,158 @@
+# Stage 2 Dynamic Decision and Segment-Gate Results
+
+This note records the second implementation pass after Stage 1 gray-zone
+experiments. The goal was to test whether target-speaker segment gating and a
+calibrated dynamic decision policy can reduce false rejection without losing RR.
+
+## Implemented Changes
+
+- Added `decision_policy=calibrated_dynamic`.
+- Added expanded domain grammar signals for device, action, unit, scene, media,
+  and life/QA-style commands.
+- Added `lexicon_apply_stage=after_decision` so the dev-label lexicon can correct
+  accepted text without deciding whether a negative sample is accepted.
+- Added segment-gate rescue controls:
+  - `enhancer_apply_before_reject`
+  - `enhancer_min_speaker_score`
+  - `enhancer_max_speaker_score`
+  - `enhancer_score_mode`
+  - `segment_gate_empty_action`
+  - `segment_gate_fallback_kept_ratio`
+- Added `dynamic_low_rescue_min_speaker_score` to avoid accepting low-score
+  negative samples that ASR happens to decode as valid commands.
+
+## Segment-Gate Probe
+
+Probe set:
+
+- 40 positive samples near the static CAM++ rejection boundary.
+- 40 negative high-risk samples near or above the static CAM++ rejection boundary.
+
+Configuration:
+
+- `decision_policy=gray_zone`
+- `gray_zone_low=0.28`
+- `gray_zone_high=0.34`
+- `enhancer_backend=segment_gate`
+- `enhancer_apply_before_reject=true`
+- `enhancer_score_mode=max_segment`
+- `segment_gate_threshold=0.28`
+- `segment_gate_empty_action=reject`
+
+Results:
+
+| Split | Result |
+| --- | ---: |
+| Positive probe CER | `0.961089` |
+| Negative probe RR | `0.550000` |
+
+Diagnosis:
+
+- Positive probe samples had useful ASR-only text, but the current fixed-window
+  gate removed too much target speech.
+- Negative probe samples were often accepted after max-segment scoring lifted
+  the effective speaker score.
+- Conclusion: current `segment_gate` is useful as an explainable ablation, but it
+  should not be a default profile. The next target-speaker extraction step should
+  use VAD-aligned segments or a real TSE/separation model instead of blind
+  fixed-window concatenation.
+
+## Calibrated Dynamic Full Run
+
+Configuration:
+
+- `decision_policy=calibrated_dynamic`
+- `gray_zone_low=0.18`
+- `gray_zone_high=0.38`
+- `dynamic_gray_domain_threshold=0.25`
+- `dynamic_high_domain_threshold=0.0`
+- `dynamic_low_domain_threshold=0.45`
+- `dynamic_allow_low_score_rescue=true`
+- `dynamic_low_rescue_min_speaker_score=0.0`
+- `lexicon_apply_stage=after_decision`
+- `enhancer_backend=none`
+
+Results:
+
+| Split | Metric | Value | Duration |
+| --- | --- | ---: | ---: |
+| Positive | CER | `0.330425` | `447.659s` |
+| Negative | RR | `0.683544` | `474.279s` |
+
+Diagnosis:
+
+- Positive CER improved substantially versus both ASR-only `0.372056` and static
+  `SenseVoice+CAM++ t=0.28+lexicon` `0.460576`.
+- Negative RR collapsed because unrestricted low-score rescue accepted many
+  negative samples with very low or even negative CAM++ scores when ASR produced
+  command-like text.
+- The raw-ASR CSV from this run is valuable for offline threshold replay.
+
+## Offline Replay From Dynamic CSV
+
+Using:
+
+- `outputs/pos_dynamic_calibrated_full_errors.csv`
+- `outputs/neg_dynamic_calibrated_full_errors.csv`
+
+Best replay candidates show the tradeoff:
+
+| Constraint | Positive CER | Negative RR | Notes |
+| --- | ---: | ---: | --- |
+| `RR >= 0.896624` | about `0.445858` | about `0.898734` | Recommended default; improves CER vs static `0.460576` while preserving RR. |
+| `RR >= 0.92` | about `0.468461` | about `0.921941` | RR-priority profile; CER is worse than static. |
+| Unrestricted low-score rescue | `0.330425` | `0.683544` | Not acceptable for final submission. |
+
+The best balanced replay profile near the current default is:
+
+```yaml
+decision_policy: calibrated_dynamic
+gray_zone_low: 0.22
+gray_zone_high: 0.38
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.0
+dynamic_low_domain_threshold: 0.65
+dynamic_allow_low_score_rescue: true
+dynamic_low_rescue_min_speaker_score: 0.14
+dynamic_max_command_chars: 60
+dynamic_min_unique_char_ratio: 0.30
+dynamic_repetitive_min_chars: 12
+lexicon_apply_stage: after_decision
+enhancer_backend: none
+```
+
+Replay estimate:
+
+- Positive CER about `0.445858`
+- Negative RR about `0.898734`
+
+An RR-priority alternative from the focused search is:
+
+```yaml
+gray_zone_low: 0.26
+gray_zone_high: 0.34
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.25
+dynamic_low_domain_threshold: 0.65
+dynamic_low_rescue_min_speaker_score: 0.16
+```
+
+Replay estimate:
+
+- Positive CER about `0.474453`
+- Negative RR about `0.930380`
+
+This is not yet a final competitive profile, but it is a safer default than
+unrestricted rescue and gives a reproducible starting point for calibration.
+
+## Next Actions
+
+1. Rerun the default `configs/speaker_aware_v2.yaml` on the full A set to verify
+   replay estimates with actual control flow and runtime after early low-score
+   rejection.
+2. Add a VAD-aligned segment gate: segment by speech regions first, then score
+   only speech segments against the wake audio.
+3. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
+   further relaxing low-score rescue.
+4. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
+   use it as the acceptance signal for hidden B.

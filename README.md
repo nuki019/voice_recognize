@@ -67,24 +67,35 @@ Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` o
 
 ## Experimental Speaker-Aware V2
 
-Stage 1 of the optimization plan adds a gray-zone decision policy. The conservative
-profile keeps the current `0.28` lower rejection boundary to avoid extra low-score
-ASR cost, then applies domain grammar screening only in the `0.28-0.34` band.
+Stage 1 added a gray-zone decision policy. Stage 2 adds a calibrated dynamic
+policy that combines speaker score, ASR text quality, expanded domain grammar,
+text length, and optional low-score rescue.
 
 The profile is documented in `configs/speaker_aware_v2.yaml`. Example:
 
 ```powershell
-python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_gray.json --error-csv outputs\pos_v2_gray_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy gray_zone --gray-zone-low 0.28 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.30 --command-lexicon-file configs\commands_from_dev.txt --with-label
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_dynamic.json --error-csv outputs\pos_v2_dynamic_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
 ```
 
 The first broad gray-zone experiment (`0.18-0.34`) reached positive CER `0.463835`
 and negative RR `0.909283`; it improved RR but was too slow and did not improve CER.
 
+The unrestricted dynamic low-score rescue experiment reached positive CER
+`0.330425`, but negative RR dropped to `0.683544`. Therefore low-score rescue now
+has a speaker-score floor and should be calibrated with:
+
+```powershell
+python -m src.search_decision_policy --pos-csv outputs\pos_dynamic_calibrated_full_errors.csv --neg-csv outputs\neg_dynamic_calibrated_full_errors.csv --min-rr 0.896624 --output outputs\decision_policy_search_v2.csv
+```
+
 Stage 2 adds an experimental target-speaker segment gate. It splits the command
 audio into short windows, scores each window against the wake audio, concatenates
 the retained windows, and sends the gated audio to ASR. This is off by default
-because it calls the speaker verifier multiple times per sample.
+because the current fixed-window probe hurt positive CER and negative RR.
 
 ```powershell
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_segment_gate_smoke.json --error-csv outputs\pos_v2_segment_gate_smoke_errors.csv --asr-backend label_oracle --speaker-backend light --decision-policy gray_zone --gray-zone-low 0.28 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.30 --enhancer-backend segment_gate --segment-gate-threshold 0.28 --limit 5 --with-label
 ```
+
+See `docs/stage2_dynamic_and_segment_gate_results.md` for the latest Stage 2
+measurements and failure analysis.
