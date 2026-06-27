@@ -71,6 +71,7 @@ def reset_cuda_peak_memory(device: str) -> bool:
 
         if not torch.cuda.is_available():
             return False
+        torch.cuda.set_device(device_index)
         torch.cuda.reset_peak_memory_stats(device_index)
         return True
     except Exception:
@@ -553,6 +554,7 @@ def main() -> None:
             and not enhancer_can_rescue
         )
         if strong_gray_reject or static_reject:
+            asr_skip_count += 1
             asr_result = ASRResult(text="")
             final = make_decision(
                 asr_result,
