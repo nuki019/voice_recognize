@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+import re
 
 from .metrics import normalize_text
 
@@ -145,6 +148,8 @@ LIFE_WORDS = [
     "衣服",
 ]
 
+DEFAULT_ENTITY_FILE = Path(__file__).resolve().parents[1] / "configs" / "domain_entities.yaml"
+
 
 @dataclass(frozen=True)
 class DomainSignals:
@@ -160,11 +165,86 @@ class DomainSignals:
     reason: str
 
 
+@dataclass(frozen=True)
+class DomainCorrection:
+    text: str
+    changed: bool
+    replacements: tuple[str, ...]
+    blacklist_hits: int
+    syntax_valid: bool
+    signals: DomainSignals
+
+
+@dataclass(frozen=True)
+class DomainEntities:
+    devices: tuple[str, ...]
+    actions: tuple[str, ...]
+    units: tuple[str, ...]
+    scenes: tuple[str, ...]
+    media: tuple[str, ...]
+    life: tuple[str, ...]
+    corrections: tuple[tuple[str, str], ...]
+    blacklist: tuple[str, ...]
+
+
+def _tuple_values(values: object, fallback: list[str]) -> tuple[str, ...]:
+    if not isinstance(values, list):
+        return tuple(fallback)
+    return tuple(str(item) for item in values if str(item).strip())
+
+
+def _correction_values(values: object) -> tuple[tuple[str, str], ...]:
+    if not isinstance(values, dict):
+        return ()
+    pairs = []
+    for source, target in values.items():
+        source_text = str(source).strip()
+        target_text = str(target).strip()
+        if source_text and target_text and source_text != target_text:
+            pairs.append((source_text, target_text))
+    return tuple(pairs)
+
+
+@lru_cache(maxsize=4)
+def load_domain_entities(path: str | Path | None = None) -> DomainEntities:
+    config_path = Path(path) if path is not None else DEFAULT_ENTITY_FILE
+    data: dict[str, object] = {}
+    if config_path.exists():
+        try:
+            import yaml
+        except ImportError as exc:
+            raise RuntimeError("Loading domain entity YAML requires PyYAML.") from exc
+        loaded = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+        if isinstance(loaded, dict):
+            data = loaded
+    return DomainEntities(
+        devices=_tuple_values(data.get("devices"), DEVICES),
+        actions=_tuple_values(data.get("actions"), ACTIONS),
+        units=_tuple_values(data.get("units"), UNITS),
+        scenes=_tuple_values(data.get("scenes"), SCENE_WORDS),
+        media=_tuple_values(data.get("media"), MEDIA_WORDS),
+        life=_tuple_values(data.get("life"), LIFE_WORDS),
+        corrections=_correction_values(data.get("corrections")),
+        blacklist=_tuple_values(data.get("blacklist"), []),
+    )
+
+
 def _hit_count(text: str, vocabulary: list[str]) -> int:
     return sum(1 for word in vocabulary if normalize_text(word) in text)
 
 
-def score_domain_command(text: str) -> DomainSignals:
+def _apply_correction(value: str, source: str, target: str) -> tuple[str, bool]:
+    if target.startswith(source):
+        suffix = target[len(source) :]
+        if suffix:
+            pattern = re.compile(f"{re.escape(source)}(?!{re.escape(suffix)})")
+            updated = pattern.sub(target, value)
+            return updated, updated != value
+    updated = value.replace(source, target)
+    return updated, updated != value
+
+
+def score_domain_command(text: str, entity_file: str | Path | None = None) -> DomainSignals:
     normalized = normalize_text(text)
     char_count = len(normalized)
     if not normalized:
@@ -181,12 +261,13 @@ def score_domain_command(text: str) -> DomainSignals:
             reason="empty_text",
         )
 
-    device_hits = _hit_count(normalized, DEVICES)
-    action_hits = _hit_count(normalized, ACTIONS)
-    unit_hits = _hit_count(normalized, UNITS)
-    scene_hits = _hit_count(normalized, SCENE_WORDS)
-    media_hits = _hit_count(normalized, MEDIA_WORDS)
-    life_hits = _hit_count(normalized, LIFE_WORDS)
+    entities = load_domain_entities(entity_file)
+    device_hits = _hit_count(normalized, list(entities.devices))
+    action_hits = _hit_count(normalized, list(entities.actions))
+    unit_hits = _hit_count(normalized, list(entities.units))
+    scene_hits = _hit_count(normalized, list(entities.scenes))
+    media_hits = _hit_count(normalized, list(entities.media))
+    life_hits = _hit_count(normalized, list(entities.life))
 
     score = 0.0
     if device_hits:
@@ -234,4 +315,28 @@ def score_domain_command(text: str) -> DomainSignals:
         life_hits=life_hits,
         score=score,
         reason="+".join(reason_parts),
+    )
+
+
+def correct_domain_text(text: str, entity_file: str | Path | None = None) -> DomainCorrection:
+    entities = load_domain_entities(entity_file)
+    value = text or ""
+    replacements: list[str] = []
+    for source, target in entities.corrections:
+        value, changed = _apply_correction(value, source, target)
+        if changed:
+            replacements.append(f"{source}->{target}")
+    signals = score_domain_command(value, entity_file=entity_file)
+    normalized = signals.normalized_text
+    blacklist_hits = _hit_count(normalized, list(entities.blacklist))
+    syntax_valid = (
+        signals.device_hits > 0 and (signals.action_hits > 0 or signals.unit_hits > 0 or signals.scene_hits > 0)
+    ) or (signals.media_hits > 0 and signals.action_hits > 0) or signals.life_hits > 0
+    return DomainCorrection(
+        text=value,
+        changed=value != (text or ""),
+        replacements=tuple(replacements),
+        blacklist_hits=blacklist_hits,
+        syntax_valid=syntax_valid,
+        signals=signals,
     )
