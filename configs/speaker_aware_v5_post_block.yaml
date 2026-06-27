@@ -13,6 +13,8 @@ source_a_pos_csv: outputs/pos_v42_post_block_textlen_segmean_errors.csv
 source_a_neg_csv: outputs/neg_v42_post_block_textlen_segmean_errors.csv
 source_stress_pos_csv: outputs/stress_eval_pos_20x20_post_block_textlen_segmean_errors.csv
 source_stress_neg_csv: outputs/stress_eval_neg_20x20_post_block_textlen_segmean_errors.csv
+stability_csv: outputs/post_block_stability_20x20.csv
+stability_sha256: 370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674
 online_pos_csv: outputs/pos_v5_post_block_online_full_errors.csv
 online_neg_csv: outputs/neg_v5_post_block_online_full_errors.csv
 online_pos_sha256: B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0
@@ -45,6 +47,16 @@ online_runtime:
   positive_post_asr_blocked: 17
   negative_post_asr_blocked: 15
   cuda_peak_allocated_mb: 1000.207
+stability_20x20:
+  grouped_dimensions:
+    - noise_mode
+    - snr_db
+    - overlap_pct
+    - target_index
+  positive_non_worse_cer_groups: 31
+  positive_total_groups: 31
+  negative_non_worse_rr_groups: 31
+  negative_total_groups: 31
 notes:
   - "This rule only blocks already accepted samples; it never rescues rejected samples."
   - "Rule features are inference-time only: accepted text length and segment evidence mean score."

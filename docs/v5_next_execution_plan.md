@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 baseline、soft gate 对比、post-ASR block 离线搜索和 full A 在线一致性验证已完成，下一步应做 post-block 分组稳定性检验或独立 stress manifest 验证。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 baseline、soft gate 对比、post-ASR block 离线搜索、full A 在线一致性验证和分组稳定性检验已完成，下一步应做独立 stress manifest 验证。**
 
 ## 1. 当前固定状态
 
@@ -190,7 +190,13 @@ text_len>=11 AND segment_mean_score<=0.28
 | Full A positive online | CER `0.396131` | `17` blocks | `389.810s` |
 | Full A negative online | RR `0.930380` | `15` blocks | `116.145s` |
 
-下一步：按源样本分组做稳定性检验，或重新生成一个未参与搜索的 stress manifest 做独立验证。
+分组稳定性验证：
+
+| Group set | Positive CER non-worse | Negative RR non-worse |
+| --- | ---: | ---: |
+| `noise_mode + snr_db + overlap_pct + target_index` | `31/31` | `31/31` |
+
+下一步：重新生成一个未参与搜索的 stress manifest 做独立验证。
 
 ### Step 5：TSE 接入决策
 
@@ -224,4 +230,4 @@ RR-priority: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-下一步优先执行 post-ASR block 分组稳定性检验或独立 stress manifest 验证；只有在未参与搜索的数据上仍稳定的模块，才进入默认候选链路。
+下一步优先执行独立 stress manifest 验证；只有在未参与搜索的数据上仍稳定的模块，才进入默认候选链路。

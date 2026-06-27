@@ -201,7 +201,7 @@ text_len>=11 AND segment_mean_score<=0.28
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `17` | `5BCA46EB8C627264C283F00718D6842CF38867CC3EE7217F2AADBDEA390DF37D` |
+| `outputs/experiment_matrix.csv` | `18` | `479C4FC1630EFF61A6B0D165F47707C026020D2A1C86DBE2D590BD9C5C478883` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
@@ -210,6 +210,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | `outputs/stress_eval_metrics_20x20_soft_strict.csv` | `162` | `BC3C7252212473F4F46E0F2E23E2F1B8CFA18779F53945D5D0326EF105ACC442` |
 | `outputs/post_asr_block_search_v42_features.csv` | `200` | `599E362C8587AF9298CFAD34A23422971AC40936A5A543BAD3687A15EECAAEEE` |
 | `outputs/stress_eval_metrics_20x20_post_block_textlen_segmean.csv` | `162` | `DB7C0EDBED58407CE0F9149074F6BE82074876C6095C8A55242834B4EC69B64F` |
+| `outputs/post_block_stability_20x20.csv` | `182` | `370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674` |
 | `outputs/pos_v5_post_block_online_full_errors.csv` | `1364` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
 | `outputs/neg_v5_post_block_online_full_errors.csv` | `474` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
 
@@ -309,6 +310,7 @@ profile=v5_post_block
 - 20x20 放大后仍退化：整体 CER/RR 为 `0.749067/0.857778`，`0dB` 为 `0.743066/0.866667`，`50%` overlap 为 `0.759935/0.822222`。
 - soft gate default 仅小幅改善到 `0.746959/0.861111`，strict 则让 CER 退化到 `0.764964`，说明单独音频衰减不能解决隐藏 B 风险。
 - post-block 候选改善到 `0.696513/0.923333`，说明当前隐藏 B 风险更适合后置二次拒识，而不是继续单独增强音频。
+- 20x20 分组稳定性显示：`noise_mode + snr_db + overlap_pct + target_index` 下正样本 `31/31` 组 CER 不劣、负样本 `31/31` 组 RR 不劣。
 
 因此，当前系统对隐藏 B 仍有高风险，主要瓶颈不是阈值，而是目标说话人条件增强/TSE 和更强后置拒识。
 
@@ -316,8 +318,8 @@ profile=v5_post_block
 
 1. 若当前只需提交 A-like 最优候选：使用 V4.2，但在报告中说明 V2 回退。
 2. 若隐藏 B 权重大：优先开发 post-ASR block 与 TSE，不要继续只调 CAM++ 阈值。
-3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标，soft gate default/strict 和 post-ASR block 均已在同一 manifest 上复核；下一步做 post-block 稳定性检验。
-4. 资源监控字段已接入 `--runtime-report`；full A 在线 post-block 已确认与离线 apply 一致，下一步做独立验证或分组稳定性检验。
+3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标，soft gate default/strict 和 post-ASR block 均已在同一 manifest 上复核；分组稳定性检验未发现切片退化。
+4. 资源监控字段已接入 `--runtime-report`；full A 在线 post-block 已确认与离线 apply 一致，下一步做独立 stress manifest 或隐藏集风格数据验证。
 5. 将 `outputs/experiment_matrix.csv` 随最终实验包导出，Git 只提交脚本和文档。
 
 ## 10. 20x20 运行环境

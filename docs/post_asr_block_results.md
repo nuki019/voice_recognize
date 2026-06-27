@@ -175,3 +175,47 @@ configs/speaker_aware_v5_post_block.yaml
 1. 做 5 折或按源样本分组的 post-block 规则稳定性检验。
 2. 将规则与 V4.1 RR-priority 对比，确认是否能替代 V4.1 stump block。
 3. 若要进入主链路，应在独立验证集或隐藏 B 风格未参与搜索的 stress manifest 上复核。
+
+## 11. 20x20 分组稳定性检验
+
+新增脚本：
+
+```text
+src/evaluate_post_block_stability.py
+```
+
+运行命令：
+
+```powershell
+python -m src.evaluate_post_block_stability --manifest outputs\stress_eval_manifest_20x20.csv --baseline-pos-csv outputs\stress_eval_pos_20x20_v42_errors.csv --baseline-neg-csv outputs\stress_eval_neg_20x20_v42_errors.csv --candidate-pos-csv outputs\stress_eval_pos_20x20_post_block_textlen_segmean_errors.csv --candidate-neg-csv outputs\stress_eval_neg_20x20_post_block_textlen_segmean_errors.csv --output outputs\post_block_stability_20x20.csv
+```
+
+输出：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/post_block_stability_20x20.csv` | `182` | `370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674` |
+
+稳定性摘要：
+
+| 分组集合 | 正样本 CER 不劣 | 负样本 RR 不劣 |
+| --- | ---: | ---: |
+| `noise_mode + snr_db + overlap_pct + target_index` | `31/31` | `31/31` |
+
+关键分组：
+
+| Group | Positive CER V4.2 -> post-block | Negative RR V4.2 -> post-block |
+| --- | ---: | ---: |
+| overall | `0.749067 -> 0.696513` | `0.857778 -> 0.923333` |
+| speech | `1.169343 -> 1.011679` | `0.806667 -> 0.946667` |
+| steady | `0.489051 -> 0.489051` | `0.860000 -> 0.896667` |
+| white | `0.588808 -> 0.588808` | `0.906667 -> 0.926667` |
+| `0dB` | `0.743066 -> 0.695377` | `0.866667 -> 0.933333` |
+| `50% overlap` | `0.759935 -> 0.717762` | `0.822222 -> 0.916667` |
+
+按 `target_index` 的最弱结果仍未出现退化：
+
+- 正样本：20 个目标源样本中 `20/20` CER 不劣。
+- 负样本：20 个目标源样本中 `20/20` RR 不劣，其中若干目标本来已是 `RR=1.0`，post-block 保持不变。
+
+判断：在已构造的 20x20 stress manifest 内，post-block 收益不是由单一噪声类型、单一 SNR、单一重叠率或个别源样本驱动；但它仍然是在参与搜索的同一 manifest 上验证，下一步需要独立 stress manifest 或隐藏集风格未参与搜索的数据复核。
