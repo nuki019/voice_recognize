@@ -191,3 +191,19 @@ Add these flags to the V4 command when running the V4.2 grammar candidate:
 
 See `docs/domain_grammar_correction_results.md` for the ablation, online hashes,
 and unsafe-rule rollback notes.
+
+## Experimental V5 Soft Segment Gate
+
+`--enhancer-backend soft_segment_gate` keeps the original command-audio timeline
+and attenuates low target-speaker similarity windows instead of concatenating
+segments. It is implemented for V5/TSE pre-research only.
+
+Small high-risk probes showed only weak gains, so this backend is not a default
+submission path. Use it only for ablations and stress-eval experiments:
+
+```powershell
+--enhancer-backend soft_segment_gate --enhancer-apply-before-reject true --segment-gate-hop-s 0.6 --soft-gate-attenuation-db 9.0
+```
+
+See `docs/soft_gate_tse_probe_results.md` for the probe metrics and TSE trigger
+recommendations.

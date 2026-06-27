@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .audio import read_wav_mono, write_wav_mono
+from .soft_segment_gate import apply_soft_segment_gate
 from .speaker import SpeakerVerifier
 
 
@@ -117,14 +118,59 @@ class SegmentGateEnhancer(AudioEnhancer):
         )
 
 
+class SoftSegmentGateEnhancer(AudioEnhancer):
+    def __init__(
+        self,
+        speaker: SpeakerVerifier,
+        output_dir: str | Path = "outputs/soft_segment_gate",
+        threshold: float = 0.28,
+        window_s: float = 1.2,
+        hop_s: float | None = None,
+        min_rms: float = 0.002,
+        attenuation_db: float = 9.0,
+    ) -> None:
+        self.speaker = speaker
+        self.output_dir = Path(output_dir)
+        self.threshold = threshold
+        self.window_s = window_s
+        self.hop_s = hop_s
+        self.min_rms = min_rms
+        self.attenuation_db = attenuation_db
+
+    def enhance(self, kws_audio: Path, cmd_audio: Path, submit_id: str) -> EnhancementResult:
+        result = apply_soft_segment_gate(
+            speaker=self.speaker,
+            kws_audio=kws_audio,
+            cmd_audio=cmd_audio,
+            submit_id=submit_id,
+            output_dir=self.output_dir,
+            threshold=self.threshold,
+            window_s=self.window_s,
+            hop_s=self.hop_s,
+            min_rms=self.min_rms,
+            attenuation_db=self.attenuation_db,
+        )
+        return EnhancementResult(
+            audio_path=result.audio_path,
+            backend="soft_segment_gate",
+            kept_segments=result.kept_segments,
+            total_segments=result.total_segments,
+            kept_ratio=result.kept_ratio,
+            max_segment_score=result.max_segment_score,
+            mean_kept_score=result.mean_kept_score,
+        )
+
+
 def build_enhancer(
     name: str,
     speaker: SpeakerVerifier,
     output_dir: str | Path = "outputs/segment_gate",
     threshold: float = 0.28,
     window_s: float = 1.2,
+    hop_s: float | None = None,
     min_rms: float = 0.002,
     pad_s: float = 0.08,
+    attenuation_db: float = 9.0,
 ) -> AudioEnhancer:
     normalized = name.lower()
     if normalized in {"none", "noop"}:
@@ -137,5 +183,15 @@ def build_enhancer(
             window_s=window_s,
             min_rms=min_rms,
             pad_s=pad_s,
+        )
+    if normalized == "soft_segment_gate":
+        return SoftSegmentGateEnhancer(
+            speaker=speaker,
+            output_dir=output_dir,
+            threshold=threshold,
+            window_s=window_s,
+            hop_s=hop_s,
+            min_rms=min_rms,
+            attenuation_db=attenuation_db,
         )
     raise ValueError(f"Unknown enhancer backend: {name}")

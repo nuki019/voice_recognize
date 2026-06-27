@@ -134,7 +134,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dynamic-low-min-segment-max-score", type=float, default=None)
     parser.add_argument("--dynamic-min-segment-top2-mean-score", type=float, default=None)
     parser.add_argument("--dynamic-min-segment-kept-ratio", type=float, default=None)
-    parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate"])
+    parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate", "soft_segment_gate"])
     parser.add_argument(
         "--enhancer-apply-before-reject",
         type=parse_optional_bool,
@@ -161,9 +161,16 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--segment-gate-threshold", type=float, default=0.28)
     parser.add_argument("--segment-gate-window-s", type=float, default=1.2)
+    parser.add_argument("--segment-gate-hop-s", type=float, default=None)
     parser.add_argument("--segment-gate-min-rms", type=float, default=0.002)
     parser.add_argument("--segment-gate-pad-s", type=float, default=0.08)
     parser.add_argument("--segment-gate-output-dir", default="outputs/segment_gate")
+    parser.add_argument(
+        "--soft-gate-attenuation-db",
+        type=float,
+        default=9.0,
+        help="Attenuation applied by soft_segment_gate to low-target-similarity windows.",
+    )
     parser.add_argument(
         "--segment-gate-empty-action",
         default="silent",
@@ -261,8 +268,10 @@ def main() -> None:
         output_dir=args.segment_gate_output_dir,
         threshold=args.segment_gate_threshold,
         window_s=args.segment_gate_window_s,
+        hop_s=args.segment_gate_hop_s,
         min_rms=args.segment_gate_min_rms,
         pad_s=args.segment_gate_pad_s,
+        attenuation_db=args.soft_gate_attenuation_db,
     )
     command_lexicon = None
     if args.command_lexicon_file:
