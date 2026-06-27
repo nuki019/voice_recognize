@@ -324,13 +324,73 @@ pipeline. They are not evidence that segment scores separate positive and
 negative samples. The next required experiment is a real CAM++ full A evidence
 run followed by replay search.
 
+### CAM++ Full A Evidence Run
+
+Configuration:
+
+- `speaker_backend=funasr_campp`
+- `segment_evidence=true`
+- `audio_quality_features=true`
+- default V2 calibrated dynamic decision parameters
+- no `dynamic_min_segment_*` hard gate enabled
+
+Results:
+
+| Split | Metric | Value | Duration |
+| --- | --- | ---: | ---: |
+| Positive | CER | `0.402019` | `240.562s` |
+| Negative | RR | `0.898734` | `147.673s` |
+
+The metrics match V2 because this run only records evidence and does not change
+the decision policy.
+
+Evidence distribution:
+
+| Group | `segment_max_score` median | `segment_max_score` p90 | Missing segment score |
+| --- | ---: | ---: | ---: |
+| Positive accepted | `0.2575` | `0.4847` | - |
+| Positive rejected | `0.0445` | `0.2737` | - |
+| Negative false accepted | `0.1419` | `0.3092` | - |
+| Negative rejected | `0.0625` | `0.2028` | - |
+| All positives | - | - | `409/1364` |
+| All negatives | - | - | `69/474` |
+
+Focused replay with `--use-segment-evidence` did not select any segment evidence
+hard gate. The best replay candidate remained the RR-priority non-segment
+profile:
+
+- Positive CER `0.474979`
+- Negative RR `0.930380`
+- Positive rejects `536`
+- Negative false accepts `33`
+
+Post-hoc segment gates were also checked by applying `segment_max_score`
+thresholds only to selected accepted-sample groups:
+
+| Scope | Best checked threshold | CER | RR | Note |
+| --- | ---: | ---: | ---: | --- |
+| all accepted samples | `0.10` | `0.559853` | `0.943038` | Too much positive damage |
+| low-score rescue only | `0.18` | `0.420179` | `0.913502` | Better RR, but objective below current V2 |
+| gray + low accepted | `0.10` | `0.469364` | `0.926160` | RR gain with large CER loss |
+| high-score accepted only | `0.10` | `0.492380` | `0.915612` | Cannot fix high-score negatives cheaply |
+
+Conclusion:
+
+- Segment evidence is diagnostically useful: false-accepted negatives have lower
+  median segment evidence than accepted positives.
+- Hard segment thresholds are not yet a good default because many valid positives
+  have no detected segment or low segment score.
+- The next implementation should improve evidence recall before using it as a
+  gate: tune energy segmentation, score more low-energy speech regions, or add
+  ERes2NetV2/CAM++ score fusion.
+
 ## Next Actions
 
-1. Run full A with `segment_evidence=true` and `speaker_backend=funasr_campp`.
-2. Search `--use-segment-evidence` policies against the full A evidence CSV.
-3. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
+1. Improve segment evidence recall: lower the segment detector floor or add a
+   fallback whole-audio score when no segment is detected.
+2. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
    further relaxing low-score rescue.
-4. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
+3. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
    when testing calibrated combinations.
-5. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
+4. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
    use it as the acceptance signal for hidden B.
