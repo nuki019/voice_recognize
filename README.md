@@ -217,3 +217,10 @@ baseline reached positive CER `0.858730` and negative RR `0.622222` on a small
 
 See `docs/stress_eval_results.md` for construction commands, hashes, and
 SNR/overlap breakdowns.
+
+## Final V4/V5 Report
+
+The consolidated implementation and decision report is
+`docs/final_v4_v5_implementation_report.md`. It records the current default
+recommendation, rollback profiles, significance evidence, stress-eval risk, and
+next manual decision points.
