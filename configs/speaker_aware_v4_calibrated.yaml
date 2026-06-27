@@ -1,0 +1,73 @@
+profile: speaker_aware_v4_calibrated
+status: offline_replay_candidate
+replace_default_recommended: true
+source_pos_csv: outputs/pos_v31_segment_evidence_full_errors.csv
+source_neg_csv: outputs/neg_v31_segment_evidence_full_errors.csv
+source_pos_sha256: f385230c37c86a14cfeb92121f1237c0f946c3461ee30a89d657507268e04d54
+source_neg_sha256: 805575c0e8ce11a70cf1199feb9e846f2548d831facb07c7f4a20c3b264ddc6f
+seed: 202615
+folds: 5
+model_type: l2_logistic
+policy_mode: rescue_only
+accept_threshold: 0.780000
+threshold_spec: "0.78"
+oof_metrics:
+  cer: 0.392662
+  rr: 0.898734
+  false_rejects: 285
+  false_accepts: 48
+  bootstrap_p_value: 0.000000
+  mcnemar_p_value: 0.000000
+features:
+  - speaker_score
+  - domain_score
+  - text_len
+  - unique_char_ratio
+  - cmd_duration_s
+  - cmd_speech_ratio
+  - cmd_snr_db
+  - rms_ratio
+  - segment_max_score
+  - segment_kept_ratio
+  - segment_fallback_used
+standardizer_mean:
+    speaker_score: 0.3082982599
+    domain_score: 0.3457290533
+    text_len: 6.0048966268
+    unique_char_ratio: 0.7361688618
+    cmd_duration_s: 2.8977845824
+    cmd_speech_ratio: 0.3866609316
+    cmd_snr_db: 16.7402158284
+    rms_ratio: 1.3373902256
+    segment_max_score: 0.2714875674
+    segment_kept_ratio: 0.4502629670
+    segment_fallback_used: 0.0348204570
+standardizer_std:
+    speaker_score: 0.1988379787
+    domain_score: 0.3128713011
+    text_len: 4.9938458280
+    unique_char_ratio: 0.4183400967
+    cmd_duration_s: 1.2249428515
+    cmd_speech_ratio: 0.1592082256
+    cmd_snr_db: 8.6980351264
+    rms_ratio: 1.5165711648
+    segment_max_score: 0.1804041664
+    segment_kept_ratio: 0.4807779783
+    segment_fallback_used: 0.1833248286
+coefficients:
+    intercept: 0.6297950577
+    speaker_score: 1.2862444952
+    domain_score: 0.6633750055
+    text_len: -0.5963635325
+    unique_char_ratio: -0.0022018405
+    cmd_duration_s: -0.9567940246
+    cmd_speech_ratio: -0.3030807853
+    cmd_snr_db: -0.0031539900
+    rms_ratio: -0.3846699373
+    segment_max_score: 0.5160887541
+    segment_kept_ratio: 0.4366381970
+    segment_fallback_used: -0.1090925235
+notes:
+  - "Offline replay only; infer.py does not consume this config yet."
+  - "V2 remains the safe default unless significance and paired metrics justify replacement."
+  - "No label, CER, ref_chars, or full dev-label lexicon fields are used as inference features."
