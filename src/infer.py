@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import time
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from .asr import ASRResult
 from .asr import build_asr_backend
 from .audio import AudioQualityFeatures
 from .audio import analyze_audio_quality
+from .audio import duration_seconds
 from .calibrated_model import CalibratedDecisionModel
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
@@ -41,12 +43,73 @@ def parse_optional_bool(value: str) -> bool:
     raise argparse.ArgumentTypeError(f"Expected a boolean value, got: {value}")
 
 
+def safe_duration_seconds(path: Path) -> float:
+    try:
+        return duration_seconds(path)
+    except Exception:
+        return 0.0
+
+
+def _cuda_device_index(device: str) -> int | None:
+    normalized = (device or "").lower()
+    if not normalized.startswith("cuda"):
+        return None
+    if ":" in normalized:
+        try:
+            return int(normalized.split(":", 1)[1])
+        except ValueError:
+            return None
+    return 0
+
+
+def reset_cuda_peak_memory(device: str) -> bool:
+    device_index = _cuda_device_index(device)
+    if device_index is None:
+        return False
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return False
+        torch.cuda.reset_peak_memory_stats(device_index)
+        return True
+    except Exception:
+        return False
+
+
+def cuda_peak_memory_report(device: str) -> dict[str, float | None]:
+    device_index = _cuda_device_index(device)
+    if device_index is None:
+        return {"cuda_peak_allocated_mb": None, "cuda_peak_reserved_mb": None}
+    try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return {"cuda_peak_allocated_mb": None, "cuda_peak_reserved_mb": None}
+        return {
+            "cuda_peak_allocated_mb": torch.cuda.max_memory_allocated(device_index) / (1024.0 * 1024.0),
+            "cuda_peak_reserved_mb": torch.cuda.max_memory_reserved(device_index) / (1024.0 * 1024.0),
+        }
+    except Exception:
+        return {"cuda_peak_allocated_mb": None, "cuda_peak_reserved_mb": None}
+
+
+def process_rss_mb() -> float | None:
+    try:
+        import psutil
+
+        return psutil.Process().memory_info().rss / (1024.0 * 1024.0)
+    except Exception:
+        return None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run XH-202615 baseline inference.")
     parser.add_argument("--data-root", required=True, help="Dataset root directory.")
     parser.add_argument("--input-jsonl", required=True, help="Input jsonl file.")
     parser.add_argument("--output", required=True, help="Output submission JSON.")
     parser.add_argument("--error-csv", default=None, help="Optional error analysis CSV.")
+    parser.add_argument("--runtime-report", default=None, help="Optional JSON runtime/resource report.")
     parser.add_argument("--limit", type=int, default=None, help="Limit sample count for quick tests.")
     parser.add_argument("--asr-backend", default="funasr", choices=["funasr", "empty", "label_oracle"])
     parser.add_argument("--asr-model", default="paraformer-zh")
@@ -217,6 +280,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    cuda_peak_tracking = reset_cuda_peak_memory(args.device)
     calibrated_model: CalibratedDecisionModel | None = None
     if args.decision_policy == "calibrated_model":
         calibrated_model = CalibratedDecisionModel.from_file(args.calibrated_model_config)
@@ -409,11 +473,23 @@ def main() -> None:
     pos_count = 0
     neg_count = 0
     neg_reject_count = 0
+    total_cmd_audio_s = 0.0
+    total_kws_audio_s = 0.0
+    asr_call_count = 0
+    asr_skip_count = 0
+    enhancer_call_count = 0
+    enhancer_kept_segments = 0
+    enhancer_total_segments = 0
+    segment_evidence_call_count = 0
+    lexicon_changed_count = 0
+    domain_grammar_changed_count = 0
 
     start = time.perf_counter()
     for sample in tqdm(samples, desc="infer", unit="utt"):
         kws_path = resolve_audio_path(data_root, sample.kws_audio)
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
+        total_cmd_audio_s += safe_duration_seconds(cmd_path)
+        total_kws_audio_s += safe_duration_seconds(kws_path)
 
         speaker_score = speaker.score(kws_path, cmd_path)
         kws_quality: AudioQualityFeatures | None = None
@@ -425,6 +501,7 @@ def main() -> None:
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
         segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
         if segment_evidence_extractor is not None:
+            segment_evidence_call_count += 1
             segment_evidence = segment_evidence_extractor.extract(
                 kws_path,
                 cmd_path,
@@ -487,7 +564,10 @@ def main() -> None:
         else:
             skip_asr_reason = ""
             if enhancer_requested:
+                enhancer_call_count += 1
                 enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
+                enhancer_kept_segments += enhancement.kept_segments
+                enhancer_total_segments += enhancement.total_segments
                 asr_audio_path = enhancement.audio_path
                 if enhancement.max_segment_score is not None and args.enhancer_score_mode == "max_segment":
                     effective_score = max(speaker_score.score, enhancement.max_segment_score)
@@ -510,9 +590,11 @@ def main() -> None:
                     asr_audio_path = cmd_path
 
             if skip_asr_reason:
+                asr_skip_count += 1
                 asr_result = ASRResult(text="")
                 final = Decision(content="", rejected=True, reason=skip_asr_reason)
             else:
+                asr_call_count += 1
                 asr_result = asr.transcribe(asr_audio_path, sample=sample)
                 asr_result.text = postprocess_text(asr_result.text)
                 raw_asr_text = asr_result.text
@@ -560,6 +642,10 @@ def main() -> None:
                         domain_grammar_reason,
                     ) = apply_domain_grammar(final.content)
                     final.content = corrected_text
+        if lexicon_changed:
+            lexicon_changed_count += 1
+        if domain_grammar_changed:
+            domain_grammar_changed_count += 1
 
         row: dict[str, str] = {"id": sample.submit_id, "content": final.content}
         sample_cer: float | None = None
@@ -663,7 +749,50 @@ def main() -> None:
 
     duration = time.perf_counter() - start
     final_cer = (edit_sum / ref_char_sum) if ref_char_sum else None
+    final_rr = (neg_reject_count / neg_count) if neg_count else None
     write_submission(results, final_cer=final_cer, duration=duration, output=args.output)
+
+    if args.runtime_report:
+        report_path = Path(args.runtime_report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        average_latency_s = duration / len(samples) if samples else None
+        rtf = duration / total_cmd_audio_s if total_cmd_audio_s > 0 else None
+        report: dict[str, object] = {
+            "schema_version": 1,
+            "input_jsonl": args.input_jsonl,
+            "output": args.output,
+            "error_csv": args.error_csv,
+            "data_root": args.data_root,
+            "rows": len(samples),
+            "positive_rows": pos_count,
+            "negative_rows": neg_count,
+            "final_cer": final_cer,
+            "rr": final_rr,
+            "duration_s": duration,
+            "average_latency_s": average_latency_s,
+            "total_cmd_audio_s": total_cmd_audio_s,
+            "total_kws_audio_s": total_kws_audio_s,
+            "rtf": rtf,
+            "asr_calls": asr_call_count,
+            "asr_skipped": asr_skip_count,
+            "speaker_backend": args.speaker_backend,
+            "decision_policy": args.decision_policy,
+            "enhancer_backend": args.enhancer_backend,
+            "enhancer_calls": enhancer_call_count,
+            "enhancer_trigger_rate": (enhancer_call_count / len(samples)) if samples else None,
+            "enhancer_kept_segments": enhancer_kept_segments,
+            "enhancer_total_segments": enhancer_total_segments,
+            "enhancer_kept_ratio": (enhancer_kept_segments / enhancer_total_segments) if enhancer_total_segments else None,
+            "segment_evidence_enabled": args.segment_evidence,
+            "segment_evidence_calls": segment_evidence_call_count,
+            "segment_evidence_trigger_rate": (segment_evidence_call_count / len(samples)) if samples else None,
+            "lexicon_changed": lexicon_changed_count,
+            "domain_grammar_changed": domain_grammar_changed_count,
+            "cuda_peak_tracking_enabled": cuda_peak_tracking,
+            "process_rss_mb": process_rss_mb(),
+        }
+        report.update(cuda_peak_memory_report(args.device))
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     if args.error_csv:
         error_csv = Path(args.error_csv)
@@ -749,6 +878,8 @@ def main() -> None:
     if neg_count:
         print(f"rr: {neg_reject_count / neg_count:.6f} ({neg_reject_count}/{neg_count})")
     print(f"duration: {duration:.3f}s")
+    if args.runtime_report:
+        print(f"runtime_report: {args.runtime_report}")
 
 
 if __name__ == "__main__":

@@ -218,9 +218,28 @@ baseline reached positive CER `0.858730` and negative RR `0.622222` on a small
 See `docs/stress_eval_results.md` for construction commands, hashes, and
 SNR/overlap breakdowns.
 
+## Runtime Reports
+
+`src.infer` can write a JSON runtime/resource report without changing inference
+decisions:
+
+```powershell
+--runtime-report outputs\<run_name>_runtime.json
+```
+
+The report records row counts, CER/RR, total duration, average latency, command
+audio RTF, ASR/enhancer/segment-evidence trigger counts, grammar edit counts,
+CUDA peak memory, and process RSS when `psutil` is available. Use it on all
+full-A and stress-eval runs that feed the final report.
+
 ## Final V4/V5 Report
 
 The consolidated implementation and decision report is
 `docs/final_v4_v5_implementation_report.md`. It records the current default
 recommendation, rollback profiles, significance evidence, stress-eval risk, and
 next manual decision points.
+
+The next execution plan is `docs/v5_next_execution_plan.md`. It prioritizes a
+larger `20x20` stress eval, soft segment gate comparison on the same manifest,
+post-ASR block calibration, and TSE only if the cheaper gates show stress-set
+benefit.
