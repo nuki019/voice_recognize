@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .asr import ASRResult
 from .audio import AudioQualityFeatures
@@ -14,6 +14,7 @@ class Decision:
     content: str
     rejected: bool
     reason: str
+    details: dict[str, str | float | bool] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

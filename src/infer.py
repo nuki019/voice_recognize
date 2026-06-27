@@ -11,6 +11,7 @@ from .asr import ASRResult
 from .asr import build_asr_backend
 from .audio import AudioQualityFeatures
 from .audio import analyze_audio_quality
+from .calibrated_model import CalibratedDecisionModel
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
 from .decision import Decision
@@ -67,8 +68,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--decision-policy",
         default="static_threshold",
-        choices=["static_threshold", "gray_zone", "calibrated_dynamic"],
-        help="Reject/accept policy. gray_zone runs ASR before rejecting borderline speaker scores.",
+        choices=["static_threshold", "gray_zone", "calibrated_dynamic", "calibrated_model"],
+        help="Reject/accept policy. calibrated_model applies an offline-calibrated model on top of V2.",
+    )
+    parser.add_argument(
+        "--calibrated-model-config",
+        default="configs/speaker_aware_v4_calibrated.yaml",
+        help="YAML config produced by src.calibrate_decision for decision_policy=calibrated_model.",
     )
     parser.add_argument("--gray-zone-low", type=float, default=0.18)
     parser.add_argument("--gray-zone-high", type=float, default=0.34)
@@ -186,6 +192,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    calibrated_model: CalibratedDecisionModel | None = None
+    if args.decision_policy == "calibrated_model":
+        calibrated_model = CalibratedDecisionModel.from_file(args.calibrated_model_config)
+        if calibrated_model.requires_quality:
+            args.audio_quality_features = True
+        if calibrated_model.requires_segment_evidence:
+            args.segment_evidence = True
     data_root = Path(args.data_root)
     samples = read_jsonl(args.input_jsonl, data_root, limit=args.limit)
     hotword = args.hotword
@@ -287,8 +300,8 @@ def main() -> None:
                 min_domain_score=args.gray_zone_domain_threshold,
                 relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
             )
-        if args.decision_policy == "calibrated_dynamic":
-            return decide_calibrated_dynamic(
+        if args.decision_policy in {"calibrated_dynamic", "calibrated_model"}:
+            baseline = decide_calibrated_dynamic(
                 asr_result=asr_result,
                 speaker_score=score,
                 domain_signals=signals,
@@ -317,6 +330,18 @@ def main() -> None:
                 min_segment_top2_mean_score=args.dynamic_min_segment_top2_mean_score,
                 min_segment_kept_ratio=args.dynamic_min_segment_kept_ratio,
             )
+            if args.decision_policy == "calibrated_model":
+                if calibrated_model is None:
+                    raise RuntimeError("calibrated_model policy selected without a loaded model.")
+                return calibrated_model.decide(
+                    baseline=baseline,
+                    asr_result=asr_result,
+                    speaker_score=score,
+                    domain_signals=signals,
+                    quality_signals=quality_signals,
+                    segment_evidence=segment_evidence,
+                )
+            return baseline
         return decide(
             asr_result=asr_result,
             speaker_score=score,
@@ -383,7 +408,7 @@ def main() -> None:
         decision_speaker_score = speaker_score
         asr_audio_path = cmd_path
         use_gray_zone = args.decision_policy == "gray_zone"
-        use_dynamic = args.decision_policy == "calibrated_dynamic"
+        use_dynamic = args.decision_policy in {"calibrated_dynamic", "calibrated_model"}
         enhancer_requested = should_apply_enhancer(speaker_score.score)
         enhancer_can_rescue = enhancer_requested and args.enhancer_apply_before_reject
         dynamic_low_score_can_rescue = (
@@ -510,6 +535,11 @@ def main() -> None:
                     "cer": sample_cer,
                     "rejected": final.rejected,
                     "reason": final.reason,
+                    "base_decision_reason": final.details.get("base_decision_reason"),
+                    "base_decision_rejected": final.details.get("base_decision_rejected"),
+                    "calibrated_model_score": final.details.get("calibrated_model_score"),
+                    "calibrated_model_policy": final.details.get("calibrated_model_policy"),
+                    "calibrated_model_threshold": final.details.get("calibrated_model_threshold"),
                     "speaker_score": speaker_score.score,
                     "decision_speaker_score": decision_speaker_score.score,
                     "enhancer_backend": enhancement.backend,
@@ -580,6 +610,11 @@ def main() -> None:
                 "cer",
                 "rejected",
                 "reason",
+                "base_decision_reason",
+                "base_decision_rejected",
+                "calibrated_model_score",
+                "calibrated_model_policy",
+                "calibrated_model_threshold",
                 "speaker_score",
                 "decision_speaker_score",
                 "enhancer_backend",

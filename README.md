@@ -66,6 +66,8 @@ Local A-set checkpoints:
 | Speaker-aware V2 default, full negatives | - | 0.898734 | 59.9s |
 | Speaker-aware V3.1 evidence, full positives | 0.402019 | - | 264.3s |
 | Speaker-aware V3.1 evidence, full negatives | - | 0.898734 | 85.4s |
+| Speaker-aware V4 calibrated model, full positives | 0.390980 | - | - |
+| Speaker-aware V4 calibrated model, full negatives | - | 0.898734 | 95.6s |
 
 Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` objective. Use `0.24-0.26` if the priority is to reduce false rejection on positives.
 
@@ -149,3 +151,24 @@ python -m src.search_decision_policy --pos-csv outputs\pos_v3_segment_evidence_e
 
 See `docs/stage2_dynamic_and_segment_gate_results.md` for the latest Stage 2
 measurements and failure analysis.
+
+## Experimental Speaker-Aware V4
+
+V4 adds a lightweight calibrated second-stage rejection model on top of the V2
+dynamic policy. The current config is `configs/speaker_aware_v4_calibrated.yaml`.
+It uses `l2_logistic + rescue_only + threshold=0.78`: V2 accepted samples are
+kept, and only high-confidence V2 rejected samples may be rescued.
+
+Full A online verification reached positive CER `0.390980` and negative RR
+`0.898734`, with `295/1364` positive false rejects and `48/474` negative false
+accepts. This improves V2 CER without increasing false accepts, but V2 remains
+the safe rollback until V4.1 fusion and grammar ablations are complete.
+
+Example:
+
+```powershell
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v4_online.json --error-csv outputs\pos_v4_online_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_model --calibrated-model-config configs\speaker_aware_v4_calibrated.yaml --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
+```
+
+See `docs/v4_online_status_and_next_plan.md` for the online evidence, hashes,
+replacement gate, and next implementation plan.
