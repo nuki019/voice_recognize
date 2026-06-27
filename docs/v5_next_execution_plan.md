@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 V4.2 baseline 已完成，下一步应在同一 manifest 上做 soft gate 对比，再进入 post-ASR 二次拦截。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 baseline 与 soft gate 对比已完成，下一步应进入 post-ASR 二次拦截。**
 
 ## 1. 当前固定状态
 
@@ -31,6 +31,14 @@
 | `50%` overlap all modes | `180/180` | CER/RR | `0.759935 / 0.822222` |
 
 这说明当前模型在原始 A 集有效，但对低 SNR、重叠语音、强干扰条件不稳。20x20 相比 2x2 更稳定，但仍不达隐藏 B 风险目标。
+
+20x20 soft gate 复核：
+
+| Profile | Positive CER | Negative RR | 结论 |
+| --- | ---: | ---: | --- |
+| V4.2 baseline | `0.749067` | `0.857778` | 压力基线 |
+| soft default `0.28/9dB` | `0.746959` | `0.861111` | 弱收益，耗时增加 |
+| soft strict `0.45/12dB` | `0.764964` | `0.861111` | CER 退化，不建议 |
 
 ## 2. 新增运行监控
 
@@ -106,6 +114,8 @@ python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\po
 
 ### Step 3：soft segment gate 对比
 
+状态：已完成。结论：不默认启用；保留为 post-ASR block 特征来源。
+
 先在同一 `20x20` stress manifest 上跑两档：
 
 ```text
@@ -118,7 +128,14 @@ soft_strict:  threshold=0.45, attenuation=12dB
 - `0dB` 与 `50% overlap` 是否有稳定改善。
 - 负样本 RR 是否能从 `0.622222` 的小样本水平恢复。
 
-若 soft gate 对 stress 无明显收益，不应继续把它并入默认链路。
+结果：
+
+| Profile | Positive CER | Negative RR | Pos duration | Neg duration |
+| --- | ---: | ---: | ---: | ---: |
+| soft default | `0.746959` | `0.861111` | `779.541s` | `778.296s` |
+| soft strict | `0.764964` | `0.861111` | `525.402s` | `716.751s` |
+
+判断：soft gate 对 stress 只有弱收益，且 strict 会伤正样本 CER。不应继续把它作为默认音频增强链路，应转向 post-ASR block。
 
 ### Step 4：post-ASR 二次拦截
 
@@ -182,4 +199,4 @@ RR-priority: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-下一步优先执行 soft gate default/strict 对比；只有在同一 20x20 stress manifest 上证明有效的模块，才进入默认候选链路。
+下一步优先执行 post-ASR block 离线搜索；只有在同一 20x20 stress manifest 上证明有效的模块，才进入默认候选链路。

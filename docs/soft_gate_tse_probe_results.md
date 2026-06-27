@@ -212,3 +212,37 @@ soft_segment_gate backend 可保留；
 - V4.2 + TSE 备选
 
 只有在 `0dB`、`50%` 重叠等压力条件下稳定优于 V4.2，soft gate/TSE 才有资格进入默认候选。
+
+## 9. 20x20 Stress Eval 复核
+
+阶段 5 已在同一 `20x20` stress manifest 上复核 soft gate default/strict。结论比小型 probe 更明确：**soft gate 单独替换 ASR 音频只有很弱收益，不应默认启用。**
+
+整体结果：
+
+| Profile | Positive CER | Negative RR | False rejects | False accepts |
+| --- | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `0.749067` | `0.857778` | `367` | `128` |
+| soft default `0.28/9dB` | `0.746959` | `0.861111` | `365` | `125` |
+| soft strict `0.45/12dB` | `0.764964` | `0.861111` | `373` | `125` |
+
+关键压力切片：
+
+| Profile | `0dB` CER/RR | `50% overlap` CER/RR | speech CER/RR |
+| --- | ---: | ---: | ---: |
+| V4.2 baseline | `0.743066 / 0.866667` | `0.759935 / 0.822222` | `1.169343 / 0.806667` |
+| soft default | `0.730414 / 0.870000` | `0.765612 / 0.827778` | `1.163504 / 0.810000` |
+| soft strict | `0.756204 / 0.873333` | `0.781833 / 0.827778` | `1.171776 / 0.810000` |
+
+运行资源：
+
+| Profile | Pos duration | Neg duration | Pos RTF | Neg RTF | Trigger rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `528.371s` | `588.458s` | `0.1382` | `0.1092` | - |
+| soft default | `779.541s` | `778.296s` | `0.2038` | `0.1444` | `1.0` |
+| soft strict | `525.402s` | `716.751s` | `0.1374` | `0.1330` | `1.0` |
+
+判断：
+
+- default 只减少 `2` 个正样本误拒和 `3` 个负样本误接受，代价是全量 enhancer/ASR 触发。
+- strict 没有额外 RR 收益，且正样本 CER 退化到 `0.764964`。
+- soft gate 的分段统计仍有价值，但应作为 post-ASR block 的特征，而不是单独作为增强音频默认链路。

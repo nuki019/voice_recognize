@@ -262,3 +262,60 @@ V4.2 baseline 输出：
 - 语音干扰是最大瓶颈：正样本 CER `1.169343`，负样本 RR `0.806667`。
 - `0dB` 和 `50% overlap` 切片仍未通过压力目标：`0dB` CER/RR 为 `0.743066/0.866667`，`50% overlap` CER/RR 为 `0.759935/0.822222`。
 - 下一步应在同一 20x20 manifest 上跑 soft gate default/strict；若仍无收益，优先做 post-ASR block，而不是继续调静态阈值。
+
+## 12. 20x20 Soft Gate 对比
+
+本轮在相同 `outputs/stress_eval_manifest_20x20.csv` 上评估 soft gate default 与 strict。两档均为全量触发，即 `enhancer_trigger_rate=1.0`。
+
+参数：
+
+| Profile | threshold | attenuation | window | hop |
+| --- | ---: | ---: | ---: | ---: |
+| `soft_default` | `0.28` | `9dB` | `1.2s` | `0.6s` |
+| `soft_strict` | `0.45` | `12dB` | `1.2s` | `0.6s` |
+
+输出文件：
+
+| Profile | 文件 | 行数 | SHA256 |
+| --- | --- | ---: | --- |
+| `soft_default` | `outputs/stress_eval_pos_20x20_soft_default_errors.csv` | `900` | `0E28C12CF5E74A2BC4A31B4859508A5A44CE194B94A72A77C3512AD6F160C0F0` |
+| `soft_default` | `outputs/stress_eval_neg_20x20_soft_default_errors.csv` | `900` | `B55231F4E431123CF1429B65F3091693285D421CA863763D2DA02B32A8E2A48C` |
+| `soft_default` | `outputs/stress_eval_metrics_20x20_soft_default.csv` | `162` | `703169CA7D9CCDF3D134329A44E16FE60A610CFE03FA8310731A1694C78F88BE` |
+| `soft_default` | `outputs/stress_eval_pos_20x20_soft_default_runtime.json` | - | `F5AE5B1AB39BFEBCD6D4DA97CB1DCE8F4A57ED5AC98E32C67143B4E41468F2F9` |
+| `soft_default` | `outputs/stress_eval_neg_20x20_soft_default_runtime.json` | - | `EAA4D2C06C892261C8D85172964116BC6E91B3C833F34BFEB50166AB65A857EC` |
+| `soft_strict` | `outputs/stress_eval_pos_20x20_soft_strict_errors.csv` | `900` | `6A1C433915A643A1ABB8499187D3D54A47CCF2E0EACBC2128B1F944E58CF0C6E` |
+| `soft_strict` | `outputs/stress_eval_neg_20x20_soft_strict_errors.csv` | `900` | `C34004E044B9D26121620C2DA8B8F0F014E49122764435AAD7A79A40AA2EAFBB` |
+| `soft_strict` | `outputs/stress_eval_metrics_20x20_soft_strict.csv` | `162` | `BC3C7252212473F4F46E0F2E23E2F1B8CFA18779F53945D5D0326EF105ACC442` |
+| `soft_strict` | `outputs/stress_eval_pos_20x20_soft_strict_runtime.json` | - | `671A55B0CDE70DD1382DB35289821079804604DAA3BC74FDD24F7EA03C13699B` |
+| `soft_strict` | `outputs/stress_eval_neg_20x20_soft_strict_runtime.json` | - | `85F30221DBE6C5979B539449E94E94BA5AC820173E0FE7A0FD8B182DF229D21A` |
+
+整体对比：
+
+| Profile | Positive CER | Negative RR | False rejects | False accepts | Pos duration | Neg duration |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `0.749067` | `0.857778` | `367` | `128` | `528.371s` | `588.458s` |
+| soft default | `0.746959` | `0.861111` | `365` | `125` | `779.541s` | `778.296s` |
+| soft strict | `0.764964` | `0.861111` | `373` | `125` | `525.402s` | `716.751s` |
+
+关键切片：
+
+| Profile | `0dB` CER/RR | `50% overlap` CER/RR | speech CER/RR |
+| --- | ---: | ---: | ---: |
+| V4.2 baseline | `0.743066 / 0.866667` | `0.759935 / 0.822222` | `1.169343 / 0.806667` |
+| soft default | `0.730414 / 0.870000` | `0.765612 / 0.827778` | `1.163504 / 0.810000` |
+| soft strict | `0.756204 / 0.873333` | `0.781833 / 0.827778` | `1.171776 / 0.810000` |
+
+资源与触发：
+
+| Profile | Pos RTF | Neg RTF | Pos kept ratio | Neg kept ratio | CUDA peak allocated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `0.1382` | `0.1092` | - | - | `1017.809 MB` |
+| soft default | `0.2038` | `0.1444` | `0.172114` | `0.007954` | `1026.177 MB` |
+| soft strict | `0.1374` | `0.1330` | `0.042802` | `0.000000` | `1026.177 MB` |
+
+结论：
+
+- soft default 有方向性但收益很小：整体 CER 只降低 `0.002108`，RR 只提升 `0.003333`。
+- soft default 对 `0dB` CER 有改善，但 `50% overlap` CER 变差，说明它不是稳定的重叠语音解决方案。
+- soft strict 没有比 default 多带来 RR，且整体 CER 明显变差。
+- 两档 soft gate 都不建议进入默认链路；下一步应使用 `enhancer_kept_ratio`、`enhancer_max_segment_score`、语法信号和质量信号训练/搜索 post-ASR block，而不是继续单独替换 ASR 音频。

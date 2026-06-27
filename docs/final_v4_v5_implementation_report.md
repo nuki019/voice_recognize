@@ -173,11 +173,13 @@ V4.2 stress baseline：
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `13` | `9F276467D436C9A80F789885E0688601605A6572F9D98FD4E4F9E3C262FB05A5` |
+| `outputs/experiment_matrix.csv` | `15` | `2A561A86BB28B95D5A76BC5B15CAB0F953C746C4C5EB71D970B75C7500C89655` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
 | `outputs/stress_eval_metrics_20x20_v42.csv` | `162` | `DD7380592178E6AB200EE1B5B20EDA8DC90CD0CD50133AD9DC4A81486121C9EC` |
+| `outputs/stress_eval_metrics_20x20_soft_default.csv` | `162` | `703169CA7D9CCDF3D134329A44E16FE60A610CFE03FA8310731A1694C78F88BE` |
+| `outputs/stress_eval_metrics_20x20_soft_strict.csv` | `162` | `BC3C7252212473F4F46E0F2E23E2F1B8CFA18779F53945D5D0326EF105ACC442` |
 
 大型 CSV/JSON 均保留在 `outputs/`，默认不提交 Git；文档记录 hash 作为复现证据。
 
@@ -194,6 +196,10 @@ V4.2 stress baseline：
 | stress negative V4.2 | `90` | `19.389s` |
 | stress positive 20x20 V4.2 | `900` | `528.371s`，RTF `0.1382`，CUDA peak allocated `997.217 MB` |
 | stress negative 20x20 V4.2 | `900` | `588.458s`，RTF `0.1092`，CUDA peak allocated `1017.809 MB` |
+| stress positive 20x20 soft default | `900` | `779.541s`，RTF `0.2038`，CUDA peak allocated `1001.173 MB` |
+| stress negative 20x20 soft default | `900` | `778.296s`，RTF `0.1444`，CUDA peak allocated `1026.177 MB` |
+| stress positive 20x20 soft strict | `900` | `525.402s`，RTF `0.1374`，CUDA peak allocated `1001.173 MB` |
+| stress negative 20x20 soft strict | `900` | `716.751s`，RTF `0.1330`，CUDA peak allocated `1026.177 MB` |
 
 显存峰值已通过 `--runtime-report` 自动记录到 `outputs/stress_eval_pos_20x20_v42_runtime.json` 与 `outputs/stress_eval_neg_20x20_v42_runtime.json`；后续全 A、soft gate、TSE 实验都应保留该参数。
 
@@ -212,6 +218,7 @@ V4.2 stress baseline：
 
 - 不建议把 V4.1 logistic 作为默认，因为 CER 改善不显著。
 - 不建议默认开启 soft segment gate，因为 probe 收益弱。
+- 20x20 stress 复核后仍不建议默认开启 soft segment gate：default 仅 `0.746959/0.861111`，strict 为 `0.764964/0.861111`，都不足以抵消全量增强/ASR 触发成本。
 - 不建议把 grammar 放到 before-decision，因为 raw ASR 模式已出现负样本改动。
 - 不建议启用完整 dev label 词典作为接受信号。
 
@@ -260,6 +267,7 @@ profile=v5_probe
 - 负样本 RR 从 A 集 `0.898734` 退化到 `0.622222`。
 - `0dB`、`50%` overlap 切片均不达标。
 - 20x20 放大后仍退化：整体 CER/RR 为 `0.749067/0.857778`，`0dB` 为 `0.743066/0.866667`，`50%` overlap 为 `0.759935/0.822222`。
+- soft gate default 仅小幅改善到 `0.746959/0.861111`，strict 则让 CER 退化到 `0.764964`，说明单独音频衰减不能解决隐藏 B 风险。
 
 因此，当前系统对隐藏 B 仍有高风险，主要瓶颈不是阈值，而是目标说话人条件增强/TSE 和更强后置拒识。
 
@@ -267,11 +275,11 @@ profile=v5_probe
 
 1. 若当前只需提交 A-like 最优候选：使用 V4.2，但在报告中说明 V2 回退。
 2. 若隐藏 B 权重大：优先开发 post-ASR block 与 TSE，不要继续只调 CAM++ 阈值。
-3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标；下一步在同一 manifest 上评估 soft gate default/strict。
-4. 资源监控字段已接入 `--runtime-report`；下一步把 soft gate/TSE 的触发率、RTF、显存峰值纳入同一表。
+3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标，soft gate default/strict 已在同一 manifest 上复核；下一步做 post-ASR block。
+4. 资源监控字段已接入 `--runtime-report`；下一步把 post-ASR block 的触发率、RTF、显存峰值纳入同一表。
 5. 将 `outputs/experiment_matrix.csv` 随最终实验包导出，Git 只提交脚本和文档。
 
-## 10. 20x20 Baseline 运行环境
+## 10. 20x20 运行环境
 
 20x20 stress baseline 使用的本地代码提交：
 
@@ -279,10 +287,22 @@ profile=v5_probe
 7ae3491 Add runtime reporting and V5 execution plan
 ```
 
-当时远端 `main` 对应的 API 同步提交：
+baseline 当时远端 `main` 对应的 API 同步提交：
 
 ```text
 9972f7204f855ebfebaf82e7729411b78ecaf31c
 ```
 
-本地工作区在运行 20x20 baseline 前为 clean；本轮新增的大型 CSV/JSON 仍保留在 `outputs/`，按约定不提交 Git，只在文档与 `outputs/experiment_matrix.csv` 中记录 hash。
+20x20 soft gate default/strict 使用的本地代码提交：
+
+```text
+07af27f Fix runtime report ASR skip counting
+```
+
+soft gate 当时远端 `main` 对应的 API 同步提交：
+
+```text
+91b929ce54af631986c520179a2dcf44783d0eb2
+```
+
+两轮实验运行前本地工作区均为 clean；本轮新增的大型 CSV/JSON 仍保留在 `outputs/`，按约定不提交 Git，只在文档与 `outputs/experiment_matrix.csv` 中记录 hash。
