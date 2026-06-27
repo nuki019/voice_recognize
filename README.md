@@ -172,3 +172,22 @@ python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --outp
 
 See `docs/v4_online_status_and_next_plan.md` for the online evidence, hashes,
 replacement gate, and next implementation plan.
+
+## V4.2 After-Decision Domain Grammar
+
+`configs/domain_entities.yaml` provides conservative local entity corrections
+for accepted text only. The switch is off by default and must not be used as a
+pre-decision rescue signal.
+
+V4 + after-decision grammar full A verification reached positive CER
+`0.389403` and negative RR `0.898734`; decisions were unchanged from V4, with
+`9` positive text corrections and `0` negative text corrections.
+
+Add these flags to the V4 command when running the V4.2 grammar candidate:
+
+```powershell
+--domain-grammar-correction true --domain-entity-file configs\domain_entities.yaml
+```
+
+See `docs/domain_grammar_correction_results.md` for the ablation, online hashes,
+and unsafe-rule rollback notes.

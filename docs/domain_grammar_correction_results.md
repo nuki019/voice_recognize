@@ -136,6 +136,62 @@ python -m src.evaluate_domain_correction --pos-csv outputs\pos_v4_online_full_er
 
 raw ASR 模式的正样本收益略大，但暴露了负样本风险：`室温 -> 色温` 会改动负样本中的“变温室温度...”类文本。因此该模式只能作为离线上限分析，不能进入默认在线链路。
 
+### 3.3 `infer.py` 在线全 A 复核
+
+已在 `src/infer.py` 接入显式开关：
+
+```text
+--domain-grammar-correction true|false
+--domain-entity-file configs/domain_entities.yaml
+--domain-grammar-stage after_decision
+```
+
+默认保持 `false`。开启后只在 `final.rejected=False` 之后修改 `final.content`，不重新计算 speaker score、domain score、V4 posterior 或接受/拒识决策。为避免 V4 校准特征被新 YAML 悄悄改变，`score_domain_command()` 默认仍使用原内置实体表；只有显式传入 `domain_entity_file` 的纠错路径会读取 `configs/domain_entities.yaml`。
+
+正样本命令：
+
+```powershell
+conda run -n voice-recognize python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v4_grammar_online_full.json --error-csv outputs\pos_v4_grammar_online_full_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_model --calibrated-model-config configs\speaker_aware_v4_calibrated.yaml --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --domain-grammar-correction true --domain-entity-file configs\domain_entities.yaml --with-label
+```
+
+负样本命令同上，仅把 `--input-jsonl`、`--output`、`--error-csv` 换为 `datasetA\neg.jsonl`、`outputs\neg_v4_grammar_online_full.json`、`outputs\neg_v4_grammar_online_full_errors.csv`，并移除 `--with-label`。
+
+在线结果：
+
+| 指标 | V4 online | V4 + after-decision grammar |
+| --- | ---: | ---: |
+| 正样本 CER | `0.390980` | `0.389403` |
+| 正样本编辑数 | `3719/9512` | `3704/9512` |
+| CER delta | - | `-0.001577` |
+| 负样本 RR | `0.898734` | `0.898734` |
+| 正样本误拒 | `295/1364` | `295/1364` |
+| 负样本误接受 | `48/474` | `48/474` |
+| 正样本 grammar 改动 | - | `9` |
+| 负样本 grammar 改动 | - | `0` |
+| 决策 discordance vs V4 | - | `0` |
+| CER paired bootstrap p-value vs V4 | - | `0.000000` |
+
+输出文件：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/pos_v4_grammar_online_full_errors.csv` | `1364` | `D17BDDCF8AE3D72C5705C8C1E7B63280A6037B49D429D30A2BAD44AAF7AB3A81` |
+| `outputs/neg_v4_grammar_online_full_errors.csv` | `474` | `9237AA6658F0750DC94AFC988ABEF004E627E2CBE3C910D1080B26DA62534E10` |
+| `outputs/pos_v4_grammar_online_full.json` | - | `6E229BFC5CAC7BB2FAA0C8F053D8823705759DEF6183FFE123025A7D69164E2C` |
+| `outputs/neg_v4_grammar_online_full.json` | - | `DDF0BB80EFFE746646FF4A8F40557B8D494B33A09C91C6F1DBCA7FD173212959` |
+
+耗时：
+
+| split | duration |
+| --- | ---: |
+| 正样本 | `382.137s` |
+| 负样本 | `119.672s` |
+
+轻量回归：
+
+- `label_oracle + domain_grammar_correction=true` 没有触发任何 grammar 替换；与 grammar 关闭时的差异均来自既有 `postprocess_text`。
+- `empty + domain_grammar_correction=true` 负样本 RR 为 `1.000000`。
+
 ## 4. 已回滚和防护的规则
 
 本轮评估中发现并清理了三类高风险规则：
@@ -173,12 +229,12 @@ raw ASR 文本
 
 因此，阶段 3 的工程判断为：
 
-- **可以把领域语法纠错接入 `infer.py`，但默认应放在 after-decision 阶段，且开关默认关闭或仅在 V4 最终提交配置中显式打开。**
+- **领域语法纠错已接入 `infer.py`，默认关闭；V4.2 可通过显式 `--domain-grammar-correction true` 作为 after-decision 文本归一候选。**
 - **不能把领域语法纠错作为 V4.2 的新拒识特征，除非后续引入更严格的模板校验并通过负样本回归。**
 
 ## 6. 下一步计划
 
-### Step 1：在线接入开关
+### Step 1：在线接入开关（已完成）
 
 在 `src/infer.py` 新增可选参数：
 
@@ -201,7 +257,7 @@ domain_grammar_stage=after_decision
 - `accepted_only` 离线指标可复现。
 - 开关关闭时输出与 V4 online 完全一致。
 
-### Step 2：V4 + grammar 在线全 A 复核
+### Step 2：V4 + grammar 在线全 A 复核（已完成）
 
 只有接入 `infer.py` 后才重跑全 A。目标：
 
@@ -254,4 +310,3 @@ V5 的验收不只看全 A，还必须看压力集：
 - `0dB`、`50%` 重叠下 CER 不差于 V4。
 - RR 不低于 V4。
 - 触发率和耗时可控。
-

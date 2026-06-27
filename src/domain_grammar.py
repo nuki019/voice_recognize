@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
-from pathlib import Path
 import re
+from pathlib import Path
 
 from .metrics import normalize_text
 
@@ -229,6 +229,20 @@ def load_domain_entities(path: str | Path | None = None) -> DomainEntities:
     )
 
 
+@lru_cache(maxsize=1)
+def _fallback_domain_entities() -> DomainEntities:
+    return DomainEntities(
+        devices=tuple(DEVICES),
+        actions=tuple(ACTIONS),
+        units=tuple(UNITS),
+        scenes=tuple(SCENE_WORDS),
+        media=tuple(MEDIA_WORDS),
+        life=tuple(LIFE_WORDS),
+        corrections=(),
+        blacklist=(),
+    )
+
+
 def _hit_count(text: str, vocabulary: list[str]) -> int:
     return sum(1 for word in vocabulary if normalize_text(word) in text)
 
@@ -261,7 +275,7 @@ def score_domain_command(text: str, entity_file: str | Path | None = None) -> Do
             reason="empty_text",
         )
 
-    entities = load_domain_entities(entity_file)
+    entities = _fallback_domain_entities() if entity_file is None else load_domain_entities(entity_file)
     device_hits = _hit_count(normalized, list(entities.devices))
     action_hits = _hit_count(normalized, list(entities.actions))
     unit_hits = _hit_count(normalized, list(entities.units))
@@ -319,14 +333,15 @@ def score_domain_command(text: str, entity_file: str | Path | None = None) -> Do
 
 
 def correct_domain_text(text: str, entity_file: str | Path | None = None) -> DomainCorrection:
-    entities = load_domain_entities(entity_file)
+    config_path = DEFAULT_ENTITY_FILE if entity_file is None else entity_file
+    entities = load_domain_entities(config_path)
     value = text or ""
     replacements: list[str] = []
     for source, target in entities.corrections:
         value, changed = _apply_correction(value, source, target)
         if changed:
             replacements.append(f"{source}->{target}")
-    signals = score_domain_command(value, entity_file=entity_file)
+    signals = score_domain_command(value, entity_file=config_path)
     normalized = signals.normalized_text
     blacklist_hits = _hit_count(normalized, list(entities.blacklist))
     syntax_valid = (

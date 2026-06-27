@@ -19,6 +19,7 @@ from .decision import QualitySignals
 from .decision import decide
 from .decision import decide_calibrated_dynamic
 from .decision import decide_with_gray_zone
+from .domain_grammar import correct_domain_text
 from .domain_grammar import score_domain_command
 from .enhance import build_enhancer
 from .enhance import EnhancementResult
@@ -185,6 +186,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--lexicon-max-normalized-distance", type=float, default=0.45)
     parser.add_argument("--lexicon-max-length-ratio", type=float, default=2.4)
     parser.add_argument("--lexicon-min-input-chars", type=int, default=2)
+    parser.add_argument(
+        "--domain-grammar-correction",
+        type=parse_optional_bool,
+        default=False,
+        help="Apply conservative domain grammar correction only after a sample has been accepted.",
+    )
+    parser.add_argument(
+        "--domain-entity-file",
+        default="configs/domain_entities.yaml",
+        help="YAML file containing domain entities, local corrections, and blacklist terms.",
+    )
+    parser.add_argument(
+        "--domain-grammar-stage",
+        default="after_decision",
+        choices=["after_decision"],
+        help="Domain grammar correction stage. Only after_decision is supported to avoid rejection leakage.",
+    )
     parser.add_argument("--with-label", action="store_true", help="Include label/cer in output for local testing.")
     parser.add_argument("--no-normalize", action="store_true", help="Disable CER text normalization.")
     return parser.parse_args()
@@ -361,6 +379,20 @@ def main() -> None:
             lexicon_decision.normalized_distance,
         )
 
+    def apply_domain_grammar(text: str) -> tuple[str, bool, str, int, bool, float, str]:
+        if not args.domain_grammar_correction or not text:
+            return text, False, "", 0, False, 0.0, "disabled"
+        correction = correct_domain_text(text, entity_file=args.domain_entity_file)
+        return (
+            correction.text,
+            correction.changed,
+            ";".join(correction.replacements),
+            correction.blacklist_hits,
+            correction.syntax_valid,
+            correction.signals.score,
+            correction.signals.reason,
+        )
+
     results: list[dict[str, str]] = []
     error_rows: list[dict[str, str | float | int | bool | None]] = []
     edit_sum = 0
@@ -394,6 +426,12 @@ def main() -> None:
         lexicon_candidate = ""
         lexicon_distance: int | None = None
         lexicon_normalized_distance: float | None = None
+        domain_grammar_changed = False
+        domain_grammar_replacements = ""
+        domain_grammar_blacklist_hits = 0
+        domain_grammar_syntax_valid = False
+        domain_grammar_score: float | None = None
+        domain_grammar_reason = ""
         raw_asr_text = ""
         enhancement = EnhancementResult(
             audio_path=cmd_path,
@@ -498,6 +536,21 @@ def main() -> None:
                         lexicon_normalized_distance,
                     ) = apply_lexicon(final.content)
                     final.content = corrected_text
+                if (
+                    args.domain_grammar_stage == "after_decision"
+                    and not final.rejected
+                    and final.content
+                ):
+                    (
+                        corrected_text,
+                        domain_grammar_changed,
+                        domain_grammar_replacements,
+                        domain_grammar_blacklist_hits,
+                        domain_grammar_syntax_valid,
+                        domain_grammar_score,
+                        domain_grammar_reason,
+                    ) = apply_domain_grammar(final.content)
+                    final.content = corrected_text
 
         row: dict[str, str] = {"id": sample.submit_id, "content": final.content}
         sample_cer: float | None = None
@@ -562,6 +615,13 @@ def main() -> None:
                     "lexicon_candidate": lexicon_candidate,
                     "lexicon_distance": lexicon_distance,
                     "lexicon_normalized_distance": lexicon_normalized_distance,
+                    "domain_grammar_enabled": args.domain_grammar_correction,
+                    "domain_grammar_changed": domain_grammar_changed,
+                    "domain_grammar_replacements": domain_grammar_replacements,
+                    "domain_grammar_blacklist_hits": domain_grammar_blacklist_hits,
+                    "domain_grammar_syntax_valid": domain_grammar_syntax_valid,
+                    "domain_grammar_score": domain_grammar_score,
+                    "domain_grammar_reason": domain_grammar_reason,
                     "cmd_duration_s": cmd_quality.duration_s if cmd_quality else None,
                     "cmd_rms": cmd_quality.rms if cmd_quality else None,
                     "cmd_peak": cmd_quality.peak if cmd_quality else None,
@@ -637,6 +697,13 @@ def main() -> None:
                 "lexicon_candidate",
                 "lexicon_distance",
                 "lexicon_normalized_distance",
+                "domain_grammar_enabled",
+                "domain_grammar_changed",
+                "domain_grammar_replacements",
+                "domain_grammar_blacklist_hits",
+                "domain_grammar_syntax_valid",
+                "domain_grammar_score",
+                "domain_grammar_reason",
                 "cmd_duration_s",
                 "cmd_rms",
                 "cmd_peak",
