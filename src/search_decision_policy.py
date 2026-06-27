@@ -283,13 +283,13 @@ def main() -> None:
         max_clipped_values = [None]
 
     if search_segment and args.preset == "broad":
-        min_segment_max_values: list[float | None] = [None, 0.22, 0.28, 0.34, 0.40]
-        low_min_segment_max_values: list[float | None] = [None, 0.22, 0.28, 0.34]
+        min_segment_max_values: list[float | None] = [None, 0.08, 0.12, 0.16, 0.22, 0.28, 0.34, 0.40]
+        low_min_segment_max_values: list[float | None] = [None, 0.08, 0.10, 0.12, 0.16, 0.22, 0.28, 0.34]
         min_segment_top2_values: list[float | None] = [None, 0.18, 0.24, 0.30]
         min_segment_kept_ratio_values: list[float | None] = [None, 0.20, 0.35]
     elif search_segment:
-        min_segment_max_values = [None, 0.28, 0.34]
-        low_min_segment_max_values = [None, 0.28, 0.34]
+        min_segment_max_values = [None, 0.08, 0.12, 0.16, 0.28, 0.34]
+        low_min_segment_max_values = [None, 0.08, 0.10, 0.12, 0.16, 0.28, 0.34]
         min_segment_top2_values = [None, 0.24]
         min_segment_kept_ratio_values = [None]
     else:

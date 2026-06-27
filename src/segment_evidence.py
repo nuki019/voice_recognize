@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from .audio import read_wav_mono, write_wav_mono
+from .speaker import SpeakerScore
 from .speaker import SpeakerVerifier
 
 
@@ -21,6 +22,7 @@ class SegmentEvidence:
     score_std: float | None
     kept_ratio: float
     kept_speech_ratio: float
+    fallback_used: bool
 
     @classmethod
     def empty(cls, enabled: bool = False) -> "SegmentEvidence":
@@ -35,6 +37,7 @@ class SegmentEvidence:
             score_std=None,
             kept_ratio=0.0,
             kept_speech_ratio=0.0,
+            fallback_used=False,
         )
 
 
@@ -130,6 +133,7 @@ class SegmentEvidenceExtractor:
         pad_s: float = 0.08,
         keep_threshold: float = 0.28,
         max_segments: int = 8,
+        fallback_to_full_score: bool = True,
     ) -> None:
         self.speaker = speaker
         self.work_dir = Path(work_dir)
@@ -142,11 +146,37 @@ class SegmentEvidenceExtractor:
         self.pad_s = pad_s
         self.keep_threshold = keep_threshold
         self.max_segments = max_segments
+        self.fallback_to_full_score = fallback_to_full_score
 
-    def extract(self, kws_audio: Path, cmd_audio: Path, submit_id: str) -> SegmentEvidence:
+    def _fallback(self, audio: np.ndarray, score: float | None) -> SegmentEvidence:
+        if not self.fallback_to_full_score or score is None:
+            return SegmentEvidence.empty(enabled=True)
+        kept = score >= self.keep_threshold
+        return SegmentEvidence(
+            enabled=True,
+            segment_count=0,
+            scored_segment_count=1,
+            speech_ratio=1.0 if audio.size else 0.0,
+            max_score=score,
+            top2_mean_score=score,
+            mean_score=score,
+            score_std=0.0,
+            kept_ratio=1.0 if kept else 0.0,
+            kept_speech_ratio=1.0 if kept and audio.size else 0.0,
+            fallback_used=True,
+        )
+
+    def extract(
+        self,
+        kws_audio: Path,
+        cmd_audio: Path,
+        submit_id: str,
+        full_score: SpeakerScore | None = None,
+    ) -> SegmentEvidence:
         audio, sample_rate = read_wav_mono(cmd_audio)
         if audio.size == 0 or sample_rate <= 0:
             return SegmentEvidence.empty(enabled=True)
+        fallback_score = full_score.score if full_score is not None else None
 
         segments = _detect_segments(
             audio=audio,
@@ -160,7 +190,7 @@ class SegmentEvidenceExtractor:
             pad_s=self.pad_s,
         )
         if not segments:
-            return SegmentEvidence.empty(enabled=True)
+            return self._fallback(audio, fallback_score)
 
         segments = sorted(segments, key=lambda item: item.length, reverse=True)[: self.max_segments]
         safe_id = submit_id.replace("/", "_").replace("\\", "_").replace(":", "_")
@@ -199,6 +229,7 @@ class SegmentEvidenceExtractor:
                 score_std=None,
                 kept_ratio=0.0,
                 kept_speech_ratio=0.0,
+                fallback_used=False,
             )
 
         score_array = np.asarray(scores, dtype=np.float32)
@@ -218,4 +249,5 @@ class SegmentEvidenceExtractor:
             score_std=float(score_array.std()),
             kept_ratio=float(kept.mean()) if kept.size else 0.0,
             kept_speech_ratio=sum(kept_lengths) / max(audio.size, 1),
+            fallback_used=False,
         )

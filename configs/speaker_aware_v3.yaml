@@ -25,15 +25,16 @@ segment_evidence: true
 segment_evidence_work_dir: work/segment_evidence
 segment_evidence_frame_ms: 25.0
 segment_evidence_hop_ms: 10.0
-segment_evidence_min_rms: 0.002
-segment_evidence_threshold_ratio: 2.2
-segment_evidence_min_segment_s: 0.25
-segment_evidence_merge_gap_s: 0.18
-segment_evidence_pad_s: 0.08
+segment_evidence_min_rms: 0.001
+segment_evidence_threshold_ratio: 1.8
+segment_evidence_min_segment_s: 0.18
+segment_evidence_merge_gap_s: 0.25
+segment_evidence_pad_s: 0.12
 segment_evidence_keep_threshold: 0.28
 segment_evidence_max_segments: 8
+segment_evidence_fallback_full_score: true
 dynamic_min_segment_max_score: null
-dynamic_low_min_segment_max_score: null
+dynamic_low_min_segment_max_score: 0.12
 dynamic_min_segment_top2_mean_score: null
 dynamic_min_segment_kept_ratio: null
 enhancer_backend: none
@@ -42,6 +43,8 @@ lexicon_apply_stage: after_decision
 lexicon_max_normalized_distance: 0.45
 lexicon_max_length_ratio: 2.4
 notes:
-  - "V3 first records VAD/energy-aligned target-speaker segment evidence; it does not alter ASR audio."
-  - "Segment evidence is intended for offline policy search before enabling calibrated_dynamic_v3 decisions."
-  - "Keep quality gates and segment gates disabled as hard defaults until full A replay proves RR/CER gains."
+  - "V3 records VAD/energy-aligned target-speaker segment evidence; it does not alter ASR audio."
+  - "V3.1 uses looser energy segmentation plus full-audio score fallback to reduce missing positive evidence."
+  - "Only the low-score rescue branch uses a light segment evidence floor by default; gray/high score paths stay ungated."
+  - "Broad gray/high-score segment gates are still disabled until replay proves a clear CER/RR gain."
+  - "Keep quality gates disabled as hard defaults; use them for diagnostics and replay only."

@@ -309,6 +309,7 @@ New fields:
 | `segment_top2_mean_score` | mean of top two segment speaker scores |
 | `segment_kept_ratio` | ratio of segments above `segment_evidence_keep_threshold` |
 | `segment_kept_speech_ratio` | duration ratio of kept target-like segments |
+| `segment_fallback_used` | whether missing segment evidence was filled by the full-audio speaker score |
 
 Smoke tests:
 
@@ -386,11 +387,110 @@ Conclusion:
 
 ## Next Actions
 
-1. Improve segment evidence recall: lower the segment detector floor or add a
-   fallback whole-audio score when no segment is detected.
+1. Rerun full A with the V3.1 recall profile: `segment_evidence_min_rms=0.001`,
+   `segment_evidence_threshold_ratio=1.8`, `segment_evidence_min_segment_s=0.18`,
+   `segment_evidence_merge_gap_s=0.25`, `segment_evidence_pad_s=0.12`, and
+   `segment_evidence_fallback_full_score=true`.
 2. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
    further relaxing low-score rescue.
 3. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
    when testing calibrated combinations.
 4. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
    use it as the acceptance signal for hidden B.
+
+## Stage 3.1 Segment Evidence Recall Patch
+
+The first CAM++ full A evidence run showed that hard segment thresholds are not
+ready because segment scores were missing for `409/1364` positive samples and
+`69/474` negative samples. Before adding new rejection rules, the evidence
+extractor was changed to improve recall:
+
+- default energy segmentation changed from `min_rms=0.002`,
+  `threshold_ratio=2.2`, `min_segment_s=0.25`, `merge_gap_s=0.18`,
+  `pad_s=0.08` to `min_rms=0.001`, `threshold_ratio=1.8`,
+  `min_segment_s=0.18`, `merge_gap_s=0.25`, `pad_s=0.12`;
+- when no segment is detected, the extractor can reuse the already-computed
+  full-audio CAM++ score as fallback evidence;
+- the CSV now records `segment_fallback_used` so replay experiments can exclude
+  or separately calibrate fallback evidence.
+
+A no-speaker-model segmentation probe on the full A audio showed the expected
+coverage improvement:
+
+| Profile | Positive no-segment | Negative no-segment | Positive median speech ratio | Negative median speech ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Old V3 defaults | `409/1364` | `69/474` | `0.269` | `0.381` |
+| V3.1 recall profile | `59/1364` | `5/474` | `0.594` | `0.693` |
+
+This is not yet a metric improvement by itself. It is a prerequisite for the
+next CAM++ evidence run and replay search because segment gates should not be
+calibrated on a feature that is absent for many valid positives.
+
+### V3.1 CAM++ Full A Evidence Run
+
+Configuration:
+
+- `speaker_backend=funasr_campp`
+- V3.1 recall profile and `segment_evidence_fallback_full_score=true`
+- default V2 calibrated dynamic decision parameters
+- no gray/high-score segment hard gate
+
+Results:
+
+| Split | Metric | Value | Duration |
+| --- | --- | ---: | ---: |
+| Positive | CER | `0.402019` | `264.276s` |
+| Negative | RR | `0.898734` | `85.440s` |
+
+The metric values again match V2 because the first V3.1 run only changed
+evidence extraction. The useful change is coverage:
+
+| Split | `segment_fallback_used` | Main scored-count distribution |
+| --- | ---: | --- |
+| Positive | `59/1364` | `1:1113`, `2:218`, `3:29`, `4:4` |
+| Negative | `5/474` | `1:320`, `2:118`, `3:30`, `4:5`, `5:1` |
+
+The updated `segment_max_score` distribution separates the groups better than
+the old run, but still overlaps:
+
+| Group | `segment_max_score` median | `segment_max_score` p90 |
+| --- | ---: | ---: |
+| Positive accepted | `0.3895` | `0.5429` |
+| Positive rejected | `0.1636` | `0.3408` |
+| Negative false accepted | `0.2693` | `0.4304` |
+| Negative rejected | `0.0884` | `0.2231` |
+
+Focused replay with the expanded segment grid found an RR-priority candidate:
+
+```yaml
+gray_zone_low: 0.22
+gray_zone_high: 0.34
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.25
+dynamic_low_domain_threshold: 0.65
+dynamic_low_rescue_min_speaker_score: 0.12
+dynamic_low_min_segment_max_score: 0.12
+```
+
+Replay metrics:
+
+- Positive CER `0.462994`
+- Negative RR `0.919831`
+- Positive rejects `509`
+- Negative false accepts `38`
+
+A less aggressive low-score-rescue-only gate on the current V2 defaults gives a
+smaller but cleaner RR lift:
+
+- `dynamic_low_min_segment_max_score=0.12`
+- Positive CER `0.406013`
+- Negative RR `0.907173`
+- Positive rejects `347`
+- Negative false accepts `44`
+
+Recommended use:
+
+- Keep V2 as the balanced default when CER is the priority.
+- Use V3.1 low-score segment gating as an RR-stability profile when hidden-B
+  negative rejection risk is more important than a small CER regression.
+- Do not gate gray/high-score paths yet; the overlap is still too large.

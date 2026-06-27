@@ -110,13 +110,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--segment-evidence-work-dir", default="work/segment_evidence")
     parser.add_argument("--segment-evidence-frame-ms", type=float, default=25.0)
     parser.add_argument("--segment-evidence-hop-ms", type=float, default=10.0)
-    parser.add_argument("--segment-evidence-min-rms", type=float, default=0.002)
-    parser.add_argument("--segment-evidence-threshold-ratio", type=float, default=2.2)
-    parser.add_argument("--segment-evidence-min-segment-s", type=float, default=0.25)
-    parser.add_argument("--segment-evidence-merge-gap-s", type=float, default=0.18)
-    parser.add_argument("--segment-evidence-pad-s", type=float, default=0.08)
+    parser.add_argument("--segment-evidence-min-rms", type=float, default=0.001)
+    parser.add_argument("--segment-evidence-threshold-ratio", type=float, default=1.8)
+    parser.add_argument("--segment-evidence-min-segment-s", type=float, default=0.18)
+    parser.add_argument("--segment-evidence-merge-gap-s", type=float, default=0.25)
+    parser.add_argument("--segment-evidence-pad-s", type=float, default=0.12)
     parser.add_argument("--segment-evidence-keep-threshold", type=float, default=0.28)
     parser.add_argument("--segment-evidence-max-segments", type=int, default=8)
+    parser.add_argument(
+        "--segment-evidence-fallback-full-score",
+        type=parse_optional_bool,
+        default=True,
+        help="When no speech region is detected, reuse the already-computed full-audio speaker score as evidence.",
+    )
     parser.add_argument("--dynamic-min-segment-max-score", type=float, default=None)
     parser.add_argument("--dynamic-low-min-segment-max-score", type=float, default=None)
     parser.add_argument("--dynamic-min-segment-top2-mean-score", type=float, default=None)
@@ -216,6 +222,7 @@ def main() -> None:
             pad_s=args.segment_evidence_pad_s,
             keep_threshold=args.segment_evidence_keep_threshold,
             max_segments=args.segment_evidence_max_segments,
+            fallback_to_full_score=args.segment_evidence_fallback_full_score,
         )
     enhancer = build_enhancer(
         args.enhancer_backend,
@@ -352,7 +359,12 @@ def main() -> None:
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
         segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
         if segment_evidence_extractor is not None:
-            segment_evidence = segment_evidence_extractor.extract(kws_path, cmd_path, sample.submit_id)
+            segment_evidence = segment_evidence_extractor.extract(
+                kws_path,
+                cmd_path,
+                sample.submit_id,
+                full_score=speaker_score,
+            )
         lexicon_changed = False
         lexicon_candidate = ""
         lexicon_distance: int | None = None
@@ -543,6 +555,7 @@ def main() -> None:
                     "segment_score_std": segment_evidence.score_std,
                     "segment_kept_ratio": segment_evidence.kept_ratio,
                     "segment_kept_speech_ratio": segment_evidence.kept_speech_ratio,
+                    "segment_fallback_used": segment_evidence.fallback_used,
                     "ref_chars": len(sample.label or ""),
                     "kws_text": sample.kws_text,
                     "split": sample.split,
@@ -612,6 +625,7 @@ def main() -> None:
                 "segment_score_std",
                 "segment_kept_ratio",
                 "segment_kept_speech_ratio",
+                "segment_fallback_used",
                 "ref_chars",
             ]
             writer = csv.DictWriter(f, fieldnames=fieldnames)

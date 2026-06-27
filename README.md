@@ -64,6 +64,8 @@ Local A-set checkpoints:
 | SenseVoice + VAD + CAM++ t=0.28 on negatives | - | 0.896624 | 46.6s |
 | Speaker-aware V2 default, full positives | 0.402019 | - | 319.4s |
 | Speaker-aware V2 default, full negatives | - | 0.898734 | 59.9s |
+| Speaker-aware V3.1 evidence, full positives | 0.402019 | - | 264.3s |
+| Speaker-aware V3.1 evidence, full negatives | - | 0.898734 | 85.4s |
 
 Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` objective. Use `0.24-0.26` if the priority is to reduce false rejection on positives.
 
@@ -124,12 +126,20 @@ speaker evidence fields for dynamic rejection and offline replay:
 - `segment_kept_ratio`
 - `segment_speech_ratio`
 - `segment_count`
+- `segment_fallback_used`
 
 Example diagnostic run:
 
 ```powershell
-python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v3_segment_evidence.json --error-csv outputs\pos_v3_segment_evidence_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --audio-quality-features true --segment-evidence true --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v3_segment_evidence.json --error-csv outputs\pos_v3_segment_evidence_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --audio-quality-features true --segment-evidence true --segment-evidence-min-rms 0.001 --segment-evidence-threshold-ratio 1.8 --segment-evidence-min-segment-s 0.18 --segment-evidence-merge-gap-s 0.25 --segment-evidence-pad-s 0.12 --segment-evidence-fallback-full-score true --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
 ```
+
+V3.1 uses looser energy segmentation and full-audio score fallback to reduce
+missing segment evidence before any hard segment gate is considered.
+The current V3.1 config enables only a light low-score-rescue segment floor
+(`dynamic_low_min_segment_max_score=0.12`). Offline replay estimates this
+RR-stability profile at CER `0.406013` and RR `0.907173` on A, while the
+more aggressive RR-priority replay reaches CER `0.462994` and RR `0.919831`.
 
 Replay search can then include segment evidence:
 
