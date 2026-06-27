@@ -1,4 +1,4 @@
-profile: speaker_aware_v2_gray_zone
+profile: speaker_aware_v2_conservative_gray_zone
 data_root: datasetA
 asr_backend: funasr
 asr_model: iic/SenseVoiceSmall
@@ -11,13 +11,15 @@ language: zh
 use_itn: true
 reject_threshold: 0.28
 decision_policy: gray_zone
-gray_zone_low: 0.18
+gray_zone_low: 0.28
 gray_zone_high: 0.34
-gray_zone_domain_threshold: 0.45
+gray_zone_domain_threshold: 0.30
+gray_zone_relaxed_domain_threshold: null
 command_lexicon_file: configs/commands_from_dev.txt
 lexicon_max_normalized_distance: 0.45
 lexicon_max_length_ratio: 2.4
 notes:
-  - "Stage 1 speaker-aware profile: only scores below gray_zone_low are rejected before ASR."
-  - "Scores inside the gray zone run ASR first, then use domain grammar signals to accept or reject."
+  - "Stage 1 conservative profile: keep the proven 0.28 lower reject boundary to control CER and runtime."
+  - "Scores in 0.28-0.34 run ASR first, then use domain grammar signals to accept or reject."
+  - "A broader 0.18-0.34 gray zone improved RR to 0.909283 but worsened CER to 0.463835 and raised runtime."
   - "Keep commands_from_dev.txt as an ablation dependency; replace with grammar correction before final hidden-set submission."

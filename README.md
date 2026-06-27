@@ -67,13 +67,15 @@ Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` o
 
 ## Experimental Speaker-Aware V2
 
-Stage 1 of the optimization plan adds a gray-zone decision policy. Scores below
-`gray_zone_low` are rejected before ASR, scores above `gray_zone_high` are accepted
-after ASR, and scores in between run ASR first and use domain grammar signals before
-deciding whether to reject.
+Stage 1 of the optimization plan adds a gray-zone decision policy. The conservative
+profile keeps the current `0.28` lower rejection boundary to avoid extra low-score
+ASR cost, then applies domain grammar screening only in the `0.28-0.34` band.
 
 The profile is documented in `configs/speaker_aware_v2.yaml`. Example:
 
 ```powershell
-python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_gray.json --error-csv outputs\pos_v2_gray_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy gray_zone --gray-zone-low 0.18 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.45 --command-lexicon-file configs\commands_from_dev.txt --with-label
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_gray.json --error-csv outputs\pos_v2_gray_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy gray_zone --gray-zone-low 0.28 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.30 --command-lexicon-file configs\commands_from_dev.txt --with-label
 ```
+
+The first broad gray-zone experiment (`0.18-0.34`) reached positive CER `0.463835`
+and negative RR `0.909283`; it improved RR but was too slow and did not improve CER.

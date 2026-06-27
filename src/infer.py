@@ -63,6 +63,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--gray-zone-low", type=float, default=0.18)
     parser.add_argument("--gray-zone-high", type=float, default=0.34)
     parser.add_argument("--gray-zone-domain-threshold", type=float, default=0.45)
+    parser.add_argument(
+        "--gray-zone-relaxed-domain-threshold",
+        type=float,
+        default=None,
+        help="Optional secondary threshold for balanced gray-zone acceptance.",
+    )
     parser.add_argument("--command-lexicon-file", default=None, help="Optional command candidate list for text correction.")
     parser.add_argument("--lexicon-max-normalized-distance", type=float, default=0.45)
     parser.add_argument("--lexicon-max-length-ratio", type=float, default=2.4)
@@ -123,6 +129,7 @@ def main() -> None:
         lexicon_candidate = ""
         lexicon_distance: int | None = None
         lexicon_normalized_distance: float | None = None
+        raw_asr_text = ""
         domain_signals = score_domain_command("")
         use_gray_zone = args.decision_policy == "gray_zone"
         strong_gray_reject = use_gray_zone and speaker_score.score < args.gray_zone_low
@@ -141,6 +148,7 @@ def main() -> None:
                     gray_zone_low=args.gray_zone_low,
                     gray_zone_high=args.gray_zone_high,
                     min_domain_score=args.gray_zone_domain_threshold,
+                    relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
                 )
             else:
                 final = decide(
@@ -152,6 +160,7 @@ def main() -> None:
         else:
             asr_result = asr.transcribe(cmd_path, sample=sample)
             asr_result.text = postprocess_text(asr_result.text)
+            raw_asr_text = asr_result.text
             if command_lexicon is not None and asr_result.text:
                 lexicon_decision = command_lexicon.correct(asr_result.text)
                 asr_result.text = lexicon_decision.text
@@ -168,6 +177,7 @@ def main() -> None:
                     gray_zone_low=args.gray_zone_low,
                     gray_zone_high=args.gray_zone_high,
                     min_domain_score=args.gray_zone_domain_threshold,
+                    relaxed_domain_score=args.gray_zone_relaxed_domain_threshold,
                 )
             else:
                 final = decide(
@@ -207,6 +217,7 @@ def main() -> None:
                 {
                     "id": sample.submit_id,
                     "label": sample.label,
+                    "raw_asr_text": raw_asr_text,
                     "content": final.content,
                     "cer": sample_cer,
                     "rejected": final.rejected,
@@ -241,6 +252,7 @@ def main() -> None:
                 "split",
                 "kws_text",
                 "label",
+                "raw_asr_text",
                 "content",
                 "cer",
                 "rejected",

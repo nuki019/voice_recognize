@@ -36,6 +36,7 @@ def decide_with_gray_zone(
     gray_zone_low: float = 0.18,
     gray_zone_high: float = 0.34,
     min_domain_score: float = 0.45,
+    relaxed_domain_score: float | None = None,
 ) -> Decision:
     score = speaker_score.score
     text = asr_result.text.strip()
@@ -50,7 +51,11 @@ def decide_with_gray_zone(
     if domain_signals.score >= min_domain_score:
         return Decision(content=text, rejected=False, reason="gray_accept_domain_match")
     midpoint = (gray_zone_low + gray_zone_high) / 2.0
-    relaxed_domain_score = min_domain_score * 0.6
-    if score >= midpoint and domain_signals.score >= relaxed_domain_score and domain_signals.char_count <= 32:
+    if (
+        relaxed_domain_score is not None
+        and score >= midpoint
+        and domain_signals.score >= relaxed_domain_score
+        and domain_signals.char_count <= 32
+    ):
         return Decision(content=text, rejected=False, reason="gray_accept_balanced_score")
     return Decision(content="", rejected=True, reason="gray_reject_low_domain_score")
