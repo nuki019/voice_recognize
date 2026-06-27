@@ -1,6 +1,6 @@
 # XH-202615 V5 Post-ASR Block 离线搜索结果
 
-本文档记录 V5 下一步 post-ASR 二次拦截的实现、搜索结果、离线 replay 指标和是否进入默认链路的判断。结论先行：**`text_len>=11 AND segment_mean_score<=0.28` 是当前最强的 V5 post-block 候选，能显著提升 A 集 RR 与 20x20 stress RR，同时 A 集 CER 仍优于 V2；但该规则来自离线搜索，默认仍应关闭，作为隐藏 B / RR-priority 候选继续验证。**
+本文档记录 V5 下一步 post-ASR 二次拦截的实现、搜索结果、离线 replay 指标和是否进入默认链路的判断。结论先行：**`text_len>=11 AND segment_mean_score<=0.28` 是当前最强的 B-oriented V5 post-block 候选，能显著提升 A 集 RR 与 20x20 stress RR，同时 A 集 CER 仍优于 V2；但该规则来自 full A / 20x20 stress 离线搜索，必须锁死阈值并在未参与搜索的独立 stress manifest 上与 V2 / V4.2 同集复核，才能作为最终默认 profile。**
 
 ## 1. 实现内容
 
@@ -57,6 +57,8 @@ python -m src.search_post_asr_block --a-pos-csv outputs\pos_v4_grammar_online_fu
 ```text
 text_len>=11 AND segment_mean_score<=0.28
 ```
+
+后续所有独立验证必须固定该规则，不再调 `text_len` 或 `segment_mean_score` 阈值。
 
 理由：
 
@@ -166,15 +168,19 @@ configs/speaker_aware_v5_post_block.yaml
 
 ## 9. 风险判断
 
-- 该规则由 full A 与 20x20 stress 离线搜索得到，尚不是折外或隐藏集验证结果。
+- 该规则由 full A 与 20x20 stress 离线搜索得到，20x20 分组稳定性不能视为独立泛化验证。
 - 它偏向拦截长文本低 segment evidence 的 accepted 样本；若隐藏集命令天然更长，可能误伤。
-- 默认配置仍应保留 V2，A-like 候选仍可保留 V4.2；V5 post-block 更适合 RR-priority 或隐藏 B 风险更高的提交策略。
+- full A 上 V5 vs V4.2 的 RR McNemar p=`0.000061`，但 CER bootstrap p=`0.980`，说明 RR 改善显著，CER 不显著优于 V4.2。
+- 默认配置仍应保留 V2；V4.2 保留为 A-like 临时榜候选；V5 post-block 是 B-oriented 主候选但尚需锁定验证和效率对比。
 
 ## 10. 下一步
 
-1. 做 5 折或按源样本分组的 post-block 规则稳定性检验。
-2. 将规则与 V4.1 RR-priority 对比，确认是否能替代 V4.1 stump block。
-3. 若要进入主链路，应在独立验证集或隐藏 B 风格未参与搜索的 stress manifest 上复核。
+1. 锁死规则，不再调阈值。
+2. 使用 `src.build_stress_eval_set --exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 生成未参与搜索的独立 stress manifest，尽量排除搜索用 target 和 speech interferer 源样本。
+3. 同 manifest 跑 V2 / V4.2 / V5，全部开启 `--runtime-report`。
+4. 补 V5 vs V4.2、V5 vs V2 的 paired bootstrap / McNemar。
+5. 计算 CER/RR/耗时/显存/ASR 调用数/segment evidence 调用数综合决策表。
+6. 若 V5 在独立 stress 和 full A 都成立，再设为最终 B-oriented 默认候选；否则回退 V4.2 或 V4.1 RR-priority。
 
 ## 11. 20x20 分组稳定性检验
 
@@ -219,3 +225,40 @@ python -m src.evaluate_post_block_stability --manifest outputs\stress_eval_manif
 - 负样本：20 个目标源样本中 `20/20` RR 不劣，其中若干目标本来已是 `RR=1.0`，post-block 保持不变。
 
 判断：在已构造的 20x20 stress manifest 内，post-block 收益不是由单一噪声类型、单一 SNR、单一重叠率或个别源样本驱动；但它仍然是在参与搜索的同一 manifest 上验证，下一步需要独立 stress manifest 或隐藏集风格未参与搜索的数据复核。
+
+## 12. 独立 stress 预检
+
+已生成 `ind10x10` stress precheck：
+
+```powershell
+python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\pos.jsonl --neg-jsonl datasetA\neg.jsonl --output-dir outputs\stress_eval_audio_ind10x10 --pos-output-jsonl outputs\stress_eval_pos_ind10x10.jsonl --neg-output-jsonl outputs\stress_eval_neg_ind10x10.jsonl --manifest-output outputs\stress_eval_manifest_ind10x10.csv --max-pos-targets 10 --max-neg-targets 10 --snrs=-5,0,5 --overlaps 0,25,50,75,100 --noise-modes speech,white,steady --seed 202616
+```
+
+该预检与搜索用 `20x20` 的目标源样本重叠 `1/20`，可作为风险信号，但不是最终锁定验证，因为还缺 V2 同 manifest 和完整效率对比。
+
+| Profile | CER | RR | False rejects | False accepts |
+| --- | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `0.589041` | `0.900000` | `175` | `45` |
+| V5 post-block | `0.613394` | `0.935556` | `217` | `29` |
+
+显著性：
+
+| Comparison | CER bootstrap p | RR McNemar p | 判断 |
+| --- | ---: | ---: | --- |
+| V5 vs V4.2 full A | `0.980` | `0.000061` | RR 显著提升，CER 不显著优于 V4.2 |
+| V5 vs V4.2 ind10x10 | `0.948` | `0.000031` | RR 显著提升，CER 退化 |
+
+输出：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_manifest_ind10x10.csv` | `900` | `E33073AE161B968A99EC9E47B087A93D73BF5A013CD021E9AC32099824B0C702` |
+| `outputs/stress_eval_pos_ind10x10.jsonl` | `450` | `626E6796B3945E7A8632600F679CEEA9B4DBCA99DEF39AC1EF5628A7A56464D6` |
+| `outputs/stress_eval_neg_ind10x10.jsonl` | `450` | `CEDBEEC7640DC5DF52724E28106482B88470F8911A7DA2928009AD6203D69C99` |
+| `outputs/stress_eval_metrics_ind10x10_v42.csv` | `162` | `7921E68DEF763990CBDA3D67336D96D393D1E4F40AFF8F7261EFC8A46E565D01` |
+| `outputs/stress_eval_metrics_ind10x10_post_block_textlen_segmean.csv` | `162` | `8409315B7F8BAB5D3C6463D68D0DFF24698E38C5758AFC66FB0D45ADE84834EF` |
+| `outputs/post_block_stability_ind10x10.csv` | `142` | `E91628118F4A665B4F859EF8592E86ADD51EE13060CFAE407F7B4173D6C61E21` |
+| `outputs/paired_significance_v5_vs_v42_full_a.json` | - | `A1DC2A4D507B40BD94FE1A3786B046E9EADEB54120E4A5DD154CAEBC02F0D1DC` |
+| `outputs/paired_significance_v5_vs_v42_ind10x10.json` | - | `9AC48B32B7AB6CE2E91BAB649AC06C76AC9476F657C6A8CC2AFD82DE0655337C` |
+
+判断：V5 post-block 的核心价值是显著减少 false accept，而不是改善所有正样本 CER。最终是否设为默认，应以 `0.4*(1-CER)+0.4*RR` 加效率占比的综合表决策。

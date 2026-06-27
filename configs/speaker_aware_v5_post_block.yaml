@@ -1,8 +1,10 @@
 profile: speaker_aware_v5_post_block
-status: offline_replay_candidate
+status: b_oriented_locked_candidate_pending_independent_validation
 replace_default_recommended: false
 base_profile: v42_balanced
 post_asr_block_rule: "text_len>=11 AND segment_mean_score<=0.28"
+rule_locked: true
+threshold_tuning_allowed: false
 requires:
   segment_evidence: true
   audio_quality_features: true
@@ -15,6 +17,8 @@ source_stress_pos_csv: outputs/stress_eval_pos_20x20_post_block_textlen_segmean_
 source_stress_neg_csv: outputs/stress_eval_neg_20x20_post_block_textlen_segmean_errors.csv
 stability_csv: outputs/post_block_stability_20x20.csv
 stability_sha256: 370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674
+independent_precheck_manifest: outputs/stress_eval_manifest_ind10x10.csv
+independent_precheck_overlap_with_search_targets: 1/20
 online_pos_csv: outputs/pos_v5_post_block_online_full_errors.csv
 online_neg_csv: outputs/neg_v5_post_block_online_full_errors.csv
 online_pos_sha256: B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0
@@ -57,7 +61,27 @@ stability_20x20:
   positive_total_groups: 31
   negative_non_worse_rr_groups: 31
   negative_total_groups: 31
+independent_precheck_ind10x10:
+  seed: 202616
+  status: precheck_only_not_final_locked_validation
+  baseline_v42_cer: 0.589041
+  baseline_v42_rr: 0.900000
+  v5_cer: 0.613394
+  v5_rr: 0.935556
+  v5_false_rejects: 217
+  v5_false_accepts: 29
+  positive_non_worse_cer_groups: 11
+  positive_total_groups: 21
+  negative_non_worse_rr_groups: 21
+  negative_total_groups: 21
+significance_v5_vs_v42:
+  full_a_cer_bootstrap_p_candidate_better: 0.980
+  full_a_rr_mcnemar_p: 0.000061
+  ind10x10_cer_bootstrap_p_candidate_better: 0.948
+  ind10x10_rr_mcnemar_p: 0.000031
 notes:
   - "This rule only blocks already accepted samples; it never rescues rejected samples."
   - "Rule features are inference-time only: accepted text length and segment evidence mean score."
-  - "The candidate improves RR and stress metrics but was selected by offline search; keep V2/V4.2 as rollback until independent validation."
+  - "The rule is locked; do not retune text_len or segment_mean_score on independent validation."
+  - "The candidate significantly improves RR but does not significantly improve CER versus V4.2; decide final default by B-oriented quality plus efficiency."
+  - "The candidate was selected by offline search; keep V2/V4.2 as rollback until locked independent validation."

@@ -44,6 +44,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--overlaps", default="0,25,50,75,100")
     parser.add_argument("--noise-modes", default="speech,white,steady")
     parser.add_argument("--seed", type=int, default=202615)
+    parser.add_argument(
+        "--exclude-targets-manifest",
+        default=None,
+        help="Optional stress manifest whose target_cmd_audio values should be excluded from new target sampling.",
+    )
+    parser.add_argument(
+        "--exclude-source-manifest",
+        default=None,
+        help="Optional stress manifest whose target_cmd_audio and speech interferer_audio values should be excluded.",
+    )
     return parser.parse_args()
 
 
@@ -78,6 +88,42 @@ def read_rows(path: str | Path) -> list[JsonlRow]:
                 )
             )
     return rows
+
+
+def read_excluded_targets(path: str | Path | None) -> set[str]:
+    if not path:
+        return set()
+    excluded: set[str] = set()
+    with Path(path).open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            target = str(row.get("target_cmd_audio") or "").replace("\\", "/")
+            if target:
+                excluded.add(target)
+    return excluded
+
+
+def read_excluded_sources(path: str | Path | None) -> set[str]:
+    if not path:
+        return set()
+    excluded: set[str] = set()
+    with Path(path).open("r", encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            for field in ("target_cmd_audio", "interferer_audio"):
+                source = str(row.get(field) or "").replace("\\", "/")
+                if source.startswith("datasetA/"):
+                    excluded.add(source)
+    return excluded
+
+
+def filter_excluded(rows: list[JsonlRow], data_root: str, excluded_targets: set[str]) -> list[JsonlRow]:
+    if not excluded_targets:
+        return rows
+    prefix = str(data_root).replace("\\", "/").rstrip("/")
+    return [
+        row
+        for row in rows
+        if f"{prefix}/{row.cmd_audio}".replace("\\", "/") not in excluded_targets
+    ]
 
 
 def _rms(audio: np.ndarray) -> float:
@@ -153,6 +199,14 @@ def main() -> None:
 
     pos_rows = read_rows(args.pos_jsonl)
     neg_rows = read_rows(args.neg_jsonl)
+    excluded_targets = read_excluded_targets(args.exclude_targets_manifest)
+    excluded_targets.update(read_excluded_sources(args.exclude_source_manifest))
+    pos_rows = filter_excluded(pos_rows, args.data_root, excluded_targets)
+    neg_rows = filter_excluded(neg_rows, args.data_root, excluded_targets)
+    if len(pos_rows) < args.max_pos_targets:
+        raise ValueError(f"Not enough positive targets after exclusion: {len(pos_rows)} < {args.max_pos_targets}")
+    if len(neg_rows) < args.max_neg_targets:
+        raise ValueError(f"Not enough negative targets after exclusion: {len(neg_rows)} < {args.max_neg_targets}")
     rng.shuffle(pos_rows)
     rng.shuffle(neg_rows)
     pos_targets = pos_rows[: args.max_pos_targets]

@@ -1,6 +1,6 @@
 # XH-202615 V4/V5 语音拒识优化最终实施报告
 
-本文档汇总阶段 0 到阶段 5 的工程闭环、关键指标、是否替换默认配置的判断，以及后续人工决策建议。结论先行：**V4.2 是当前原始 A 集上的最佳平衡候选，但由于 stress eval 明显退化，不建议无条件替换 V2 默认安全配置；建议保留 V2 作为默认回退，V4.2 作为 A-like / 主提交候选，V3.1 与 V4.1 RR-priority 作为备选。**
+本文档汇总阶段 0 到阶段 5 的工程闭环、关键指标、是否替换默认配置的判断，以及后续人工决策建议。结论先行：**A 榜不决定最终入围，最终提交应面向隐藏 B、脚本复核与效率选择一个固定默认 profile。V4.2 是原始 A 集最佳平衡候选，但只适合 A-like 临时榜；V5 post-block 目前更像 B-oriented 最终候选，仍需在未参与搜索的独立 stress manifest 上完成 V2 / V4.2 / V5 同集验证、显著性检验与效率决策。**
 
 ## 1. 当前基线
 
@@ -8,11 +8,13 @@
 | --- | ---: | ---: | ---: | ---: | --- |
 | ASR-only `SenseVoice + VAD` | `0.372056` | - | - | - | 正样本识别上界参考 |
 | 早期 `SenseVoice + CAM++ t=0.28 + 词典` | `0.460576` | `0.896624` | `369/1364` | `49/474` | 静态阈值基线 |
-| V2 `calibrated_dynamic` | `0.402019` | `0.898734` | `341/1364` | `48/474` | 默认安全回退 |
+| V2 `calibrated_dynamic` | `0.402019` | `0.898734` | `341/1364` | `48/474` | 必须保留的安全回退 |
 | V3.1 RR-stable posthoc | `0.406013` | `0.907173` | `347/1364` | `44/474` | RR 优先备选 |
 | V4 online `calibrated_model` | `0.390980` | `0.898734` | `295/1364` | `48/474` | A 集平衡候选 |
-| V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | 当前 A 集最佳平衡候选 |
-| V5 post-block candidate | `0.396131` | `0.930380` | `312/1364` | `33/474` | 隐藏 B / RR 优先候选 |
+| V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | A-like 临时榜候选 |
+| V5 post-block candidate | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，待锁定验证 |
+
+按 `0.4*(1-CER)+0.4*RR` 粗略估算，V5 post-block 在 full A 的质量分约 `0.613700`，高于 V4.2 的 `0.603733` 和 V4.1 RR-priority 的 `0.606993`。因此最终决策不能只看 A 集 CER，应同时看 RR、独立 stress 泛化与效率。
 
 ## 2. 阶段方法
 
@@ -177,6 +179,7 @@ V4.2 stress baseline：
 - `src/search_post_asr_block.py`
 - `src/apply_post_asr_block.py`
 - `src/post_asr_block.py`
+- `src/paired_significance.py`
 - `configs/speaker_aware_v5_post_block.yaml`
 - `docs/post_asr_block_results.md`
 
@@ -195,13 +198,21 @@ text_len>=11 AND segment_mean_score<=0.28
 | 20x20 stress V4.2 | `0.749067` | `0.857778` | `367` | `128` |
 | 20x20 stress V5 post-block | `0.696513` | `0.923333` | `420` | `69` |
 
-判断：post-block 是当前最有效的 V5 RR/stress 候选，优于 soft gate 单独替换音频。但它来自离线搜索，尚需分组稳定性检验和在线一致性验证，暂不替换 V2 默认安全配置。
+判断：post-block 是当前最有效的 V5 RR/stress 候选，优于 soft gate 单独替换音频。full A 在线一致性和 20x20 分组稳定性已完成；仍需独立 stress manifest 验证、显著性检验和效率对比，暂不替换默认提交 profile。
+
+独立预检结果：
+
+| Dataset | V4.2 CER/RR | V5 CER/RR | 判断 |
+| --- | ---: | ---: | --- |
+| `ind10x10` stress precheck | `0.589041 / 0.900000` | `0.613394 / 0.935556` | RR 提升，CER 退化 |
+
+该预检与搜索用 `20x20` 目标源样本重叠 `1/20`，但尚未补 V2 同 manifest 和完整效率对比，因此只作为风险信号，不作为最终锁定验证。
 
 ## 3. 实验矩阵与哈希
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `18` | `479C4FC1630EFF61A6B0D165F47707C026020D2A1C86DBE2D590BD9C5C478883` |
+| `outputs/experiment_matrix.csv` | `19` | `B7F4E99B389EF71CF986A5E3A2E68599117B8037ED730CB4363B65D6175FF51C` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
@@ -213,6 +224,10 @@ text_len>=11 AND segment_mean_score<=0.28
 | `outputs/post_block_stability_20x20.csv` | `182` | `370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674` |
 | `outputs/pos_v5_post_block_online_full_errors.csv` | `1364` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
 | `outputs/neg_v5_post_block_online_full_errors.csv` | `474` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
+| `outputs/stress_eval_metrics_ind10x10_post_block_textlen_segmean.csv` | `162` | `8409315B7F8BAB5D3C6463D68D0DFF24698E38C5758AFC66FB0D45ADE84834EF` |
+| `outputs/post_block_stability_ind10x10.csv` | `142` | `E91628118F4A665B4F859EF8592E86ADD51EE13060CFAE407F7B4173D6C61E21` |
+| `outputs/paired_significance_v5_vs_v42_full_a.json` | - | `A1DC2A4D507B40BD94FE1A3786B046E9EADEB54120E4A5DD154CAEBC02F0D1DC` |
+| `outputs/paired_significance_v5_vs_v42_ind10x10.json` | - | `9AC48B32B7AB6CE2E91BAB649AC06C76AC9476F657C6A8CC2AFD82DE0655337C` |
 
 大型 CSV/JSON 均保留在 `outputs/`，默认不提交 Git；文档记录 hash 作为复现证据。
 
@@ -236,20 +251,22 @@ text_len>=11 AND segment_mean_score<=0.28
 | post-ASR block offline apply | `3162` | CSV replay only，未重跑 ASR |
 | V5 post-block online full A positive | `1364` | `389.810s`，RTF `0.1114`，CUDA peak allocated `1000.207 MB` |
 | V5 post-block online full A negative | `474` | `116.145s`，RTF `0.0635`，CUDA peak allocated `997.050 MB` |
+| independent stress precheck V4.2 positive | `450` | `359.281s`，RTF `0.1927`，CUDA peak allocated `994.917 MB` |
+| independent stress precheck V4.2 negative | `450` | `103.703s`，RTF `0.0478`，CUDA peak allocated `996.610 MB` |
 
 显存峰值已通过 `--runtime-report` 自动记录到 `outputs/stress_eval_pos_20x20_v42_runtime.json` 与 `outputs/stress_eval_neg_20x20_v42_runtime.json`；后续全 A、soft gate、TSE 实验都应保留该参数。
 
 ## 5. 是否建议替换默认配置
 
-推荐策略：
+比赛提交脚本最终必须有一个确定默认策略，不能依赖人工判断测试集是 A-like 还是 B-like。当前推荐策略：
 
 | 场景 | 推荐配置 | 理由 |
 | --- | --- | --- |
-| 默认安全回退 | V2 `configs/speaker_aware_v2.yaml` | 稳定、简单、RR 不低于当前基线 |
-| A-like 主候选 | V4.2 `calibrated_model + after_decision grammar` | 原始 A 集 CER 最低且 RR 不降 |
+| 必须保留回退 | V2 `configs/speaker_aware_v2.yaml` | 稳定、简单、可作为脚本异常或策略失败时的安全配置 |
+| 临时 A-like 榜单 | V4.2 `calibrated_model + after_decision grammar` | 原始 A 集 CER 最低且 RR 不降 |
 | RR 优先 | V4.1 stump block 或 V3.1 RR-stable | false accept 更少，但 CER 回退 |
-| 隐藏 B / RR 优先候选 | V5 post-block | A 集 RR `0.930380`，stress RR `0.923333`，但需稳定性验证 |
-| 隐藏 B 压力场景 | 暂不替换，继续 TSE/post-block | stress eval 未通过 |
+| 最终 B-oriented 待验证候选 | V5 post-block | full A 近似质量分最高，20x20 stress RR/CER 均优于 V4.2，但仍有数据复用风险 |
+| TSE / soft gate | 暂不作为主线 | soft gate 收益弱，TSE 只有在 V5 独立验证后仍暴露 CER 瓶颈时灰区触发 |
 
 不建议：
 
@@ -259,9 +276,9 @@ text_len>=11 AND segment_mean_score<=0.28
 - 不建议把 grammar 放到 before-decision，因为 raw ASR 模式已出现负样本改动。
 - 不建议启用完整 dev label 词典作为接受信号。
 
-## 6. 灰度切流策略
+## 6. 固定 Profile 与回退策略
 
-建议提交/部署时保留四档：
+部署可以保留多 profile，但比赛最终提交只能选择一个固定默认 profile。当前 profile 定义：
 
 ```text
 profile=v2_safe
@@ -271,7 +288,7 @@ profile=v2_safe
 profile=v42_balanced
   -> calibrated_model V4
   -> after-decision grammar
-  -> default candidate for A-like validation
+  -> temporary A-like leaderboard candidate
 
 profile=v41_rr_priority
   -> ERes2NetV2 gray fusion / stump block
@@ -283,21 +300,21 @@ profile=v5_probe
 
 profile=v5_post_block
   -> V4.2 + post_asr_block_rule
-  -> RR/stress candidate, requires stability validation
+  -> final B-oriented candidate pending locked validation
 ```
 
-灰度门槛：
+切换门槛：
 
-- V4.2 只有在目标环境接近原始 A 集时才可替换 V2。
-- 若线上/隐藏集更接近 stress eval，必须继续保留 V2 或转 RR-priority。
-- 任何新模块必须能关闭并回退到 V2/V4。
+- 若锁定独立 stress 上 V5 综合质量分和效率均不低于 V2/V4.2，则 V5 设为最终默认。
+- 若 V5 只显著提升 RR 但 CER 或效率损失抵消收益，则回退 V4.2 或 V4.1 RR-priority。
+- 任何新模块必须能关闭并回退到 V2/V4.2。
 
 ## 7. 降级策略
 
 - ERes2NetV2 加载失败：回退 CAM++ / V4。
 - grammar YAML 缺失：禁用 grammar，使用原输出。
 - soft gate 失败：回退原始 cmd audio。
-- stress eval 未通过：不得把 V5 增强作为默认。
+- 锁定独立 stress 或效率对比未通过：不得把 V5 作为最终默认。
 - GitHub push 不稳定：继续使用 GitHub API，以远端真实 HEAD 为 parent。
 
 ## 8. 隐藏 B 风险判断
@@ -311,16 +328,19 @@ profile=v5_post_block
 - soft gate default 仅小幅改善到 `0.746959/0.861111`，strict 则让 CER 退化到 `0.764964`，说明单独音频衰减不能解决隐藏 B 风险。
 - post-block 候选改善到 `0.696513/0.923333`，说明当前隐藏 B 风险更适合后置二次拒识，而不是继续单独增强音频。
 - 20x20 分组稳定性显示：`noise_mode + snr_db + overlap_pct + target_index` 下正样本 `31/31` 组 CER 不劣、负样本 `31/31` 组 RR 不劣。
+- 独立 `ind10x10` 预检显示 V5 RR 仍提升到 `0.935556`，但 CER 从 `0.589041` 退到 `0.613394`，说明 V5 不是全面识别增强，而是强拒识候选。
 
-因此，当前系统对隐藏 B 仍有高风险，主要瓶颈不是阈值，而是目标说话人条件增强/TSE 和更强后置拒识。
+因此，当前系统对隐藏 B 仍有高风险。下一步优先级不是扩展 TSE，而是证明 V5 post-block 在未参与搜索的数据上能否以质量分和效率胜过 V2/V4.2。
 
 ## 9. 下一步人工决策建议
 
-1. 若当前只需提交 A-like 最优候选：使用 V4.2，但在报告中说明 V2 回退。
-2. 若隐藏 B 权重大：优先开发 post-ASR block 与 TSE，不要继续只调 CAM++ 阈值。
-3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标，soft gate default/strict 和 post-ASR block 均已在同一 manifest 上复核；分组稳定性检验未发现切片退化。
-4. 资源监控字段已接入 `--runtime-report`；full A 在线 post-block 已确认与离线 apply 一致，下一步做独立 stress manifest 或隐藏集风格数据验证。
-5. 将 `outputs/experiment_matrix.csv` 随最终实验包导出，Git 只提交脚本和文档。
+1. 锁死 V5 post-block 规则 `text_len>=11 AND segment_mean_score<=0.28`，不再调阈值。
+2. 使用 `--exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 新建独立 stress manifest，尽量排除搜索用 target 和 speech interferer 源样本。
+3. 同 manifest 跑 V2 / V4.2 / V5，全部开启 `--runtime-report`。
+4. 补 V5 vs V4.2、V5 vs V2 的 paired bootstrap / McNemar；full A 现有 V5 vs V4.2 结果为 CER p=`0.980`、RR p=`0.000061`。
+5. 计算 CER/RR/耗时/显存/ASR 调用数/segment evidence 调用数的综合决策表。
+6. 若 V5 在独立 stress 和 full A 的综合质量+效率成立，把 V5 设为最终 B-oriented 默认候选；V4.2 只保留为 A-like 临时榜候选。
+7. 若 V5 独立验证失败，再回退到 V4.2 或 V4.1 RR-priority，并考虑灰区 TSE。
 
 ## 10. 20x20 运行环境
 
