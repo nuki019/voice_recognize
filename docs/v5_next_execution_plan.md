@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；下一轮不应继续只调 CAM++ 阈值，应围绕更大压力集、soft gate/TSE 对比、post-ASR 二次拦截和资源监控推进。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 V4.2 baseline 已完成，下一步应在同一 manifest 上做 soft gate 对比，再进入 post-ASR 二次拦截。**
 
 ## 1. 当前固定状态
 
@@ -21,7 +21,16 @@
 | `0dB` all modes | `30/30` | CER/RR | `0.909524 / 0.600000` |
 | `50%` overlap all modes | `18/18` | CER/RR | `0.873016 / 0.500000` |
 
-这说明当前模型在原始 A 集有效，但对低 SNR、重叠语音、强干扰条件不稳。下一轮优化应以 stress eval 为主验证集。
+20x20 放大版结果：
+
+| Split / Slice | Rows | Metric | Value |
+| --- | ---: | --- | ---: |
+| Positive stress 20x20 overall | `900` | CER | `0.749067` |
+| Negative stress 20x20 overall | `900` | RR | `0.857778` |
+| `0dB` all modes | `300/300` | CER/RR | `0.743066 / 0.866667` |
+| `50%` overlap all modes | `180/180` | CER/RR | `0.759935 / 0.822222` |
+
+这说明当前模型在原始 A 集有效，但对低 SNR、重叠语音、强干扰条件不稳。20x20 相比 2x2 更稳定，但仍不达隐藏 B 风险目标。
 
 ## 2. 新增运行监控
 
@@ -55,15 +64,25 @@ conda run -n voice-recognize python -m src.infer --data-root datasetA --input-js
 
 ### Step 1：放大 stress eval
 
+状态：已完成。
+
 目标：把小型 `2/2` 目标样本扩到至少 `20/20`，避免单样本偶然性。
 
 ```powershell
 python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\pos.jsonl --neg-jsonl datasetA\neg.jsonl --output-dir outputs\stress_eval_audio_20x20 --pos-output-jsonl outputs\stress_eval_pos_20x20.jsonl --neg-output-jsonl outputs\stress_eval_neg_20x20.jsonl --manifest-output outputs\stress_eval_manifest_20x20.csv --max-pos-targets 20 --max-neg-targets 20 --snrs=-5,0,5 --overlaps 0,25,50,75,100 --noise-modes speech,white,steady --seed 202615
 ```
 
-验收：生成 `900/900` stress rows，并记录 manifest hash。
+验收：已生成 `900/900` stress rows，并记录 manifest hash。
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_manifest_20x20.csv` | `1800` | `9ACCD9EA26C223F21FBEF9A4C55F59A03B519570DA75A05E82DC9CA26DF97620` |
+| `outputs/stress_eval_pos_20x20.jsonl` | `900` | `E23A28AFAC70556625017A72606ED7CFF6800DF6E5B46070D29A9B39D15412FC` |
+| `outputs/stress_eval_neg_20x20.jsonl` | `900` | `2F8CF3AEF252C9961CA87675ABF63D8F0A79E777BB433E7D6551EA9AB9B3F84F` |
 
 ### Step 2：在同一 manifest 上跑 V4.2 baseline
+
+状态：已完成。
 
 目标：获得可与 soft gate/TSE 严格对比的基准，不再混用不同 stress 集。
 
@@ -77,6 +96,13 @@ python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\po
 
 - 输出 overall、SNR、overlap、noise mode 分组指标。
 - 同时记录总耗时、RTF、显存峰值。
+
+结果：
+
+| Split | Rows | CER/RR | Duration | RTF | CUDA peak allocated |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Positive stress 20x20 | `900` | CER `0.749067` | `528.371s` | `0.1382` | `997.217 MB` |
+| Negative stress 20x20 | `900` | RR `0.857778` | `588.458s` | `0.1092` | `1017.809 MB` |
 
 ### Step 3：soft segment gate 对比
 
@@ -156,4 +182,4 @@ RR-priority: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-下一步优先执行 `20x20` stress baseline 和 soft gate 对比；只有在 stress 上证明有效的模块，才进入默认候选链路。
+下一步优先执行 soft gate default/strict 对比；只有在同一 20x20 stress manifest 上证明有效的模块，才进入默认候选链路。

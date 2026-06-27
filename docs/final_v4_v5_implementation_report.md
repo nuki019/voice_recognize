@@ -147,6 +147,7 @@
 - 构造 SNR `-5/0/5dB`、重叠 `0/25/50/75/100%`。
 - 干扰模式：speech / white / steady。
 - 小型 probe：90 正样本 stress、90 负样本 stress。
+- 放大版 baseline：900 正样本 stress、900 负样本 stress，来自 `20/20` 个源目标样本。
 
 V4.2 stress baseline：
 
@@ -154,6 +155,8 @@ V4.2 stress baseline：
 | --- | ---: | --- | ---: |
 | Positive stress | `90` | CER | `0.858730` |
 | Negative stress | `90` | RR | `0.622222` |
+| Positive stress 20x20 | `900` | CER | `0.749067` |
+| Negative stress 20x20 | `900` | RR | `0.857778` |
 
 重点切片：
 
@@ -161,17 +164,20 @@ V4.2 stress baseline：
 | --- | ---: | ---: |
 | `0dB` all modes | `0.909524` | `0.600000` |
 | `50%` overlap all modes | `0.873016` | `0.500000` |
+| `0dB` all modes 20x20 | `0.743066` | `0.866667` |
+| `50%` overlap all modes 20x20 | `0.759935` | `0.822222` |
 
-判断：V4.2 在原始 A 集有效，但对隐藏 B 风格条件不稳。后续优化必须以 stress eval 为主验证集。
+判断：V4.2 在原始 A 集有效，但对隐藏 B 风格条件不稳。20x20 放大后指标比 2x2 小样本更稳定，但仍低于原始 A 集，尤其语音干扰下正样本 CER 达 `1.169343`、负样本 RR 仅 `0.806667`。后续优化必须以 stress eval 为主验证集。
 
 ## 3. 实验矩阵与哈希
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `12` | `12E957E537FD00A9E4E5E06E06228EEB1DD954972DBED181403C36C7E5C591BD` |
+| `outputs/experiment_matrix.csv` | `13` | `9F276467D436C9A80F789885E0688601605A6572F9D98FD4E4F9E3C262FB05A5` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
+| `outputs/stress_eval_metrics_20x20_v42.csv` | `162` | `DD7380592178E6AB200EE1B5B20EDA8DC90CD0CD50133AD9DC4A81486121C9EC` |
 
 大型 CSV/JSON 均保留在 `outputs/`，默认不提交 Git；文档记录 hash 作为复现证据。
 
@@ -186,8 +192,10 @@ V4.2 stress baseline：
 | soft gate default probe negative | `20` | `16.688s` |
 | stress positive V4.2 | `90` | `17.849s` |
 | stress negative V4.2 | `90` | `19.389s` |
+| stress positive 20x20 V4.2 | `900` | `528.371s`，RTF `0.1382`，CUDA peak allocated `997.217 MB` |
+| stress negative 20x20 V4.2 | `900` | `588.458s`，RTF `0.1092`，CUDA peak allocated `1017.809 MB` |
 
-显存峰值尚未由脚本自动记录；最终提交包若需要资源报告，应追加 `nvidia-smi` 采样或 PyTorch peak memory 记录。
+显存峰值已通过 `--runtime-report` 自动记录到 `outputs/stress_eval_pos_20x20_v42_runtime.json` 与 `outputs/stress_eval_neg_20x20_v42_runtime.json`；后续全 A、soft gate、TSE 实验都应保留该参数。
 
 ## 5. 是否建议替换默认配置
 
@@ -251,6 +259,7 @@ profile=v5_probe
 - 正样本 CER 从 A 集 `0.389403` 退化到 `0.858730`。
 - 负样本 RR 从 A 集 `0.898734` 退化到 `0.622222`。
 - `0dB`、`50%` overlap 切片均不达标。
+- 20x20 放大后仍退化：整体 CER/RR 为 `0.749067/0.857778`，`0dB` 为 `0.743066/0.866667`，`50%` overlap 为 `0.759935/0.822222`。
 
 因此，当前系统对隐藏 B 仍有高风险，主要瓶颈不是阈值，而是目标说话人条件增强/TSE 和更强后置拒识。
 
@@ -258,22 +267,22 @@ profile=v5_probe
 
 1. 若当前只需提交 A-like 最优候选：使用 V4.2，但在报告中说明 V2 回退。
 2. 若隐藏 B 权重大：优先开发 post-ASR block 与 TSE，不要继续只调 CAM++ 阈值。
-3. stress eval 放大到至少 20 个正样本目标和 20 个负样本目标，再评估 soft gate/TSE。
-4. 增加资源监控字段：总耗时、RTF、显存峰值、模块触发率。
+3. stress eval 已放大到 20 个正样本目标和 20 个负样本目标；下一步在同一 manifest 上评估 soft gate default/strict。
+4. 资源监控字段已接入 `--runtime-report`；下一步把 soft gate/TSE 的触发率、RTF、显存峰值纳入同一表。
 5. 将 `outputs/experiment_matrix.csv` 随最终实验包导出，Git 只提交脚本和文档。
 
-## 10. 当前同步状态
+## 10. 20x20 Baseline 运行环境
 
-本地最新提交：
-
-```text
-20d641d Add stress eval set tooling
-```
-
-远端 `main` 最新 API 提交：
+20x20 stress baseline 使用的本地代码提交：
 
 ```text
-ed6325615989942f8adda21d1895c507de1a8020
+7ae3491 Add runtime reporting and V5 execution plan
 ```
 
-本地工作区在生成本文档前为 clean；本文档提交后需再次同步 GitHub。
+当时远端 `main` 对应的 API 同步提交：
+
+```text
+9972f7204f855ebfebaf82e7729411b78ecaf31c
+```
+
+本地工作区在运行 20x20 baseline 前为 clean；本轮新增的大型 CSV/JSON 仍保留在 `outputs/`，按约定不提交 Git，只在文档与 `outputs/experiment_matrix.csv` 中记录 hash。

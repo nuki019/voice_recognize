@@ -164,7 +164,101 @@ python -m src.evaluate_stress_results --manifest outputs\stress_eval_manifest.cs
 
 下一步建议：
 
-1. 放大 stress eval 至至少 `20` 个正样本目标和 `20` 个负样本目标。
-2. 在同一 manifest 上跑 `soft_segment_gate` 与 strict soft gate，对比是否改善 `0dB`、`50%` overlap。
-3. 增加 post-ASR block：当 `enhancer_kept_ratio=0` 且 V4 为 high-score accepted 时，用 grammar/template 黑名单二次拒识。
+1. 已完成 20x20 放大版 stress eval baseline，见下一节。
+2. 在同一 20x20 manifest 上跑 `soft_segment_gate` 与 strict soft gate，对比是否改善 `0dB`、`50%` overlap。
+3. 增加 post-ASR block：当 V4 已接受但文本/语法/分段证据弱时，只允许二次拦截，不允许二次救援。
 4. 只在 stress eval 上证明有效后，再考虑 TSE 模型接入；否则 TSE 很可能只是增加耗时。
+
+## 11. 20x20 放大版 V4.2 Baseline
+
+为降低 2x2 小样本偶然性，本轮把 stress eval 放大到 `20` 个正样本目标和 `20` 个负样本目标。每个 split 覆盖：
+
+- SNR：`-5/0/5dB`
+- 重叠率：`0/25/50/75/100%`
+- 干扰模式：`speech/white/steady`
+- 正样本 stress rows：`900`
+- 负样本 stress rows：`900`
+- manifest rows：`1800`
+
+构造命令：
+
+```powershell
+python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\pos.jsonl --neg-jsonl datasetA\neg.jsonl --output-dir outputs\stress_eval_audio_20x20 --pos-output-jsonl outputs\stress_eval_pos_20x20.jsonl --neg-output-jsonl outputs\stress_eval_neg_20x20.jsonl --manifest-output outputs\stress_eval_manifest_20x20.csv --max-pos-targets 20 --max-neg-targets 20 --snrs=-5,0,5 --overlaps 0,25,50,75,100 --noise-modes speech,white,steady --seed 202615
+```
+
+输入与 manifest：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_manifest_20x20.csv` | `1800` | `9ACCD9EA26C223F21FBEF9A4C55F59A03B519570DA75A05E82DC9CA26DF97620` |
+| `outputs/stress_eval_pos_20x20.jsonl` | `900` | `E23A28AFAC70556625017A72606ED7CFF6800DF6E5B46070D29A9B39D15412FC` |
+| `outputs/stress_eval_neg_20x20.jsonl` | `900` | `2F8CF3AEF252C9961CA87675ABF63D8F0A79E777BB433E7D6551EA9AB9B3F84F` |
+
+V4.2 baseline 输出：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_pos_20x20_v42_errors.csv` | `900` | `AA43354860130F8B875524B342CCD0A70A318CBC78BA1C31812F81157EA3F788` |
+| `outputs/stress_eval_neg_20x20_v42_errors.csv` | `900` | `B70F82C21052E2BDA8CF1BAAADB6381DA966A9616FDEAD2FE2CD1DE1615251DA` |
+| `outputs/stress_eval_metrics_20x20_v42.csv` | `162` | `DD7380592178E6AB200EE1B5B20EDA8DC90CD0CD50133AD9DC4A81486121C9EC` |
+| `outputs/stress_eval_pos_20x20_v42_runtime.json` | - | `18B98F223D9EED302E05B60A9D4F34D84BF53F59DB55D8916A951ADF0F26D1A0` |
+| `outputs/stress_eval_neg_20x20_v42_runtime.json` | - | `3EEC901C2F66A30D55C771B5A7AE000D18B9CF69DEE0BD6E13F099955E426BA7` |
+
+整体结果：
+
+| Split | Rows | Metric | Value | Error count |
+| --- | ---: | --- | ---: | ---: |
+| Positive stress 20x20 | `900` | CER | `0.749067` | `4618/6165` edits |
+| Negative stress 20x20 | `900` | RR | `0.857778` | `128/900` false accepts |
+
+运行资源：
+
+| Split | Duration | RTF | ASR calls | CUDA peak allocated |
+| --- | ---: | ---: | ---: | ---: |
+| Positive stress 20x20 | `528.371s` | `0.1382` | `666/900` | `997.217 MB` |
+| Negative stress 20x20 | `588.458s` | `0.1092` | `313/900` | `1017.809 MB` |
+
+按干扰类型：
+
+| Split | Noise mode | Rows | CER/RR | Error count |
+| --- | --- | ---: | ---: | ---: |
+| Positive | `speech` | `300` | CER `1.169343` | false rejects `168` |
+| Positive | `steady` | `300` | CER `0.489051` | false rejects `92` |
+| Positive | `white` | `300` | CER `0.588808` | false rejects `107` |
+| Negative | `speech` | `300` | RR `0.806667` | false accepts `58` |
+| Negative | `steady` | `300` | RR `0.860000` | false accepts `42` |
+| Negative | `white` | `300` | RR `0.906667` | false accepts `28` |
+
+按 SNR：
+
+| Split | SNR | Rows | CER/RR | Error count |
+| --- | ---: | ---: | ---: | ---: |
+| Positive | `-5dB` | `300` | CER `0.815572` | false rejects `143` |
+| Positive | `0dB` | `300` | CER `0.743066` | false rejects `117` |
+| Positive | `5dB` | `300` | CER `0.688564` | false rejects `107` |
+| Negative | `-5dB` | `300` | RR `0.860000` | false accepts `42` |
+| Negative | `0dB` | `300` | RR `0.866667` | false accepts `40` |
+| Negative | `5dB` | `300` | RR `0.846667` | false accepts `46` |
+
+按重叠率：
+
+| Split | Overlap | Rows | CER/RR | Error count |
+| --- | ---: | ---: | ---: | ---: |
+| Positive | `0%` | `180` | CER `0.729116` | false rejects `55` |
+| Positive | `25%` | `180` | CER `0.740470` | false rejects `60` |
+| Positive | `50%` | `180` | CER `0.759935` | false rejects `67` |
+| Positive | `75%` | `180` | CER `0.755069` | false rejects `85` |
+| Positive | `100%` | `180` | CER `0.760746` | false rejects `100` |
+| Negative | `0%` | `180` | RR `0.805556` | false accepts `35` |
+| Negative | `25%` | `180` | RR `0.833333` | false accepts `30` |
+| Negative | `50%` | `180` | RR `0.822222` | false accepts `32` |
+| Negative | `75%` | `180` | RR `0.900000` | false accepts `18` |
+| Negative | `100%` | `180` | RR `0.927778` | false accepts `13` |
+
+20x20 结论：
+
+- 放大后整体 RR 从小样本 `0.622222` 回升到 `0.857778`，说明 2x2 小样本对负样本风险有偏置，但仍低于原始 A 集 `0.898734`。
+- 正样本 CER 从小样本 `0.858730` 改善到 `0.749067`，但仍远差于原始 A 集 V4.2 的 `0.389403`。
+- 语音干扰是最大瓶颈：正样本 CER `1.169343`，负样本 RR `0.806667`。
+- `0dB` 和 `50% overlap` 切片仍未通过压力目标：`0dB` CER/RR 为 `0.743066/0.866667`，`50% overlap` CER/RR 为 `0.759935/0.822222`。
+- 下一步应在同一 20x20 manifest 上跑 soft gate default/strict；若仍无收益，优先做 post-ASR block，而不是继续调静态阈值。
