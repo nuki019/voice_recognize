@@ -207,3 +207,13 @@ submission path. Use it only for ablations and stress-eval experiments:
 
 See `docs/soft_gate_tse_probe_results.md` for the probe metrics and TSE trigger
 recommendations.
+
+## V5 Stress Eval
+
+`src/build_stress_eval_set.py` builds a reproducible SNR/overlap stress set with
+speech, white-noise, and steady-noise interference. The first V4.2 stress
+baseline reached positive CER `0.858730` and negative RR `0.622222` on a small
+90/90 split probe, confirming that hidden-B style conditions remain high risk.
+
+See `docs/stress_eval_results.md` for construction commands, hashes, and
+SNR/overlap breakdowns.
