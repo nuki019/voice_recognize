@@ -9,9 +9,12 @@ from tqdm import tqdm
 
 from .asr import ASRResult
 from .asr import build_asr_backend
+from .audio import AudioQualityFeatures
+from .audio import analyze_audio_quality
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
 from .decision import Decision
+from .decision import QualitySignals
 from .decision import decide
 from .decision import decide_calibrated_dynamic
 from .decision import decide_with_gray_zone
@@ -82,6 +85,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dynamic-max-command-chars", type=int, default=40)
     parser.add_argument("--dynamic-min-unique-char-ratio", type=float, default=0.32)
     parser.add_argument("--dynamic-repetitive-min-chars", type=int, default=12)
+    parser.add_argument(
+        "--audio-quality-features",
+        type=parse_optional_bool,
+        default=False,
+        help="Compute lightweight command/wake audio quality features and write them to error CSV.",
+    )
+    parser.add_argument("--dynamic-min-duration-s", type=float, default=None)
+    parser.add_argument("--dynamic-max-duration-s", type=float, default=None)
+    parser.add_argument("--dynamic-min-speech-ratio", type=float, default=None)
+    parser.add_argument("--dynamic-low-score-min-speech-ratio", type=float, default=None)
+    parser.add_argument("--dynamic-min-cmd-rms", type=float, default=None)
+    parser.add_argument("--dynamic-min-snr-db", type=float, default=None)
+    parser.add_argument("--dynamic-min-rms-ratio", type=float, default=None)
+    parser.add_argument("--dynamic-max-clipped-ratio", type=float, default=None)
     parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate"])
     parser.add_argument(
         "--enhancer-apply-before-reject",
@@ -190,7 +207,27 @@ def main() -> None:
             return False
         return True
 
-    def make_decision(asr_result: ASRResult, score: SpeakerScore, signals) -> Decision:
+    quality_gate_enabled = any(
+        value is not None
+        for value in [
+            args.dynamic_min_duration_s,
+            args.dynamic_max_duration_s,
+            args.dynamic_min_speech_ratio,
+            args.dynamic_low_score_min_speech_ratio,
+            args.dynamic_min_cmd_rms,
+            args.dynamic_min_snr_db,
+            args.dynamic_min_rms_ratio,
+            args.dynamic_max_clipped_ratio,
+        ]
+    )
+    collect_audio_quality = args.audio_quality_features or quality_gate_enabled
+
+    def make_decision(
+        asr_result: ASRResult,
+        score: SpeakerScore,
+        signals,
+        quality_signals: QualitySignals | None = None,
+    ) -> Decision:
         if args.decision_policy == "gray_zone":
             return decide_with_gray_zone(
                 asr_result=asr_result,
@@ -206,6 +243,7 @@ def main() -> None:
                 asr_result=asr_result,
                 speaker_score=score,
                 domain_signals=signals,
+                quality_signals=quality_signals,
                 gray_zone_low=args.gray_zone_low,
                 gray_zone_high=args.gray_zone_high,
                 gray_domain_score=args.dynamic_gray_domain_threshold,
@@ -216,6 +254,14 @@ def main() -> None:
                 max_command_chars=args.dynamic_max_command_chars,
                 min_unique_char_ratio=args.dynamic_min_unique_char_ratio,
                 repetitive_min_chars=args.dynamic_repetitive_min_chars,
+                min_duration_s=args.dynamic_min_duration_s,
+                max_duration_s=args.dynamic_max_duration_s,
+                min_speech_ratio=args.dynamic_min_speech_ratio,
+                low_score_min_speech_ratio=args.dynamic_low_score_min_speech_ratio,
+                min_cmd_rms=args.dynamic_min_cmd_rms,
+                min_snr_db=args.dynamic_min_snr_db,
+                min_rms_ratio=args.dynamic_min_rms_ratio,
+                max_clipped_ratio=args.dynamic_max_clipped_ratio,
             )
         return decide(
             asr_result=asr_result,
@@ -250,6 +296,13 @@ def main() -> None:
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
 
         speaker_score = speaker.score(kws_path, cmd_path)
+        kws_quality: AudioQualityFeatures | None = None
+        cmd_quality: AudioQualityFeatures | None = None
+        quality_signals: QualitySignals | None = None
+        if collect_audio_quality:
+            kws_quality = analyze_audio_quality(kws_path)
+            cmd_quality = analyze_audio_quality(cmd_path)
+            quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
         lexicon_changed = False
         lexicon_candidate = ""
         lexicon_distance: int | None = None
@@ -290,7 +343,7 @@ def main() -> None:
         )
         if strong_gray_reject or static_reject:
             asr_result = ASRResult(text="")
-            final = make_decision(asr_result, decision_speaker_score, domain_signals)
+            final = make_decision(asr_result, decision_speaker_score, domain_signals, quality_signals)
         else:
             skip_asr_reason = ""
             if enhancer_requested:
@@ -332,7 +385,7 @@ def main() -> None:
                         lexicon_normalized_distance,
                     ) = apply_lexicon(asr_result.text)
                 domain_signals = score_domain_command(asr_result.text)
-                final = make_decision(asr_result, decision_speaker_score, domain_signals)
+                final = make_decision(asr_result, decision_speaker_score, domain_signals, quality_signals)
                 if (
                     args.lexicon_apply_stage == "after_decision"
                     and not final.rejected
@@ -373,6 +426,7 @@ def main() -> None:
                 neg_reject_count += 1
 
         if args.error_csv:
+            rms_ratio = quality_signals.rms_ratio if quality_signals is not None else None
             error_rows.append(
                 {
                     "id": sample.submit_id,
@@ -404,6 +458,19 @@ def main() -> None:
                     "lexicon_candidate": lexicon_candidate,
                     "lexicon_distance": lexicon_distance,
                     "lexicon_normalized_distance": lexicon_normalized_distance,
+                    "cmd_duration_s": cmd_quality.duration_s if cmd_quality else None,
+                    "cmd_rms": cmd_quality.rms if cmd_quality else None,
+                    "cmd_peak": cmd_quality.peak if cmd_quality else None,
+                    "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else None,
+                    "cmd_clipped_ratio": cmd_quality.clipped_ratio if cmd_quality else None,
+                    "cmd_snr_db": cmd_quality.snr_db if cmd_quality else None,
+                    "kws_duration_s": kws_quality.duration_s if kws_quality else None,
+                    "kws_rms": kws_quality.rms if kws_quality else None,
+                    "kws_peak": kws_quality.peak if kws_quality else None,
+                    "kws_speech_ratio": kws_quality.speech_ratio if kws_quality else None,
+                    "kws_clipped_ratio": kws_quality.clipped_ratio if kws_quality else None,
+                    "kws_snr_db": kws_quality.snr_db if kws_quality else None,
+                    "rms_ratio": rms_ratio,
                     "ref_chars": len(sample.label or ""),
                     "kws_text": sample.kws_text,
                     "split": sample.split,
@@ -450,6 +517,19 @@ def main() -> None:
                 "lexicon_candidate",
                 "lexicon_distance",
                 "lexicon_normalized_distance",
+                "cmd_duration_s",
+                "cmd_rms",
+                "cmd_peak",
+                "cmd_speech_ratio",
+                "cmd_clipped_ratio",
+                "cmd_snr_db",
+                "kws_duration_s",
+                "kws_rms",
+                "kws_peak",
+                "kws_speech_ratio",
+                "kws_clipped_ratio",
+                "kws_snr_db",
+                "rms_ratio",
                 "ref_chars",
             ]
             writer = csv.DictWriter(f, fieldnames=fieldnames)

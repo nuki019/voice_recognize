@@ -62,6 +62,8 @@ Local A-set checkpoints:
 | SenseVoice + VAD + dev command lexicon, no rejection (offline estimate) | 0.316548 | - | - |
 | SenseVoice + VAD + CAM++ t=0.28 + lexicon | 0.460576 | - | 200.7s |
 | SenseVoice + VAD + CAM++ t=0.28 on negatives | - | 0.896624 | 46.6s |
+| Speaker-aware V2 default, full positives | 0.402019 | - | 319.4s |
+| Speaker-aware V2 default, full negatives | - | 0.898734 | 59.9s |
 
 Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` objective. Use `0.24-0.26` if the priority is to reduce false rejection on positives.
 
@@ -76,6 +78,20 @@ The profile is documented in `configs/speaker_aware_v2.yaml`. Example:
 ```powershell
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_dynamic.json --error-csv outputs\pos_v2_dynamic_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
 ```
+
+Full A verification of this default reached positive CER `0.402019` and negative
+RR `0.898734`. It is better than the static CAM++ profile on CER while barely
+preserving the original RR baseline.
+
+Stage 3 adds optional audio quality diagnostics:
+
+```powershell
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_quality.json --error-csv outputs\pos_v2_quality_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --audio-quality-features true --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
+```
+
+Quality hard gates are off by default because the first full-set analysis showed
+speech ratio, RMS, and estimated SNR alone do not separate false accepts from
+valid positives reliably.
 
 The first broad gray-zone experiment (`0.18-0.34`) reached positive CER `0.463835`
 and negative RR `0.909283`; it improved RR but was too slow and did not improve CER.

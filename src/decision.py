@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .asr import ASRResult
+from .audio import AudioQualityFeatures
 from .domain_grammar import DomainSignals
 from .speaker import SpeakerScore
 
@@ -12,6 +13,22 @@ class Decision:
     content: str
     rejected: bool
     reason: str
+
+
+@dataclass(frozen=True)
+class QualitySignals:
+    cmd: AudioQualityFeatures
+    kws: AudioQualityFeatures | None = None
+
+    @property
+    def rms_ratio(self) -> float:
+        if self.kws is None:
+            return 0.0
+        return self.cmd.rms / max(self.kws.rms, 1e-6)
+
+    @classmethod
+    def empty(cls) -> "QualitySignals":
+        return cls(cmd=AudioQualityFeatures.empty(), kws=None)
 
 
 def decide(
@@ -91,6 +108,7 @@ def decide_calibrated_dynamic(
     asr_result: ASRResult,
     speaker_score: SpeakerScore,
     domain_signals: DomainSignals,
+    quality_signals: QualitySignals | None = None,
     gray_zone_low: float = 0.28,
     gray_zone_high: float = 0.34,
     gray_domain_score: float = 0.30,
@@ -101,15 +119,48 @@ def decide_calibrated_dynamic(
     max_command_chars: int = 40,
     min_unique_char_ratio: float = 0.32,
     repetitive_min_chars: int = 12,
+    min_duration_s: float | None = None,
+    max_duration_s: float | None = None,
+    min_speech_ratio: float | None = None,
+    low_score_min_speech_ratio: float | None = None,
+    min_cmd_rms: float | None = None,
+    min_snr_db: float | None = None,
+    min_rms_ratio: float | None = None,
+    max_clipped_ratio: float | None = None,
 ) -> Decision:
     score = speaker_score.score
     text = asr_result.text.strip()
+    quality = quality_signals or QualitySignals.empty()
+
+    def quality_ok(low_score: bool = False) -> tuple[bool, str]:
+        cmd = quality.cmd
+        if min_duration_s is not None and cmd.duration_s < min_duration_s:
+            return False, "short_audio"
+        if max_duration_s is not None and cmd.duration_s > max_duration_s:
+            return False, "long_audio"
+        effective_min_speech_ratio = (
+            low_score_min_speech_ratio if low_score and low_score_min_speech_ratio is not None else min_speech_ratio
+        )
+        if effective_min_speech_ratio is not None and cmd.speech_ratio < effective_min_speech_ratio:
+            return False, "low_speech_ratio"
+        if min_cmd_rms is not None and cmd.rms < min_cmd_rms:
+            return False, "low_rms"
+        if min_snr_db is not None and cmd.snr_db < min_snr_db:
+            return False, "low_snr"
+        if min_rms_ratio is not None and quality.kws is not None and quality.rms_ratio < min_rms_ratio:
+            return False, "low_rms_ratio"
+        if max_clipped_ratio is not None and cmd.clipped_ratio > max_clipped_ratio:
+            return False, "clipped_audio"
+        return True, "quality_ok"
 
     if score < gray_zone_low:
         if not allow_low_score_rescue:
             return Decision(content="", rejected=True, reason="dynamic_reject_below_low")
         if score < low_score_rescue_min_score:
             return Decision(content="", rejected=True, reason="dynamic_low_reject_below_rescue_min")
+        passed_quality, quality_reason = quality_ok(low_score=True)
+        if not passed_quality:
+            return Decision(content="", rejected=True, reason=f"dynamic_low_reject_{quality_reason}")
         passed, reason = _passes_text_gate(
             domain_signals,
             min_domain_score=low_score_domain_score,
@@ -122,6 +173,9 @@ def decide_calibrated_dynamic(
         return Decision(content="", rejected=True, reason=f"dynamic_low_reject_{reason}")
 
     if score < gray_zone_high:
+        passed_quality, quality_reason = quality_ok(low_score=False)
+        if not passed_quality:
+            return Decision(content="", rejected=True, reason=f"dynamic_gray_reject_{quality_reason}")
         passed, reason = _passes_text_gate(
             domain_signals,
             min_domain_score=gray_domain_score,
@@ -135,6 +189,9 @@ def decide_calibrated_dynamic(
 
     if not text:
         return Decision(content="", rejected=True, reason="dynamic_reject_empty_high_score")
+    passed_quality, quality_reason = quality_ok(low_score=False)
+    if not passed_quality:
+        return Decision(content="", rejected=True, reason=f"dynamic_high_reject_{quality_reason}")
     if high_domain_score is not None:
         passed, reason = _passes_text_gate(
             domain_signals,

@@ -20,6 +20,16 @@ calibrated dynamic decision policy can reduce false rejection without losing RR.
   - `segment_gate_fallback_kept_ratio`
 - Added `dynamic_low_rescue_min_speaker_score` to avoid accepting low-score
   negative samples that ASR happens to decode as valid commands.
+- Added optional lightweight audio quality diagnostics and gates:
+  - `audio_quality_features`
+  - `dynamic_min_duration_s`
+  - `dynamic_max_duration_s`
+  - `dynamic_min_speech_ratio`
+  - `dynamic_low_score_min_speech_ratio`
+  - `dynamic_min_cmd_rms`
+  - `dynamic_min_snr_db`
+  - `dynamic_min_rms_ratio`
+  - `dynamic_max_clipped_ratio`
 
 ## Segment-Gate Probe
 
@@ -145,14 +155,143 @@ Replay estimate:
 This is not yet a final competitive profile, but it is a safer default than
 unrestricted rescue and gives a reproducible starting point for calibration.
 
+## Default V2 Full A Verification
+
+The replay estimate was followed by a real full A run with the default
+`configs/speaker_aware_v2.yaml` profile:
+
+```yaml
+decision_policy: calibrated_dynamic
+gray_zone_low: 0.22
+gray_zone_high: 0.38
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.0
+dynamic_low_domain_threshold: 0.65
+dynamic_allow_low_score_rescue: true
+dynamic_low_rescue_min_speaker_score: 0.14
+dynamic_max_command_chars: 60
+dynamic_min_unique_char_ratio: 0.30
+lexicon_apply_stage: after_decision
+enhancer_backend: none
+```
+
+Results:
+
+| Split | Metric | Value | Duration |
+| --- | --- | ---: | ---: |
+| Positive | CER | `0.402019` | `319.412s` |
+| Negative | RR | `0.898734` | `59.902s` |
+
+Decision distribution:
+
+| Split | Key count |
+| --- | ---: |
+| Positive rejected | `341/1364` |
+| Negative false accepts | `48/474` |
+| Positive below rescue floor | `138` |
+| Positive gray rejects for low domain score | `126` |
+| Negative gray accepts | `24` |
+| Negative high-score accepts | `15` |
+| Negative low-score domain rescues | `9` |
+
+Speaker-score buckets:
+
+| Bucket | Positive n | Positive rejected | Positive CER | Negative n | Negative false accepts | Negative RR |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `<0.14` | 138 | 138 | `1.000000` | 293 | 0 | `1.000000` |
+| `0.14-0.22` | 105 | 69 | `0.647577` | 89 | 9 | `0.898876` |
+| `0.22-0.28` | 126 | 48 | `0.462366` | 43 | 12 | `0.720930` |
+| `0.28-0.38` | 251 | 81 | `0.400824` | 34 | 12 | `0.647059` |
+| `>=0.38` | 744 | 5 | `0.264276` | 15 | 15 | `0.000000` |
+
+Conclusion:
+
+- Default V2 improves positive CER versus static CAM++ `0.460576` while barely
+  preserving the static negative RR baseline `0.896624`.
+- It still trails ASR-only CER `0.372056` because speaker filtering clears many
+  true positive commands.
+- The remaining error is not a simple threshold problem: the `>=0.38` negative
+  bucket contains only 15 samples, but all 15 are false accepts. These need a
+  stronger second-stage speaker/target-speaker check or a calibrated text/audio
+  policy, not just a higher single threshold.
+
+## Audio Quality Diagnostics
+
+The next low-risk fusion step from the full-chain proposal was to expose audio
+quality features. The implementation computes:
+
+- command duration
+- command RMS and peak
+- command speech-ratio proxy from short-frame RMS
+- clipped-sample ratio
+- estimated SNR from active/noise frame RMS percentiles
+- the same wake-audio features plus command/wake RMS ratio
+
+Smoke tests:
+
+| Test | Result |
+| --- | ---: |
+| `label_oracle` positive with quality fields | CER `0.000000` |
+| `empty` negative with quality fields | RR `1.000000` |
+| forced `dynamic_min_speech_ratio=0.6` | quality gate triggered `dynamic_high_reject_low_speech_ratio` |
+
+Offline quality analysis on the default V2 full A outputs showed that hard
+quality thresholds are not safe defaults:
+
+| Group | cmd speech ratio median | cmd RMS median | SNR median |
+| --- | ---: | ---: | ---: |
+| Positive accepted | `0.3780` | `0.0326` | `13.6576` |
+| Positive rejected | `0.3347` | `0.0197` | `12.2960` |
+| Negative false accepted | `0.3776` | `0.0248` | `14.6714` |
+| Negative rejected | `0.4694` | `0.0188` | `17.1591` |
+
+Example single-feature filters:
+
+| Filter | Blocks false accepts | Blocks accepted positives |
+| --- | ---: | ---: |
+| `cmd_speech_ratio >= 0.12` | `2/48` | `57/1023` |
+| `cmd_speech_ratio >= 0.18` | `4/48` | `136/1023` |
+| `cmd_rms >= 0.006` | `14/48` | `181/1023` |
+| `cmd_snr_db >= 10` | `4/48` | `172/1023` |
+
+Focused replay with `--use-quality-gates` on the enriched full A CSV completed in
+about 12 seconds. The best candidate still did not enable any quality gate:
+
+```yaml
+gray_zone_low: 0.26
+gray_zone_high: 0.34
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.25
+dynamic_low_domain_threshold: 0.65
+dynamic_low_rescue_min_speaker_score: 0.16
+dynamic_max_command_chars: 60
+dynamic_min_cmd_rms: null
+dynamic_min_speech_ratio: null
+dynamic_min_snr_db: null
+```
+
+Replay metrics:
+
+- Positive CER `0.474979`
+- Negative RR `0.930380`
+- Positive rejects `536`
+- Negative false accepts `33`
+
+Conclusion:
+
+- Keep quality fields for diagnostics, replay search, and future calibrated
+  policies.
+- Do not enable hard quality thresholds in the default config yet.
+- The next practical fusion step should be calibrated feature combinations or a
+  VAD-aligned target-speaker gate, not standalone RMS/SNR/speech-ratio gates.
+
 ## Next Actions
 
-1. Rerun the default `configs/speaker_aware_v2.yaml` on the full A set to verify
-   replay estimates with actual control flow and runtime after early low-score
-   rejection.
-2. Add a VAD-aligned segment gate: segment by speech regions first, then score
+1. Add a VAD-aligned segment gate: segment by speech regions first, then score
    only speech segments against the wake audio.
-3. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
+2. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
    further relaxing low-score rescue.
+3. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
+   when testing calibrated combinations.
 4. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
    use it as the acceptance signal for hidden B.

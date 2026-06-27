@@ -23,6 +23,15 @@ dynamic_low_rescue_min_speaker_score: 0.14
 dynamic_max_command_chars: 60
 dynamic_min_unique_char_ratio: 0.30
 dynamic_repetitive_min_chars: 12
+audio_quality_features: false
+dynamic_min_duration_s: null
+dynamic_max_duration_s: null
+dynamic_min_speech_ratio: null
+dynamic_low_score_min_speech_ratio: null
+dynamic_min_cmd_rms: null
+dynamic_min_snr_db: null
+dynamic_min_rms_ratio: null
+dynamic_max_clipped_ratio: null
 enhancer_backend: none
 enhancer_apply_before_reject: false
 enhancer_min_speaker_score: null
@@ -43,4 +52,5 @@ notes:
   - "Default V2 is calibrated_dynamic, not raw segment_gate. Segment gate remains an ablation because probe tests harmed positive ASR."
   - "Lexicon correction is applied after rejection decision so dev labels do not decide whether a negative sample is accepted."
   - "A low-score rescue needs dynamic_low_rescue_min_speaker_score; unrestricted low-score rescue gave positive CER 0.330425 but negative RR 0.683544."
-  - "Offline replay from raw-ASR dynamic CSV estimates this profile at positive CER about 0.445858 and negative RR about 0.898734, slightly improving both static A-set metrics."
+  - "Full A verification gave positive CER 0.402019 and negative RR 0.898734; this improves static CAM++ CER while just preserving RR."
+  - "Audio quality features are exposed for diagnostics and optional calibration, but hard thresholds stay disabled by default because offline analysis showed speech ratio/RMS/SNR alone would block many valid positives."
