@@ -14,7 +14,7 @@ from .domain_grammar import score_domain_command
 from .metrics import cer_counts, normalize_text
 
 
-FEATURE_NAMES = [
+BASE_FEATURE_NAMES = [
     "speaker_score",
     "domain_score",
     "text_len",
@@ -28,10 +28,25 @@ FEATURE_NAMES = [
     "segment_fallback_used",
 ]
 
+ERES2NET_FEATURE_NAMES = [
+    "eres2net_score",
+    "score_gap",
+    "score_mean",
+    "score_min",
+    "score_max",
+    "eres2net_available",
+]
+
+FEATURE_SETS = {
+    "v4_base": BASE_FEATURE_NAMES,
+    "v41_eres2net": [*BASE_FEATURE_NAMES, *ERES2NET_FEATURE_NAMES],
+}
+
 
 @dataclass(frozen=True)
 class Dataset:
     rows: list[dict[str, str]]
+    feature_names: list[str]
     features: np.ndarray
     target: np.ndarray
     is_positive: np.ndarray
@@ -108,8 +123,12 @@ class StumpEnsemble:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Calibrate second-stage rejection from V3.1 error CSV files.")
+    parser.add_argument("--combined-csv", default=None, help="Optional combined CSV with split=pos/neg rows.")
     parser.add_argument("--pos-csv", default="outputs/pos_v31_segment_evidence_full_errors.csv")
     parser.add_argument("--neg-csv", default="outputs/neg_v31_segment_evidence_full_errors.csv")
+    parser.add_argument("--feature-set", choices=sorted(FEATURE_SETS), default="v4_base")
+    parser.add_argument("--profile-name", default=None)
+    parser.add_argument("--baseline-name", default="v2")
     parser.add_argument("--summary-output", default="outputs/decision_calibration_v4.csv")
     parser.add_argument("--oof-output", default="outputs/v4_oof_predictions.csv")
     parser.add_argument("--pareto-output", default="outputs/v4_pareto_front.csv")
@@ -145,23 +164,37 @@ def candidate_text(row: dict[str, str]) -> str:
     return row.get("raw_asr_text") or row.get("content") or ""
 
 
-def row_features(row: dict[str, str]) -> list[float]:
+def feature_map(row: dict[str, str]) -> dict[str, float]:
     text = normalize_text(candidate_text(row))
     unique_ratio = len(set(text)) / max(len(text), 1) if text else 0.0
     domain = score_domain_command(text)
-    return [
-        to_float(row.get("speaker_score")),
-        domain.score,
-        float(len(text)),
-        unique_ratio,
-        to_float(row.get("cmd_duration_s")),
-        to_float(row.get("cmd_speech_ratio")),
-        to_float(row.get("cmd_snr_db")),
-        to_float(row.get("rms_ratio"), default=1.0),
-        to_float(row.get("segment_max_score"), default=-1.0),
-        to_float(row.get("segment_kept_ratio")),
-        1.0 if str(row.get("segment_fallback_used")).lower() == "true" else 0.0,
-    ]
+    speaker_score = to_float(row.get("speaker_score"))
+    has_eres2net = str(row.get("eres2net_status") or "").startswith("scored_")
+    eres2net_score = to_float(row.get("eres2net_score"), default=speaker_score)
+    return {
+        "speaker_score": speaker_score,
+        "domain_score": domain.score,
+        "text_len": float(len(text)),
+        "unique_char_ratio": unique_ratio,
+        "cmd_duration_s": to_float(row.get("cmd_duration_s")),
+        "cmd_speech_ratio": to_float(row.get("cmd_speech_ratio")),
+        "cmd_snr_db": to_float(row.get("cmd_snr_db")),
+        "rms_ratio": to_float(row.get("rms_ratio"), default=1.0),
+        "segment_max_score": to_float(row.get("segment_max_score"), default=-1.0),
+        "segment_kept_ratio": to_float(row.get("segment_kept_ratio")),
+        "segment_fallback_used": 1.0 if str(row.get("segment_fallback_used")).lower() == "true" else 0.0,
+        "eres2net_score": eres2net_score,
+        "score_gap": to_float(row.get("score_gap"), default=0.0),
+        "score_mean": to_float(row.get("score_mean"), default=speaker_score),
+        "score_min": to_float(row.get("score_min"), default=min(speaker_score, eres2net_score)),
+        "score_max": to_float(row.get("score_max"), default=max(speaker_score, eres2net_score)),
+        "eres2net_available": 1.0 if has_eres2net else 0.0,
+    }
+
+
+def row_features(row: dict[str, str], feature_names: list[str]) -> list[float]:
+    values = feature_map(row)
+    return [values[name] for name in feature_names]
 
 
 def make_folds(n_pos: int, n_neg: int, folds: int, seed: int) -> np.ndarray:
@@ -176,9 +209,15 @@ def make_folds(n_pos: int, n_neg: int, folds: int, seed: int) -> np.ndarray:
     return result
 
 
-def build_dataset(pos_rows: list[dict[str, str]], neg_rows: list[dict[str, str]], folds: int, seed: int) -> Dataset:
+def build_dataset(
+    pos_rows: list[dict[str, str]],
+    neg_rows: list[dict[str, str]],
+    feature_names: list[str],
+    folds: int,
+    seed: int,
+) -> Dataset:
     rows = pos_rows + neg_rows
-    features = np.asarray([row_features(row) for row in rows], dtype=np.float64)
+    features = np.asarray([row_features(row, feature_names) for row in rows], dtype=np.float64)
     target = np.asarray([1.0] * len(pos_rows) + [0.0] * len(neg_rows), dtype=np.float64)
     is_positive = target.astype(bool)
     fold_ids = make_folds(len(pos_rows), len(neg_rows), folds, seed)
@@ -210,6 +249,7 @@ def build_dataset(pos_rows: list[dict[str, str]], neg_rows: list[dict[str, str]]
 
     return Dataset(
         rows=rows,
+        feature_names=feature_names,
         features=features,
         target=target,
         is_positive=is_positive,
@@ -423,6 +463,8 @@ def summarize_candidate(
         "rr": round(float(metrics["rr"]), 6),
         "false_rejects": int(metrics["false_rejects"]),
         "false_accepts": int(metrics["false_accepts"]),
+        "delta_cer_vs_baseline": round(float(metrics["cer"]) - float(baseline["cer"]), 6),
+        "delta_rr_vs_baseline": round(float(metrics["rr"]) - float(baseline["rr"]), 6),
         "delta_cer_vs_v2": round(float(metrics["cer"]) - float(baseline["cer"]), 6),
         "delta_rr_vs_v2": round(float(metrics["rr"]) - float(baseline["rr"]), 6),
         "bootstrap_p_value": "pending",
@@ -507,6 +549,19 @@ def sha256(path: str | Path) -> str:
 
 def select_recommendation(rows: list[dict[str, float | int | str]], baseline: dict[str, float | int]) -> dict[str, float | int | str]:
     logistic = [row for row in rows if row["model_type"] == "l2_logistic"]
+    if not logistic:
+        candidates = rows
+        if not candidates:
+            raise ValueError("No calibration candidates were generated.")
+        return sorted(
+            candidates,
+            key=lambda row: (
+                float(row["objective_wo_efficiency"]),
+                -float(row["cer"]),
+                float(row["rr"]),
+            ),
+            reverse=True,
+        )[0]
     passing = [
         row
         for row in logistic
@@ -529,14 +584,20 @@ def fit_full_logistic(dataset: Dataset, cost_fa: float, cost_fr: float) -> Logis
     return fit_logistic(dataset.features, dataset.target, weights)
 
 
-def write_config(path: str | Path, model: LogisticModel, recommendation: dict[str, float | int | str], args: argparse.Namespace) -> None:
+def write_config(
+    path: str | Path,
+    model: LogisticModel,
+    recommendation: dict[str, float | int | str],
+    args: argparse.Namespace,
+    feature_names: list[str],
+) -> None:
     output = Path(path)
     output.parent.mkdir(parents=True, exist_ok=True)
     coef_lines = "\n".join(
-        f"    {name}: {value:.10f}" for name, value in zip(["intercept", *FEATURE_NAMES], model.weights, strict=True)
+        f"    {name}: {value:.10f}" for name, value in zip(["intercept", *feature_names], model.weights, strict=True)
     )
-    mean_lines = "\n".join(f"    {name}: {value:.10f}" for name, value in zip(FEATURE_NAMES, model.standardizer.mean, strict=True))
-    std_lines = "\n".join(f"    {name}: {value:.10f}" for name, value in zip(FEATURE_NAMES, model.standardizer.std, strict=True))
+    mean_lines = "\n".join(f"    {name}: {value:.10f}" for name, value in zip(feature_names, model.standardizer.mean, strict=True))
+    std_lines = "\n".join(f"    {name}: {value:.10f}" for name, value in zip(feature_names, model.standardizer.std, strict=True))
     try:
         threshold_value = float(recommendation["threshold"])
     except ValueError:
@@ -547,15 +608,26 @@ def write_config(path: str | Path, model: LogisticModel, recommendation: dict[st
         and float(recommendation["mcnemar_p_value"]) < 0.05
         and float(recommendation["bootstrap_p_value"]) < 0.05
     )
-    content = f"""profile: speaker_aware_v4_calibrated
+    profile_name = args.profile_name or (
+        "speaker_aware_v41_fused" if args.feature_set == "v41_eres2net" else "speaker_aware_v4_calibrated"
+    )
+    if args.combined_csv:
+        source_lines = f"source_combined_csv: {args.combined_csv}\nsource_combined_sha256: {sha256(args.combined_csv)}"
+    else:
+        source_lines = (
+            f"source_pos_csv: {args.pos_csv}\n"
+            f"source_neg_csv: {args.neg_csv}\n"
+            f"source_pos_sha256: {sha256(args.pos_csv)}\n"
+            f"source_neg_sha256: {sha256(args.neg_csv)}"
+        )
+    content = f"""profile: {profile_name}
 status: offline_replay_candidate
 replace_default_recommended: {str(replace_default).lower()}
-source_pos_csv: {args.pos_csv}
-source_neg_csv: {args.neg_csv}
-source_pos_sha256: {sha256(args.pos_csv)}
-source_neg_sha256: {sha256(args.neg_csv)}
+{source_lines}
 seed: {args.seed}
 folds: {args.folds}
+feature_set: {args.feature_set}
+baseline_name: {args.baseline_name}
 model_type: l2_logistic
 policy_mode: {recommendation["policy_mode"]}
 accept_threshold: {threshold_value:.6f}
@@ -568,7 +640,7 @@ oof_metrics:
   bootstrap_p_value: {float(recommendation["bootstrap_p_value"]):.6f}
   mcnemar_p_value: {float(recommendation["mcnemar_p_value"]):.6f}
 features:
-{chr(10).join(f"  - {name}" for name in FEATURE_NAMES)}
+{chr(10).join(f"  - {name}" for name in feature_names)}
 standardizer_mean:
 {mean_lines}
 standardizer_std:
@@ -576,7 +648,7 @@ standardizer_std:
 coefficients:
 {coef_lines}
 notes:
-  - "Offline replay only; infer.py does not consume this config yet."
+  - "Offline replay candidate; infer.py can consume this config only after matching online feature extraction exists."
   - "V2 remains the safe default unless significance and paired metrics justify replacement."
   - "No label, CER, ref_chars, or full dev-label lexicon fields are used as inference features."
 """
@@ -594,6 +666,10 @@ def write_oof(
     best_accept = accept_from_recommendation(best_prob, dataset.baseline_accept, recommendation)
     rows: list[dict[str, object]] = []
     for index, row in enumerate(dataset.rows):
+        feature_values = {
+            name: dataset.features[index, feature_index]
+            for feature_index, name in enumerate(dataset.feature_names)
+        }
         rows.append(
             {
                 "id": row.get("id"),
@@ -608,9 +684,7 @@ def write_oof(
                 "best_policy_mode": recommendation["policy_mode"],
                 "best_threshold": recommendation["threshold"],
                 "best_accept": bool(best_accept[index]),
-                "speaker_score": dataset.features[index, FEATURE_NAMES.index("speaker_score")],
-                "domain_score": dataset.features[index, FEATURE_NAMES.index("domain_score")],
-                "segment_max_score": dataset.features[index, FEATURE_NAMES.index("segment_max_score")],
+                **feature_values,
             }
         )
     write_csv(
@@ -629,9 +703,7 @@ def write_oof(
             "best_policy_mode",
             "best_threshold",
             "best_accept",
-            "speaker_score",
-            "domain_score",
-            "segment_max_score",
+            *dataset.feature_names,
         ],
     )
 
@@ -650,6 +722,10 @@ def write_diff(
     for index, row in enumerate(dataset.rows):
         if baseline_correct[index] == candidate_correct[index] and dataset.baseline_accept[index] == accept[index]:
             continue
+        feature_values = {
+            name: dataset.features[index, feature_index]
+            for feature_index, name in enumerate(dataset.feature_names)
+        }
         rows.append(
             {
                 "id": row.get("id"),
@@ -660,9 +736,7 @@ def write_diff(
                 "baseline_correct": bool(baseline_correct[index]),
                 "v4_correct": bool(candidate_correct[index]),
                 "change": "fixed" if (not baseline_correct[index] and candidate_correct[index]) else "regressed",
-                "speaker_score": dataset.features[index, FEATURE_NAMES.index("speaker_score")],
-                "domain_score": dataset.features[index, FEATURE_NAMES.index("domain_score")],
-                "segment_max_score": dataset.features[index, FEATURE_NAMES.index("segment_max_score")],
+                **feature_values,
             }
         )
     write_csv(
@@ -677,9 +751,7 @@ def write_diff(
             "baseline_correct",
             "v4_correct",
             "change",
-            "speaker_score",
-            "domain_score",
-            "segment_max_score",
+            *dataset.feature_names,
         ],
     )
 
@@ -709,9 +781,15 @@ def accept_from_recommendation(
 
 def main() -> None:
     args = parse_args()
-    pos_rows = read_rows(args.pos_csv)
-    neg_rows = read_rows(args.neg_csv)
-    dataset = build_dataset(pos_rows, neg_rows, args.folds, args.seed)
+    if args.combined_csv:
+        combined_rows = read_rows(args.combined_csv)
+        pos_rows = [row for row in combined_rows if row.get("split") == "pos"]
+        neg_rows = [row for row in combined_rows if row.get("split") == "neg"]
+    else:
+        pos_rows = read_rows(args.pos_csv)
+        neg_rows = read_rows(args.neg_csv)
+    feature_names = FEATURE_SETS[args.feature_set]
+    dataset = build_dataset(pos_rows, neg_rows, feature_names, args.folds, args.seed)
     baseline = baseline_metrics(dataset)
 
     probabilities = {
@@ -752,7 +830,10 @@ def main() -> None:
     baseline_correct = correctness_for_mcnemar(dataset, dataset.baseline_accept)
     summary_pairs = all_pairs[: args.max_summary_rows]
     summary_rows = [
-        add_significance(row, accept, dataset, baseline_correct, args.bootstrap_iters, args.seed)
+        {
+            **add_significance(row, accept, dataset, baseline_correct, args.bootstrap_iters, args.seed),
+            "baseline_name": args.baseline_name,
+        }
         for row, accept in summary_pairs
     ]
     pending_front = pareto_front([row for row, _ in all_pairs])
@@ -763,16 +844,24 @@ def main() -> None:
     pareto_rows = []
     for row in pending_front:
         _, accept = pair_by_key[(str(row["model_type"]), str(row["policy_mode"]), str(row["threshold"]))]
-        pareto_rows.append(add_significance(row, accept, dataset, baseline_correct, args.bootstrap_iters, args.seed))
+        pareto_rows.append(
+            {
+                **add_significance(row, accept, dataset, baseline_correct, args.bootstrap_iters, args.seed),
+                "baseline_name": args.baseline_name,
+            }
+        )
     fieldnames = [
         "model_type",
         "policy_mode",
         "threshold",
+        "baseline_name",
         "objective_wo_efficiency",
         "cer",
         "rr",
         "false_rejects",
         "false_accepts",
+        "delta_cer_vs_baseline",
+        "delta_rr_vs_baseline",
         "delta_cer_vs_v2",
         "delta_rr_vs_v2",
         "bootstrap_p_value",
@@ -784,7 +873,7 @@ def main() -> None:
     write_oof(args.oof_output, dataset, probabilities, recommendation)
     write_diff(args.diff_output, dataset, probabilities, recommendation)
     full_model = fit_full_logistic(dataset, args.cost_fa, args.cost_fr)
-    write_config(args.config_output, full_model, recommendation, args)
+    write_config(args.config_output, full_model, recommendation, args, feature_names)
 
     print(f"baseline: {baseline}")
     print(f"best: {summary_rows[0]}")

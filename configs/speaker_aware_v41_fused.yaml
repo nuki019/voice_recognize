@@ -1,0 +1,97 @@
+profile: speaker_aware_v41_fused
+status: offline_replay_candidate
+replace_default_recommended: false
+source_combined_csv: outputs\v41_eres2net_enriched.csv
+source_combined_sha256: 684ea0266e5fa98c71fbbab9398e76c0fa9ec60bebd8fa15146039299fdc8f77
+seed: 202615
+folds: 5
+feature_set: v41_eres2net
+baseline_name: v4_online
+model_type: l2_logistic
+policy_mode: rescue_only
+accept_threshold: 0.860000
+threshold_spec: "0.86"
+oof_metrics:
+  cer: 0.389929
+  rr: 0.898734
+  false_rejects: 282
+  false_accepts: 48
+  bootstrap_p_value: 0.155000
+  mcnemar_p_value: 0.000244
+features:
+  - speaker_score
+  - domain_score
+  - text_len
+  - unique_char_ratio
+  - cmd_duration_s
+  - cmd_speech_ratio
+  - cmd_snr_db
+  - rms_ratio
+  - segment_max_score
+  - segment_kept_ratio
+  - segment_fallback_used
+  - eres2net_score
+  - score_gap
+  - score_mean
+  - score_min
+  - score_max
+  - eres2net_available
+standardizer_mean:
+    speaker_score: 0.3082982599
+    domain_score: 0.3457290533
+    text_len: 6.0048966268
+    unique_char_ratio: 0.7361688618
+    cmd_duration_s: 2.8977845824
+    cmd_speech_ratio: 0.3866609316
+    cmd_snr_db: 16.7402158284
+    rms_ratio: 1.3373902256
+    segment_max_score: 0.2714875674
+    segment_kept_ratio: 0.4502629670
+    segment_fallback_used: 0.0348204570
+    eres2net_score: 0.3225955899
+    score_gap: 0.0142973300
+    score_mean: 0.3154469249
+    score_min: 0.3026392886
+    score_max: 0.3282545613
+    eres2net_available: 0.2894450490
+standardizer_std:
+    speaker_score: 0.1988379787
+    domain_score: 0.3128713011
+    text_len: 4.9938458280
+    unique_char_ratio: 0.4183400967
+    cmd_duration_s: 1.2249428515
+    cmd_speech_ratio: 0.1592082256
+    cmd_snr_db: 8.6980351264
+    rms_ratio: 1.5165711648
+    segment_max_score: 0.1804041664
+    segment_kept_ratio: 0.4807779783
+    segment_fallback_used: 0.1833248286
+    eres2net_score: 0.2030933260
+    score_gap: 0.0581372142
+    score_mean: 0.1988636128
+    score_min: 0.2012833808
+    score_max: 0.2001064147
+    eres2net_available: 0.4535048099
+coefficients:
+    intercept: 0.7892878775
+    speaker_score: 0.2675330119
+    domain_score: 0.5708297509
+    text_len: -0.5642860265
+    unique_char_ratio: 0.1556556020
+    cmd_duration_s: -0.9942053352
+    cmd_speech_ratio: -0.3148206589
+    cmd_snr_db: 0.0296530516
+    rms_ratio: -0.4243090259
+    segment_max_score: 0.2335216281
+    segment_kept_ratio: 0.5114496009
+    segment_fallback_used: -0.0696831345
+    eres2net_score: 0.3412096980
+    score_gap: 0.2769601080
+    score_mean: 0.3079827776
+    score_min: 0.3258891171
+    score_max: 0.2843340762
+    eres2net_available: -0.3484781566
+notes:
+  - "Offline replay candidate; infer.py can consume this config only after matching online feature extraction exists."
+  - "V2 remains the safe default unless significance and paired metrics justify replacement."
+  - "No label, CER, ref_chars, or full dev-label lexicon fields are used as inference features."
