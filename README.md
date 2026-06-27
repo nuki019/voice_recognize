@@ -113,5 +113,29 @@ because the current fixed-window probe hurt positive CER and negative RR.
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_segment_gate_smoke.json --error-csv outputs\pos_v2_segment_gate_smoke_errors.csv --asr-backend label_oracle --speaker-backend light --decision-policy gray_zone --gray-zone-low 0.28 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.30 --enhancer-backend segment_gate --segment-gate-threshold 0.28 --limit 5 --with-label
 ```
 
+## Experimental Speaker-Aware V3
+
+V3 adds VAD/energy-aligned target-speaker segment evidence. Unlike the older
+segment gate, this does not rewrite the ASR audio. It only records per-sample
+speaker evidence fields for dynamic rejection and offline replay:
+
+- `segment_max_score`
+- `segment_top2_mean_score`
+- `segment_kept_ratio`
+- `segment_speech_ratio`
+- `segment_count`
+
+Example diagnostic run:
+
+```powershell
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v3_segment_evidence.json --error-csv outputs\pos_v3_segment_evidence_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --decision-policy calibrated_dynamic --gray-zone-low 0.22 --gray-zone-high 0.38 --dynamic-gray-domain-threshold 0.30 --dynamic-high-domain-threshold 0.0 --dynamic-low-domain-threshold 0.65 --dynamic-allow-low-score-rescue true --dynamic-low-rescue-min-speaker-score 0.14 --dynamic-max-command-chars 60 --dynamic-min-unique-char-ratio 0.30 --audio-quality-features true --segment-evidence true --command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision --with-label
+```
+
+Replay search can then include segment evidence:
+
+```powershell
+python -m src.search_decision_policy --pos-csv outputs\pos_v3_segment_evidence_errors.csv --neg-csv outputs\neg_v3_segment_evidence_errors.csv --min-rr 0.896624 --preset focused --use-segment-evidence --output outputs\decision_policy_search_v3_segment.csv
+```
+
 See `docs/stage2_dynamic_and_segment_gate_results.md` for the latest Stage 2
 measurements and failure analysis.

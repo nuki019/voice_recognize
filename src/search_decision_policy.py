@@ -29,6 +29,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Search optional audio quality gates when cmd_* quality columns exist in both CSV files.",
     )
+    parser.add_argument(
+        "--use-segment-evidence",
+        action="store_true",
+        help="Search optional segment evidence gates when segment_* columns exist in both CSV files.",
+    )
     return parser.parse_args()
 
 
@@ -102,6 +107,24 @@ def quality_ok(
     return result
 
 
+def segment_ok(
+    max_score: np.ndarray,
+    top2_mean_score: np.ndarray,
+    kept_ratio: np.ndarray,
+    min_max_score: float | None,
+    min_top2_mean_score: float | None,
+    min_kept_ratio: float | None,
+) -> np.ndarray:
+    result = np.ones(max_score.shape, dtype=bool)
+    if min_max_score is not None:
+        result &= max_score >= min_max_score
+    if min_top2_mean_score is not None:
+        result &= top2_mean_score >= min_top2_mean_score
+    if min_kept_ratio is not None:
+        result &= kept_ratio >= min_kept_ratio
+    return result
+
+
 def values(items: list[float]) -> list[float]:
     return [round(item, 6) for item in items]
 
@@ -124,6 +147,9 @@ def main() -> None:
     pos_speech_ratio: list[float] = []
     pos_snr_db: list[float] = []
     pos_clipped_ratio: list[float] = []
+    pos_segment_max: list[float] = []
+    pos_segment_top2: list[float] = []
+    pos_segment_kept_ratio: list[float] = []
     for row in pos_rows:
         text = candidate_text(row)
         accept_edits, ref_chars = cer_counts(row.get("label") or "", text)
@@ -142,6 +168,9 @@ def main() -> None:
         pos_speech_ratio.append(to_float(row.get("cmd_speech_ratio")))
         pos_snr_db.append(to_float(row.get("cmd_snr_db")))
         pos_clipped_ratio.append(to_float(row.get("cmd_clipped_ratio")))
+        pos_segment_max.append(to_float(row.get("segment_max_score"), default=-1.0))
+        pos_segment_top2.append(to_float(row.get("segment_top2_mean_score"), default=-1.0))
+        pos_segment_kept_ratio.append(to_float(row.get("segment_kept_ratio"), default=0.0))
 
     neg_scores: list[float] = []
     neg_nonempty: list[bool] = []
@@ -153,6 +182,9 @@ def main() -> None:
     neg_speech_ratio: list[float] = []
     neg_snr_db: list[float] = []
     neg_clipped_ratio: list[float] = []
+    neg_segment_max: list[float] = []
+    neg_segment_top2: list[float] = []
+    neg_segment_kept_ratio: list[float] = []
     for row in neg_rows:
         nonempty, length, domain_score, unique_ratio = text_features(candidate_text(row))
         neg_scores.append(to_float(row.get("speaker_score")))
@@ -165,6 +197,9 @@ def main() -> None:
         neg_speech_ratio.append(to_float(row.get("cmd_speech_ratio")))
         neg_snr_db.append(to_float(row.get("cmd_snr_db")))
         neg_clipped_ratio.append(to_float(row.get("cmd_clipped_ratio")))
+        neg_segment_max.append(to_float(row.get("segment_max_score"), default=-1.0))
+        neg_segment_top2.append(to_float(row.get("segment_top2_mean_score"), default=-1.0))
+        neg_segment_kept_ratio.append(to_float(row.get("segment_kept_ratio"), default=0.0))
 
     ps = np.array(pos_scores)
     pae = np.array(pos_accept_edits, dtype=np.int64)
@@ -179,6 +214,9 @@ def main() -> None:
     pspeech = np.array(pos_speech_ratio)
     psnr = np.array(pos_snr_db)
     pclipped = np.array(pos_clipped_ratio)
+    psegmax = np.array(pos_segment_max)
+    psegtop2 = np.array(pos_segment_top2)
+    psegkept = np.array(pos_segment_kept_ratio)
 
     ns = np.array(neg_scores)
     nne = np.array(neg_nonempty, dtype=bool)
@@ -190,12 +228,20 @@ def main() -> None:
     nspeech = np.array(neg_speech_ratio)
     nsnr = np.array(neg_snr_db)
     nclipped = np.array(neg_clipped_ratio)
+    nsegmax = np.array(neg_segment_max)
+    nsegtop2 = np.array(neg_segment_top2)
+    nsegkept = np.array(neg_segment_kept_ratio)
 
     quality_columns_present = all(
         "cmd_duration_s" in row and "cmd_rms" in row and "cmd_speech_ratio" in row and "cmd_snr_db" in row
         for row in (pos_rows[:1] + neg_rows[:1])
     )
     search_quality = args.use_quality_gates and quality_columns_present
+    segment_columns_present = all(
+        "segment_max_score" in row and "segment_top2_mean_score" in row and "segment_kept_ratio" in row
+        for row in (pos_rows[:1] + neg_rows[:1])
+    )
+    search_segment = args.use_segment_evidence and segment_columns_present
 
     ref_sum = max(int(pref.sum()), 1)
     results: list[dict[str, float | int | bool]] = []
@@ -236,6 +282,22 @@ def main() -> None:
         min_snr_values = [None]
         max_clipped_values = [None]
 
+    if search_segment and args.preset == "broad":
+        min_segment_max_values: list[float | None] = [None, 0.22, 0.28, 0.34, 0.40]
+        low_min_segment_max_values: list[float | None] = [None, 0.22, 0.28, 0.34]
+        min_segment_top2_values: list[float | None] = [None, 0.18, 0.24, 0.30]
+        min_segment_kept_ratio_values: list[float | None] = [None, 0.20, 0.35]
+    elif search_segment:
+        min_segment_max_values = [None, 0.28, 0.34]
+        low_min_segment_max_values = [None, 0.28, 0.34]
+        min_segment_top2_values = [None, 0.24]
+        min_segment_kept_ratio_values = [None]
+    else:
+        min_segment_max_values = [None]
+        low_min_segment_max_values = [None]
+        min_segment_top2_values = [None]
+        min_segment_kept_ratio_values = [None]
+
     for gray_zone_low in low_values:
         for gray_zone_high in high_values:
             if gray_zone_high <= gray_zone_low:
@@ -251,129 +313,193 @@ def main() -> None:
                                             for min_speech in min_speech_values:
                                                 for min_snr in min_snr_values:
                                                     for max_clipped in max_clipped_values:
-                                                        p_quality = quality_ok(
-                                                            pdur,
-                                                            prms,
-                                                            pspeech,
-                                                            psnr,
-                                                            pclipped,
-                                                            min_duration,
-                                                            max_duration,
-                                                            min_rms,
-                                                            min_speech,
-                                                            min_snr,
-                                                            max_clipped,
-                                                        )
-                                                        n_quality = quality_ok(
-                                                            ndur,
-                                                            nrms,
-                                                            nspeech,
-                                                            nsnr,
-                                                            nclipped,
-                                                            min_duration,
-                                                            max_duration,
-                                                            min_rms,
-                                                            min_speech,
-                                                            min_snr,
-                                                            max_clipped,
-                                                        )
-                                                        p_low_accept = (
-                                                            (ps >= rescue_min)
-                                                            & p_quality
-                                                            & text_ok(pne, plen, pdom, puni, low_domain, max_chars, 0.30, 12)
-                                                        )
-                                                        p_accept = np.where(
-                                                            ps < gray_zone_low,
-                                                            p_low_accept,
-                                                            np.where(
-                                                                ps < gray_zone_high,
-                                                                p_quality
-                                                                & text_ok(
-                                                                    pne,
-                                                                    plen,
-                                                                    pdom,
-                                                                    puni,
-                                                                    gray_domain,
-                                                                    max_chars,
-                                                                    0.30,
-                                                                    12,
-                                                                ),
-                                                                p_quality
-                                                                & text_ok(
-                                                                    pne,
-                                                                    plen,
-                                                                    pdom,
-                                                                    puni,
-                                                                    high_domain,
-                                                                    max_chars,
-                                                                    0.30,
-                                                                    12,
-                                                                ),
-                                                            ),
-                                                        )
-                                                        n_low_accept = (
-                                                            (ns >= rescue_min)
-                                                            & n_quality
-                                                            & text_ok(nne, nlen, ndom, nuni, low_domain, max_chars, 0.30, 12)
-                                                        )
-                                                        n_accept = np.where(
-                                                            ns < gray_zone_low,
-                                                            n_low_accept,
-                                                            np.where(
-                                                                ns < gray_zone_high,
-                                                                n_quality
-                                                                & text_ok(
-                                                                    nne,
-                                                                    nlen,
-                                                                    ndom,
-                                                                    nuni,
-                                                                    gray_domain,
-                                                                    max_chars,
-                                                                    0.30,
-                                                                    12,
-                                                                ),
-                                                                n_quality
-                                                                & text_ok(
-                                                                    nne,
-                                                                    nlen,
-                                                                    ndom,
-                                                                    nuni,
-                                                                    high_domain,
-                                                                    max_chars,
-                                                                    0.30,
-                                                                    12,
-                                                                ),
-                                                            ),
-                                                        )
-                                                        pos_cer = float(np.where(p_accept, pae, pre).sum() / ref_sum)
-                                                        neg_false_accepts = int(n_accept.sum())
-                                                        neg_rr = 1.0 - neg_false_accepts / max(len(neg_rows), 1)
-                                                        if pos_cer > args.max_cer or neg_rr < args.min_rr:
-                                                            continue
-                                                        objective = 0.4 * (1.0 - min(pos_cer, 1.0)) + 0.4 * neg_rr
-                                                        results.append(
-                                                            {
-                                                                "objective_wo_efficiency": round(objective, 6),
-                                                                "pos_cer": round(pos_cer, 6),
-                                                                "neg_rr": round(neg_rr, 6),
-                                                                "pos_rejects": int((~p_accept).sum()),
-                                                                "neg_false_accepts": neg_false_accepts,
-                                                                "gray_zone_low": gray_zone_low,
-                                                                "gray_zone_high": gray_zone_high,
-                                                                "dynamic_gray_domain_threshold": gray_domain,
-                                                                "dynamic_high_domain_threshold": high_domain,
-                                                                "dynamic_low_domain_threshold": low_domain,
-                                                                "dynamic_low_rescue_min_speaker_score": rescue_min,
-                                                                "dynamic_max_command_chars": max_chars,
-                                                                "dynamic_allow_low_score_rescue": True,
-                                                                "dynamic_min_duration_s": min_duration,
-                                                                "dynamic_max_duration_s": max_duration,
-                                                                "dynamic_min_cmd_rms": min_rms,
-                                                                "dynamic_min_speech_ratio": min_speech,
-                                                                "dynamic_min_snr_db": min_snr,
-                                                                "dynamic_max_clipped_ratio": max_clipped,
-                                                            }
-                                                        )
+                                                        for min_segment_max in min_segment_max_values:
+                                                            for low_min_segment_max in low_min_segment_max_values:
+                                                                for min_segment_top2 in min_segment_top2_values:
+                                                                    for min_segment_kept in min_segment_kept_ratio_values:
+                                                                        p_quality = quality_ok(
+                                                                            pdur,
+                                                                            prms,
+                                                                            pspeech,
+                                                                            psnr,
+                                                                            pclipped,
+                                                                            min_duration,
+                                                                            max_duration,
+                                                                            min_rms,
+                                                                            min_speech,
+                                                                            min_snr,
+                                                                            max_clipped,
+                                                                        )
+                                                                        n_quality = quality_ok(
+                                                                            ndur,
+                                                                            nrms,
+                                                                            nspeech,
+                                                                            nsnr,
+                                                                            nclipped,
+                                                                            min_duration,
+                                                                            max_duration,
+                                                                            min_rms,
+                                                                            min_speech,
+                                                                            min_snr,
+                                                                            max_clipped,
+                                                                        )
+                                                                        p_segment = segment_ok(
+                                                                            psegmax,
+                                                                            psegtop2,
+                                                                            psegkept,
+                                                                            min_segment_max,
+                                                                            min_segment_top2,
+                                                                            min_segment_kept,
+                                                                        )
+                                                                        n_segment = segment_ok(
+                                                                            nsegmax,
+                                                                            nsegtop2,
+                                                                            nsegkept,
+                                                                            min_segment_max,
+                                                                            min_segment_top2,
+                                                                            min_segment_kept,
+                                                                        )
+                                                                        p_low_segment = segment_ok(
+                                                                            psegmax,
+                                                                            psegtop2,
+                                                                            psegkept,
+                                                                            low_min_segment_max,
+                                                                            min_segment_top2,
+                                                                            min_segment_kept,
+                                                                        )
+                                                                        n_low_segment = segment_ok(
+                                                                            nsegmax,
+                                                                            nsegtop2,
+                                                                            nsegkept,
+                                                                            low_min_segment_max,
+                                                                            min_segment_top2,
+                                                                            min_segment_kept,
+                                                                        )
+                                                                        p_low_accept = (
+                                                                            (ps >= rescue_min)
+                                                                            & p_quality
+                                                                            & p_low_segment
+                                                                            & text_ok(
+                                                                                pne,
+                                                                                plen,
+                                                                                pdom,
+                                                                                puni,
+                                                                                low_domain,
+                                                                                max_chars,
+                                                                                0.30,
+                                                                                12,
+                                                                            )
+                                                                        )
+                                                                        p_accept = np.where(
+                                                                            ps < gray_zone_low,
+                                                                            p_low_accept,
+                                                                            np.where(
+                                                                                ps < gray_zone_high,
+                                                                                p_quality
+                                                                                & p_segment
+                                                                                & text_ok(
+                                                                                    pne,
+                                                                                    plen,
+                                                                                    pdom,
+                                                                                    puni,
+                                                                                    gray_domain,
+                                                                                    max_chars,
+                                                                                    0.30,
+                                                                                    12,
+                                                                                ),
+                                                                                p_quality
+                                                                                & p_segment
+                                                                                & text_ok(
+                                                                                    pne,
+                                                                                    plen,
+                                                                                    pdom,
+                                                                                    puni,
+                                                                                    high_domain,
+                                                                                    max_chars,
+                                                                                    0.30,
+                                                                                    12,
+                                                                                ),
+                                                                            ),
+                                                                        )
+                                                                        n_low_accept = (
+                                                                            (ns >= rescue_min)
+                                                                            & n_quality
+                                                                            & n_low_segment
+                                                                            & text_ok(
+                                                                                nne,
+                                                                                nlen,
+                                                                                ndom,
+                                                                                nuni,
+                                                                                low_domain,
+                                                                                max_chars,
+                                                                                0.30,
+                                                                                12,
+                                                                            )
+                                                                        )
+                                                                        n_accept = np.where(
+                                                                            ns < gray_zone_low,
+                                                                            n_low_accept,
+                                                                            np.where(
+                                                                                ns < gray_zone_high,
+                                                                                n_quality
+                                                                                & n_segment
+                                                                                & text_ok(
+                                                                                    nne,
+                                                                                    nlen,
+                                                                                    ndom,
+                                                                                    nuni,
+                                                                                    gray_domain,
+                                                                                    max_chars,
+                                                                                    0.30,
+                                                                                    12,
+                                                                                ),
+                                                                                n_quality
+                                                                                & n_segment
+                                                                                & text_ok(
+                                                                                    nne,
+                                                                                    nlen,
+                                                                                    ndom,
+                                                                                    nuni,
+                                                                                    high_domain,
+                                                                                    max_chars,
+                                                                                    0.30,
+                                                                                    12,
+                                                                                ),
+                                                                            ),
+                                                                        )
+                                                                        pos_cer = float(np.where(p_accept, pae, pre).sum() / ref_sum)
+                                                                        neg_false_accepts = int(n_accept.sum())
+                                                                        neg_rr = 1.0 - neg_false_accepts / max(len(neg_rows), 1)
+                                                                        if pos_cer > args.max_cer or neg_rr < args.min_rr:
+                                                                            continue
+                                                                        objective = 0.4 * (1.0 - min(pos_cer, 1.0)) + 0.4 * neg_rr
+                                                                        results.append(
+                                                                            {
+                                                                                "objective_wo_efficiency": round(objective, 6),
+                                                                                "pos_cer": round(pos_cer, 6),
+                                                                                "neg_rr": round(neg_rr, 6),
+                                                                                "pos_rejects": int((~p_accept).sum()),
+                                                                                "neg_false_accepts": neg_false_accepts,
+                                                                                "gray_zone_low": gray_zone_low,
+                                                                                "gray_zone_high": gray_zone_high,
+                                                                                "dynamic_gray_domain_threshold": gray_domain,
+                                                                                "dynamic_high_domain_threshold": high_domain,
+                                                                                "dynamic_low_domain_threshold": low_domain,
+                                                                                "dynamic_low_rescue_min_speaker_score": rescue_min,
+                                                                                "dynamic_max_command_chars": max_chars,
+                                                                                "dynamic_allow_low_score_rescue": True,
+                                                                                "dynamic_min_duration_s": min_duration,
+                                                                                "dynamic_max_duration_s": max_duration,
+                                                                                "dynamic_min_cmd_rms": min_rms,
+                                                                                "dynamic_min_speech_ratio": min_speech,
+                                                                                "dynamic_min_snr_db": min_snr,
+                                                                                "dynamic_max_clipped_ratio": max_clipped,
+                                                                                "dynamic_min_segment_max_score": min_segment_max,
+                                                                                "dynamic_low_min_segment_max_score": low_min_segment_max,
+                                                                                "dynamic_min_segment_top2_mean_score": min_segment_top2,
+                                                                                "dynamic_min_segment_kept_ratio": min_segment_kept,
+                                                                            }
+                                                                        )
 
     results.sort(
         key=lambda row: (
@@ -408,6 +534,10 @@ def main() -> None:
         "dynamic_min_speech_ratio",
         "dynamic_min_snr_db",
         "dynamic_max_clipped_ratio",
+        "dynamic_min_segment_max_score",
+        "dynamic_low_min_segment_max_score",
+        "dynamic_min_segment_top2_mean_score",
+        "dynamic_min_segment_kept_ratio",
     ]
     with output.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)

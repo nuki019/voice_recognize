@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from .asr import ASRResult
 from .audio import AudioQualityFeatures
 from .domain_grammar import DomainSignals
+from .segment_evidence import SegmentEvidence
 from .speaker import SpeakerScore
 
 
@@ -109,6 +110,7 @@ def decide_calibrated_dynamic(
     speaker_score: SpeakerScore,
     domain_signals: DomainSignals,
     quality_signals: QualitySignals | None = None,
+    segment_evidence: SegmentEvidence | None = None,
     gray_zone_low: float = 0.28,
     gray_zone_high: float = 0.34,
     gray_domain_score: float = 0.30,
@@ -127,10 +129,15 @@ def decide_calibrated_dynamic(
     min_snr_db: float | None = None,
     min_rms_ratio: float | None = None,
     max_clipped_ratio: float | None = None,
+    min_segment_max_score: float | None = None,
+    low_min_segment_max_score: float | None = None,
+    min_segment_top2_mean_score: float | None = None,
+    min_segment_kept_ratio: float | None = None,
 ) -> Decision:
     score = speaker_score.score
     text = asr_result.text.strip()
     quality = quality_signals or QualitySignals.empty()
+    evidence = segment_evidence or SegmentEvidence.empty(enabled=False)
 
     def quality_ok(low_score: bool = False) -> tuple[bool, str]:
         cmd = quality.cmd
@@ -153,6 +160,31 @@ def decide_calibrated_dynamic(
             return False, "clipped_audio"
         return True, "quality_ok"
 
+    def segment_ok(low_score: bool = False) -> tuple[bool, str]:
+        min_max_score = (
+            low_min_segment_max_score
+            if low_score and low_min_segment_max_score is not None
+            else min_segment_max_score
+        )
+        if (
+            min_max_score is None
+            and min_segment_top2_mean_score is None
+            and min_segment_kept_ratio is None
+        ):
+            return True, "segment_ok"
+        if not evidence.enabled or evidence.scored_segment_count == 0:
+            return False, "no_segment_evidence"
+        if min_max_score is not None and (evidence.max_score is None or evidence.max_score < min_max_score):
+            return False, "low_segment_max_score"
+        if (
+            min_segment_top2_mean_score is not None
+            and (evidence.top2_mean_score is None or evidence.top2_mean_score < min_segment_top2_mean_score)
+        ):
+            return False, "low_segment_top2_mean_score"
+        if min_segment_kept_ratio is not None and evidence.kept_ratio < min_segment_kept_ratio:
+            return False, "low_segment_kept_ratio"
+        return True, "segment_ok"
+
     if score < gray_zone_low:
         if not allow_low_score_rescue:
             return Decision(content="", rejected=True, reason="dynamic_reject_below_low")
@@ -161,6 +193,9 @@ def decide_calibrated_dynamic(
         passed_quality, quality_reason = quality_ok(low_score=True)
         if not passed_quality:
             return Decision(content="", rejected=True, reason=f"dynamic_low_reject_{quality_reason}")
+        passed_segment, segment_reason = segment_ok(low_score=True)
+        if not passed_segment:
+            return Decision(content="", rejected=True, reason=f"dynamic_low_reject_{segment_reason}")
         passed, reason = _passes_text_gate(
             domain_signals,
             min_domain_score=low_score_domain_score,
@@ -176,6 +211,9 @@ def decide_calibrated_dynamic(
         passed_quality, quality_reason = quality_ok(low_score=False)
         if not passed_quality:
             return Decision(content="", rejected=True, reason=f"dynamic_gray_reject_{quality_reason}")
+        passed_segment, segment_reason = segment_ok(low_score=False)
+        if not passed_segment:
+            return Decision(content="", rejected=True, reason=f"dynamic_gray_reject_{segment_reason}")
         passed, reason = _passes_text_gate(
             domain_signals,
             min_domain_score=gray_domain_score,
@@ -192,6 +230,9 @@ def decide_calibrated_dynamic(
     passed_quality, quality_reason = quality_ok(low_score=False)
     if not passed_quality:
         return Decision(content="", rejected=True, reason=f"dynamic_high_reject_{quality_reason}")
+    passed_segment, segment_reason = segment_ok(low_score=False)
+    if not passed_segment:
+        return Decision(content="", rejected=True, reason=f"dynamic_high_reject_{segment_reason}")
     if high_domain_score is not None:
         passed, reason = _passes_text_gate(
             domain_signals,

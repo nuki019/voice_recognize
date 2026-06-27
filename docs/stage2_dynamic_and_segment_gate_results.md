@@ -285,13 +285,52 @@ Conclusion:
 - The next practical fusion step should be calibrated feature combinations or a
   VAD-aligned target-speaker gate, not standalone RMS/SNR/speech-ratio gates.
 
+## Stage 3 Segment Evidence
+
+Stage 3 implements the VAD/energy-aligned target-speaker evidence path proposed
+after the full A verification. It differs from the earlier `segment_gate`:
+
+- it does not concatenate or rewrite audio for ASR;
+- it detects continuous active speech regions with short-frame RMS;
+- it scores each speech region against the wake audio with the configured speaker
+  backend;
+- it writes segment evidence fields into the error CSV;
+- it can optionally gate dynamic decisions when `dynamic_min_segment_*`
+  parameters are provided.
+
+New fields:
+
+| Field | Meaning |
+| --- | --- |
+| `segment_count` | detected speech regions after padding/merge |
+| `segment_scored_count` | regions actually scored by speaker verifier |
+| `segment_speech_ratio` | detected speech duration divided by command duration |
+| `segment_max_score` | strongest target-speaker evidence |
+| `segment_top2_mean_score` | mean of top two segment speaker scores |
+| `segment_kept_ratio` | ratio of segments above `segment_evidence_keep_threshold` |
+| `segment_kept_speech_ratio` | duration ratio of kept target-like segments |
+
+Smoke tests:
+
+| Test | Result |
+| --- | ---: |
+| `label_oracle` positive with `speaker_backend=light` and `segment_evidence=true` | CER `0.000000` |
+| `empty` negative with `speaker_backend=light` and `segment_evidence=true` | RR `1.000000` |
+| forced `dynamic_min_segment_max_score=0.99` | triggered `dynamic_high_reject_low_segment_max_score` |
+| `search_decision_policy --use-segment-evidence` on smoke CSV | completed and wrote search CSV |
+
+The smoke tests use the lightweight spectral speaker backend only to verify the
+pipeline. They are not evidence that segment scores separate positive and
+negative samples. The next required experiment is a real CAM++ full A evidence
+run followed by replay search.
+
 ## Next Actions
 
-1. Add a VAD-aligned segment gate: segment by speech regions first, then score
-   only speech segments against the wake audio.
-2. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
+1. Run full A with `segment_evidence=true` and `speaker_backend=funasr_campp`.
+2. Search `--use-segment-evidence` policies against the full A evidence CSV.
+3. Add ERes2NetV2/CAM++ score fusion for the 0.14-0.38 speaker-score band before
    further relaxing low-score rescue.
-3. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
+4. Use `search_decision_policy.py --use-quality-gates` on enriched CSV files
    when testing calibrated combinations.
-4. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
+5. Keep `commands_from_dev.txt` as an ablation-only correction resource; do not
    use it as the acceptance signal for hidden B.

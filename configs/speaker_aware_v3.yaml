@@ -1,0 +1,47 @@
+profile: speaker_aware_v3_segment_evidence
+data_root: datasetA
+asr_backend: funasr
+asr_model: iic/SenseVoiceSmall
+speaker_backend: funasr_campp
+device: cuda
+vad_model: fsmn-vad
+merge_vad: true
+batch_size_s: 60
+language: zh
+use_itn: true
+decision_policy: calibrated_dynamic
+gray_zone_low: 0.22
+gray_zone_high: 0.38
+dynamic_gray_domain_threshold: 0.30
+dynamic_high_domain_threshold: 0.0
+dynamic_low_domain_threshold: 0.65
+dynamic_allow_low_score_rescue: true
+dynamic_low_rescue_min_speaker_score: 0.14
+dynamic_max_command_chars: 60
+dynamic_min_unique_char_ratio: 0.30
+dynamic_repetitive_min_chars: 12
+audio_quality_features: true
+segment_evidence: true
+segment_evidence_work_dir: work/segment_evidence
+segment_evidence_frame_ms: 25.0
+segment_evidence_hop_ms: 10.0
+segment_evidence_min_rms: 0.002
+segment_evidence_threshold_ratio: 2.2
+segment_evidence_min_segment_s: 0.25
+segment_evidence_merge_gap_s: 0.18
+segment_evidence_pad_s: 0.08
+segment_evidence_keep_threshold: 0.28
+segment_evidence_max_segments: 8
+dynamic_min_segment_max_score: null
+dynamic_low_min_segment_max_score: null
+dynamic_min_segment_top2_mean_score: null
+dynamic_min_segment_kept_ratio: null
+enhancer_backend: none
+command_lexicon_file: configs/commands_from_dev.txt
+lexicon_apply_stage: after_decision
+lexicon_max_normalized_distance: 0.45
+lexicon_max_length_ratio: 2.4
+notes:
+  - "V3 first records VAD/energy-aligned target-speaker segment evidence; it does not alter ASR audio."
+  - "Segment evidence is intended for offline policy search before enabling calibrated_dynamic_v3 decisions."
+  - "Keep quality gates and segment gates disabled as hard defaults until full A replay proves RR/CER gains."

@@ -23,6 +23,8 @@ from .enhance import build_enhancer
 from .enhance import EnhancementResult
 from .metrics import cer, cer_counts, rejection_correct
 from .postprocess import postprocess_text
+from .segment_evidence import SegmentEvidence
+from .segment_evidence import SegmentEvidenceExtractor
 from .speaker import SpeakerScore
 from .speaker import build_speaker_verifier
 from .submission import write_submission
@@ -99,6 +101,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dynamic-min-snr-db", type=float, default=None)
     parser.add_argument("--dynamic-min-rms-ratio", type=float, default=None)
     parser.add_argument("--dynamic-max-clipped-ratio", type=float, default=None)
+    parser.add_argument(
+        "--segment-evidence",
+        type=parse_optional_bool,
+        default=False,
+        help="Compute VAD/energy-aligned target-speaker segment evidence without changing ASR audio.",
+    )
+    parser.add_argument("--segment-evidence-work-dir", default="work/segment_evidence")
+    parser.add_argument("--segment-evidence-frame-ms", type=float, default=25.0)
+    parser.add_argument("--segment-evidence-hop-ms", type=float, default=10.0)
+    parser.add_argument("--segment-evidence-min-rms", type=float, default=0.002)
+    parser.add_argument("--segment-evidence-threshold-ratio", type=float, default=2.2)
+    parser.add_argument("--segment-evidence-min-segment-s", type=float, default=0.25)
+    parser.add_argument("--segment-evidence-merge-gap-s", type=float, default=0.18)
+    parser.add_argument("--segment-evidence-pad-s", type=float, default=0.08)
+    parser.add_argument("--segment-evidence-keep-threshold", type=float, default=0.28)
+    parser.add_argument("--segment-evidence-max-segments", type=int, default=8)
+    parser.add_argument("--dynamic-min-segment-max-score", type=float, default=None)
+    parser.add_argument("--dynamic-low-min-segment-max-score", type=float, default=None)
+    parser.add_argument("--dynamic-min-segment-top2-mean-score", type=float, default=None)
+    parser.add_argument("--dynamic-min-segment-kept-ratio", type=float, default=None)
     parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate"])
     parser.add_argument(
         "--enhancer-apply-before-reject",
@@ -180,6 +202,21 @@ def main() -> None:
         merge_vad=args.merge_vad,
     )
     speaker = build_speaker_verifier(args.speaker_backend, device=args.device)
+    segment_evidence_extractor = None
+    if args.segment_evidence:
+        segment_evidence_extractor = SegmentEvidenceExtractor(
+            speaker=speaker,
+            work_dir=args.segment_evidence_work_dir,
+            frame_ms=args.segment_evidence_frame_ms,
+            hop_ms=args.segment_evidence_hop_ms,
+            min_rms=args.segment_evidence_min_rms,
+            threshold_ratio=args.segment_evidence_threshold_ratio,
+            min_segment_s=args.segment_evidence_min_segment_s,
+            merge_gap_s=args.segment_evidence_merge_gap_s,
+            pad_s=args.segment_evidence_pad_s,
+            keep_threshold=args.segment_evidence_keep_threshold,
+            max_segments=args.segment_evidence_max_segments,
+        )
     enhancer = build_enhancer(
         args.enhancer_backend,
         speaker=speaker,
@@ -218,6 +255,10 @@ def main() -> None:
             args.dynamic_min_snr_db,
             args.dynamic_min_rms_ratio,
             args.dynamic_max_clipped_ratio,
+            args.dynamic_min_segment_max_score,
+            args.dynamic_low_min_segment_max_score,
+            args.dynamic_min_segment_top2_mean_score,
+            args.dynamic_min_segment_kept_ratio,
         ]
     )
     collect_audio_quality = args.audio_quality_features or quality_gate_enabled
@@ -227,6 +268,7 @@ def main() -> None:
         score: SpeakerScore,
         signals,
         quality_signals: QualitySignals | None = None,
+        segment_evidence: SegmentEvidence | None = None,
     ) -> Decision:
         if args.decision_policy == "gray_zone":
             return decide_with_gray_zone(
@@ -244,6 +286,7 @@ def main() -> None:
                 speaker_score=score,
                 domain_signals=signals,
                 quality_signals=quality_signals,
+                segment_evidence=segment_evidence,
                 gray_zone_low=args.gray_zone_low,
                 gray_zone_high=args.gray_zone_high,
                 gray_domain_score=args.dynamic_gray_domain_threshold,
@@ -262,6 +305,10 @@ def main() -> None:
                 min_snr_db=args.dynamic_min_snr_db,
                 min_rms_ratio=args.dynamic_min_rms_ratio,
                 max_clipped_ratio=args.dynamic_max_clipped_ratio,
+                min_segment_max_score=args.dynamic_min_segment_max_score,
+                low_min_segment_max_score=args.dynamic_low_min_segment_max_score,
+                min_segment_top2_mean_score=args.dynamic_min_segment_top2_mean_score,
+                min_segment_kept_ratio=args.dynamic_min_segment_kept_ratio,
             )
         return decide(
             asr_result=asr_result,
@@ -303,6 +350,9 @@ def main() -> None:
             kws_quality = analyze_audio_quality(kws_path)
             cmd_quality = analyze_audio_quality(cmd_path)
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
+        segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
+        if segment_evidence_extractor is not None:
+            segment_evidence = segment_evidence_extractor.extract(kws_path, cmd_path, sample.submit_id)
         lexicon_changed = False
         lexicon_candidate = ""
         lexicon_distance: int | None = None
@@ -343,7 +393,13 @@ def main() -> None:
         )
         if strong_gray_reject or static_reject:
             asr_result = ASRResult(text="")
-            final = make_decision(asr_result, decision_speaker_score, domain_signals, quality_signals)
+            final = make_decision(
+                asr_result,
+                decision_speaker_score,
+                domain_signals,
+                quality_signals,
+                segment_evidence,
+            )
         else:
             skip_asr_reason = ""
             if enhancer_requested:
@@ -385,7 +441,13 @@ def main() -> None:
                         lexicon_normalized_distance,
                     ) = apply_lexicon(asr_result.text)
                 domain_signals = score_domain_command(asr_result.text)
-                final = make_decision(asr_result, decision_speaker_score, domain_signals, quality_signals)
+                final = make_decision(
+                    asr_result,
+                    decision_speaker_score,
+                    domain_signals,
+                    quality_signals,
+                    segment_evidence,
+                )
                 if (
                     args.lexicon_apply_stage == "after_decision"
                     and not final.rejected
@@ -471,6 +533,16 @@ def main() -> None:
                     "kws_clipped_ratio": kws_quality.clipped_ratio if kws_quality else None,
                     "kws_snr_db": kws_quality.snr_db if kws_quality else None,
                     "rms_ratio": rms_ratio,
+                    "segment_evidence_enabled": segment_evidence.enabled,
+                    "segment_count": segment_evidence.segment_count,
+                    "segment_scored_count": segment_evidence.scored_segment_count,
+                    "segment_speech_ratio": segment_evidence.speech_ratio,
+                    "segment_max_score": segment_evidence.max_score,
+                    "segment_top2_mean_score": segment_evidence.top2_mean_score,
+                    "segment_mean_score": segment_evidence.mean_score,
+                    "segment_score_std": segment_evidence.score_std,
+                    "segment_kept_ratio": segment_evidence.kept_ratio,
+                    "segment_kept_speech_ratio": segment_evidence.kept_speech_ratio,
                     "ref_chars": len(sample.label or ""),
                     "kws_text": sample.kws_text,
                     "split": sample.split,
@@ -530,6 +602,16 @@ def main() -> None:
                 "kws_clipped_ratio",
                 "kws_snr_db",
                 "rms_ratio",
+                "segment_evidence_enabled",
+                "segment_count",
+                "segment_scored_count",
+                "segment_speech_ratio",
+                "segment_max_score",
+                "segment_top2_mean_score",
+                "segment_mean_score",
+                "segment_score_std",
+                "segment_kept_ratio",
+                "segment_kept_speech_ratio",
                 "ref_chars",
             ]
             writer = csv.DictWriter(f, fieldnames=fieldnames)
