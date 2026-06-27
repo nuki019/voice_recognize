@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 baseline 与 soft gate 对比已完成，下一步应进入 post-ASR 二次拦截。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**V4.2 仍是原始 A 集上的最佳平衡候选，但 stress eval 已暴露隐藏 B 风险；20x20 放大版 baseline、soft gate 对比、post-ASR block 离线搜索和 full A 在线一致性验证已完成，下一步应做 post-block 分组稳定性检验或独立 stress manifest 验证。**
 
 ## 1. 当前固定状态
 
@@ -39,6 +39,7 @@
 | V4.2 baseline | `0.749067` | `0.857778` | 压力基线 |
 | soft default `0.28/9dB` | `0.746959` | `0.861111` | 弱收益，耗时增加 |
 | soft strict `0.45/12dB` | `0.764964` | `0.861111` | CER 退化，不建议 |
+| post-block `text_len>=11 AND segment_mean_score<=0.28` | `0.696513` | `0.923333` | 当前 V5 候选 |
 
 ## 2. 新增运行监控
 
@@ -139,6 +140,8 @@ soft_strict:  threshold=0.45, attenuation=12dB
 
 ### Step 4：post-ASR 二次拦截
 
+状态：离线搜索、apply 和 full A 在线一致性验证均已完成；仍需独立验证，不能直接替换默认配置。
+
 当前 false accept 主要不是 V4 rescue 造成，而是 V2/V4 原本已接受的负样本。下一步应新增一个只拦截已接受样本的 post-ASR block 策略。
 
 候选特征：
@@ -166,6 +169,28 @@ soft_strict:  threshold=0.45, attenuation=12dB
 1. A 集 RR 高于 `0.898734`，且 CER 不高于 `0.402019`。
 2. stress RR 明显高于 V4.2 baseline。
 3. `0dB`、`50% overlap` 两个切片不能比 V4.2 更差。
+
+当前推荐规则：
+
+```text
+text_len>=11 AND segment_mean_score<=0.28
+```
+
+离线 replay 结果：
+
+| Dataset | CER | RR | False rejects | False accepts |
+| --- | ---: | ---: | ---: | ---: |
+| Full A V5 post-block | `0.396131` | `0.930380` | `312` | `33` |
+| 20x20 stress V5 post-block | `0.696513` | `0.923333` | `420` | `69` |
+
+在线一致性验证：
+
+| Split | CER/RR | Trigger | Duration |
+| --- | ---: | ---: | ---: |
+| Full A positive online | CER `0.396131` | `17` blocks | `389.810s` |
+| Full A negative online | RR `0.930380` | `15` blocks | `116.145s` |
+
+下一步：按源样本分组做稳定性检验，或重新生成一个未参与搜索的 stress manifest 做独立验证。
 
 ### Step 5：TSE 接入决策
 
@@ -199,4 +224,4 @@ RR-priority: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-下一步优先执行 post-ASR block 离线搜索；只有在同一 20x20 stress manifest 上证明有效的模块，才进入默认候选链路。
+下一步优先执行 post-ASR block 分组稳定性检验或独立 stress manifest 验证；只有在未参与搜索的数据上仍稳定的模块，才进入默认候选链路。

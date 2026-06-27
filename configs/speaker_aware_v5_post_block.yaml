@@ -1,0 +1,51 @@
+profile: speaker_aware_v5_post_block
+status: offline_replay_candidate
+replace_default_recommended: false
+base_profile: v42_balanced
+post_asr_block_rule: "text_len>=11 AND segment_mean_score<=0.28"
+requires:
+  segment_evidence: true
+  audio_quality_features: true
+  domain_grammar_correction: true
+source_search_csv: outputs/post_asr_block_search_v42_features.csv
+source_search_sha256: 599E362C8587AF9298CFAD34A23422971AC40936A5A543BAD3687A15EECAAEEE
+source_a_pos_csv: outputs/pos_v42_post_block_textlen_segmean_errors.csv
+source_a_neg_csv: outputs/neg_v42_post_block_textlen_segmean_errors.csv
+source_stress_pos_csv: outputs/stress_eval_pos_20x20_post_block_textlen_segmean_errors.csv
+source_stress_neg_csv: outputs/stress_eval_neg_20x20_post_block_textlen_segmean_errors.csv
+online_pos_csv: outputs/pos_v5_post_block_online_full_errors.csv
+online_neg_csv: outputs/neg_v5_post_block_online_full_errors.csv
+online_pos_sha256: B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0
+online_neg_sha256: D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC
+seed: 202615
+full_a_metrics:
+  cer: 0.396131
+  rr: 0.930380
+  false_rejects: 312
+  false_accepts: 33
+  positive_rows: 1364
+  negative_rows: 474
+stress_20x20_metrics:
+  cer: 0.696513
+  rr: 0.923333
+  false_rejects: 420
+  false_accepts: 69
+  positive_rows: 900
+  negative_rows: 900
+baseline_v42_metrics:
+  full_a_cer: 0.389403
+  full_a_rr: 0.898734
+  stress_20x20_cer: 0.749067
+  stress_20x20_rr: 0.857778
+online_runtime:
+  positive_duration_s: 389.810
+  negative_duration_s: 116.145
+  positive_rtf: 0.1114
+  negative_rtf: 0.0635
+  positive_post_asr_blocked: 17
+  negative_post_asr_blocked: 15
+  cuda_peak_allocated_mb: 1000.207
+notes:
+  - "This rule only blocks already accepted samples; it never rescues rejected samples."
+  - "Rule features are inference-time only: accepted text length and segment evidence mean score."
+  - "The candidate improves RR and stress metrics but was selected by offline search; keep V2/V4.2 as rollback until independent validation."

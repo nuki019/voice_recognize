@@ -208,6 +208,25 @@ submission path. Use it only for ablations and stress-eval experiments:
 See `docs/soft_gate_tse_probe_results.md` for the probe metrics and TSE trigger
 recommendations.
 
+## Experimental V5 Post-ASR Block
+
+V5 adds an optional post-ASR block rule that only turns accepted samples into
+rejections. It is off by default.
+
+Current offline candidate:
+
+```powershell
+--post-asr-block-rule "text_len>=11 AND segment_mean_score<=0.28"
+```
+
+This requires `--segment-evidence true`. Offline replay reached full-A CER
+`0.396131` and RR `0.930380`, while the 20x20 stress set improved to CER
+`0.696513` and RR `0.923333`. Keep it as a V5/RR-priority candidate until
+independent validation confirms the rule is not overfit.
+
+See `docs/post_asr_block_results.md` for search commands, hashes, and slice
+metrics.
+
 ## V5 Stress Eval
 
 `src/build_stress_eval_set.py` builds a reproducible SNR/overlap stress set with

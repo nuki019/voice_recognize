@@ -27,6 +27,11 @@ from .enhance import build_enhancer
 from .enhance import EnhancementResult
 from .metrics import cer, cer_counts, rejection_correct
 from .postprocess import postprocess_text
+from .post_asr_block import bool_float
+from .post_asr_block import normalized_len
+from .post_asr_block import parse_post_asr_block_rule
+from .post_asr_block import PostAsrBlockRule
+from .post_asr_block import unique_char_ratio
 from .segment_evidence import SegmentEvidence
 from .segment_evidence import SegmentEvidenceExtractor
 from .speaker import SpeakerScore
@@ -274,6 +279,15 @@ def parse_args() -> argparse.Namespace:
         choices=["after_decision"],
         help="Domain grammar correction stage. Only after_decision is supported to avoid rejection leakage.",
     )
+    parser.add_argument(
+        "--post-asr-block-rule",
+        default=None,
+        help=(
+            "Optional after-decision block rule, e.g. "
+            "'text_len>=11 AND segment_mean_score<=0.28'. "
+            "Only accepted samples can be turned into rejections."
+        ),
+    )
     parser.add_argument("--with-label", action="store_true", help="Include label/cer in output for local testing.")
     parser.add_argument("--no-normalize", action="store_true", help="Disable CER text normalization.")
     return parser.parse_args()
@@ -282,6 +296,7 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     cuda_peak_tracking = reset_cuda_peak_memory(args.device)
+    post_asr_block_rule: PostAsrBlockRule | None = parse_post_asr_block_rule(args.post_asr_block_rule)
     calibrated_model: CalibratedDecisionModel | None = None
     if args.decision_policy == "calibrated_model":
         calibrated_model = CalibratedDecisionModel.from_file(args.calibrated_model_config)
@@ -484,6 +499,7 @@ def main() -> None:
     segment_evidence_call_count = 0
     lexicon_changed_count = 0
     domain_grammar_changed_count = 0
+    post_asr_blocked_count = 0
 
     start = time.perf_counter()
     for sample in tqdm(samples, desc="infer", unit="utt"):
@@ -519,6 +535,8 @@ def main() -> None:
         domain_grammar_syntax_valid = False
         domain_grammar_score: float | None = None
         domain_grammar_reason = ""
+        post_asr_blocked = False
+        post_asr_block_rule_text = post_asr_block_rule.describe() if post_asr_block_rule is not None else ""
         raw_asr_text = ""
         enhancement = EnhancementResult(
             audio_path=cmd_path,
@@ -644,10 +662,60 @@ def main() -> None:
                         domain_grammar_reason,
                     ) = apply_domain_grammar(final.content)
                     final.content = corrected_text
+                if post_asr_block_rule is not None and not final.rejected and final.content:
+                    block_features = {
+                        "speaker_score": speaker_score.score,
+                        "decision_speaker_score": decision_speaker_score.score,
+                        "calibrated_model_score": float(final.details.get("calibrated_model_score") or 0.0),
+                        "domain_score": domain_signals.score,
+                        "domain_grammar_score": float(domain_grammar_score or 0.0),
+                        "domain_grammar_blacklist_hits": float(domain_grammar_blacklist_hits),
+                        "domain_grammar_syntax_valid_num": bool_float(domain_grammar_syntax_valid),
+                        "cmd_duration_s": cmd_quality.duration_s if cmd_quality else 0.0,
+                        "cmd_rms": cmd_quality.rms if cmd_quality else 0.0,
+                        "cmd_peak": cmd_quality.peak if cmd_quality else 0.0,
+                        "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else 0.0,
+                        "cmd_clipped_ratio": cmd_quality.clipped_ratio if cmd_quality else 0.0,
+                        "cmd_snr_db": cmd_quality.snr_db if cmd_quality else 0.0,
+                        "rms_ratio": quality_signals.rms_ratio if quality_signals is not None else 0.0,
+                        "segment_count": float(segment_evidence.segment_count),
+                        "segment_scored_count": float(segment_evidence.scored_segment_count),
+                        "segment_speech_ratio": segment_evidence.speech_ratio,
+                        "segment_max_score": float(segment_evidence.max_score or 0.0),
+                        "segment_top2_mean_score": float(segment_evidence.top2_mean_score or 0.0),
+                        "segment_mean_score": float(segment_evidence.mean_score or 0.0),
+                        "segment_score_std": float(segment_evidence.score_std or 0.0),
+                        "segment_kept_ratio": segment_evidence.kept_ratio,
+                        "segment_kept_speech_ratio": segment_evidence.kept_speech_ratio,
+                        "segment_fallback_used_num": bool_float(segment_evidence.fallback_used),
+                        "enhancer_kept_segments": float(enhancement.kept_segments),
+                        "enhancer_total_segments": float(enhancement.total_segments),
+                        "enhancer_kept_ratio": enhancement.kept_ratio,
+                        "enhancer_max_segment_score": float(enhancement.max_segment_score or 0.0),
+                        "enhancer_mean_kept_score": float(enhancement.mean_kept_score or 0.0),
+                        "domain_device_hits": float(domain_signals.device_hits),
+                        "domain_action_hits": float(domain_signals.action_hits),
+                        "domain_unit_hits": float(domain_signals.unit_hits),
+                        "domain_scene_hits": float(domain_signals.scene_hits),
+                        "domain_media_hits": float(domain_signals.media_hits),
+                        "domain_life_hits": float(domain_signals.life_hits),
+                        "text_len": float(normalized_len(final.content)),
+                        "raw_text_len": float(normalized_len(raw_asr_text or final.content)),
+                        "unique_char_ratio": unique_char_ratio(final.content),
+                        "raw_unique_char_ratio": unique_char_ratio(raw_asr_text or final.content),
+                        "domain_reason_len": float(len(domain_signals.reason)),
+                    }
+                    if post_asr_block_rule.matches(block_features):
+                        post_asr_blocked = True
+                        final.content = ""
+                        final.rejected = True
+                        final.reason = "post_asr_block"
         if lexicon_changed:
             lexicon_changed_count += 1
         if domain_grammar_changed:
             domain_grammar_changed_count += 1
+        if post_asr_blocked:
+            post_asr_blocked_count += 1
 
         row: dict[str, str] = {"id": sample.submit_id, "content": final.content}
         sample_cer: float | None = None
@@ -719,6 +787,8 @@ def main() -> None:
                     "domain_grammar_syntax_valid": domain_grammar_syntax_valid,
                     "domain_grammar_score": domain_grammar_score,
                     "domain_grammar_reason": domain_grammar_reason,
+                    "post_asr_blocked": post_asr_blocked,
+                    "post_asr_block_rule": post_asr_block_rule_text,
                     "cmd_duration_s": cmd_quality.duration_s if cmd_quality else None,
                     "cmd_rms": cmd_quality.rms if cmd_quality else None,
                     "cmd_peak": cmd_quality.peak if cmd_quality else None,
@@ -790,6 +860,8 @@ def main() -> None:
             "segment_evidence_trigger_rate": (segment_evidence_call_count / len(samples)) if samples else None,
             "lexicon_changed": lexicon_changed_count,
             "domain_grammar_changed": domain_grammar_changed_count,
+            "post_asr_blocked": post_asr_blocked_count,
+            "post_asr_block_rule": post_asr_block_rule.describe() if post_asr_block_rule is not None else None,
             "cuda_peak_tracking_enabled": cuda_peak_tracking,
             "process_rss_mb": process_rss_mb(),
         }
@@ -844,6 +916,8 @@ def main() -> None:
                 "domain_grammar_syntax_valid",
                 "domain_grammar_score",
                 "domain_grammar_reason",
+                "post_asr_blocked",
+                "post_asr_block_rule",
                 "cmd_duration_s",
                 "cmd_rms",
                 "cmd_peak",

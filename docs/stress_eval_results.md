@@ -319,3 +319,39 @@ V4.2 baseline 输出：
 - soft default 对 `0dB` CER 有改善，但 `50% overlap` CER 变差，说明它不是稳定的重叠语音解决方案。
 - soft strict 没有比 default 多带来 RR，且整体 CER 明显变差。
 - 两档 soft gate 都不建议进入默认链路；下一步应使用 `enhancer_kept_ratio`、`enhancer_max_segment_score`、语法信号和质量信号训练/搜索 post-ASR block，而不是继续单独替换 ASR 音频。
+
+## 13. 20x20 Post-ASR Block 对比
+
+在同一 20x20 manifest 上，离线搜索得到当前推荐规则：
+
+```text
+text_len>=11 AND segment_mean_score<=0.28
+```
+
+该规则只拦截已接受样本，不救援已拒识样本。
+
+整体对比：
+
+| Profile | Positive CER | Negative RR | False rejects | False accepts |
+| --- | ---: | ---: | ---: | ---: |
+| V4.2 baseline | `0.749067` | `0.857778` | `367` | `128` |
+| soft default | `0.746959` | `0.861111` | `365` | `125` |
+| soft strict | `0.764964` | `0.861111` | `373` | `125` |
+| post-ASR block | `0.696513` | `0.923333` | `420` | `69` |
+
+关键切片：
+
+| Slice | V4.2 CER/RR | Post-block CER/RR |
+| --- | ---: | ---: |
+| `0dB` all modes | `0.743066 / 0.866667` | `0.695377 / 0.933333` |
+| `50%` overlap all modes | `0.759935 / 0.822222` | `0.717762 / 0.916667` |
+| `speech` all SNR/overlap | `1.169343 / 0.806667` | `1.011679 / 0.946667` |
+
+输出：
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/post_asr_block_search_v42_features.csv` | `200` | `599E362C8587AF9298CFAD34A23422971AC40936A5A543BAD3687A15EECAAEEE` |
+| `outputs/stress_eval_metrics_20x20_post_block_textlen_segmean.csv` | `162` | `DB7C0EDBED58407CE0F9149074F6BE82074876C6095C8A55242834B4EC69B64F` |
+
+结论：post-ASR block 明显优于 soft gate 单独替换音频，是当前最值得继续验证的 V5 方向。由于规则来自 full A + stress 离线搜索，下一步必须做分组稳定性检验和在线一致性验证，不能直接替换默认 V2。
