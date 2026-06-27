@@ -14,6 +14,8 @@ from .data import read_jsonl, resolve_audio_path
 from .decision import decide
 from .decision import decide_with_gray_zone
 from .domain_grammar import score_domain_command
+from .enhance import build_enhancer
+from .enhance import EnhancementResult
 from .metrics import cer, cer_counts, rejection_correct
 from .postprocess import postprocess_text
 from .speaker import build_speaker_verifier
@@ -69,6 +71,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional secondary threshold for balanced gray-zone acceptance.",
     )
+    parser.add_argument("--enhancer-backend", default="none", choices=["none", "segment_gate"])
+    parser.add_argument("--segment-gate-threshold", type=float, default=0.28)
+    parser.add_argument("--segment-gate-window-s", type=float, default=1.2)
+    parser.add_argument("--segment-gate-min-rms", type=float, default=0.002)
+    parser.add_argument("--segment-gate-pad-s", type=float, default=0.08)
+    parser.add_argument("--segment-gate-output-dir", default="outputs/segment_gate")
     parser.add_argument("--command-lexicon-file", default=None, help="Optional command candidate list for text correction.")
     parser.add_argument("--lexicon-max-normalized-distance", type=float, default=0.45)
     parser.add_argument("--lexicon-max-length-ratio", type=float, default=2.4)
@@ -102,6 +110,15 @@ def main() -> None:
         merge_vad=args.merge_vad,
     )
     speaker = build_speaker_verifier(args.speaker_backend, device=args.device)
+    enhancer = build_enhancer(
+        args.enhancer_backend,
+        speaker=speaker,
+        output_dir=args.segment_gate_output_dir,
+        threshold=args.segment_gate_threshold,
+        window_s=args.segment_gate_window_s,
+        min_rms=args.segment_gate_min_rms,
+        pad_s=args.segment_gate_pad_s,
+    )
     command_lexicon = None
     if args.command_lexicon_file:
         command_lexicon = CommandLexicon.from_file(
@@ -130,6 +147,15 @@ def main() -> None:
         lexicon_distance: int | None = None
         lexicon_normalized_distance: float | None = None
         raw_asr_text = ""
+        enhancement = EnhancementResult(
+            audio_path=cmd_path,
+            backend="none",
+            kept_segments=0,
+            total_segments=0,
+            kept_ratio=1.0,
+            max_segment_score=None,
+            mean_kept_score=None,
+        )
         domain_signals = score_domain_command("")
         use_gray_zone = args.decision_policy == "gray_zone"
         strong_gray_reject = use_gray_zone and speaker_score.score < args.gray_zone_low
@@ -158,7 +184,8 @@ def main() -> None:
                     accept_threshold=args.accept_threshold,
                 )
         else:
-            asr_result = asr.transcribe(cmd_path, sample=sample)
+            enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
+            asr_result = asr.transcribe(enhancement.audio_path, sample=sample)
             asr_result.text = postprocess_text(asr_result.text)
             raw_asr_text = asr_result.text
             if command_lexicon is not None and asr_result.text:
@@ -223,6 +250,13 @@ def main() -> None:
                     "rejected": final.rejected,
                     "reason": final.reason,
                     "speaker_score": speaker_score.score,
+                    "enhancer_backend": enhancement.backend,
+                    "enhanced_audio": str(enhancement.audio_path),
+                    "enhancer_kept_segments": enhancement.kept_segments,
+                    "enhancer_total_segments": enhancement.total_segments,
+                    "enhancer_kept_ratio": enhancement.kept_ratio,
+                    "enhancer_max_segment_score": enhancement.max_segment_score,
+                    "enhancer_mean_kept_score": enhancement.mean_kept_score,
                     "domain_score": domain_signals.score,
                     "domain_reason": domain_signals.reason,
                     "domain_device_hits": domain_signals.device_hits,
@@ -258,6 +292,13 @@ def main() -> None:
                 "rejected",
                 "reason",
                 "speaker_score",
+                "enhancer_backend",
+                "enhanced_audio",
+                "enhancer_kept_segments",
+                "enhancer_total_segments",
+                "enhancer_kept_ratio",
+                "enhancer_max_segment_score",
+                "enhancer_mean_kept_score",
                 "domain_score",
                 "domain_reason",
                 "domain_device_hits",

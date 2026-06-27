@@ -21,6 +21,18 @@ def read_wav_mono(path: str | Path) -> tuple[np.ndarray, int]:
     return audio, sample_rate
 
 
+def write_wav_mono(path: str | Path, audio: np.ndarray, sample_rate: int) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    clipped = np.clip(audio, -1.0, 1.0)
+    pcm = (clipped * 32767.0).astype(np.int16)
+    with contextlib.closing(wave.open(str(path), "wb")) as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        wav.writeframes(pcm.tobytes())
+
+
 def duration_seconds(path: str | Path) -> float:
     with contextlib.closing(wave.open(str(path), "rb")) as wav:
         return wav.getnframes() / float(wav.getframerate())

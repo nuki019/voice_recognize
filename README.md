@@ -79,3 +79,12 @@ python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --outp
 
 The first broad gray-zone experiment (`0.18-0.34`) reached positive CER `0.463835`
 and negative RR `0.909283`; it improved RR but was too slow and did not improve CER.
+
+Stage 2 adds an experimental target-speaker segment gate. It splits the command
+audio into short windows, scores each window against the wake audio, concatenates
+the retained windows, and sends the gated audio to ASR. This is off by default
+because it calls the speaker verifier multiple times per sample.
+
+```powershell
+python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_v2_segment_gate_smoke.json --error-csv outputs\pos_v2_segment_gate_smoke_errors.csv --asr-backend label_oracle --speaker-backend light --decision-policy gray_zone --gray-zone-low 0.28 --gray-zone-high 0.34 --gray-zone-domain-threshold 0.30 --enhancer-backend segment_gate --segment-gate-threshold 0.28 --limit 5 --with-label
+```
