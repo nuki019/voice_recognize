@@ -20,6 +20,12 @@
 - `datasetA/readme.txt`
 - `docs/final_v4_v5_implementation_report.md`
 - `docs/final_submission_readiness_audit.md`
+- `docs/v6_expected_utility_router_results.md`
+- `docs/v61_target_consistency_results.md`
+- `docs/v7_target_mask_features_results.md`
+- `docs/v8_tse_preflight_results.md`
+- `docs/v9_slot_rescoring_results.md`
+- `docs/v10_runtime_audit_results.md`
 
 其中赛题 PDF 已明确：测试集 B 不公开，最终排名以测试集 B 成绩和代码核查结果为准；核心指标为正样本 CER、负样本 RR 和模型推理效率，权重分别为 40%、40%、20%；测试数据分布覆盖 SNR `-5dB` 到 `5dB`、说话人重叠率 `0%` 到 `100%`、同一时间段最多 2 个说话人，并包含类似空调噪声的非人声干扰。
 
@@ -46,6 +52,18 @@
 | V8 | 真正 TSE / separation / enrollment-conditioned enhancement | 高 | 只适合预研，不适合临场切默认 |
 | V9 | 语法约束解码 / slot-level confidence / N-best rescoring | 中 | 适合与 V6 router 结合 |
 | V10 | 推理效率优化、ONNX/TensorRT/批调度 | 中 | 适合稳定策略确定后做 |
+
+当前推进状态：
+
+| 版本 | 已完成到哪里 | 当前结论 | 默认 profile |
+| --- | --- | --- | --- |
+| V5.1 | 已完成提交工程加固：固定 `run_final.ps1` 默认 `v5_post_block`，补齐 strict validation、runtime report、package manifest、preflight 和回退 profile | 真实 B 到手前提交链路条件就绪；官方 B 未在本地验证 | 保持 `v5_post_block` |
+| V6 | 已完成 expected-utility router 第一轮离线实现和 Full A / locked-B stress 对比 | RR 局部有收益，但正样本 CER 伤害明显，触发硬停止条件 | 不接入 |
+| V6.1 | 已完成 target consistency 双路 ASR 小样本 probe | 可作为风险诊断；正样本救援弱、二次 ASR 成本高 | 不接入 |
+| V7 | 已完成 target mask feature extractor 与 light 后端 smoke | 工程链路可用，但 light speaker 后端分数区分度不足，不能证明效果 | 不接入 |
+| V8 | 已完成 TSE / separation 预研审计 | 当前无可直接使用的 enrollment-conditioned TSE 后端和固定本地权重 | 不接入 |
+| V9 | 已完成 slot-level confidence 离线评估 | locked-B stress RR 提升，但 Full A CER 退化，不能替换 V5 | 不接入 |
+| V10 | 已完成 runtime audit 和提交证据链审计 | 只保留审计，不做 ONNX/TensorRT/FP16 或 segment-skip 这类会改数值路径的加速 | 不接入 |
 
 版本推进原则：
 
@@ -605,12 +623,12 @@ outputs/<version>_paired_significance_vs_v5.json
 
 若比赛后继续研发：
 
-1. V6 expected-utility router。
-2. V9 slot-level confidence。
-3. V7 frame-level target mask。
-4. V6.1 target consistency dual-ASR。
-5. V8 TSE 灰区预研。
-6. V10 推理效率优化。
+1. 基于新的独立验证集重做 V6/V9，而不是复用已搜索过的 A / locked-B stress 阈值。
+2. 先把 V9 slot completeness 做成更保守的特征，再和 V6 router 联合评估。
+3. 用真实 CAM++/ERes2NetV2 后端重跑 V7 target mask，小样本有区分度后再进入全量评估。
+4. 只在 V5 高风险灰区推进 V6.1 target consistency dual-ASR，且必须控制触发率和耗时。
+5. V8 TSE 只有在具备本地固定权重、enrollment-conditioned 后端和灰区触发策略后才继续。
+6. V10 只做输出完全一致的工程加速；任何数值变化型加速都必须重新跑 Full A、locked stress、显著性和 strict validation。
 
 优先级理由：
 
@@ -618,9 +636,10 @@ outputs/<version>_paired_significance_vs_v5.json
 - V7 能补强 segment evidence，但成本仍可控。
 - V6.1 和 V8 涉及额外 ASR/TSE，收益不确定且成本较高。
 - V10 应在策略稳定后做，否则加速对象可能会变。
+- 当前 V6-V10 第一轮均未达到替换 V5 的证据门槛；后续推进必须以新验证集或赛后研发为前提。
 
 ## 12. 最终结论
 
 在当前本地证据下，V5 是条件就绪的 B-oriented 工程方案；但官方真实 B 集不在当前工作区，因此不能声称已在官方 B 上验证通过。后续真正有创新价值的方向不是继续手调阈值，而是把“拒识/保留”的规则升级为比赛损失感知的学习型 router，并逐步引入目标说话人帧级证据和灰区 TSE。
 
-短期不要动默认提交策略；中长期按 V6 -> V9 -> V7 -> V6.1 -> V8 -> V10 的顺序推进。
+短期不要动默认提交策略；当前实际状态是 V5.1 已封板，V6/V6.1/V7/V8/V9/V10 均已完成第一轮低风险验证或审计，但都没有足够证据进入最终默认。中长期继续推进时，应先引入新的独立验证集，再按 V6+V9 -> V7 -> V6.1 -> V8 -> V10 的顺序做第二轮研发。
