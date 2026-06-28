@@ -514,3 +514,13 @@ Full-A 提交脚本 dry-run：
 | `v2_safe` | negative | `2` | RR `1.000000` | `outputs/run_final_v2_smoke_neg_runtime.json` |
 
 这证明最终脚本不仅默认 V5 可用，A-like 回退和安全回退也可以通过同一入口执行。
+
+## 13. 最终就绪审计
+
+最终提交前的逐项审计已固化到：
+
+```text
+docs/final_submission_readiness_audit.md
+```
+
+审计结论为“条件就绪”：当前仓库已有固定默认 profile、可运行回退、runtime report、提交 JSON 严格校验和完整实验报告；但当前工作区没有官方真实 B 集，因此不能声称已在官方 B 上验证通过。真实 B 集到手后，只运行第 12 节的固定提交命令，不再调阈值或临场启用 TSE。

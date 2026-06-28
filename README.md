@@ -98,6 +98,11 @@ The recommended final profile is V5 post-block because it improves the locked
 B-oriented quality score versus V2/V4.2 while keeping the rerun runtime
 acceptable.
 
+See `docs/final_submission_readiness_audit.md` for the final requirement-by-
+requirement audit. Current status is conditionally ready for official B input:
+the submission path is fixed and validated, but no official B set is present in
+this workspace.
+
 ## Experimental Speaker-Aware V2
 
 Stage 1 added a gray-zone decision policy. Stage 2 adds a calibrated dynamic
