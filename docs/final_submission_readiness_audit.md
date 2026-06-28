@@ -177,6 +177,6 @@ python -m src.package_submission --submission outputs\submission.json --runtime-
 未完全闭环：官方真实 B 集不在当前工作区，无法验证官方 B 实际 CER/RR/效率。
 ```
 
-因此，后续唯一高优先级动作是拿到真实测试输入后运行固定提交命令并保存 runtime、validation 和 SHA256。除非真实 dry-run 失败，不应继续扩展模型或重新搜索阈值。
+因此，后续唯一高优先级动作是拿到真实测试输入后运行固定提交命令并保存 runtime、validation 和 SHA256。除非真实 dry-run 失败，不应继续扩展模型或重新搜索阈值。真实测试集到手后的逐步执行清单见 `docs/final_test_runbook.md`。
 
 后续研发方向另见 `docs/future_version_roadmap.md`。该文档只用于提交后或新验证集到位后的版本规划，不改变当前封板默认策略。
