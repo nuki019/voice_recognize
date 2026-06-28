@@ -59,8 +59,8 @@ text_len>=11 AND segment_mean_score<=0.28
 | V5 vs V2 locked-B RR | McNemar p=`8.470329e-22` | 显著优于 V2 |
 | V5 locked-B validated runtime | `385.950s`，按负样本复跑计 | 优于 V4.2 `491.534s` |
 | Full-A final script dry-run | positive `406.455s`，negative `140.521s` | 默认入口可运行 |
-| 提交 JSON strict 校验 | full-A negative `474/474` 通过；`v5_post_block`、`v42_balanced`、`v2_safe` limit=1 strict smoke 通过 | 提交流程可校验 |
-| 提交证据 manifest | `src.package_submission` smoke 通过；submission SHA256 在 validation report 与 manifest 中一致 | 本地证据链可生成 |
+| 提交 JSON strict 校验 | full-A negative `474/474` 通过；默认 V5 正/负 limit=1 strict smoke 通过；`v42_balanced`、`v2_safe` limit=1 strict smoke 通过 | 提交流程可校验 |
+| 提交证据 manifest | `src.package_submission` smoke 通过；clean 状态下 manifest `git.dirty=false`；submission SHA256 在 validation report 与 manifest 中一致 | 本地证据链可生成 |
 
 注意：`locked-B` 是合成压力集，不是官方真实 B。它只能证明当前策略比 V2/V4.2 更贴近题目描述风险，不能替代官方 B 分数。
 
