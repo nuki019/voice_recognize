@@ -57,6 +57,9 @@ Run on an unlabeled test set for submission. The default script profile is now
 .\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
+For the full fixed checklist to use when the official hidden input is available,
+see `docs/final_test_runbook.md`.
+
 Before a final dry-run, run the static preflight. It does not load models or run
 inference:
 
@@ -127,9 +130,10 @@ B-oriented quality score versus V2/V4.2 while keeping the rerun runtime
 acceptable.
 
 See `docs/final_submission_readiness_audit.md` for the final requirement-by-
-requirement audit. Current status is conditionally ready for official B input:
-the submission path is fixed and validated, but no official B set is present in
-this workspace.
+requirement audit and `docs/final_test_runbook.md` for the fixed execution
+checklist. Current status is conditionally ready for official B input: the
+submission path is fixed and validated, but no official B set is present in this
+workspace.
 
 ## Experimental Speaker-Aware V2
 
