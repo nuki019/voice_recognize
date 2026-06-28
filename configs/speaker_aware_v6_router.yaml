@@ -1,0 +1,15 @@
+profile: speaker_aware_v6_router
+status: offline_research_not_default
+default_recommended: false
+base_profile: v42_balanced
+router_type: expected_utility_post_asr
+mode: eval
+summary_output: outputs\v6_router_constrained_locked_b_summary.json
+pos_output: outputs\v6_router_constrained_locked_b_pos_errors.csv
+neg_output: outputs\v6_router_constrained_locked_b_neg_errors.csv
+candidate_cer: 0.7995305164319249
+candidate_rr: 0.7955555555555556
+notes:
+  - "Offline V6 router research artifact only; not wired into run_final.ps1."
+  - "Features exclude label, cer, ref_chars, and manual corrections."
+  - "Do not replace v5_post_block unless independent validation and significance tests pass."
