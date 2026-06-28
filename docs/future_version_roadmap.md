@@ -68,14 +68,16 @@
 - 强化 `ValidateSubmission`：
   - 检查 JSON 行数。
   - 检查缺失 ID、重复 ID、额外 ID。
-  - 检查最终 JSON 是否误带 `label`、`cer`、`ref_chars` 等本地评测字段。
+  - 检查最终 JSON 是否误带 `label`、`cer`、`ref_chars`、`识别文本` 等本地评测字段。
+  - 检查最终 JSON 的 `result.final_cer` 是否留空。
 - 生成本地证据 manifest：
   - submission SHA256
   - runtime report SHA256
   - validation report SHA256
   - profile
-  - Git commit
+  - Git commit、branch、upstream、ahead/behind
   - dirty 状态
+  - validation/runtime/submission 一致性
 
 ### 实现方式
 
@@ -94,7 +96,7 @@
 | `python -m compileall src` | 通过 |
 | 默认 profile | `v5_post_block` |
 | smoke submit | validation `ok == true` |
-| final JSON | 不含 `label/cer/ref_chars` |
+| final JSON | 不含 `label/cer/ref_chars/识别文本`，且 `result.final_cer == ""` |
 | fallback | `v42_balanced`、`v2_safe` 均可运行 |
 | runtime report | 正常记录 duration、RTF、显存、RSS、ASR 调用数 |
 
@@ -106,7 +108,7 @@
 
 ### 注意问题
 
-- 本地 `-WithLabel` 输出只用于开发，不能作为最终提交 JSON。
+- 本地 `-WithLabel` 输出只用于开发，不能作为最终提交 JSON，也不能和 `-PackageManifest` 同用。
 - manifest、runtime、validation 是本地证据，不一定是比赛上传内容。
 - 如果真实测试集路径结构与 A 集不同，只允许修路径兼容，不允许改决策策略。
 
