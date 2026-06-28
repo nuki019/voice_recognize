@@ -21,6 +21,10 @@ $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 
 if ($PackageManifest) {
+    if ($WithLabel) {
+        Write-Error "-PackageManifest cannot be combined with -WithLabel; final package manifests require strict final JSON without local labels."
+        exit 2
+    }
     if (-not $RuntimeReport) {
         Write-Error "-PackageManifest requires -RuntimeReport."
         exit 2
