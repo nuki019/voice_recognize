@@ -123,6 +123,7 @@ def audit_preflight() -> list[dict[str, Any]]:
         check("Python executable not found" in text, "preflight.explicit_python_guard"),
         check("compileall src" in text, "preflight.compileall"),
         check("ParseFile" in text and "run_final.ps1" in text, "preflight.run_final_parse"),
+        check("src.final_submission_schema_smoke" in text, "preflight.schema_smoke"),
         check("src.final_readiness_audit" in text, "preflight.static_audit"),
         check("outputs\\final_readiness_static_audit.json" in text, "preflight.default_audit_output"),
     ]

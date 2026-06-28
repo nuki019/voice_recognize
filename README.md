@@ -61,7 +61,8 @@ For the full fixed checklist to use when the official hidden input is available,
 see `docs/final_test_runbook.md`.
 
 Before a final dry-run, run the static preflight. It does not load models or run
-inference:
+inference. It compiles `src`, parses `run_final.ps1`, runs the no-model strict
+submission schema smoke, and checks final readiness guardrails:
 
 ```powershell
 .\run_preflight.ps1
