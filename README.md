@@ -57,6 +57,13 @@ Run on an unlabeled test set for submission. The default script profile is now
 .\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
+Before a final dry-run, run the static readiness audit. It does not load models
+or run inference:
+
+```powershell
+python -m src.final_readiness_audit --output outputs\final_readiness_static_audit.json
+```
+
 Manual validation can also be run separately:
 
 ```powershell

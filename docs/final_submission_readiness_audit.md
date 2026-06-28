@@ -95,13 +95,21 @@ text_len>=11 AND segment_mean_score<=0.28
 
 真实 B 集到手后，按以下顺序执行，不调阈值、不换策略：
 
-1. 运行默认 V5：
+1. 运行静态封板审计：
+
+```powershell
+python -m src.final_readiness_audit --output outputs\final_readiness_static_audit.json
+```
+
+该命令不加载模型、不跑推理，只检查默认 profile、V5 post-block 规则、配置锁定、strict-final/manifest 守门和关键文档口径。
+
+2. 运行默认 V5：
 
 ```powershell
 .\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
-2. 检查 `outputs\submission_validation.json`：
+3. 检查 `outputs\submission_validation.json`：
 
 ```text
 ok == true
@@ -132,7 +140,7 @@ consistency.runtime_data_root_matches_expected == true
 consistency.validation_data_root_matches_expected == true
 ```
 
-3. 如需重新生成本地提交证据 manifest：
+4. 如需重新生成本地提交证据 manifest：
 
 ```powershell
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
@@ -140,13 +148,13 @@ python -m src.package_submission --submission outputs\submission.json --runtime-
 
 该 manifest 会记录 `submission.json`、runtime report、validation report 的 SHA256、文件大小、关键 runtime 摘要、validation 摘要、Git branch/upstream/ahead/behind 和 cross-report consistency。默认情况下，`run_final.ps1` 会拒绝 `-WithLabel -PackageManifest`，`src.package_submission` 会拒绝非 strict-final validation report，也会拒绝 submission、validation report 与 runtime report 不一致的证据组合；只有开发调试才允许显式传入 `--allow-non-strict-validation`。比赛上传仍只上传赛题要求的 `outputs\submission.json`。
 
-4. 若默认 V5 dry-run 异常，先回退 V4.2：
+5. 若默认 V5 dry-run 异常，先回退 V4.2：
 
 ```powershell
 .\run_final.ps1 -Profile v42_balanced -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v42.json -RuntimeReport outputs\submission_v42_runtime.json -ValidateSubmission -ValidationReport outputs\submission_v42_validation.json -PackageManifest outputs\submission_v42_manifest.json
 ```
 
-5. 若 V4.2 仍异常，再回退 V2：
+6. 若 V4.2 仍异常，再回退 V2：
 
 ```powershell
 .\run_final.ps1 -Profile v2_safe -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v2.json -RuntimeReport outputs\submission_v2_runtime.json -ValidateSubmission -ValidationReport outputs\submission_v2_validation.json -PackageManifest outputs\submission_v2_manifest.json
