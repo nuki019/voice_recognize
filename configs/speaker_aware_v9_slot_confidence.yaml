@@ -1,0 +1,19 @@
+profile: speaker_aware_v9_slot_confidence
+status: offline_research_not_default
+default_recommended: false
+base_profile: v5_post_block
+online_wiring: false
+feature_type: slot_level_text_confidence
+candidate_rule: conservative_block
+thresholds:
+  text_len_threshold: 11
+  segment_mean_threshold: 0.34
+  reject_risk_threshold: 0.45
+leakage_fields_excluded:
+  - label
+  - cer
+  - ref_chars
+notes:
+  - "Offline V9 research artifact only; not wired into run_final.ps1."
+  - "Do not replace v5_post_block unless independent validation proves no CER regression."
+  - "Rules use slot signals, not full dev-label nearest-neighbor matching."
