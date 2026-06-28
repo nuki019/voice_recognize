@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+
+EXPECTED_PROFILE = "v5_post_block"
+EXPECTED_POST_BLOCK_RULE = "text_len>=11 AND segment_mean_score<=0.28"
+REQUIRED_PROFILES = {"v5_post_block", "v42_balanced", "v2_safe", "static_threshold"}
+
+REQUIRED_DOC_PATTERNS = {
+    "README.md": [
+        "v5_post_block",
+        EXPECTED_POST_BLOCK_RULE,
+        "label/cer/ref_chars/识别文本",
+        "result.final_cer",
+        "-WithLabel -PackageManifest",
+        "runtime/validation/submission consistency",
+        "Git branch/upstream provenance",
+    ],
+    "docs/final_submission_readiness_audit.md": [
+        "v5_post_block",
+        EXPECTED_POST_BLOCK_RULE,
+        "label/cer/ref_chars/识别文本",
+        "result_final_cer_empty",
+        "branch/upstream/ahead/behind",
+        "cross-report consistency",
+        "不再调 V5 post-block 阈值",
+    ],
+    "docs/final_v4_v5_implementation_report.md": [
+        "v5_post_block",
+        EXPECTED_POST_BLOCK_RULE,
+        "label/cer/ref_chars/识别文本",
+        "result.final_cer",
+        "-WithLabel -PackageManifest",
+        "ahead/behind",
+    ],
+    "docs/future_version_roadmap.md": [
+        "v5_post_block",
+        EXPECTED_POST_BLOCK_RULE,
+        "label/cer/ref_chars/识别文本",
+        "result.final_cer",
+        "-PackageManifest",
+        "validation/runtime/submission",
+    ],
+}
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Static final-submission readiness audit. This does not run inference."
+    )
+    parser.add_argument("--output", default=None, help="Optional JSON summary path.")
+    return parser.parse_args()
+
+
+def read_text(path: str | Path) -> str:
+    return Path(path).read_text(encoding="utf-8")
+
+
+def check(condition: bool, name: str, detail: str = "") -> dict[str, Any]:
+    return {"name": name, "ok": bool(condition), "detail": detail}
+
+
+def audit_run_final() -> list[dict[str, Any]]:
+    text = read_text("run_final.ps1")
+    default_match = re.search(r'\[string\]\$Profile\s*=\s*"([^"]+)"', text)
+    validate_match = re.search(r'\[ValidateSet\(([^)]*)\)\]', text)
+    validate_profiles: set[str] = set()
+    if validate_match:
+        validate_profiles = set(re.findall(r'"([^"]+)"', validate_match.group(1)))
+    return [
+        check(
+            default_match is not None and default_match.group(1) == EXPECTED_PROFILE,
+            "run_final.default_profile",
+            default_match.group(1) if default_match else "missing",
+        ),
+        check(
+            REQUIRED_PROFILES.issubset(validate_profiles),
+            "run_final.validate_set_profiles",
+            ",".join(sorted(validate_profiles)),
+        ),
+        check(
+            f'"{EXPECTED_POST_BLOCK_RULE}"' in text,
+            "run_final.v5_post_block_rule",
+            EXPECTED_POST_BLOCK_RULE,
+        ),
+        check(
+            "-PackageManifest cannot be combined with -WithLabel" in text,
+            "run_final.with_label_package_guard",
+        ),
+        check(
+            "--strict-final" in text and "if (-not $WithLabel)" in text,
+            "run_final.strict_final_validation_path",
+        ),
+    ]
+
+
+def audit_v5_config() -> list[dict[str, Any]]:
+    text = read_text("configs/speaker_aware_v5_post_block.yaml")
+    return [
+        check("profile: speaker_aware_v5_post_block" in text, "v5_config.profile"),
+        check(
+            f'post_asr_block_rule: "{EXPECTED_POST_BLOCK_RULE}"' in text,
+            "v5_config.post_block_rule",
+            EXPECTED_POST_BLOCK_RULE,
+        ),
+        check("rule_locked: true" in text, "v5_config.rule_locked"),
+        check("threshold_tuning_allowed: false" in text, "v5_config.threshold_tuning_disabled"),
+        check("replace_default_recommended: true" in text, "v5_config.default_recommended"),
+        check("segment_evidence: true" in text, "v5_config.requires_segment_evidence"),
+    ]
+
+
+def audit_package_submission() -> list[dict[str, Any]]:
+    text = read_text("src/package_submission.py")
+    required = [
+        "allow-non-strict-validation",
+        "validation report is not strict-final",
+        "build_consistency",
+        "runtime_rows_match_validation",
+        "runtime_output_matches_submission",
+        "validation_submission_matches_submission",
+        "runtime_input_matches_expected",
+        "validation_input_matches_expected",
+        "runtime_data_root_matches_expected",
+        "validation_data_root_matches_expected",
+        "head_tree_matches_upstream",
+    ]
+    return [check(pattern in text, f"package_submission.{pattern}") for pattern in required]
+
+
+def audit_validate_submission() -> list[dict[str, Any]]:
+    text = read_text("src/validate_submission.py")
+    required = [
+        'FORBIDDEN_FINAL_FIELDS = {"label", "cer", "ref_chars", "识别文本"}',
+        "find_forbidden_fields",
+        "strict final submission must leave result.final_cer empty",
+        "result_final_cer_empty",
+        "result_duration_present",
+    ]
+    return [check(pattern in text, f"validate_submission.{pattern}") for pattern in required]
+
+
+def audit_docs() -> list[dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    for path, patterns in REQUIRED_DOC_PATTERNS.items():
+        text = read_text(path)
+        for pattern in patterns:
+            checks.append(check(pattern in text, f"doc.{path}.{pattern}"))
+    return checks
+
+
+def summarize(checks: list[dict[str, Any]]) -> dict[str, Any]:
+    failed = [item for item in checks if not item["ok"]]
+    return {
+        "ok": not failed,
+        "checks": len(checks),
+        "failed_count": len(failed),
+        "failed": failed,
+        "checks_detail": checks,
+    }
+
+
+def main() -> None:
+    args = parse_args()
+    checks = (
+        audit_run_final()
+        + audit_v5_config()
+        + audit_validate_submission()
+        + audit_package_submission()
+        + audit_docs()
+    )
+    summary = summarize(checks)
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: summary[k] for k in ["ok", "checks", "failed_count"]}, ensure_ascii=False))
+    if not summary["ok"]:
+        for item in summary["failed"]:
+            print(f"FAIL {item['name']}: {item.get('detail', '')}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
