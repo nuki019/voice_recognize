@@ -116,6 +116,30 @@ locked_b_validation:
     - "V5 significantly improves locked B CER/RR versus V2 and V4.2 without threshold retuning."
     - "Positive false rejects increase; CER still improves because blocked long hallucinated texts had high edit distance."
     - "V5 locked B negative runtime rerun kept identical decisions and reduced duration from 575.228s to 162.129s; treat the first run as anomalous."
+run_final_dry_run:
+  status: passed
+  script: run_final.ps1
+  default_profile: v5_post_block
+  positive_rows: 1364
+  negative_rows: 474
+  cer: 0.396131
+  rr: 0.930380
+  false_rejects: 312
+  false_accepts: 33
+  positive_duration_s: 406.455
+  negative_duration_s: 140.521
+  positive_rtf: 0.1162
+  negative_rtf: 0.0769
+  positive_runtime_sha256: D3BEBF5CE8B0E512A893E7207C8FAFBE09E9029D3C5D3B4B2C8F7717B691A5F4
+  negative_runtime_sha256: C71E48E07B101F00FC2F66DE81745BE50CFBC7BDF898AEB64CC7A5F9A1C3C7FC
+  positive_error_sha256: B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0
+  negative_error_sha256: D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC
+  output_json_rows:
+    positive: 1364
+    negative: 474
+  notes:
+    - "run_final.ps1 default dry-run hashes match prior V5 online full-A error CSVs exactly."
+    - "Submission JSON structure is valid and row counts match input rows."
 significance_v5_vs_v42:
   full_a_cer_bootstrap_p_candidate_better: 0.980
   full_a_rr_mcnemar_p: 0.000061

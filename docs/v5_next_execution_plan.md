@@ -383,5 +383,12 @@ deferred research: soft_segment_gate / TSE
 
 下一步只做两件事：
 
-1. 将 `v5_post_block` 设为比赛最终固定默认 profile。
+1. 对真实提交输入运行 `run_final.ps1` 默认 `v5_post_block`，记录最终输出 JSON、总耗时、RTF、显存峰值。
 2. 保留 V4.2 作为 A-like 临时榜/回退，保留 V4.1 RR-priority 和 V2 safe 作为 ablation/兜底；TSE 仍只在灰区研究触发。
+
+`run_final.ps1` full-A dry-run 已完成，默认入口与既有 V5 online 产物完全一致：
+
+| Split | Rows | Metric | Duration | RTF | Output JSON rows | Error CSV SHA256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Full A positive | `1364` | CER `0.396131` | `406.455s` | `0.1162` | `1364` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
+| Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `474` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |

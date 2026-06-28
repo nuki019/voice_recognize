@@ -212,7 +212,7 @@ text_len>=11 AND segment_mean_score<=0.28
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `23` | `864B77D079C5E119373D0CFB2260CC1D9DD84DF3EAAF46A28E6716752D51FDA2` |
+| `outputs/experiment_matrix.csv` | `24` | `2F6499D9B9B7B5627DBC520AB8B04FCC24BFB864889405E5361D32DFEDAC65F6` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
@@ -333,14 +333,14 @@ profile=v5_post_block
 - 20x20 分组稳定性显示：`noise_mode + snr_db + overlap_pct + target_index` 下正样本 `31/31` 组 CER 不劣、负样本 `31/31` 组 RR 不劣。
 - 独立 `ind10x10` 预检显示 V5 RR 仍提升到 `0.935556`，但 CER 从 `0.589041` 退到 `0.613394`，说明 V5 不是全面识别增强，而是强拒识候选。
 
-因此，当前系统对隐藏 B 仍有高风险，但 V5 post-block 已在未参与搜索源样本的 locked B stress 上证明质量优势，并通过效率复跑。下一步优先级不是扩展 TSE，而是把 V5 固定为默认 profile 并做提交脚本级 dry-run。
+因此，当前系统对隐藏 B 仍有高风险，但 V5 post-block 已在未参与搜索源样本的 locked B stress 上证明质量优势，并通过效率复跑和提交脚本级 full-A dry-run。下一步优先级不是扩展 TSE，而是在真实提交输入上执行同一默认脚本并记录最终 runtime。
 
 ## 9. 下一步人工决策建议
 
 1. 保持 V5 post-block 规则 `text_len>=11 AND segment_mean_score<=0.28` 锁死，不再调阈值。
 2. 将 `v5_post_block` 设为最终 B-oriented 固定默认 profile；V4.2 只保留为 A-like 临时榜候选。
-3. 运行最终提交脚本 dry-run，记录全量耗时、RTF、显存峰值和输出 JSON 完整性。
-4. 若 dry-run 异常，回退到 V4.2 或 V4.1 RR-priority；TSE 只作为后续灰区研究。
+3. 对真实提交输入运行同一 `run_final.ps1` 默认命令，记录总耗时、RTF、显存峰值和输出 JSON 完整性。
+4. 若真实提交 dry-run 异常，回退到 V4.2 或 V4.1 RR-priority；TSE 只作为后续灰区研究。
 
 ## 10. 20x20 运行环境
 
@@ -473,4 +473,18 @@ Smoke 验证：
 .\run_final.ps1 -DataRoot datasetA -InputJsonl datasetA\pos.jsonl -Output outputs\run_final_v5_smoke.json -ErrorCsv outputs\run_final_v5_smoke_errors.csv -RuntimeReport outputs\run_final_v5_smoke_runtime.json -Limit 2 -WithLabel
 ```
 
-结果：`final_cer=0.000000`，`0/32` edits，`2/2` rows，runtime report 正常写入。下一步只需在真实提交输入上做全量 dry-run，记录输出 JSON 完整性、总耗时、RTF 和显存峰值。
+结果：`final_cer=0.000000`，`0/32` edits，`2/2` rows，runtime report 正常写入。
+
+Full-A 提交脚本 dry-run：
+
+```powershell
+.\run_final.ps1 -DataRoot datasetA -InputJsonl datasetA\pos.jsonl -Output outputs\run_final_v5_full_pos.json -ErrorCsv outputs\run_final_v5_full_pos_errors.csv -RuntimeReport outputs\run_final_v5_full_pos_runtime.json -WithLabel
+.\run_final.ps1 -DataRoot datasetA -InputJsonl datasetA\neg.jsonl -Output outputs\run_final_v5_full_neg.json -ErrorCsv outputs\run_final_v5_full_neg_errors.csv -RuntimeReport outputs\run_final_v5_full_neg_runtime.json
+```
+
+| Split | Rows | Metric | Duration | RTF | ASR calls/skipped | Post-blocked | CUDA peak allocated | Error CSV SHA256 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Full A positive | `1364` | CER `0.396131` | `406.455s` | `0.1162` | `1226/138` | `17` | `1000.207 MB` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
+| Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `181/293` | `15` | `997.050 MB` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
+
+输出 JSON 行数分别为 `1364` 和 `474`，结构完整；error CSV hash 与既有 V5 online full-A 产物完全一致，说明 `run_final.ps1` 默认入口未引入决策偏差。下一步只需把同一命令换成真实测试集输入。

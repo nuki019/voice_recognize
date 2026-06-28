@@ -177,8 +177,8 @@ configs/speaker_aware_v5_post_block.yaml
 
 1. 继续锁死规则，不再调阈值。
 2. 将 `v5_post_block` 设为最终 B-oriented 默认候选。
-3. 运行最终提交脚本 dry-run，确认输出 JSON、总耗时、RTF 和显存峰值。
-4. 若 dry-run 异常，回退 V4.2 或 V4.1 RR-priority。
+3. 对真实测试输入运行同一 `run_final.ps1` 默认命令，确认输出 JSON、总耗时、RTF 和显存峰值。
+4. 若真实测试 dry-run 异常，回退 V4.2 或 V4.1 RR-priority。
 
 ## 11. 20x20 分组稳定性检验
 
@@ -324,4 +324,11 @@ V2: required safe fallback
 TSE: deferred; only consider after V5 efficiency is acceptable and CER remains the main bottleneck
 ```
 
-下一步只允许做提交脚本级 dry-run，不再调 post-block 阈值。
+`run_final.ps1` full-A dry-run 已完成，默认入口与既有 V5 online 产物完全一致：
+
+| Split | Rows | Metric | Duration | RTF | Output JSON rows | Error CSV SHA256 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Full A positive | `1364` | CER `0.396131` | `406.455s` | `0.1162` | `1364` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
+| Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `474` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
+
+下一步只允许对真实测试输入做提交脚本 dry-run，不再调 post-block 阈值。
