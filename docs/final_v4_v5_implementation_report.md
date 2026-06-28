@@ -480,8 +480,8 @@ python -m src.package_submission --submission outputs\submission.json --runtime-
 保留回退：
 
 ```powershell
-.\run_final.ps1 -Profile v42_balanced -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v42.json
-.\run_final.ps1 -Profile v2_safe -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v2.json
+.\run_final.ps1 -Profile v42_balanced -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v42.json -RuntimeReport outputs\submission_v42_runtime.json -ValidateSubmission -ValidationReport outputs\submission_v42_validation.json -PackageManifest outputs\submission_v42_manifest.json
+.\run_final.ps1 -Profile v2_safe -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v2.json -RuntimeReport outputs\submission_v2_runtime.json -ValidateSubmission -ValidationReport outputs\submission_v2_validation.json -PackageManifest outputs\submission_v2_manifest.json
 ```
 
 Smoke 验证：
