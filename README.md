@@ -106,6 +106,9 @@ Local A-set checkpoints:
 | Speaker-aware V3.1 evidence, full negatives | - | 0.898734 | 85.4s |
 | Speaker-aware V4 calibrated model, full positives | 0.390980 | - | - |
 | Speaker-aware V4 calibrated model, full negatives | - | 0.898734 | 95.6s |
+| V4.2 calibrated + after-decision grammar | 0.389403 | 0.898734 | - |
+| V5 post-block final, full positives | 0.396131 | - | 406.5s |
+| V5 post-block final, full negatives | - | 0.930380 | 140.5s |
 
 The old static threshold command is retained only as `-Profile static_threshold`.
 The recommended final profile is V5 post-block because it improves the locked
