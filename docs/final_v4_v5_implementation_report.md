@@ -467,7 +467,7 @@ v5_post_block
 python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
 ```
 
-`src.validate_submission` 会检查 `result.results` 结构、输出行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及 `--strict-final` 下是否误带本地评测字段 `label/cer`。真实隐藏 B 提交流程应同时保留 `outputs\submission_runtime.json` 与 `outputs\submission_validation.json`，用于记录总耗时、RTF、显存峰值、RSS、ASR 调用数、segment evidence 调用数和提交 JSON SHA256。
+`src.validate_submission` 会检查 `result.results` 结构、输出行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及 `--strict-final` 下是否误带本地评测字段 `label/cer/ref_chars/识别文本`。strict final 还要求提交 JSON 中的 `result.final_cer` 留空，并在 validation summary 中记录 `forbidden_final_field_count`、`result_final_cer_empty`、`result_duration_present`。真实隐藏 B 提交流程应同时保留 `outputs\submission_runtime.json` 与 `outputs\submission_validation.json`，用于记录总耗时、RTF、显存峰值、RSS、ASR 调用数、segment evidence 调用数和提交 JSON SHA256。
 
 提交校验通过后，也可手动重新生成本地证据 manifest：
 
@@ -475,7 +475,7 @@ python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JS
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
 ```
 
-比赛上传文件仍以赛题要求为准；manifest、runtime report 和 validation report 只作为本地复核证据。
+比赛上传文件仍以赛题要求为准；manifest、runtime report 和 validation report 只作为本地复核证据。`run_final.ps1` 已禁止 `-WithLabel -PackageManifest` 组合；`src.package_submission` 默认拒绝非 strict-final validation report，并校验 submission、validation report 与 runtime report 的行数、输入路径、输出路径和 SHA256 一致性。
 
 保留回退：
 
@@ -511,7 +511,7 @@ Full-A 提交脚本 dry-run：
 | Split | Mode | Result |
 | --- | --- | --- |
 | Full A negative | `--strict-final` | 通过；`474/474` 行，0 missing，0 extra，0 duplicate |
-| Full A positive | non-strict local labeled output | 通过结构校验；因本地 `-WithLabel` 输出包含 `label/cer`，仅作为开发验证，不作为最终提交格式 |
+| Full A positive | non-strict local labeled output | 通过结构校验；因本地 `-WithLabel` 输出包含 `label/cer` 等开发字段，仅作为开发验证，不作为最终提交格式 |
 | `run_final.ps1 -ValidateSubmission` smoke | `v2_safe` negative `limit=1` | 通过；`1/1` 行，RR `1.000000`，validation SHA256 `414EFF1BDC52A0C71AEF686B564D7255A8208F2667E7678D58E34B60B35B6E11` |
 
 回退 profile smoke：
