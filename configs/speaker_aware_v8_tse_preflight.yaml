@@ -1,0 +1,26 @@
+profile: speaker_aware_v8_tse_preflight
+status: offline_research_not_default
+default_recommended: false
+base_profile: v5_post_block
+online_wiring: false
+feature_type: enrollment_conditioned_tse_preflight
+trigger_policy:
+  default_trigger_rate_target: 0.10
+  hard_trigger_rate_limit: 0.20
+  allowed_triggers:
+    - accepted_or_rejected_uncertain
+    - overlap_risk_high
+    - speech_interference_risk_high
+    - v5_reject_positive_rescue_candidate
+hard_requirements_before_any_default_use:
+  - fixed_local_weights
+  - no_network_download_at_inference
+  - full_a_cer_not_worse_than_v5
+  - full_a_rr_not_worse_than_v5
+  - locked_stress_quality_higher_than_v5
+  - runtime_increase_reported_and_acceptable
+  - strict_submission_validation_passed
+notes:
+  - "Preflight only; not wired into run_final.ps1."
+  - "Generic separation is not enough because separated speaker order is ambiguous."
+  - "Enrollment-conditioned TSE must be validated separately before any online route."
