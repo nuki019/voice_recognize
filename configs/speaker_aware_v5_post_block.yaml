@@ -1,5 +1,5 @@
 profile: speaker_aware_v5_post_block
-status: b_oriented_locked_candidate_pending_independent_validation
+status: b_oriented_locked_quality_validated_efficiency_pending
 replace_default_recommended: false
 base_profile: v42_balanced
 post_asr_block_rule: "text_len>=11 AND segment_mean_score<=0.28"
@@ -19,6 +19,13 @@ stability_csv: outputs/post_block_stability_20x20.csv
 stability_sha256: 370002B4A7B9CA13904B90542DB5287084812D8809B8243E9467A44F1B7EB674
 independent_precheck_manifest: outputs/stress_eval_manifest_ind10x10.csv
 independent_precheck_overlap_with_search_targets: 1/20
+locked_b_manifest: outputs/stress_eval_manifest_locked_b.csv
+locked_b_manifest_sha256: C946A87411FD3CC67F41D9221C3B6499AE9CE5494ED94FE6AFB46159FC281900
+locked_b_pos_jsonl: outputs/stress_eval_pos_locked_b.jsonl
+locked_b_pos_jsonl_sha256: 82CF4491F2796A85F3A90EE7BF637840D7F221B90E0B32BD4CD626D89180E5BD
+locked_b_neg_jsonl: outputs/stress_eval_neg_locked_b.jsonl
+locked_b_neg_jsonl_sha256: 8384773040D2D297BB603CBDF5672271296F40F5341BB83BEDC750497D40FAE8
+locked_b_source_overlap_with_search_sources: 0/461
 online_pos_csv: outputs/pos_v5_post_block_online_full_errors.csv
 online_neg_csv: outputs/neg_v5_post_block_online_full_errors.csv
 online_pos_sha256: B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0
@@ -74,6 +81,37 @@ independent_precheck_ind10x10:
   positive_total_groups: 21
   negative_non_worse_rr_groups: 21
   negative_total_groups: 21
+locked_b_validation:
+  seed: 202617
+  status: quality_validated_efficiency_pending
+  source_search_count: 528
+  source_locked_count: 461
+  source_overlap_count: 0
+  v2_cer: 0.800313
+  v2_rr: 0.795556
+  v2_false_rejects: 427
+  v2_false_accepts: 184
+  v2_duration_s: 344.953
+  v42_cer: 0.799531
+  v42_rr: 0.795556
+  v42_false_rejects: 409
+  v42_false_accepts: 184
+  v42_duration_s: 491.534
+  v5_cer: 0.741628
+  v5_rr: 0.874444
+  v5_false_rejects: 466
+  v5_false_accepts: 113
+  v5_duration_s: 799.049
+  v5_post_asr_blocked_pos: 57
+  v5_post_asr_blocked_neg: 71
+  v5_vs_v42_cer_bootstrap_p_candidate_better: 0.000000
+  v5_vs_v42_rr_mcnemar_p: 8.470329e-22
+  v5_vs_v2_cer_bootstrap_p_candidate_better: 0.000000
+  v5_vs_v2_rr_mcnemar_p: 8.470329e-22
+  notes:
+    - "V5 significantly improves locked B CER/RR versus V2 and V4.2 without threshold retuning."
+    - "Positive false rejects increase; CER still improves because blocked long hallucinated texts had high edit distance."
+    - "V5 locked B negative runtime is much higher despite equal ASR and segment evidence calls; rerun efficiency before replacing default."
 significance_v5_vs_v42:
   full_a_cer_bootstrap_p_candidate_better: 0.980
   full_a_rr_mcnemar_p: 0.000061
@@ -84,4 +122,4 @@ notes:
   - "Rule features are inference-time only: accepted text length and segment evidence mean score."
   - "The rule is locked; do not retune text_len or segment_mean_score on independent validation."
   - "The candidate significantly improves RR but does not significantly improve CER versus V4.2; decide final default by B-oriented quality plus efficiency."
-  - "The candidate was selected by offline search; keep V2/V4.2 as rollback until locked independent validation."
+  - "Locked B quality validation passed; keep V2/V4.2 as rollback until efficiency rerun confirms default replacement is acceptable."

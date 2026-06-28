@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**A 榜不是最终入围目标，最终应面向隐藏 B、脚本复核与效率占比选择一个固定默认 profile。V4.2 只保留为 A-like 临时榜候选；V5 post-block 是当前 B-oriented 主候选，但规则必须锁死并通过未参与搜索的独立 stress manifest、显著性检验和效率对比后，才能设为最终默认。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**A 榜不是最终入围目标，最终应面向隐藏 B、脚本复核与效率占比选择一个固定默认 profile。V4.2 只保留为 A-like 临时榜候选；V5 post-block 已完成未参与搜索源样本的 locked B stress 验证，质量分显著高于 V2/V4.2，但负样本耗时异常偏高，最终默认 profile 仍需以效率复跑结果确认。**
 
 ## 1. 当前固定状态
 
@@ -11,7 +11,7 @@
 | V4 online `calibrated_model` | `0.390980` | `0.898734` | `295/1364` | `48/474` | 平衡候选 |
 | V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | A-like 临时榜候选 |
 | V4.1 RR-priority | `0.398129` | `0.915612` | `301/1364` | `40/474` | RR 优先备选 |
-| V5 post-block | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，待锁定验证 |
+| V5 post-block | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，已过 locked B 质量验证，效率复核中 |
 
 按 `0.4*(1-CER)+0.4*RR` 粗略估算质量分：
 
@@ -22,7 +22,7 @@
 | V4.1 RR | `0.398129` | `0.915612` | `0.606993` |
 | V5 post-block | `0.396131` | `0.930380` | `0.613700` |
 
-因此，下一步不再把 A-like 最优作为主线；主线是证明 V5 post-block 在未参与搜索的数据和效率约束下是否能成为最终 B-oriented 固定默认策略。
+因此，下一步不再把 A-like 最优作为主线；V5 post-block 已经在未参与搜索源样本的 locked B stress 上证明质量优势，当前主线收敛为效率复核与最终固定默认 profile 决策。
 
 压力集小样本结果：
 
@@ -85,7 +85,7 @@ conda run -n voice-recognize python -m src.infer --data-root datasetA --input-js
 
 ### Step 0：锁定验证总规则
 
-状态：下一轮最高优先级。
+状态：已完成；locked B 质量验证通过，效率仍需复核。
 
 约束：
 
@@ -199,7 +199,7 @@ soft_strict:  threshold=0.45, attenuation=12dB
 
 ### Step 4：post-ASR 二次拦截
 
-状态：离线搜索、apply、full A 在线一致性验证和 20x20 分组稳定性均已完成；仍需未参与搜索的独立 stress manifest 验证、显著性检验和效率对比，不能直接替换默认配置。
+状态：离线搜索、apply、full A 在线一致性验证、20x20 分组稳定性、locked B 独立 stress 验证和显著性检验均已完成；质量证据支持 V5 作为 B-oriented 主候选，但 locked B 负样本耗时异常偏高，不能在效率复核前直接替换默认配置。
 
 当前 false accept 主要不是 V4 rescue 造成，而是 V2/V4 原本已接受的负样本。下一步应新增一个只拦截已接受样本的 post-ASR block 策略。
 
@@ -268,7 +268,7 @@ text_len>=11 AND segment_mean_score<=0.28
 - V5 vs V4.2 `ind10x10`：CER bootstrap p=`0.948`，RR McNemar p=`0.000031`。
 - 结论是：V5 的 RR 改善稳定且显著，但 CER 没有显著改善，必须进入综合质量分与效率决策，而不能称为全面优于 V4.2。
 
-下一步：使用 `src/build_stress_eval_set.py --exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 重新生成未参与搜索的锁定 stress manifest；同 manifest 跑 V2 / V4.2 / V5，全部开启 `--runtime-report`。
+locked B 验证已使用 `src/build_stress_eval_set.py --exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 完成，并同 manifest 跑完 V2 / V4.2 / V5，全部开启 `--runtime-report`。
 
 ### Step 5：TSE 延后接入条件
 
@@ -299,11 +299,88 @@ TSE 触发范围应限制在灰区或压力高风险样本，避免全量耗时�
 比赛最终提交必须选择一个固定默认 profile，不能依赖人工判断测试集是 A-like 还是 B-like。当前推荐优先级：
 
 ```text
-final candidate pending validation: V5 post-block
+quality leader, efficiency pending rerun: V5 post-block
 temporary A-like leaderboard candidate: V4.2 calibrated_model + after-decision grammar
 required rollback: V2 calibrated_dynamic
 RR-priority fallback: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-下一步按固定顺序执行：锁死 V5 规则 -> 生成排除搜索源音频的独立 stress manifest -> 同 manifest 跑 V2 / V4.2 / V5 -> 补 paired 显著性 -> 计算质量分 + 效率综合表 -> 决定最终默认 profile。
+locked B 验证已经按上述顺序完成。下一步不再调 V5 阈值，而是做一次同机效率复跑或提交脚本级 dry-run，确认 V5 负样本耗时异常是否可重复；若效率损失可接受，则将 `v5_post_block` 设为最终 B-oriented 固定默认，否则回退到 `v4.2` 或 `v4.1_rr_priority`。
+
+## 6. Locked B 验证结果
+
+构造命令固定为：
+
+```powershell
+python -m src.build_stress_eval_set --data-root datasetA --pos-jsonl datasetA\pos.jsonl --neg-jsonl datasetA\neg.jsonl --output-dir outputs\stress_eval_audio_locked_b --pos-output-jsonl outputs\stress_eval_pos_locked_b.jsonl --neg-output-jsonl outputs\stress_eval_neg_locked_b.jsonl --manifest-output outputs\stress_eval_manifest_locked_b.csv --max-pos-targets 20 --max-neg-targets 20 --snrs=-5,0,5 --overlaps 0,25,50,75,100 --noise-modes speech,white,steady --seed 202617 --exclude-source-manifest outputs\stress_eval_manifest_20x20.csv
+```
+
+数据隔离检查：搜索 manifest 源集合 `528` 个，locked B 源集合 `461` 个，交集 `0`。本轮没有调 `text_len` 或 `segment_mean_score` 阈值。
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_manifest_locked_b.csv` | `1800` | `C946A87411FD3CC67F41D9221C3B6499AE9CE5494ED94FE6AFB46159FC281900` |
+| `outputs/stress_eval_pos_locked_b.jsonl` | `900` | `82CF4491F2796A85F3A90EE7BF637840D7F221B90E0B32BD4CD626D89180E5BD` |
+| `outputs/stress_eval_neg_locked_b.jsonl` | `900` | `8384773040D2D297BB603CBDF5672271296F40F5341BB83BEDC750497D40FAE8` |
+
+### 6.1 综合指标
+
+| Profile | CER | RR | 近似质量分 | 正样本误拒 | 负样本误接受 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 `calibrated_dynamic` | `0.800313` | `0.795556` | `0.398097` | `427/900` | `184/900` |
+| V4.2 `calibrated_model + grammar` | `0.799531` | `0.795556` | `0.398410` | `409/900` | `184/900` |
+| V5 post-block | `0.741628` | `0.874444` | `0.453127` | `466/900` | `113/900` |
+
+解释：V5 在 locked B 上的 CER 与 RR 均显著优于 V2/V4.2，近似质量分提升约 `+0.0547`。但 V5 正样本误拒更多，说明收益来自拦截大量长文本低目标人段均分的跑偏输出；这是 B-oriented 拒识收益，不是目标人声学召回增强。
+
+### 6.2 关键切片
+
+| Slice | V2 CER/RR | V4.2 CER/RR | V5 CER/RR |
+| --- | ---: | ---: | ---: |
+| `0dB` all modes | `0.789671 / 0.783333` | `0.789671 / 0.783333` | `0.751174 / 0.870000` |
+| `50% overlap` all modes | `0.798122 / 0.777778` | `0.798122 / 0.777778` | `0.732394 / 0.855556` |
+| `speech` interference | `1.145540 / 0.780000` | `1.145540 / 0.780000` | `0.971831 / 0.913333` |
+
+V5 在三类关键 B 风险切片上均优于 V2/V4.2，尤其对 `speech` 干扰的 false accept 压制最明显。
+
+### 6.3 显著性
+
+| Comparison | CER bootstrap p | RR McNemar p | 结论 |
+| --- | ---: | ---: | --- |
+| V5 vs V4.2 locked B | `0.000000` | `8.470329e-22` | CER 与 RR 均显著优于 V4.2 |
+| V5 vs V2 locked B | `0.000000` | `8.470329e-22` | CER 与 RR 均显著优于 V2 |
+
+输出：
+
+| 文件 | SHA256 |
+| --- | --- |
+| `outputs/paired_significance_locked_b_v5_vs_v42.json` | `582F93BA8039CA8E43A4028940ED22ECA8B1395CAA7D23B60856E801BDA83726` |
+| `outputs/paired_significance_locked_b_v5_vs_v2.json` | `77C8937A8C7204A088C2C7CF5B40EA0CF4841CC110F905DC033D1F65A5977A84` |
+
+### 6.4 效率与资源
+
+| Profile | Pos duration | Neg duration | Total duration | Pos/Neg RTF | ASR calls pos/neg | Segment evidence calls | CUDA peak allocated |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V2 | `226.627s` | `118.326s` | `344.953s` | `0.0612 / 0.0236` | `750 / 434` | `0 / 0` | `985.717 MB` |
+| V4.2 | `284.306s` | `207.228s` | `491.534s` | `0.0768 / 0.0413` | `750 / 434` | `900 / 900` | `994.143 MB` |
+| V5 post-block | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` | `994.143 MB` |
+
+V5 与 V4.2 的 ASR 调用数、跳过 ASR 数和 segment evidence 调用数相同，显存峰值也相同；负样本耗时却显著升高。因此该效率结果需要复跑确认，不能直接视为稳定的策略成本。若提交脚本级复跑仍显示 V5 负样本耗时接近 `575s/900`，则最终默认需要在质量收益和效率 20% 扣分之间重新权衡。
+
+### 6.5 当前决策
+
+当前排序：
+
+```text
+quality leader on full A + locked B: V5 post-block
+temporary A-like leaderboard candidate: V4.2 calibrated_model + after-decision grammar
+required fallback: V2 calibrated_dynamic
+RR-priority fallback: V4.1 stump block
+deferred research: soft_segment_gate / TSE
+```
+
+下一步只做两件事：
+
+1. 在同一代码版本和同一机器上复跑 V5 locked B 负样本，或直接跑最终提交脚本 dry-run，确认耗时是否仍异常。
+2. 若效率复核可接受，把 `v5_post_block` 设为比赛最终固定默认 profile；若效率复核失败，回退到 V4.2 或 V4.1 RR-priority，TSE 仍只在灰区研究触发。

@@ -1,6 +1,6 @@
 # XH-202615 V4/V5 语音拒识优化最终实施报告
 
-本文档汇总阶段 0 到阶段 5 的工程闭环、关键指标、是否替换默认配置的判断，以及后续人工决策建议。结论先行：**A 榜不决定最终入围，最终提交应面向隐藏 B、脚本复核与效率选择一个固定默认 profile。V4.2 是原始 A 集最佳平衡候选，但只适合 A-like 临时榜；V5 post-block 目前更像 B-oriented 最终候选，仍需在未参与搜索的独立 stress manifest 上完成 V2 / V4.2 / V5 同集验证、显著性检验与效率决策。**
+本文档汇总阶段 0 到阶段 5 的工程闭环、关键指标、是否替换默认配置的判断，以及后续人工决策建议。结论先行：**A 榜不决定最终入围，最终提交应面向隐藏 B、脚本复核与效率选择一个固定默认 profile。V4.2 是原始 A 集最佳平衡候选，但只适合 A-like 临时榜；V5 post-block 已在未参与搜索源样本的 locked B stress manifest 上显著优于 V2/V4.2，是当前 B-oriented 质量主候选。剩余关键风险是 V5 locked B 负样本耗时异常偏高，最终默认 profile 需要在提交脚本级效率复核后锁定。**
 
 ## 1. 当前基线
 
@@ -12,7 +12,7 @@
 | V3.1 RR-stable posthoc | `0.406013` | `0.907173` | `347/1364` | `44/474` | RR 优先备选 |
 | V4 online `calibrated_model` | `0.390980` | `0.898734` | `295/1364` | `48/474` | A 集平衡候选 |
 | V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | A-like 临时榜候选 |
-| V5 post-block candidate | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，待锁定验证 |
+| V5 post-block candidate | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，已过 locked B 质量验证，效率复核中 |
 
 按 `0.4*(1-CER)+0.4*RR` 粗略估算，V5 post-block 在 full A 的质量分约 `0.613700`，高于 V4.2 的 `0.603733` 和 V4.1 RR-priority 的 `0.606993`。因此最终决策不能只看 A 集 CER，应同时看 RR、独立 stress 泛化与效率。
 
@@ -198,7 +198,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | 20x20 stress V4.2 | `0.749067` | `0.857778` | `367` | `128` |
 | 20x20 stress V5 post-block | `0.696513` | `0.923333` | `420` | `69` |
 
-判断：post-block 是当前最有效的 V5 RR/stress 候选，优于 soft gate 单独替换音频。full A 在线一致性和 20x20 分组稳定性已完成；仍需独立 stress manifest 验证、显著性检验和效率对比，暂不替换默认提交 profile。
+判断：post-block 是当前最有效的 V5 RR/stress 候选，优于 soft gate 单独替换音频。full A 在线一致性、20x20 分组稳定性、locked B 独立 stress 验证和显著性检验已完成；当前暂不替换默认提交 profile 的唯一主要原因是 locked B 负样本耗时异常，需要效率复核。
 
 独立预检结果：
 
@@ -206,13 +206,13 @@ text_len>=11 AND segment_mean_score<=0.28
 | --- | ---: | ---: | --- |
 | `ind10x10` stress precheck | `0.589041 / 0.900000` | `0.613394 / 0.935556` | RR 提升，CER 退化 |
 
-该预检与搜索用 `20x20` 目标源样本重叠 `1/20`，但尚未补 V2 同 manifest 和完整效率对比，因此只作为风险信号，不作为最终锁定验证。
+该预检与搜索用 `20x20` 目标源样本重叠 `1/20`，因此只作为风险信号，不作为最终锁定验证。最终锁定验证见第 11 节 `locked_b`，其中已补齐 V2 / V4.2 / V5 同 manifest、显著性和效率对比。
 
 ## 3. 实验矩阵与哈希
 
 | 文件 | 行数 | SHA256 |
 | --- | ---: | --- |
-| `outputs/experiment_matrix.csv` | `19` | `B7F4E99B389EF71CF986A5E3A2E68599117B8037ED730CB4363B65D6175FF51C` |
+| `outputs/experiment_matrix.csv` | `22` | `AF35DE2F7C4E3E477A1CB9923DF01C3DE72124A8475D19CFF878A44356EA4349` |
 | `outputs/v4_pareto_front.csv` | `79` | `681C969532327D9019C49413A7F739A3C9A184DAC28E87C40E9E32727D1B6848` |
 | `outputs/v41_pareto_front.csv` | `67` | `B13F2C8B5EC8DE940F8DBC15A720E160190505B9D9093C9F8922C1E492F272E8` |
 | `outputs/stress_eval_metrics.csv` | `162` | `897EA33800E564245AA1F723E7BFBAD38BF3F0F9944538E17650253D9FC7B4A8` |
@@ -228,6 +228,9 @@ text_len>=11 AND segment_mean_score<=0.28
 | `outputs/post_block_stability_ind10x10.csv` | `142` | `E91628118F4A665B4F859EF8592E86ADD51EE13060CFAE407F7B4173D6C61E21` |
 | `outputs/paired_significance_v5_vs_v42_full_a.json` | - | `A1DC2A4D507B40BD94FE1A3786B046E9EADEB54120E4A5DD154CAEBC02F0D1DC` |
 | `outputs/paired_significance_v5_vs_v42_ind10x10.json` | - | `9AC48B32B7AB6CE2E91BAB649AC06C76AC9476F657C6A8CC2AFD82DE0655337C` |
+| `outputs/stress_eval_metrics_locked_b_v2.csv` | `162` | `A3E766870FFF32A1CDD3DC99F8703EE3C624C5B1FB41EE4C7DA7021198900978` |
+| `outputs/stress_eval_metrics_locked_b_v42.csv` | `162` | `97DA0408AE67EFE866562FAFB7C3111C6C36172DB5C4D28B8CF195A70A2F2373` |
+| `outputs/stress_eval_metrics_locked_b_v5_post_block.csv` | `162` | `1617818FB689EFDD379BA82A7A5811F613F0EE39CDC70E86553DF342A2CF3E07` |
 
 大型 CSV/JSON 均保留在 `outputs/`，默认不提交 Git；文档记录 hash 作为复现证据。
 
@@ -265,7 +268,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | 必须保留回退 | V2 `configs/speaker_aware_v2.yaml` | 稳定、简单、可作为脚本异常或策略失败时的安全配置 |
 | 临时 A-like 榜单 | V4.2 `calibrated_model + after_decision grammar` | 原始 A 集 CER 最低且 RR 不降 |
 | RR 优先 | V4.1 stump block 或 V3.1 RR-stable | false accept 更少，但 CER 回退 |
-| 最终 B-oriented 待验证候选 | V5 post-block | full A 近似质量分最高，20x20 stress RR/CER 均优于 V4.2，但仍有数据复用风险 |
+| 最终 B-oriented 质量主候选，效率待复核 | V5 post-block | full A 与 locked B 近似质量分均最高，locked B 显著优于 V2/V4.2，但负样本耗时异常需复跑确认 |
 | TSE / soft gate | 暂不作为主线 | soft gate 收益弱，TSE 只有在 V5 独立验证后仍暴露 CER 瓶颈时灰区触发 |
 
 不建议：
@@ -300,13 +303,13 @@ profile=v5_probe
 
 profile=v5_post_block
   -> V4.2 + post_asr_block_rule
-  -> final B-oriented candidate pending locked validation
+  -> final B-oriented quality candidate, efficiency pending rerun
 ```
 
 切换门槛：
 
-- 若锁定独立 stress 上 V5 综合质量分和效率均不低于 V2/V4.2，则 V5 设为最终默认。
-- 若 V5 只显著提升 RR 但 CER 或效率损失抵消收益，则回退 V4.2 或 V4.1 RR-priority。
+- 若效率复核显示 V5 耗时损失可接受，则 V5 设为最终默认。
+- 若 V5 的效率损失抵消 locked B 质量收益，则回退 V4.2 或 V4.1 RR-priority。
 - 任何新模块必须能关闭并回退到 V2/V4.2。
 
 ## 7. 降级策略
@@ -314,7 +317,7 @@ profile=v5_post_block
 - ERes2NetV2 加载失败：回退 CAM++ / V4。
 - grammar YAML 缺失：禁用 grammar，使用原输出。
 - soft gate 失败：回退原始 cmd audio。
-- 锁定独立 stress 或效率对比未通过：不得把 V5 作为最终默认。
+- 效率对比未通过：不得把 V5 作为最终默认。
 - GitHub push 不稳定：继续使用 GitHub API，以远端真实 HEAD 为 parent。
 
 ## 8. 隐藏 B 风险判断
@@ -330,17 +333,14 @@ profile=v5_post_block
 - 20x20 分组稳定性显示：`noise_mode + snr_db + overlap_pct + target_index` 下正样本 `31/31` 组 CER 不劣、负样本 `31/31` 组 RR 不劣。
 - 独立 `ind10x10` 预检显示 V5 RR 仍提升到 `0.935556`，但 CER 从 `0.589041` 退到 `0.613394`，说明 V5 不是全面识别增强，而是强拒识候选。
 
-因此，当前系统对隐藏 B 仍有高风险。下一步优先级不是扩展 TSE，而是证明 V5 post-block 在未参与搜索的数据上能否以质量分和效率胜过 V2/V4.2。
+因此，当前系统对隐藏 B 仍有高风险，但 V5 post-block 已在未参与搜索源样本的 locked B stress 上证明质量优势。下一步优先级不是扩展 TSE，而是确认 V5 效率是否足以支撑最终固定默认 profile。
 
 ## 9. 下一步人工决策建议
 
-1. 锁死 V5 post-block 规则 `text_len>=11 AND segment_mean_score<=0.28`，不再调阈值。
-2. 使用 `--exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 新建独立 stress manifest，尽量排除搜索用 target 和 speech interferer 源样本。
-3. 同 manifest 跑 V2 / V4.2 / V5，全部开启 `--runtime-report`。
-4. 补 V5 vs V4.2、V5 vs V2 的 paired bootstrap / McNemar；full A 现有 V5 vs V4.2 结果为 CER p=`0.980`、RR p=`0.000061`。
-5. 计算 CER/RR/耗时/显存/ASR 调用数/segment evidence 调用数的综合决策表。
-6. 若 V5 在独立 stress 和 full A 的综合质量+效率成立，把 V5 设为最终 B-oriented 默认候选；V4.2 只保留为 A-like 临时榜候选。
-7. 若 V5 独立验证失败，再回退到 V4.2 或 V4.1 RR-priority，并考虑灰区 TSE。
+1. 保持 V5 post-block 规则 `text_len>=11 AND segment_mean_score<=0.28` 锁死，不再调阈值。
+2. 在同一代码版本、同一机器上复跑 V5 locked B 负样本，或直接跑最终提交脚本 dry-run，确认 `575.228s/900` 的耗时异常是否可重复。
+3. 若效率复核通过，把 `v5_post_block` 设为最终 B-oriented 默认候选；V4.2 只保留为 A-like 临时榜候选。
+4. 若效率复核失败，回退到 V4.2 或 V4.1 RR-priority；TSE 只在 V5 效率可接受但正样本 CER 仍是主要瓶颈时灰区触发。
 
 ## 10. 20x20 运行环境
 
@@ -369,3 +369,78 @@ soft gate 当时远端 `main` 对应的 API 同步提交：
 ```
 
 两轮实验运行前本地工作区均为 clean；本轮新增的大型 CSV/JSON 仍保留在 `outputs/`，按约定不提交 Git，只在文档与 `outputs/experiment_matrix.csv` 中记录 hash。
+
+## 11. Locked B 独立 stress 验证
+
+为避免 V5 post-block 在 `20x20` 搜索 manifest 上过拟合，本轮新建 `locked_b` stress manifest，并使用 `--exclude-source-manifest outputs\stress_eval_manifest_20x20.csv` 排除搜索集中出现过的 target command audio 和 speech interferer audio。源集合检查结果：搜索 manifest 源集合 `528` 个，locked B 源集合 `461` 个，交集 `0`。
+
+| 文件 | 行数 | SHA256 |
+| --- | ---: | --- |
+| `outputs/stress_eval_manifest_locked_b.csv` | `1800` | `C946A87411FD3CC67F41D9221C3B6499AE9CE5494ED94FE6AFB46159FC281900` |
+| `outputs/stress_eval_pos_locked_b.jsonl` | `900` | `82CF4491F2796A85F3A90EE7BF637840D7F221B90E0B32BD4CD626D89180E5BD` |
+| `outputs/stress_eval_neg_locked_b.jsonl` | `900` | `8384773040D2D297BB603CBDF5672271296F40F5341BB83BEDC750497D40FAE8` |
+
+V5 规则保持锁死：
+
+```text
+text_len>=11 AND segment_mean_score<=0.28
+```
+
+没有在 locked B 上调 `text_len` 或 `segment_mean_score`。
+
+### 11.1 质量结果
+
+| Profile | CER | RR | 近似质量分 `0.4*(1-CER)+0.4*RR` | 正样本误拒 | 负样本误接受 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 `calibrated_dynamic` | `0.800313` | `0.795556` | `0.398097` | `427/900` | `184/900` |
+| V4.2 `calibrated_model + grammar` | `0.799531` | `0.795556` | `0.398410` | `409/900` | `184/900` |
+| V5 post-block | `0.741628` | `0.874444` | `0.453127` | `466/900` | `113/900` |
+
+V5 在 locked B 上显著优于 V2/V4.2，但它的正样本误拒更多。原因是 post-block 拦截的部分正样本原本会输出很长的跑偏文本，编辑距离高于清空输出；因此 V5 的收益本质是更强的二次拒识与插入错误抑制，不是目标说话人召回增强。
+
+### 11.2 B 风险切片
+
+| Slice | V2 CER/RR | V4.2 CER/RR | V5 CER/RR |
+| --- | ---: | ---: | ---: |
+| `0dB` all modes | `0.789671 / 0.783333` | `0.789671 / 0.783333` | `0.751174 / 0.870000` |
+| `50% overlap` all modes | `0.798122 / 0.777778` | `0.798122 / 0.777778` | `0.732394 / 0.855556` |
+| `speech` interference | `1.145540 / 0.780000` | `1.145540 / 0.780000` | `0.971831 / 0.913333` |
+
+这些切片贴近隐藏 B 的低 SNR、重叠语音和干扰人声风险。V5 在三类切片上都优于 V2/V4.2，尤其是 `speech` 干扰场景的 RR 从 `0.780000` 提升到 `0.913333`。
+
+### 11.3 Paired 显著性
+
+| Comparison | CER bootstrap p | RR McNemar p | 结论 |
+| --- | ---: | ---: | --- |
+| V5 vs V4.2 locked B | `0.000000` | `8.470329e-22` | CER 与 RR 均显著优于 V4.2 |
+| V5 vs V2 locked B | `0.000000` | `8.470329e-22` | CER 与 RR 均显著优于 V2 |
+
+| 文件 | SHA256 |
+| --- | --- |
+| `outputs/paired_significance_locked_b_v5_vs_v42.json` | `582F93BA8039CA8E43A4028940ED22ECA8B1395CAA7D23B60856E801BDA83726` |
+| `outputs/paired_significance_locked_b_v5_vs_v2.json` | `77C8937A8C7204A088C2C7CF5B40EA0CF4841CC110F905DC033D1F65A5977A84` |
+
+### 11.4 效率结果
+
+| Profile | Pos duration | Neg duration | Total duration | Pos/Neg RTF | ASR calls pos/neg | Segment evidence calls | CUDA peak allocated |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| V2 | `226.627s` | `118.326s` | `344.953s` | `0.0612 / 0.0236` | `750 / 434` | `0 / 0` | `985.717 MB` |
+| V4.2 | `284.306s` | `207.228s` | `491.534s` | `0.0768 / 0.0413` | `750 / 434` | `900 / 900` | `994.143 MB` |
+| V5 post-block | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` | `994.143 MB` |
+
+V5 与 V4.2 的 ASR 调用数、segment evidence 调用数和显存峰值相同，但 V5 locked B 负样本耗时明显偏高。因为 post-block 只在已接受样本上做轻量规则判断，这个耗时差异不能简单归因于策略本身，需通过同机复跑或最终提交脚本 dry-run 确认。
+
+### 11.5 当前结论
+
+当前证据支持：
+
+- V5 post-block 是 full A + locked B 的质量主候选。
+- V4.2 只保留为 A-like 临时榜候选和效率/质量回退。
+- V2 继续保留为最小复杂度安全回退。
+- TSE 不进入下一步主线；只有在 V5 效率可接受但正样本 CER 仍是主要瓶颈时，才以灰区触发方式预研。
+
+最终默认 profile 的硬门槛：
+
+1. V5 负样本效率复核不能出现稳定的不可接受退化。
+2. 提交脚本必须固定一个默认 profile，不能按测试集身份人工切换。
+3. 若效率复核通过，默认设为 `v5_post_block`；若失败，默认回退 `v42_balanced` 或 `v41_rr_priority`。
