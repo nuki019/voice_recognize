@@ -101,7 +101,7 @@ text_len>=11 AND segment_mean_score<=0.28
 .\run_preflight.ps1
 ```
 
-该命令不加载模型、不跑推理，会执行 `python -m compileall src`、解析 `run_final.ps1`，并运行 `python -m src.final_readiness_audit --output outputs\final_readiness_static_audit.json`，检查默认 profile、V5 post-block 规则、配置锁定、strict-final/manifest 守门和关键文档口径。
+该命令不加载模型、不跑推理，会执行 `python -m compileall src`、解析 `run_final.ps1`、运行 `python -m src.final_submission_schema_smoke`，并运行 `python -m src.final_readiness_audit --output outputs\final_readiness_static_audit.json`，检查默认 profile、V5 post-block 规则、配置锁定、strict-final/manifest 守门、提交 JSON schema 和关键文档口径。
 
 2. 运行默认 V5：
 
