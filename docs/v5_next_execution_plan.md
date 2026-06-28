@@ -390,7 +390,7 @@ deferred research: soft_segment_gate / TSE
 真实提交前固定命令：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
 `run_final.ps1` full-A dry-run 已完成，默认入口与既有 V5 online 产物完全一致：

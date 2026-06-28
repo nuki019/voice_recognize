@@ -54,7 +54,7 @@ Run on an unlabeled test set for submission. The default script profile is now
 `v5_post_block`, which is the locked B-oriented candidate:
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
 Manual validation can also be run separately:
@@ -67,7 +67,8 @@ The validator checks `result.results`, row count, duplicate IDs, missing IDs,
 extra IDs, string `id/content` fields, and rejects local-only `label/cer`
 fields in `--strict-final` mode.
 
-After validation passes, create a local reproducibility manifest with hashes:
+After validation passes, the command above also creates a local reproducibility
+manifest with hashes. It can be regenerated manually:
 
 ```powershell
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>

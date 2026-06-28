@@ -145,7 +145,7 @@ run_final_dry_run:
     positive_non_strict_status: passed_with_local_label_warnings
     positive_non_strict_summary: outputs/run_final_v5_full_pos_validation.json
     positive_non_strict_summary_sha256: EACFEC705991349968FBB0CD163557124C92C3D71F6D2663214135E9A110E2A9
-    final_submission_command: ".\\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\\submission.json -RuntimeReport outputs\\submission_runtime.json -ValidateSubmission -ValidationReport outputs\\submission_validation.json"
+    final_submission_command: ".\\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\\submission.json -RuntimeReport outputs\\submission_runtime.json -ValidateSubmission -ValidationReport outputs\\submission_validation.json -PackageManifest outputs\\submission_manifest.json"
     run_final_validate_submission_smoke:
       status: passed
       profile: v2_safe
@@ -162,6 +162,7 @@ run_final_dry_run:
     - "run_final.ps1 default dry-run hashes match prior V5 online full-A error CSVs exactly."
     - "Submission JSON structure is valid and row counts match input rows."
     - "Final hidden-test submission should pass src.validate_submission in strict-final mode before upload."
+    - "Package manifest is local reproducibility evidence; upload only the contest-required submission JSON."
 significance_v5_vs_v42:
   full_a_cer_bootstrap_p_candidate_better: 0.980
   full_a_rr_mcnemar_p: 0.000061

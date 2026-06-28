@@ -5,7 +5,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -124,7 +124,7 @@ def main() -> None:
 
     manifest: dict[str, Any] = {
         "schema_version": 1,
-        "created_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "profile": args.profile,
         "data_root": args.data_root,
         "input_jsonl": args.input_jsonl,

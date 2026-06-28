@@ -335,7 +335,7 @@ TSE: deferred; only consider after V5 efficiency is acceptable and CER remains t
 下一步只允许对真实测试输入做提交脚本 dry-run 和提交 JSON 严格校验，不再调 post-block 阈值：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
 `run_final.ps1 -ValidateSubmission` 会在推理成功后调用 `src.validate_submission`，检查 `result.results`、行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及最终提交中是否误带 `label/cer` 等本地评测字段。

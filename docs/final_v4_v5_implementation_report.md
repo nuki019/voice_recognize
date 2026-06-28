@@ -458,7 +458,7 @@ v5_post_block
 默认命令等价于 V4.2 calibrated model + after-decision grammar + segment evidence + V5 post-ASR block：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json -PackageManifest outputs\submission_manifest.json
 ```
 
 也可以单独手动执行严格校验：
@@ -469,7 +469,7 @@ python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JS
 
 `src.validate_submission` 会检查 `result.results` 结构、输出行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及 `--strict-final` 下是否误带本地评测字段 `label/cer`。真实隐藏 B 提交流程应同时保留 `outputs\submission_runtime.json` 与 `outputs\submission_validation.json`，用于记录总耗时、RTF、显存峰值、RSS、ASR 调用数、segment evidence 调用数和提交 JSON SHA256。
 
-提交校验通过后，可生成本地证据 manifest：
+提交校验通过后，也可手动重新生成本地证据 manifest：
 
 ```powershell
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>

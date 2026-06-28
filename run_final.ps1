@@ -13,11 +13,24 @@ param(
     [int]$Limit = 0,
     [switch]$WithLabel,
     [switch]$ValidateSubmission,
-    [string]$ValidationReport = ""
+    [string]$ValidationReport = "",
+    [string]$PackageManifest = ""
 )
 
 $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+
+if ($PackageManifest) {
+    if (-not $RuntimeReport) {
+        Write-Error "-PackageManifest requires -RuntimeReport."
+        exit 2
+    }
+    if (-not $ValidationReport) {
+        Write-Error "-PackageManifest requires -ValidationReport."
+        exit 2
+    }
+    $ValidateSubmission = $true
+}
 
 $arguments = @(
     "-m", "src.infer",
@@ -144,6 +157,24 @@ if ($ValidateSubmission) {
     }
 
     & $Python @validationArguments
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+}
+
+if ($PackageManifest) {
+    $packageArguments = @(
+        "-m", "src.package_submission",
+        "--submission", $Output,
+        "--runtime-report", $RuntimeReport,
+        "--validation-report", $ValidationReport,
+        "--output", $PackageManifest,
+        "--profile", $Profile,
+        "--data-root", $DataRoot,
+        "--input-jsonl", $InputJsonl
+    )
+
+    & $Python @packageArguments
     if ($LASTEXITCODE -ne 0) {
         exit $LASTEXITCODE
     }
