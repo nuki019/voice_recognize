@@ -59,8 +59,8 @@ text_len>=11 AND segment_mean_score<=0.28
 | V5 vs V2 locked-B RR | McNemar p=`8.470329e-22` | 显著优于 V2 |
 | V5 locked-B validated runtime | `385.950s`，按负样本复跑计 | 优于 V4.2 `491.534s` |
 | Full-A final script dry-run | positive `406.455s`，negative `140.521s` | 默认入口可运行 |
-| 提交 JSON strict 校验 | full-A negative `474/474` 通过；`run_final.ps1 -ValidateSubmission` limit=1 通过 | 提交流程可校验 |
-| 提交证据 manifest | `src.package_submission` smoke 通过；manifest SHA256 `9E3E110C4306EDC218BF198470AB4A91C40C4AC5F5E432E864143772A736CF2B` | 本地证据链可生成 |
+| 提交 JSON strict 校验 | full-A negative `474/474` 通过；`v5_post_block`、`v42_balanced`、`v2_safe` limit=1 strict smoke 通过 | 提交流程可校验 |
+| 提交证据 manifest | `src.package_submission` smoke 通过；submission SHA256 在 validation report 与 manifest 中一致 | 本地证据链可生成 |
 
 注意：`locked-B` 是合成压力集，不是官方真实 B。它只能证明当前策略比 V2/V4.2 更贴近题目描述风险，不能替代官方 B 分数。
 
@@ -78,8 +78,8 @@ text_len>=11 AND segment_mean_score<=0.28
 | 灰度切流策略 | `docs/final_v4_v5_implementation_report.md` 第 6 节 | 已满足 |
 | 降级策略 | `docs/final_v4_v5_implementation_report.md` 第 7 节 | 已满足 |
 | 最终总结文档 | `docs/final_v4_v5_implementation_report.md` | 已满足 |
-| 提交前 JSON 校验 | `src/validate_submission.py`；`run_final.ps1 -ValidateSubmission` | 已补齐 |
-| 提交证据 manifest | `src/package_submission.py` | 已补齐 |
+| 提交前 JSON 校验 | `src/validate_submission.py`；`run_final.ps1 -ValidateSubmission`；strict 模式递归拦截 `label/cer/ref_chars/识别文本` | 已补齐 |
+| 提交证据 manifest | `src/package_submission.py`；校验 validation report 记录的 submission SHA256 与实际文件一致 | 已补齐 |
 
 ## 6. 硬停止条件审计
 
@@ -109,6 +109,8 @@ missing_count == 0
 extra_count == 0
 submission_duplicate_id_count == 0
 strict_extra_field_rows == 0
+forbidden_final_field_count == 0
+result.final_cer == ""
 ```
 
 3. 如需重新生成本地提交证据 manifest：

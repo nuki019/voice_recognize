@@ -822,7 +822,8 @@ def main() -> None:
     duration = time.perf_counter() - start
     final_cer = (edit_sum / ref_char_sum) if ref_char_sum else None
     final_rr = (neg_reject_count / neg_count) if neg_count else None
-    write_submission(results, final_cer=final_cer, duration=duration, output=args.output)
+    submission_cer = final_cer if args.with_label else None
+    write_submission(results, final_cer=submission_cer, duration=duration, output=args.output)
 
     if args.runtime_report:
         report_path = Path(args.runtime_report)
