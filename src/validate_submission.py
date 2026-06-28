@@ -119,11 +119,13 @@ def validate_submission(args: argparse.Namespace) -> tuple[bool, dict[str, Any]]
         warnings.append("result.final_cer is missing")
     elif args.strict_final and result.get("final_cer") not in ("", None):
         errors.append("strict final submission must leave result.final_cer empty")
+    result_final_cer_empty = result.get("final_cer") in ("", None)
 
     if "duration" not in result:
         warnings.append("result.duration is missing")
     elif not isinstance(result.get("duration"), str):
         warnings.append("result.duration should be a string")
+    result_duration_present = "duration" in result
 
     submitted_ids: list[str] = []
     row_schema_errors = 0
@@ -195,6 +197,8 @@ def validate_submission(args: argparse.Namespace) -> tuple[bool, dict[str, Any]]
         "strict_extra_field_rows": strict_extra_rows,
         "forbidden_final_field_count": len(forbidden_field_examples),
         "forbidden_final_field_examples": forbidden_field_examples[:10],
+        "result_final_cer_empty": result_final_cer_empty,
+        "result_duration_present": result_duration_present,
         "missing_examples": missing_ids[:10],
         "extra_examples": extra_ids[:10],
         "duplicate_examples": list(duplicate_submitted)[:10],
