@@ -43,6 +43,24 @@ def read_json(path: Path) -> dict[str, Any]:
     return payload
 
 
+def normalized_path(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip().replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text.rstrip("/")
+
+
+def int_or_none(value: object) -> int | None:
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def git_value(args: list[str]) -> str | None:
     try:
         return subprocess.check_output(["git", *args], text=True, encoding="utf-8").strip()
@@ -92,6 +110,10 @@ def compact_validation(validation: dict[str, Any]) -> dict[str, Any]:
 
 def compact_runtime(runtime: dict[str, Any]) -> dict[str, Any]:
     keys = [
+        "schema_version",
+        "data_root",
+        "input_jsonl",
+        "output",
         "rows",
         "positive_rows",
         "negative_rows",
@@ -109,6 +131,64 @@ def compact_runtime(runtime: dict[str, Any]) -> dict[str, Any]:
         "speaker_backend",
     ]
     return {key: runtime.get(key) for key in keys if key in runtime}
+
+
+def build_consistency(
+    args: argparse.Namespace,
+    validation: dict[str, Any],
+    runtime: dict[str, Any],
+    submission_path: Path,
+) -> tuple[dict[str, Any], list[str]]:
+    submission = normalized_path(submission_path)
+    expected_data_root = normalized_path(args.data_root)
+    expected_input_jsonl = normalized_path(args.input_jsonl)
+    runtime_data_root = normalized_path(runtime.get("data_root"))
+    runtime_input_jsonl = normalized_path(runtime.get("input_jsonl"))
+    runtime_output = normalized_path(runtime.get("output"))
+    validation_data_root = normalized_path(validation.get("data_root"))
+    validation_input_jsonl = normalized_path(validation.get("input_jsonl"))
+    validation_submission = normalized_path(validation.get("submission"))
+    runtime_rows = int_or_none(runtime.get("rows"))
+    validation_rows = int_or_none(validation.get("submission_rows"))
+
+    checks: dict[str, Any] = {
+        "runtime_rows": runtime_rows,
+        "validation_submission_rows": validation_rows,
+        "runtime_rows_match_validation": runtime_rows == validation_rows
+        if runtime_rows is not None and validation_rows is not None
+        else None,
+        "runtime_output_matches_submission": runtime_output == submission if runtime_output and submission else None,
+        "validation_submission_matches_submission": validation_submission == submission
+        if validation_submission and submission
+        else None,
+        "runtime_input_matches_expected": runtime_input_jsonl == expected_input_jsonl
+        if runtime_input_jsonl and expected_input_jsonl
+        else None,
+        "validation_input_matches_expected": validation_input_jsonl == expected_input_jsonl
+        if validation_input_jsonl and expected_input_jsonl
+        else None,
+        "runtime_data_root_matches_expected": runtime_data_root == expected_data_root
+        if runtime_data_root and expected_data_root
+        else None,
+        "validation_data_root_matches_expected": validation_data_root == expected_data_root
+        if validation_data_root and expected_data_root
+        else None,
+    }
+
+    errors: list[str] = []
+    labels = {
+        "runtime_rows_match_validation": f"runtime rows {runtime_rows} != validation submission rows {validation_rows}",
+        "runtime_output_matches_submission": f"runtime output {runtime_output} != submission {submission}",
+        "validation_submission_matches_submission": f"validation submission {validation_submission} != submission {submission}",
+        "runtime_input_matches_expected": f"runtime input_jsonl {runtime_input_jsonl} != expected {expected_input_jsonl}",
+        "validation_input_matches_expected": f"validation input_jsonl {validation_input_jsonl} != expected {expected_input_jsonl}",
+        "runtime_data_root_matches_expected": f"runtime data_root {runtime_data_root} != expected {expected_data_root}",
+        "validation_data_root_matches_expected": f"validation data_root {validation_data_root} != expected {expected_data_root}",
+    }
+    for key, message in labels.items():
+        if checks.get(key) is False:
+            errors.append(message)
+    return checks, errors
 
 
 def main() -> None:
@@ -141,6 +221,13 @@ def main() -> None:
         )
         sys.exit(1)
 
+    consistency, consistency_errors = build_consistency(args, validation, runtime, submission_path)
+    if consistency_errors:
+        print("submission evidence files are inconsistent:", file=sys.stderr)
+        for error in consistency_errors:
+            print(f"- {error}", file=sys.stderr)
+        sys.exit(1)
+
     files = [
         file_entry(submission_path, "submission"),
         file_entry(runtime_path, "runtime_report"),
@@ -158,6 +245,7 @@ def main() -> None:
         "files": files,
         "validation_summary": compact_validation(validation),
         "runtime_summary": compact_runtime(runtime),
+        "consistency": consistency,
         "upload_file": str(submission_path),
         "notes": [
             "Upload only the submission JSON required by the contest.",
