@@ -20,6 +20,21 @@ param(
 $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 
+$defaultPython = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
+if (-not (Test-Path $Python)) {
+    if ($Python -eq $defaultPython) {
+        $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+        if (-not $pythonCommand) {
+            Write-Error "Default Python not found at $defaultPython and no python command is available on PATH."
+            exit 2
+        }
+        $Python = $pythonCommand.Source
+    } else {
+        Write-Error "Python executable not found: $Python"
+        exit 2
+    }
+}
+
 if ($PackageManifest) {
     if ($WithLabel) {
         Write-Error "-PackageManifest cannot be combined with -WithLabel; final package manifests require strict final JSON without local labels."

@@ -6,6 +6,21 @@ param(
 $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 
+$defaultPython = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
+if (-not (Test-Path $Python)) {
+    if ($Python -eq $defaultPython) {
+        $pythonCommand = Get-Command python -ErrorAction SilentlyContinue
+        if (-not $pythonCommand) {
+            Write-Error "Default Python not found at $defaultPython and no python command is available on PATH."
+            exit 2
+        }
+        $Python = $pythonCommand.Source
+    } else {
+        Write-Error "Python executable not found: $Python"
+        exit 2
+    }
+}
+
 Write-Host "[1/3] compileall src"
 & $Python -m compileall src
 if ($LASTEXITCODE -ne 0) {

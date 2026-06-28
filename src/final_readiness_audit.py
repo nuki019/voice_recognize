@@ -95,6 +95,8 @@ def audit_run_final() -> list[dict[str, Any]]:
             "-PackageManifest cannot be combined with -WithLabel" in text,
             "run_final.with_label_package_guard",
         ),
+        check("Default Python not found" in text, "run_final.default_python_fallback"),
+        check("Python executable not found" in text, "run_final.explicit_python_guard"),
         check(
             "--strict-final" in text and "if (-not $WithLabel)" in text,
             "run_final.strict_final_validation_path",
@@ -105,6 +107,8 @@ def audit_run_final() -> list[dict[str, Any]]:
 def audit_preflight() -> list[dict[str, Any]]:
     text = read_text("run_preflight.ps1")
     return [
+        check("Default Python not found" in text, "preflight.default_python_fallback"),
+        check("Python executable not found" in text, "preflight.explicit_python_guard"),
         check("compileall src" in text, "preflight.compileall"),
         check("ParseFile" in text and "run_final.ps1" in text, "preflight.run_final_parse"),
         check("src.final_readiness_audit" in text, "preflight.static_audit"),
