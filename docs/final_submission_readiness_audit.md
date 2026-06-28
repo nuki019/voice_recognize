@@ -59,6 +59,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | V5 locked-B validated runtime | `385.950s`，按负样本复跑计 | 优于 V4.2 `491.534s` |
 | Full-A final script dry-run | positive `406.455s`，negative `140.521s` | 默认入口可运行 |
 | 提交 JSON strict 校验 | full-A negative `474/474` 通过；`run_final.ps1 -ValidateSubmission` limit=1 通过 | 提交流程可校验 |
+| 提交证据 manifest | `src.package_submission` smoke 通过；manifest SHA256 `9E3E110C4306EDC218BF198470AB4A91C40C4AC5F5E432E864143772A736CF2B` | 本地证据链可生成 |
 
 注意：`locked-B` 是合成压力集，不是官方真实 B。它只能证明当前策略比 V2/V4.2 更贴近题目描述风险，不能替代官方 B 分数。
 
@@ -77,6 +78,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | 降级策略 | `docs/final_v4_v5_implementation_report.md` 第 7 节 | 已满足 |
 | 最终总结文档 | `docs/final_v4_v5_implementation_report.md` | 已满足 |
 | 提交前 JSON 校验 | `src/validate_submission.py`；`run_final.ps1 -ValidateSubmission` | 已补齐 |
+| 提交证据 manifest | `src/package_submission.py` | 已补齐 |
 
 ## 6. 硬停止条件审计
 
@@ -108,13 +110,13 @@ submission_duplicate_id_count == 0
 strict_extra_field_rows == 0
 ```
 
-3. 记录三个文件的 SHA256：
+3. 生成本地提交证据 manifest：
 
 ```powershell
-Get-FileHash outputs\submission.json -Algorithm SHA256
-Get-FileHash outputs\submission_runtime.json -Algorithm SHA256
-Get-FileHash outputs\submission_validation.json -Algorithm SHA256
+python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
 ```
+
+该 manifest 会记录 `submission.json`、runtime report、validation report 的 SHA256、文件大小、关键 runtime 摘要和 validation 摘要。比赛上传仍只上传赛题要求的 `outputs\submission.json`。
 
 4. 若默认 V5 dry-run 异常，先回退 V4.2：
 

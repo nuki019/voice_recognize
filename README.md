@@ -67,6 +67,15 @@ The validator checks `result.results`, row count, duplicate IDs, missing IDs,
 extra IDs, string `id/content` fields, and rejects local-only `label/cer`
 fields in `--strict-final` mode.
 
+After validation passes, create a local reproducibility manifest with hashes:
+
+```powershell
+python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
+```
+
+Upload only the contest-required `outputs\submission.json`; keep the manifest,
+runtime report, and validation report as local evidence.
+
 Fallback profiles are explicit and should be used only for ablation or rollback:
 
 ```powershell
