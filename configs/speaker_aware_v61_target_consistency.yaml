@@ -1,0 +1,19 @@
+profile: speaker_aware_v61_target_consistency
+status: offline_research_not_default
+default_recommended: false
+base_profile: v5_post_block
+online_wiring: false
+probe_type: paired_asr_consistency
+target_audio_backend: soft_segment_gate_or_future_target_weighted_audio
+thresholds:
+  min_similarity: 0.55
+  long_text_threshold: 11
+  low_segment_threshold: 0.30
+leakage_fields_excluded_from_features:
+  - label
+  - cer
+  - ref_chars
+notes:
+  - "Offline paired analysis only; not wired into run_final.ps1."
+  - "Second ASR or target-weighted audio must remain gray-zone triggered due to runtime cost."
+  - "Replacing accepted text requires stronger evidence than rejecting; default behavior remains analysis-only."
