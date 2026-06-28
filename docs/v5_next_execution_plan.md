@@ -10,7 +10,7 @@
 | V2 `calibrated_dynamic` | `0.402019` | `0.898734` | `341/1364` | `48/474` | 必须保留的安全回滚 |
 | V4 online `calibrated_model` | `0.390980` | `0.898734` | `295/1364` | `48/474` | 平衡候选 |
 | V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | A-like 临时榜候选 |
-| V4.1 RR-priority | `0.398129` | `0.915612` | `301/1364` | `40/474` | RR 优先备选 |
+| V4.1 RR-priority | `0.398129` | `0.915612` | `301/1364` | `40/474` | 离线 RR 优先参考 |
 | V5 post-block | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，建议最终默认 |
 
 按 `0.4*(1-CER)+0.4*RR` 粗略估算质量分：
@@ -300,13 +300,13 @@ TSE 触发范围应限制在灰区或压力高风险样本，避免全量耗时�
 
 ```text
 recommended final B-oriented default: V5 post-block
-temporary A-like leaderboard candidate: V4.2 calibrated_model + after-decision grammar
-required rollback: V2 calibrated_dynamic
-RR-priority fallback: V4.1 stump block
+temporary A-like leaderboard candidate and runnable fallback: V4.2 calibrated_model + after-decision grammar
+required runnable fallback: V2 calibrated_dynamic
+RR-priority offline ablation: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-locked B 验证和同机效率复跑已经按上述顺序完成。下一步不再调 V5 阈值，而是把 `v5_post_block` 固定为最终 B-oriented 默认 profile，并保留 `v4.2`、`v4.1_rr_priority`、`v2_safe` 作为 ablation/回退。
+locked B 验证和同机效率复跑已经按上述顺序完成。下一步不再调 V5 阈值，而是把 `v5_post_block` 固定为最终 B-oriented 默认 profile，并保留 `v42_balanced`、`v2_safe` 作为可运行回退。`v41_rr_priority` 只保留为离线 ablation，当前不作为 `run_final.ps1` 回退。
 
 ## 6. Locked B 验证结果
 
@@ -375,23 +375,22 @@ V5 与 V4.2 的 ASR 调用数、跳过 ASR 数和 segment evidence 调用数相�
 
 ```text
 quality leader on full A + locked B: V5 post-block
-temporary A-like leaderboard candidate: V4.2 calibrated_model + after-decision grammar
-required fallback: V2 calibrated_dynamic
-RR-priority fallback: V4.1 stump block
+temporary A-like leaderboard candidate and runnable fallback: V4.2 calibrated_model + after-decision grammar
+required runnable fallback: V2 calibrated_dynamic
+RR-priority offline ablation: V4.1 stump block
 deferred research: soft_segment_gate / TSE
 ```
 
 下一步只做两件事：
 
 1. 对真实提交输入运行 `run_final.ps1` 默认 `v5_post_block`，记录最终输出 JSON、总耗时、RTF、显存峰值。
-2. 使用 `python -m src.validate_submission --strict-final` 校验提交 JSON 的行数、ID 完整性、重复项、额外项和本地评测字段泄露。
-3. 保留 V4.2 作为 A-like 临时榜/回退，保留 V4.1 RR-priority 和 V2 safe 作为 ablation/兜底；TSE 仍只在灰区研究触发。
+2. 使用 `run_final.ps1 -ValidateSubmission` 自动校验提交 JSON 的行数、ID 完整性、重复项、额外项和本地评测字段泄露。
+3. 保留 V4.2 作为 A-like 临时榜/可运行回退，保留 V2 safe 作为兜底；V4.1 RR-priority 仅作离线 ablation，TSE 仍只在灰区研究触发。
 
 真实提交前固定命令：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
-python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
 ```
 
 `run_final.ps1` full-A dry-run 已完成，默认入口与既有 V5 online 产物完全一致：

@@ -77,9 +77,9 @@
 | 候选 | CER | RR | 正样本误拒 | 负样本误接受 | 判断 |
 | --- | ---: | ---: | ---: | ---: | --- |
 | V4.1 logistic rescue | `0.389929` | `0.898734` | `282` | `48` | CER 小幅改善，但 bootstrap p=`0.155`，不替换 V4 |
-| V4.1 stump block RR | `0.398129` | `0.915612` | `301` | `40` | RR 提升，CER 回退，作为 RR-priority 备选 |
+| V4.1 stump block RR | `0.398129` | `0.915612` | `301` | `40` | RR 提升，CER 回退，作为离线 RR-priority 参考 |
 
-判断：V4.1 保留为 ablation/RR-priority，不作为默认。
+判断：V4.1 保留为离线 ablation/RR-priority 参考，不作为默认，也不作为当前 `run_final.ps1` 在线回退；配置文件自身仍标注为 `offline_replay_candidate`。
 
 ### 阶段 3：V4.2 领域语法纠错
 
@@ -267,7 +267,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | --- | --- | --- |
 | 必须保留回退 | V2 `configs/speaker_aware_v2.yaml` | 稳定、简单、可作为脚本异常或策略失败时的安全配置 |
 | 临时 A-like 榜单 | V4.2 `calibrated_model + after_decision grammar` | 原始 A 集 CER 最低且 RR 不降 |
-| RR 优先 | V4.1 stump block 或 V3.1 RR-stable | false accept 更少，但 CER 回退 |
+| RR 优先离线参考 | V4.1 stump block 或 V3.1 RR-stable | false accept 更少，但 CER 回退；V4.1 当前未接入 `run_final.ps1` 在线回退 |
 | 最终 B-oriented 默认候选 | V5 post-block | full A 与 locked B 近似质量分均最高，locked B 显著优于 V2/V4.2；负样本复跑耗时 `162.129s/900`，效率可接受 |
 | TSE / soft gate | 暂不作为主线 | soft gate 收益弱，TSE 只有在 V5 独立验证后仍暴露 CER 瓶颈时灰区触发 |
 
@@ -295,7 +295,7 @@ profile=v42_balanced
 
 profile=v41_rr_priority
   -> ERes2NetV2 gray fusion / stump block
-  -> only when false accept cost is higher
+  -> offline ablation only until matching online feature extraction is implemented
 
 profile=v5_probe
   -> soft_segment_gate / future TSE
@@ -309,7 +309,8 @@ profile=v5_post_block
 切换门槛：
 
 - V5 设为最终默认。
-- 若提交脚本 dry-run 出现异常或线上脚本复核失败，则回退 V4.2 或 V4.1 RR-priority。
+- 若提交脚本 dry-run 出现异常或线上脚本复核失败，则回退 `v42_balanced`；若 V4.2 仍异常，再回退 `v2_safe`。
+- V4.1 RR-priority 只保留为离线 ablation，不作为当前比赛脚本回退。
 - 任何新模块必须能关闭并回退到 V2/V4.2。
 
 ## 7. 降级策略
@@ -340,7 +341,7 @@ profile=v5_post_block
 1. 保持 V5 post-block 规则 `text_len>=11 AND segment_mean_score<=0.28` 锁死，不再调阈值。
 2. 将 `v5_post_block` 设为最终 B-oriented 固定默认 profile；V4.2 只保留为 A-like 临时榜候选。
 3. 对真实提交输入运行同一 `run_final.ps1` 默认命令，记录总耗时、RTF、显存峰值和输出 JSON 完整性。
-4. 若真实提交 dry-run 异常，回退到 V4.2 或 V4.1 RR-priority；TSE 只作为后续灰区研究。
+4. 若真实提交 dry-run 异常，先回退到 V4.2；若 V4.2 仍异常，再回退到 V2。V4.1 RR-priority 仅作为离线 ablation；TSE 只作为后续灰区研究。
 
 ## 10. 20x20 运行环境
 
@@ -444,7 +445,7 @@ V5 与 V4.2 的 ASR 调用数、segment evidence 调用数和显存峰值相同�
 
 1. 默认设为 `v5_post_block`。
 2. 提交脚本必须固定一个默认 profile，不能按测试集身份人工切换。
-3. 若 dry-run 或脚本复核异常，默认回退 `v42_balanced` 或 `v41_rr_priority`。
+3. 若 dry-run 或脚本复核异常，默认回退 `v42_balanced`；若 V4.2 仍异常，再回退 `v2_safe`。
 
 ## 12. 提交脚本状态
 
@@ -457,10 +458,10 @@ v5_post_block
 默认命令等价于 V4.2 calibrated model + after-decision grammar + segment evidence + V5 post-ASR block：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
 ```
 
-提交前严格校验：
+也可以单独手动执行严格校验：
 
 ```powershell
 python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
@@ -503,6 +504,7 @@ Full-A 提交脚本 dry-run：
 | --- | --- | --- |
 | Full A negative | `--strict-final` | 通过；`474/474` 行，0 missing，0 extra，0 duplicate |
 | Full A positive | non-strict local labeled output | 通过结构校验；因本地 `-WithLabel` 输出包含 `label/cer`，仅作为开发验证，不作为最终提交格式 |
+| `run_final.ps1 -ValidateSubmission` smoke | `v2_safe` negative `limit=1` | 通过；`1/1` 行，RR `1.000000`，validation SHA256 `414EFF1BDC52A0C71AEF686B564D7255A8208F2667E7678D58E34B60B35B6E11` |
 
 回退 profile smoke：
 

@@ -178,7 +178,7 @@ configs/speaker_aware_v5_post_block.yaml
 1. 继续锁死规则，不再调阈值。
 2. 将 `v5_post_block` 设为最终 B-oriented 默认候选。
 3. 对真实测试输入运行同一 `run_final.ps1` 默认命令，确认输出 JSON、总耗时、RTF 和显存峰值。
-4. 若真实测试 dry-run 异常，回退 V4.2 或 V4.1 RR-priority。
+4. 若真实测试 dry-run 异常，先回退 V4.2；若 V4.2 仍异常，再回退 V2。V4.1 RR-priority 仅作为离线 ablation。
 
 ## 11. 20x20 分组稳定性检验
 
@@ -319,8 +319,9 @@ V5 与 V4.2 的 ASR 调用数和 segment evidence 调用数相同。首轮 V5 �
 
 ```text
 V5 post-block: locked B quality and efficiency validated, recommended final default
-V4.2: A-like temporary leaderboard candidate and fallback
-V2: required safe fallback
+V4.2: A-like temporary leaderboard candidate and runnable fallback
+V2: required runnable safe fallback
+V4.1 RR-priority: offline ablation only
 TSE: deferred; only consider after V5 efficiency is acceptable and CER remains the main bottleneck
 ```
 
@@ -334,8 +335,7 @@ TSE: deferred; only consider after V5 efficiency is acceptable and CER remains t
 下一步只允许对真实测试输入做提交脚本 dry-run 和提交 JSON 严格校验，不再调 post-block 阈值：
 
 ```powershell
-.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
-python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json -ValidateSubmission -ValidationReport outputs\submission_validation.json
 ```
 
-`src.validate_submission` 用于检查 `result.results`、行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及最终提交中是否误带 `label/cer` 等本地评测字段。
+`run_final.ps1 -ValidateSubmission` 会在推理成功后调用 `src.validate_submission`，检查 `result.results`、行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及最终提交中是否误带 `label/cer` 等本地评测字段。

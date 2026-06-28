@@ -145,7 +145,19 @@ run_final_dry_run:
     positive_non_strict_status: passed_with_local_label_warnings
     positive_non_strict_summary: outputs/run_final_v5_full_pos_validation.json
     positive_non_strict_summary_sha256: EACFEC705991349968FBB0CD163557124C92C3D71F6D2663214135E9A110E2A9
-    final_submission_command: "python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\\submission.json --strict-final --summary-output outputs\\submission_validation.json"
+    final_submission_command: ".\\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\\submission.json -RuntimeReport outputs\\submission_runtime.json -ValidateSubmission -ValidationReport outputs\\submission_validation.json"
+    run_final_validate_submission_smoke:
+      status: passed
+      profile: v2_safe
+      split: negative
+      rows: 1
+      rr: 1.000000
+      output: outputs/run_final_validate_submission_smoke_neg.json
+      output_sha256: C97BD7F6E12CFECD3F598E4A9299F72608309F35BA80371A5B82B262BFF66517
+      runtime_report: outputs/run_final_validate_submission_smoke_neg_runtime.json
+      runtime_report_sha256: DC9BB60C4244B7634D4E636454A6C7536944734398F259CED57698A03FD648FF
+      validation_report: outputs/run_final_validate_submission_smoke_neg_validation.json
+      validation_report_sha256: 414EFF1BDC52A0C71AEF686B564D7255A8208F2667E7678D58E34B60B35B6E11
   notes:
     - "run_final.ps1 default dry-run hashes match prior V5 online full-A error CSVs exactly."
     - "Submission JSON structure is valid and row counts match input rows."

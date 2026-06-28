@@ -11,7 +11,9 @@ param(
     [double]$RejectThreshold = 0.28,
     [bool]$UseLexicon = $true,
     [int]$Limit = 0,
-    [switch]$WithLabel
+    [switch]$WithLabel,
+    [switch]$ValidateSubmission,
+    [string]$ValidationReport = ""
 )
 
 $env:PYTHONIOENCODING = "utf-8"
@@ -116,3 +118,33 @@ if ($WithLabel) {
 }
 
 & $Python @arguments
+
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+if ($ValidateSubmission) {
+    $validationArguments = @(
+        "-m", "src.validate_submission",
+        "--data-root", $DataRoot,
+        "--input-jsonl", $InputJsonl,
+        "--submission", $Output
+    )
+
+    if (-not $WithLabel) {
+        $validationArguments += "--strict-final"
+    }
+
+    if ($Limit -gt 0) {
+        $validationArguments += @("--limit", "$Limit")
+    }
+
+    if ($ValidationReport) {
+        $validationArguments += @("--summary-output", $ValidationReport)
+    }
+
+    & $Python @validationArguments
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+}
