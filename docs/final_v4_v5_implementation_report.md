@@ -488,3 +488,12 @@ Full-A 提交脚本 dry-run：
 | Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `181/293` | `15` | `997.050 MB` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
 
 输出 JSON 行数分别为 `1364` 和 `474`，结构完整；error CSV hash 与既有 V5 online full-A 产物完全一致，说明 `run_final.ps1` 默认入口未引入决策偏差。下一步只需把同一命令换成真实测试集输入。
+
+回退 profile smoke：
+
+| Profile | Split | Rows | Result | Runtime report |
+| --- | --- | ---: | ---: | --- |
+| `v42_balanced` | positive | `2` | CER `0.000000` | `outputs/run_final_v42_smoke_pos_runtime.json` |
+| `v2_safe` | negative | `2` | RR `1.000000` | `outputs/run_final_v2_smoke_neg_runtime.json` |
+
+这证明最终脚本不仅默认 V5 可用，A-like 回退和安全回退也可以通过同一入口执行。

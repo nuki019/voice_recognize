@@ -33,18 +33,21 @@ python -m src.infer --data-root datasetA --input-jsonl datasetA\neg.jsonl --outp
 
 ## Current Best Local Profile
 
-The strongest local profile so far is saved in `configs/final_sensevoice_campp.yaml`:
+The recommended final local profile is `v5_post_block`, exposed by
+`run_final.ps1` and documented in `configs/speaker_aware_v5_post_block.yaml`:
 
 - ASR: `iic/SenseVoiceSmall`
 - VAD: `fsmn-vad`
 - Speaker rejection: FunASR CAM++
-- Rejection threshold: `0.28`
-- Optional command lexicon: `configs/commands_from_dev.txt`
+- Decision policy: V4 calibrated model
+- After-decision grammar correction: enabled
+- Segment evidence: enabled
+- Post-ASR block: `text_len>=11 AND segment_mean_score<=0.28`
 
-Run on a labeled positive set:
+Run on a labeled positive set with the same submission entrypoint:
 
 ```powershell
-python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_final.json --error-csv outputs\pos_final_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --reject-threshold 0.28 --command-lexicon-file configs\commands_from_dev.txt --with-label
+.\run_final.ps1 -DataRoot datasetA -InputJsonl datasetA\pos.jsonl -Output outputs\pos_final.json -ErrorCsv outputs\pos_final_errors.csv -RuntimeReport outputs\pos_final_runtime.json -WithLabel
 ```
 
 Run on an unlabeled test set for submission. The default script profile is now
@@ -60,6 +63,9 @@ Fallback profiles are explicit and should be used only for ablation or rollback:
 .\run_final.ps1 -Profile v42_balanced -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v42.json
 .\run_final.ps1 -Profile v2_safe -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v2.json
 ```
+
+Both rollback profiles have smoke coverage through the same script entrypoint:
+`v42_balanced` on 2 positive rows and `v2_safe` on 2 negative rows.
 
 Local A-set checkpoints:
 
