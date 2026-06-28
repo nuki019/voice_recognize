@@ -1,0 +1,34 @@
+param(
+    [string]$Python = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe",
+    [string]$AuditOutput = "outputs\final_readiness_static_audit.json"
+)
+
+$env:PYTHONIOENCODING = "utf-8"
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+
+Write-Host "[1/3] compileall src"
+& $Python -m compileall src
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+Write-Host "[2/3] parse run_final.ps1"
+$tokens = $null
+$errors = $null
+[System.Management.Automation.Language.Parser]::ParseFile(
+    (Resolve-Path .\run_final.ps1),
+    [ref]$tokens,
+    [ref]$errors
+) > $null
+if ($errors.Count) {
+    $errors | Format-List
+    exit 1
+}
+
+Write-Host "[3/3] final readiness static audit"
+& $Python -m src.final_readiness_audit --output $AuditOutput
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+Write-Host "preflight ok: $AuditOutput"
