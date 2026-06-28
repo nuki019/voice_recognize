@@ -1,0 +1,27 @@
+profile: speaker_aware_v10_runtime_audit
+status: offline_audit_not_default
+default_recommended: false
+base_profile: v5_post_block
+online_wiring: false
+audit_type: existing_runtime_report_analysis
+safe_optimizations:
+  - runtime_report_comparison
+  - manifest_hashing
+  - model_cache_reuse_review
+  - output_consistency_hash_check
+risky_optimizations_require_full_rerun:
+  - fp16
+  - onnx
+  - tensorrt
+  - skipping_segment_evidence
+  - changing_batching_or_vad
+hard_requirements_before_default_use:
+  - output_json_identical_or_metrics_not_worse
+  - full_a_cer_rr_not_worse_than_v5
+  - locked_stress_cer_rr_not_worse_than_v5
+  - strict_submission_validation_passed
+  - runtime_reported
+notes:
+  - "Audit only; not wired into run_final.ps1."
+  - "Do not trade CER/RR for speed because efficiency is only 20% of final score."
+  - "All numeric-changing acceleration must keep the original PyTorch/FunASR fallback."
