@@ -1,6 +1,6 @@
 # XH-202615 V5 Post-ASR Block 离线搜索结果
 
-本文档记录 V5 post-ASR 二次拦截的实现、搜索结果、离线 replay、在线一致性和 locked B 独立验证。结论先行：**`text_len>=11 AND segment_mean_score<=0.28` 已在未参与搜索源样本的 locked B stress manifest 中显著优于 V2/V4.2，说明它是当前最强的 B-oriented V5 质量候选；但 locked B 负样本耗时异常偏高，最终默认 profile 还需效率复跑确认。**
+本文档记录 V5 post-ASR 二次拦截的实现、搜索结果、离线 replay、在线一致性、locked B 独立验证和效率复跑。结论先行：**`text_len>=11 AND segment_mean_score<=0.28` 已在未参与搜索源样本的 locked B stress manifest 中显著优于 V2/V4.2，且负样本效率复跑从异常首轮 `575.228s` 回落到 `162.129s`，当前建议作为最终 B-oriented 默认 profile。**
 
 ## 1. 实现内容
 
@@ -171,14 +171,14 @@ configs/speaker_aware_v5_post_block.yaml
 - 该规则由 full A 与 20x20 stress 离线搜索得到，20x20 分组稳定性不能视为独立泛化验证。
 - 它偏向拦截长文本低 segment evidence 的 accepted 样本；若隐藏集命令天然更长，可能误伤。
 - full A 上 V5 vs V4.2 的 RR McNemar p=`0.000061`，但 CER bootstrap p=`0.980`，说明 RR 改善显著，CER 不显著优于 V4.2。
-- 默认配置仍应保留 V2；V4.2 保留为 A-like 临时榜候选；V5 post-block 已通过 locked B 质量验证，是 B-oriented 质量主候选，但尚需效率复跑确认。
+- 默认配置建议切换为 V5 post-block；V2 继续保留为安全回退，V4.2 保留为 A-like 临时榜候选。
 
 ## 10. 下一步
 
 1. 继续锁死规则，不再调阈值。
-2. 复跑 V5 locked B 负样本或最终提交脚本 dry-run，确认耗时异常是否稳定存在。
-3. 若效率复核可接受，将 `v5_post_block` 设为最终 B-oriented 默认候选。
-4. 若效率复核失败，回退 V4.2 或 V4.1 RR-priority。
+2. 将 `v5_post_block` 设为最终 B-oriented 默认候选。
+3. 运行最终提交脚本 dry-run，确认输出 JSON、总耗时、RTF 和显存峰值。
+4. 若 dry-run 异常，回退 V4.2 或 V4.1 RR-priority。
 
 ## 11. 20x20 分组稳定性检验
 
@@ -308,19 +308,20 @@ V5 在低 SNR、50% 重叠和 speech 干扰三类 B 风险切片上均优于 V2/
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | V2 | `226.627s` | `118.326s` | `344.953s` | `0.0612 / 0.0236` | `750 / 434` | `0 / 0` |
 | V4.2 | `284.306s` | `207.228s` | `491.534s` | `0.0768 / 0.0413` | `750 / 434` | `900 / 900` |
-| V5 post-block | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` |
+| V5 post-block initial | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` |
+| V5 post-block rerun | `223.821s` | `162.129s` | `385.950s` | `0.0605 / 0.0323` | `750 / 434` | `900 / 900` |
 
-V5 与 V4.2 的 ASR 调用数和 segment evidence 调用数相同，但 V5 负样本耗时异常偏高。该现象需要复跑确认；在效率占 20% 的比赛规则下，不能只因质量分最高就直接替换默认。
+V5 与 V4.2 的 ASR 调用数和 segment evidence 调用数相同。首轮 V5 负样本耗时异常偏高，但复跑后 RR、false accept 和 post-block 触发数不变，错误 CSV hash 与首轮一致，耗时降至 `162.129s`。因此可按复跑 total `385.950s` 计入效率决策。
 
 ### 13.4 决策更新
 
 当前结论从“待独立验证”更新为：
 
 ```text
-V5 post-block: locked B quality validated, efficiency pending rerun
+V5 post-block: locked B quality and efficiency validated, recommended final default
 V4.2: A-like temporary leaderboard candidate and fallback
 V2: required safe fallback
 TSE: deferred; only consider after V5 efficiency is acceptable and CER remains the main bottleneck
 ```
 
-下一步只允许做效率复核或提交脚本级 dry-run，不再调 post-block 阈值。
+下一步只允许做提交脚本级 dry-run，不再调 post-block 阈值。

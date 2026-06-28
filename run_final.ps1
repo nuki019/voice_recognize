@@ -4,7 +4,10 @@ param(
     [string]$InputJsonl,
     [string]$Output = "outputs\submission.json",
     [string]$ErrorCsv = "",
+    [string]$RuntimeReport = "",
     [string]$Python = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe",
+    [ValidateSet("v5_post_block", "v42_balanced", "v2_safe", "static_threshold")]
+    [string]$Profile = "v5_post_block",
     [double]$RejectThreshold = 0.28,
     [bool]$UseLexicon = $true,
     [int]$Limit = 0,
@@ -27,20 +30,85 @@ $arguments = @(
     "--merge-vad", "true",
     "--batch-size-s", "60",
     "--language", "zh",
-    "--use-itn", "true",
-    "--reject-threshold", "$RejectThreshold"
+    "--use-itn", "true"
 )
+
+switch ($Profile) {
+    "v5_post_block" {
+        $arguments += @(
+            "--decision-policy", "calibrated_model",
+            "--calibrated-model-config", "configs\speaker_aware_v4_calibrated.yaml",
+            "--gray-zone-low", "0.22",
+            "--gray-zone-high", "0.38",
+            "--dynamic-gray-domain-threshold", "0.30",
+            "--dynamic-high-domain-threshold", "0.0",
+            "--dynamic-low-domain-threshold", "0.65",
+            "--dynamic-allow-low-score-rescue", "true",
+            "--dynamic-low-rescue-min-speaker-score", "0.14",
+            "--dynamic-max-command-chars", "60",
+            "--dynamic-min-unique-char-ratio", "0.30",
+            "--segment-evidence", "true",
+            "--audio-quality-features", "true",
+            "--domain-grammar-correction", "true",
+            "--domain-entity-file", "configs\domain_entities.yaml",
+            "--post-asr-block-rule", "text_len>=11 AND segment_mean_score<=0.28"
+        )
+    }
+    "v42_balanced" {
+        $arguments += @(
+            "--decision-policy", "calibrated_model",
+            "--calibrated-model-config", "configs\speaker_aware_v4_calibrated.yaml",
+            "--gray-zone-low", "0.22",
+            "--gray-zone-high", "0.38",
+            "--dynamic-gray-domain-threshold", "0.30",
+            "--dynamic-high-domain-threshold", "0.0",
+            "--dynamic-low-domain-threshold", "0.65",
+            "--dynamic-allow-low-score-rescue", "true",
+            "--dynamic-low-rescue-min-speaker-score", "0.14",
+            "--dynamic-max-command-chars", "60",
+            "--dynamic-min-unique-char-ratio", "0.30",
+            "--segment-evidence", "true",
+            "--audio-quality-features", "true",
+            "--domain-grammar-correction", "true",
+            "--domain-entity-file", "configs\domain_entities.yaml"
+        )
+    }
+    "v2_safe" {
+        $arguments += @(
+            "--decision-policy", "calibrated_dynamic",
+            "--gray-zone-low", "0.22",
+            "--gray-zone-high", "0.38",
+            "--dynamic-gray-domain-threshold", "0.30",
+            "--dynamic-high-domain-threshold", "0.0",
+            "--dynamic-low-domain-threshold", "0.65",
+            "--dynamic-allow-low-score-rescue", "true",
+            "--dynamic-low-rescue-min-speaker-score", "0.14",
+            "--dynamic-max-command-chars", "60",
+            "--dynamic-min-unique-char-ratio", "0.30"
+        )
+    }
+    "static_threshold" {
+        $arguments += @("--reject-threshold", "$RejectThreshold")
+    }
+}
+
+if ($UseLexicon) {
+    $arguments += @(
+        "--command-lexicon-file", "configs\commands_from_dev.txt",
+        "--lexicon-apply-stage", "after_decision"
+    )
+}
 
 if ($ErrorCsv) {
     $arguments += @("--error-csv", $ErrorCsv)
 }
 
-if ($Limit -gt 0) {
-    $arguments += @("--limit", "$Limit")
+if ($RuntimeReport) {
+    $arguments += @("--runtime-report", $RuntimeReport)
 }
 
-if ($UseLexicon) {
-    $arguments += @("--command-lexicon-file", "configs\commands_from_dev.txt")
+if ($Limit -gt 0) {
+    $arguments += @("--limit", "$Limit")
 }
 
 if ($WithLabel) {

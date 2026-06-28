@@ -1,6 +1,6 @@
 # XH-202615 V5 下一轮执行计划与运行监控
 
-本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**A 榜不是最终入围目标，最终应面向隐藏 B、脚本复核与效率占比选择一个固定默认 profile。V4.2 只保留为 A-like 临时榜候选；V5 post-block 已完成未参与搜索源样本的 locked B stress 验证，质量分显著高于 V2/V4.2，但负样本耗时异常偏高，最终默认 profile 仍需以效率复跑结果确认。**
+本文档承接 `docs/final_v4_v5_implementation_report.md`，用于指导下一轮实验执行。结论先行：**A 榜不是最终入围目标，最终应面向隐藏 B、脚本复核与效率占比选择一个固定默认 profile。V4.2 只保留为 A-like 临时榜候选；V5 post-block 已完成未参与搜索源样本的 locked B stress 验证，质量分显著高于 V2/V4.2；负样本效率复跑确认首轮 `575.228s` 为异常值，复跑后总耗时约 `385.950s`，当前建议将 V5 post-block 作为最终 B-oriented 固定默认 profile。**
 
 ## 1. 当前固定状态
 
@@ -11,7 +11,7 @@
 | V4 online `calibrated_model` | `0.390980` | `0.898734` | `295/1364` | `48/474` | 平衡候选 |
 | V4.2 online + grammar | `0.389403` | `0.898734` | `295/1364` | `48/474` | A-like 临时榜候选 |
 | V4.1 RR-priority | `0.398129` | `0.915612` | `301/1364` | `40/474` | RR 优先备选 |
-| V5 post-block | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，已过 locked B 质量验证，效率复核中 |
+| V5 post-block | `0.396131` | `0.930380` | `312/1364` | `33/474` | B-oriented 主候选，建议最终默认 |
 
 按 `0.4*(1-CER)+0.4*RR` 粗略估算质量分：
 
@@ -22,7 +22,7 @@
 | V4.1 RR | `0.398129` | `0.915612` | `0.606993` |
 | V5 post-block | `0.396131` | `0.930380` | `0.613700` |
 
-因此，下一步不再把 A-like 最优作为主线；V5 post-block 已经在未参与搜索源样本的 locked B stress 上证明质量优势，当前主线收敛为效率复核与最终固定默认 profile 决策。
+因此，下一步不再把 A-like 最优作为主线；V5 post-block 已经在未参与搜索源样本的 locked B stress 上证明质量优势，并通过负样本效率复跑。当前主线收敛为最终提交脚本固定默认 profile 与回退 profile 梳理。
 
 压力集小样本结果：
 
@@ -85,7 +85,7 @@ conda run -n voice-recognize python -m src.infer --data-root datasetA --input-js
 
 ### Step 0：锁定验证总规则
 
-状态：已完成；locked B 质量验证通过，效率仍需复核。
+状态：已完成；locked B 质量验证和效率复跑均通过。
 
 约束：
 
@@ -199,7 +199,7 @@ soft_strict:  threshold=0.45, attenuation=12dB
 
 ### Step 4：post-ASR 二次拦截
 
-状态：离线搜索、apply、full A 在线一致性验证、20x20 分组稳定性、locked B 独立 stress 验证和显著性检验均已完成；质量证据支持 V5 作为 B-oriented 主候选，但 locked B 负样本耗时异常偏高，不能在效率复核前直接替换默认配置。
+状态：离线搜索、apply、full A 在线一致性验证、20x20 分组稳定性、locked B 独立 stress 验证、显著性检验和负样本效率复跑均已完成；质量和效率证据支持 V5 作为 B-oriented 默认 profile。
 
 当前 false accept 主要不是 V4 rescue 造成，而是 V2/V4 原本已接受的负样本。下一步应新增一个只拦截已接受样本的 post-ASR block 策略。
 
@@ -299,14 +299,14 @@ TSE 触发范围应限制在灰区或压力高风险样本，避免全量耗时�
 比赛最终提交必须选择一个固定默认 profile，不能依赖人工判断测试集是 A-like 还是 B-like。当前推荐优先级：
 
 ```text
-quality leader, efficiency pending rerun: V5 post-block
+recommended final B-oriented default: V5 post-block
 temporary A-like leaderboard candidate: V4.2 calibrated_model + after-decision grammar
 required rollback: V2 calibrated_dynamic
 RR-priority fallback: V4.1 stump block
 research only: soft_segment_gate / future TSE
 ```
 
-locked B 验证已经按上述顺序完成。下一步不再调 V5 阈值，而是做一次同机效率复跑或提交脚本级 dry-run，确认 V5 负样本耗时异常是否可重复；若效率损失可接受，则将 `v5_post_block` 设为最终 B-oriented 固定默认，否则回退到 `v4.2` 或 `v4.1_rr_priority`。
+locked B 验证和同机效率复跑已经按上述顺序完成。下一步不再调 V5 阈值，而是把 `v5_post_block` 固定为最终 B-oriented 默认 profile，并保留 `v4.2`、`v4.1_rr_priority`、`v2_safe` 作为 ablation/回退。
 
 ## 6. Locked B 验证结果
 
@@ -364,9 +364,10 @@ V5 在三类关键 B 风险切片上均优于 V2/V4.2，尤其对 `speech` 干�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | V2 | `226.627s` | `118.326s` | `344.953s` | `0.0612 / 0.0236` | `750 / 434` | `0 / 0` | `985.717 MB` |
 | V4.2 | `284.306s` | `207.228s` | `491.534s` | `0.0768 / 0.0413` | `750 / 434` | `900 / 900` | `994.143 MB` |
-| V5 post-block | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` | `994.143 MB` |
+| V5 post-block initial | `223.821s` | `575.228s` | `799.049s` | `0.0605 / 0.1146` | `750 / 434` | `900 / 900` | `994.143 MB` |
+| V5 post-block rerun | `223.821s` | `162.129s` | `385.950s` | `0.0605 / 0.0323` | `750 / 434` | `900 / 900` | `994.143 MB` |
 
-V5 与 V4.2 的 ASR 调用数、跳过 ASR 数和 segment evidence 调用数相同，显存峰值也相同；负样本耗时却显著升高。因此该效率结果需要复跑确认，不能直接视为稳定的策略成本。若提交脚本级复跑仍显示 V5 负样本耗时接近 `575s/900`，则最终默认需要在质量收益和效率 20% 扣分之间重新权衡。
+V5 与 V4.2 的 ASR 调用数、跳过 ASR 数和 segment evidence 调用数相同，显存峰值也相同。首轮 V5 负样本 `575.228s` 为异常值；复跑得到 `162.129s`，RR、false accept、post-block 触发数均不变，错误 CSV hash 与首轮一致。因此按复跑结果计算，V5 total `385.950s`，低于 V4.2 的 `491.534s`，效率不再阻碍默认替换。
 
 ### 6.5 当前决策
 
@@ -382,5 +383,5 @@ deferred research: soft_segment_gate / TSE
 
 下一步只做两件事：
 
-1. 在同一代码版本和同一机器上复跑 V5 locked B 负样本，或直接跑最终提交脚本 dry-run，确认耗时是否仍异常。
-2. 若效率复核可接受，把 `v5_post_block` 设为比赛最终固定默认 profile；若效率复核失败，回退到 V4.2 或 V4.1 RR-priority，TSE 仍只在灰区研究触发。
+1. 将 `v5_post_block` 设为比赛最终固定默认 profile。
+2. 保留 V4.2 作为 A-like 临时榜/回退，保留 V4.1 RR-priority 和 V2 safe 作为 ablation/兜底；TSE 仍只在灰区研究触发。

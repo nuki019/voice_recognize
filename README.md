@@ -47,10 +47,18 @@ Run on a labeled positive set:
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_final.json --error-csv outputs\pos_final_errors.csv --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --reject-threshold 0.28 --command-lexicon-file configs\commands_from_dev.txt --with-label
 ```
 
-Run on an unlabeled test set for submission:
+Run on an unlabeled test set for submission. The default script profile is now
+`v5_post_block`, which is the locked B-oriented candidate:
 
 ```powershell
-python -m src.infer --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --output outputs\submission.json --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --merge-vad true --batch-size-s 60 --language zh --use-itn true --reject-threshold 0.28 --command-lexicon-file configs\commands_from_dev.txt
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
+```
+
+Fallback profiles are explicit and should be used only for ablation or rollback:
+
+```powershell
+.\run_final.ps1 -Profile v42_balanced -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v42.json
+.\run_final.ps1 -Profile v2_safe -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission_v2.json
 ```
 
 Local A-set checkpoints:
@@ -69,7 +77,10 @@ Local A-set checkpoints:
 | Speaker-aware V4 calibrated model, full positives | 0.390980 | - | - |
 | Speaker-aware V4 calibrated model, full negatives | - | 0.898734 | 95.6s |
 
-Threshold `0.28` is best under the current simple `0.4 * (1 - CER) + 0.4 * RR` objective. Use `0.24-0.26` if the priority is to reduce false rejection on positives.
+The old static threshold command is retained only as `-Profile static_threshold`.
+The recommended final profile is V5 post-block because it improves the locked
+B-oriented quality score versus V2/V4.2 while keeping the rerun runtime
+acceptable.
 
 ## Experimental Speaker-Aware V2
 
@@ -208,10 +219,10 @@ submission path. Use it only for ablations and stress-eval experiments:
 See `docs/soft_gate_tse_probe_results.md` for the probe metrics and TSE trigger
 recommendations.
 
-## Experimental V5 Post-ASR Block
+## V5 Post-ASR Block Final Candidate
 
 V5 adds an optional post-ASR block rule that only turns accepted samples into
-rejections. It is off by default.
+rejections. It is the default profile used by `run_final.ps1`.
 
 Current offline candidate:
 
@@ -219,10 +230,12 @@ Current offline candidate:
 --post-asr-block-rule "text_len>=11 AND segment_mean_score<=0.28"
 ```
 
-This requires `--segment-evidence true`. Offline replay reached full-A CER
-`0.396131` and RR `0.930380`, while the 20x20 stress set improved to CER
-`0.696513` and RR `0.923333`. Keep it as a V5/RR-priority candidate until
-independent validation confirms the rule is not overfit.
+This requires `--segment-evidence true`. Full-A online verification reached CER
+`0.396131` and RR `0.930380`. On locked B stress, V5 reached CER `0.741628`
+and RR `0.874444`, significantly better than V2/V4.2 on paired tests. A
+negative locked-B efficiency rerun kept RR unchanged and reduced duration from
+the anomalous first-run `575.228s` to `162.129s`, so V5 is the recommended final
+B-oriented default. Keep V4.2 and V2 as rollback profiles.
 
 See `docs/post_asr_block_results.md` for search commands, hashes, and slice
 metrics.
