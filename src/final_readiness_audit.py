@@ -14,6 +14,7 @@ REQUIRED_PROFILES = {"v5_post_block", "v42_balanced", "v2_safe", "static_thresho
 
 REQUIRED_DOC_PATTERNS = {
     "README.md": [
+        ".\\run_preflight.ps1",
         "v5_post_block",
         EXPECTED_POST_BLOCK_RULE,
         "label/cer/ref_chars/识别文本",
@@ -23,6 +24,7 @@ REQUIRED_DOC_PATTERNS = {
         "Git branch/upstream provenance",
     ],
     "docs/final_submission_readiness_audit.md": [
+        ".\\run_preflight.ps1",
         "v5_post_block",
         EXPECTED_POST_BLOCK_RULE,
         "label/cer/ref_chars/识别文本",
@@ -100,6 +102,16 @@ def audit_run_final() -> list[dict[str, Any]]:
     ]
 
 
+def audit_preflight() -> list[dict[str, Any]]:
+    text = read_text("run_preflight.ps1")
+    return [
+        check("compileall src" in text, "preflight.compileall"),
+        check("ParseFile" in text and "run_final.ps1" in text, "preflight.run_final_parse"),
+        check("src.final_readiness_audit" in text, "preflight.static_audit"),
+        check("outputs\\final_readiness_static_audit.json" in text, "preflight.default_audit_output"),
+    ]
+
+
 def audit_v5_config() -> list[dict[str, Any]]:
     text = read_text("configs/speaker_aware_v5_post_block.yaml")
     return [
@@ -170,6 +182,7 @@ def main() -> None:
     args = parse_args()
     checks = (
         audit_run_final()
+        + audit_preflight()
         + audit_v5_config()
         + audit_validate_submission()
         + audit_package_submission()
