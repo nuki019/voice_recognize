@@ -64,6 +64,10 @@ inference:
 .\run_preflight.ps1
 ```
 
+Both `run_preflight.ps1` and `run_final.ps1` default to the
+`voice-recognize` conda Python. If that default path is missing, they fall back
+to `python` on `PATH`; pass `-Python <PYTHON_EXE>` to force a specific runtime.
+
 Manual validation can also be run separately:
 
 ```powershell
