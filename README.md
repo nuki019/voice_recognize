@@ -57,6 +57,16 @@ Run on an unlabeled test set for submission. The default script profile is now
 .\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
 ```
 
+Validate the final JSON before uploading it:
+
+```powershell
+python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
+```
+
+The validator checks `result.results`, row count, duplicate IDs, missing IDs,
+extra IDs, string `id/content` fields, and rejects local-only `label/cer`
+fields in `--strict-final` mode.
+
 Fallback profiles are explicit and should be used only for ablation or rollback:
 
 ```powershell

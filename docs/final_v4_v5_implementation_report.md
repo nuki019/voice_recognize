@@ -460,6 +460,14 @@ v5_post_block
 .\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
 ```
 
+提交前严格校验：
+
+```powershell
+python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
+```
+
+`src.validate_submission` 会检查 `result.results` 结构、输出行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及 `--strict-final` 下是否误带本地评测字段 `label/cer`。真实隐藏 B 提交流程应同时保留 `outputs\submission_runtime.json` 与 `outputs\submission_validation.json`，用于记录总耗时、RTF、显存峰值、RSS、ASR 调用数、segment evidence 调用数和提交 JSON SHA256。
+
 保留回退：
 
 ```powershell
@@ -488,6 +496,13 @@ Full-A 提交脚本 dry-run：
 | Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `181/293` | `15` | `997.050 MB` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
 
 输出 JSON 行数分别为 `1364` 和 `474`，结构完整；error CSV hash 与既有 V5 online full-A 产物完全一致，说明 `run_final.ps1` 默认入口未引入决策偏差。下一步只需把同一命令换成真实测试集输入。
+
+提交 JSON 校验 smoke：
+
+| Split | Mode | Result |
+| --- | --- | --- |
+| Full A negative | `--strict-final` | 通过；`474/474` 行，0 missing，0 extra，0 duplicate |
+| Full A positive | non-strict local labeled output | 通过结构校验；因本地 `-WithLabel` 输出包含 `label/cer`，仅作为开发验证，不作为最终提交格式 |
 
 回退 profile smoke：
 

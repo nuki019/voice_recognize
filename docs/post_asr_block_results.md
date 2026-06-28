@@ -331,4 +331,11 @@ TSE: deferred; only consider after V5 efficiency is acceptable and CER remains t
 | Full A positive | `1364` | CER `0.396131` | `406.455s` | `0.1162` | `1364` | `B8E5B8288882F8CF3C66126DC350F0368E4868C4F8C27A5983F8F3193C51AAF0` |
 | Full A negative | `474` | RR `0.930380` | `140.521s` | `0.0769` | `474` | `D10445BF7AA46350C862828AD6E3A14DFD124F262A8D9075DF0F615B89C7D2EC` |
 
-下一步只允许对真实测试输入做提交脚本 dry-run，不再调 post-block 阈值。
+下一步只允许对真实测试输入做提交脚本 dry-run 和提交 JSON 严格校验，不再调 post-block 阈值：
+
+```powershell
+.\run_final.ps1 -DataRoot <TEST_ROOT> -InputJsonl <TEST_JSONL> -Output outputs\submission.json -RuntimeReport outputs\submission_runtime.json
+python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL> --submission outputs\submission.json --strict-final --summary-output outputs\submission_validation.json
+```
+
+`src.validate_submission` 用于检查 `result.results`、行数、重复 ID、缺失 ID、额外 ID、`id/content` 字段类型，以及最终提交中是否误带 `label/cer` 等本地评测字段。
