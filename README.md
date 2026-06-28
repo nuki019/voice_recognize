@@ -302,7 +302,12 @@ The consolidated implementation and decision report is
 recommendation, rollback profiles, significance evidence, stress-eval risk, and
 next manual decision points.
 
-The next execution plan is `docs/v5_next_execution_plan.md`. It prioritizes a
-larger `20x20` stress eval, soft segment gate comparison on the same manifest,
-post-ASR block calibration, and TSE only if the cheaper gates show stress-set
-benefit.
+The final submission readiness audit is
+`docs/final_submission_readiness_audit.md`. It is the current checklist for
+hidden-test submission: keep `v5_post_block` fixed, run the packaged validation
+command, and use `v42_balanced` then `v2_safe` only as rollback profiles.
+
+Post-submission research ideas are separated into
+`docs/future_version_roadmap.md`. That document is not a pre-submission tuning
+plan; it records evidence requirements and hard stop conditions for future V6+
+work.

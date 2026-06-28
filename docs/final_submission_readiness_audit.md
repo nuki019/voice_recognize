@@ -149,3 +149,5 @@ python -m src.package_submission --submission outputs\submission.json --runtime-
 ```
 
 因此，后续唯一高优先级动作是拿到真实测试输入后运行固定提交命令并保存 runtime、validation 和 SHA256。除非真实 dry-run 失败，不应继续扩展模型或重新搜索阈值。
+
+后续研发方向另见 `docs/future_version_roadmap.md`。该文档只用于提交后或新验证集到位后的版本规划，不改变当前封板默认策略。
