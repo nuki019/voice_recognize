@@ -21,6 +21,7 @@ REQUIRED_DOC_PATTERNS = {
         "result.final_cer",
         "-WithLabel -PackageManifest",
         "runtime/validation/submission consistency",
+        "package manifest consistency smoke",
         "Git branch/upstream provenance",
     ],
     "docs/final_submission_readiness_audit.md": [
@@ -31,6 +32,7 @@ REQUIRED_DOC_PATTERNS = {
         "result_final_cer_empty",
         "branch/upstream/ahead/behind",
         "cross-report consistency",
+        "src.final_package_manifest_smoke",
         "不再调 V5 post-block 阈值",
     ],
     "docs/final_v4_v5_implementation_report.md": [
@@ -54,6 +56,7 @@ REQUIRED_DOC_PATTERNS = {
         "v5_post_block",
         EXPECTED_POST_BLOCK_RULE,
         "不使用 `-WithLabel`，不使用 `-Limit`",
+        "src.final_package_manifest_smoke",
         "forbidden_final_field_count == 0",
         "result_final_cer_empty == true",
         "v42_balanced",
@@ -124,6 +127,7 @@ def audit_preflight() -> list[dict[str, Any]]:
         check("compileall src" in text, "preflight.compileall"),
         check("ParseFile" in text and "run_final.ps1" in text, "preflight.run_final_parse"),
         check("src.final_submission_schema_smoke" in text, "preflight.schema_smoke"),
+        check("src.final_package_manifest_smoke" in text, "preflight.package_manifest_smoke"),
         check("src.final_readiness_audit" in text, "preflight.static_audit"),
         check("outputs\\final_readiness_static_audit.json" in text, "preflight.default_audit_output"),
     ]

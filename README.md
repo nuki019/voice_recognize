@@ -62,7 +62,8 @@ see `docs/final_test_runbook.md`.
 
 Before a final dry-run, run the static preflight. It does not load models or run
 inference. It compiles `src`, parses `run_final.ps1`, runs the no-model strict
-submission schema smoke, and checks final readiness guardrails:
+submission schema smoke, runs the package manifest consistency smoke, and
+checks final readiness guardrails:
 
 ```powershell
 .\run_preflight.ps1

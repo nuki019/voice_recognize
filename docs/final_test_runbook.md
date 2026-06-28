@@ -49,6 +49,7 @@ preflight ok: outputs\final_readiness_static_audit.json
 - `python -m compileall src`
 - PowerShell 解析 `run_final.ps1`
 - `python -m src.final_submission_schema_smoke`
+- `python -m src.final_package_manifest_smoke`
 - `python -m src.final_readiness_audit --output outputs\final_readiness_static_audit.json`
 
 ## 4. 默认 V5 生成提交 JSON

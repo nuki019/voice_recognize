@@ -21,13 +21,13 @@ if (-not (Test-Path $Python)) {
     }
 }
 
-Write-Host "[1/4] compileall src"
+Write-Host "[1/5] compileall src"
 & $Python -m compileall src
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-Write-Host "[2/4] parse run_final.ps1"
+Write-Host "[2/5] parse run_final.ps1"
 $tokens = $null
 $errors = $null
 [System.Management.Automation.Language.Parser]::ParseFile(
@@ -40,13 +40,19 @@ if ($errors.Count) {
     exit 1
 }
 
-Write-Host "[3/4] final submission schema smoke"
+Write-Host "[3/5] final submission schema smoke"
 & $Python -m src.final_submission_schema_smoke
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-Write-Host "[4/4] final readiness static audit"
+Write-Host "[4/5] final package manifest smoke"
+& $Python -m src.final_package_manifest_smoke
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
+
+Write-Host "[5/5] final readiness static audit"
 & $Python -m src.final_readiness_audit --output $AuditOutput
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
