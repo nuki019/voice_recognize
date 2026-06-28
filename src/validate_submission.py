@@ -10,6 +10,9 @@ from typing import Any
 from .data import read_jsonl
 
 
+FORBIDDEN_FINAL_FIELDS = {"label", "cer", "ref_chars", "识别文本"}
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Validate a submission JSON against an input jsonl manifest.")
     parser.add_argument("--data-root", required=True)
@@ -48,6 +51,28 @@ def duplicate_counts(values: list[str]) -> dict[str, int]:
     return {value: count for value, count in counts.items() if count > 1}
 
 
+def find_forbidden_fields(value: Any, path: str = "$", limit: int = 20) -> list[str]:
+    hits: list[str] = []
+    if limit <= 0:
+        return hits
+    if isinstance(value, dict):
+        for key, item in value.items():
+            child_path = f"{path}.{key}"
+            if key in FORBIDDEN_FINAL_FIELDS:
+                hits.append(child_path)
+                if len(hits) >= limit:
+                    return hits
+            hits.extend(find_forbidden_fields(item, child_path, limit - len(hits)))
+            if len(hits) >= limit:
+                return hits
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            hits.extend(find_forbidden_fields(item, f"{path}[{index}]", limit - len(hits)))
+            if len(hits) >= limit:
+                return hits
+    return hits
+
+
 def validate_submission(args: argparse.Namespace) -> tuple[bool, dict[str, Any]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -60,6 +85,17 @@ def validate_submission(args: argparse.Namespace) -> tuple[bool, dict[str, Any]]
     else:
         submission_sha256 = sha256_file(submission_path)
         payload = load_payload(submission_path, errors)
+
+    forbidden_field_examples = find_forbidden_fields(payload)
+    if forbidden_field_examples:
+        message = (
+            "submission contains local/evaluation-only fields: "
+            + ", ".join(forbidden_field_examples[:5])
+        )
+        if args.strict_final:
+            errors.append(message)
+        else:
+            warnings.append(message)
 
     limit = args.limit if args.limit > 0 else None
     samples = read_jsonl(args.input_jsonl, args.data_root, limit=limit)
@@ -157,6 +193,8 @@ def validate_submission(args: argparse.Namespace) -> tuple[bool, dict[str, Any]]
         "extra_count": len(extra_ids),
         "row_schema_error_count": row_schema_errors,
         "strict_extra_field_rows": strict_extra_rows,
+        "forbidden_final_field_count": len(forbidden_field_examples),
+        "forbidden_final_field_examples": forbidden_field_examples[:10],
         "missing_examples": missing_ids[:10],
         "extra_examples": extra_ids[:10],
         "duplicate_examples": list(duplicate_submitted)[:10],

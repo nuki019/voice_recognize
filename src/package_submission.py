@@ -116,6 +116,16 @@ def main() -> None:
         sys.exit(1)
 
     runtime = read_json(runtime_path)
+    submission_sha256 = sha256_file(submission_path)
+    validation_submission_sha256 = validation.get("submission_sha256")
+    if validation_submission_sha256 and validation_submission_sha256 != submission_sha256:
+        print(
+            "validation report does not match submission SHA256: "
+            f"{validation_submission_sha256} != {submission_sha256}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     files = [
         file_entry(submission_path, "submission"),
         file_entry(runtime_path, "runtime_report"),
