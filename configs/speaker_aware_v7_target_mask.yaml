@@ -1,0 +1,22 @@
+profile: speaker_aware_v7_target_mask
+status: offline_research_not_default
+default_recommended: false
+base_profile: v5_post_block
+online_wiring: false
+feature_type: sliding_window_target_speaker_evidence
+speaker_backend_default: light
+campp_supported: true
+window_s: 0.8
+hop_s: 0.4
+active_threshold: 0.28
+low_threshold: 0.16
+min_rms: 0.0015
+max_windows: 80
+leakage_fields_excluded:
+  - label
+  - cer
+  - ref_chars
+notes:
+  - "Offline V7 feature extraction only; not wired into run_final.ps1."
+  - "This is a target evidence proxy, not a trained TS-VAD model."
+  - "Do not use target mask as hard audio cutting without separate ASR validation."
