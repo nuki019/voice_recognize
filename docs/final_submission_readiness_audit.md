@@ -60,7 +60,7 @@ text_len>=11 AND segment_mean_score<=0.28
 | V5 locked-B validated runtime | `385.950s`，按负样本复跑计 | 优于 V4.2 `491.534s` |
 | Full-A final script dry-run | positive `406.455s`，negative `140.521s` | 默认入口可运行 |
 | 提交 JSON strict 校验 | full-A negative `474/474` 通过；默认 V5 正/负 limit=1 strict smoke 通过；`v42_balanced`、`v2_safe` limit=1 strict smoke 通过 | 提交流程可校验 |
-| 提交证据 manifest | `src.package_submission` smoke 通过；`run_final.ps1` 禁止 `-WithLabel -PackageManifest`；默认要求 strict-final validation；clean 状态下 manifest `git.dirty=false`；submission SHA256、runtime rows/input/output 与 validation/submission 一致 | 本地证据链可生成 |
+| 提交证据 manifest | `src.package_submission` smoke 通过；`run_final.ps1` 禁止 `-WithLabel -PackageManifest`；默认要求 strict-final validation；clean 状态下 manifest `git.dirty=false`；记录 branch/upstream/ahead/behind；submission SHA256、runtime rows/input/output 与 validation/submission 一致 | 本地证据链可生成 |
 
 注意：`locked-B` 是合成压力集，不是官方真实 B。它只能证明当前策略比 V2/V4.2 更贴近题目描述风险，不能替代官方 B 分数。
 
@@ -120,6 +120,9 @@ result_duration_present == true
 ```text
 validation_ok == true
 git.dirty == false
+git.branch 记录当前分支
+git.upstream 记录 upstream
+git.ahead / git.behind 记录本地与 upstream 分叉计数
 consistency.runtime_rows_match_validation == true
 consistency.runtime_output_matches_submission == true
 consistency.validation_submission_matches_submission == true
@@ -135,7 +138,7 @@ consistency.validation_data_root_matches_expected == true
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
 ```
 
-该 manifest 会记录 `submission.json`、runtime report、validation report 的 SHA256、文件大小、关键 runtime 摘要、validation 摘要和 cross-report consistency。默认情况下，`run_final.ps1` 会拒绝 `-WithLabel -PackageManifest`，`src.package_submission` 会拒绝非 strict-final validation report，也会拒绝 submission、validation report 与 runtime report 不一致的证据组合；只有开发调试才允许显式传入 `--allow-non-strict-validation`。比赛上传仍只上传赛题要求的 `outputs\submission.json`。
+该 manifest 会记录 `submission.json`、runtime report、validation report 的 SHA256、文件大小、关键 runtime 摘要、validation 摘要、Git branch/upstream/ahead/behind 和 cross-report consistency。默认情况下，`run_final.ps1` 会拒绝 `-WithLabel -PackageManifest`，`src.package_submission` 会拒绝非 strict-final validation report，也会拒绝 submission、validation report 与 runtime report 不一致的证据组合；只有开发调试才允许显式传入 `--allow-non-strict-validation`。比赛上传仍只上传赛题要求的 `outputs\submission.json`。
 
 4. 若默认 V5 dry-run 异常，先回退 V4.2：
 

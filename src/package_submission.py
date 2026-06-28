@@ -68,11 +68,38 @@ def git_value(args: list[str]) -> str | None:
         return None
 
 
+def parse_ahead_behind(value: str | None) -> tuple[int | None, int | None]:
+    if not value:
+        return None, None
+    parts = value.split()
+    if len(parts) != 2:
+        return None, None
+    try:
+        return int(parts[0]), int(parts[1])
+    except ValueError:
+        return None, None
+
+
 def git_status() -> dict[str, Any]:
     commit = git_value(["rev-parse", "HEAD"])
+    branch = git_value(["branch", "--show-current"])
+    head_tree = git_value(["rev-parse", "HEAD^{tree}"])
+    upstream = git_value(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])
+    upstream_commit = git_value(["rev-parse", "@{u}"]) if upstream else None
+    upstream_tree = git_value(["rev-parse", "@{u}^{tree}"]) if upstream else None
+    ahead, behind = parse_ahead_behind(git_value(["rev-list", "--left-right", "--count", "HEAD...@{u}"]) if upstream else None)
     status = git_value(["status", "--short"])
     return {
         "commit": commit,
+        "branch": branch,
+        "head_tree": head_tree,
+        "upstream": upstream,
+        "upstream_commit": upstream_commit,
+        "upstream_tree": upstream_tree,
+        "ahead": ahead,
+        "behind": behind,
+        "head_matches_upstream": commit == upstream_commit if commit and upstream_commit else None,
+        "head_tree_matches_upstream": head_tree == upstream_tree if head_tree and upstream_tree else None,
         "dirty": bool(status),
         "status_short": status or "",
     }

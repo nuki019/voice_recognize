@@ -475,7 +475,7 @@ python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JS
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
 ```
 
-比赛上传文件仍以赛题要求为准；manifest、runtime report 和 validation report 只作为本地复核证据。`run_final.ps1` 已禁止 `-WithLabel -PackageManifest` 组合；`src.package_submission` 默认拒绝非 strict-final validation report，并校验 submission、validation report 与 runtime report 的行数、输入路径、输出路径和 SHA256 一致性。
+比赛上传文件仍以赛题要求为准；manifest、runtime report 和 validation report 只作为本地复核证据。`run_final.ps1` 已禁止 `-WithLabel -PackageManifest` 组合；`src.package_submission` 默认拒绝非 strict-final validation report，并校验 submission、validation report 与 runtime report 的行数、输入路径、输出路径和 SHA256 一致性，同时记录 Git branch、upstream、ahead/behind 和 tree 匹配信息，便于复核本地代码状态。
 
 保留回退：
 
