@@ -49,6 +49,18 @@ REQUIRED_DOC_PATTERNS = {
         "-PackageManifest",
         "validation/runtime/submission",
     ],
+    "docs/final_test_runbook.md": [
+        ".\\run_preflight.ps1",
+        "v5_post_block",
+        EXPECTED_POST_BLOCK_RULE,
+        "不使用 `-WithLabel`，不使用 `-Limit`",
+        "forbidden_final_field_count == 0",
+        "result_final_cer_empty == true",
+        "v42_balanced",
+        "v2_safe",
+        "禁止修改 `run_final.ps1` 的默认 profile",
+        "官方真实 B 集当前不在本地工作区",
+    ],
 }
 
 
