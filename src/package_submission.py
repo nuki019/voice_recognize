@@ -20,6 +20,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-root", default=None, help="Optional test data root used for the run.")
     parser.add_argument("--input-jsonl", default=None, help="Optional input jsonl used for the run.")
     parser.add_argument("--allow-validation-fail", action="store_true", help="Write manifest even if validation ok is false.")
+    parser.add_argument(
+        "--allow-non-strict-validation",
+        action="store_true",
+        help="Allow packaging a validation report that was not produced with --strict-final.",
+    )
     return parser.parse_args()
 
 
@@ -76,6 +81,9 @@ def compact_validation(validation: dict[str, Any]) -> dict[str, Any]:
         "extra_count",
         "submission_duplicate_id_count",
         "strict_extra_field_rows",
+        "forbidden_final_field_count",
+        "result_final_cer_empty",
+        "result_duration_present",
         "row_schema_error_count",
         "submission_sha256",
     ]
@@ -113,6 +121,13 @@ def main() -> None:
     validation = read_json(validation_path)
     if not validation.get("ok") and not args.allow_validation_fail:
         print(f"validation report is not ok: {validation_path}", file=sys.stderr)
+        sys.exit(1)
+    if not validation.get("strict_final") and not args.allow_non_strict_validation:
+        print(
+            "validation report is not strict-final; rerun src.validate_submission with --strict-final "
+            "or pass --allow-non-strict-validation for a non-final development manifest.",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     runtime = read_json(runtime_path)
