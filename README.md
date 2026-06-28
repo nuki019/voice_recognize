@@ -64,18 +64,22 @@ python -m src.validate_submission --data-root <TEST_ROOT> --input-jsonl <TEST_JS
 ```
 
 The validator checks `result.results`, row count, duplicate IDs, missing IDs,
-extra IDs, string `id/content` fields, and rejects local-only `label/cer`
-fields in `--strict-final` mode.
+extra IDs, string `id/content` fields, rejects local-only
+`label/cer/ref_chars/识别文本` fields in `--strict-final` mode, and requires
+`result.final_cer` to be empty for final-style submission JSON.
 
 After validation passes, the command above also creates a local reproducibility
-manifest with hashes. It can be regenerated manually:
+manifest with file hashes, runtime/validation/submission consistency checks, and
+Git branch/upstream provenance. It can be regenerated manually:
 
 ```powershell
 python -m src.package_submission --submission outputs\submission.json --runtime-report outputs\submission_runtime.json --validation-report outputs\submission_validation.json --output outputs\submission_manifest.json --profile v5_post_block --data-root <TEST_ROOT> --input-jsonl <TEST_JSONL>
 ```
 
-Upload only the contest-required `outputs\submission.json`; keep the manifest,
-runtime report, and validation report as local evidence.
+`run_final.ps1` rejects `-WithLabel -PackageManifest` because labeled local
+outputs are development artifacts, not final submission packages. Upload only
+the contest-required `outputs\submission.json`; keep the manifest, runtime
+report, and validation report as local evidence.
 
 Fallback profiles are explicit and should be used only for ablation or rollback:
 
