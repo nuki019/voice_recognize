@@ -27,6 +27,10 @@ DEFAULT_RUNS = [
     ("stress_20x20_soft_strict_neg", "outputs/stress_eval_neg_20x20_soft_strict_runtime.json"),
     ("v14_cpu_fallback_smoke", "outputs/v14_cpu_fallback_smoke_runtime.json"),
     ("v14_stage_timing_smoke", "outputs/v14_stage_timing_smoke_runtime.json"),
+    ("locked_v5_warm_pos", "outputs/v15_online_eval_locked_v5_pos_warm_runtime.json"),
+    ("locked_v5_warm_neg", "outputs/v15_online_eval_locked_v5_neg_warm_runtime.json"),
+    ("locked_v16_cache_pos", "outputs/v16_cache_locked_pos_runtime.json"),
+    ("locked_v16_cache_neg", "outputs/v16_cache_locked_neg_runtime.json"),
 ]
 
 
@@ -232,6 +236,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             **pair_summary(available, "full_a_v5_to_v14_neg", "full_a_v5_neg", "full_a_v14_neg"),
             **pair_summary(available, "soft_default_vs_v42_pos", "stress_20x20_v42_pos", "stress_20x20_soft_default_pos"),
             **pair_summary(available, "soft_default_vs_v42_neg", "stress_20x20_v42_neg", "stress_20x20_soft_default_neg"),
+            **pair_summary(available, "locked_v5_warm_to_v16_cache_pos", "locked_v5_warm_pos", "locked_v16_cache_pos"),
+            **pair_summary(available, "locked_v5_warm_to_v16_cache_neg", "locked_v5_warm_neg", "locked_v16_cache_neg"),
         },
         "recommendations": [
             "Keep v5_post_block as default; do not use ONNX/TensorRT/FP16 without full metric reruns.",
@@ -292,11 +298,12 @@ def render_report(rows: list[dict[str, Any]], summary: dict[str, Any]) -> str:
         "- 默认提交仍保持 `run_final.ps1 -Profile v5_post_block`。",
         "- ONNX/TensorRT/FP16、跳过 segment evidence 仍属于数值型优化，必须 full A + locked stress 复跑后才能考虑。",
         "- 新版 runtime report 若包含 `stage_seconds`，本审计会展开 ASR、speaker score、segment evidence 等阶段耗时，便于后续判断优化优先级。",
+        "- 若 runtime report 包含 V16 cache 字段，本审计会显示 cache hit/miss；cache 命中只说明重复特征复用，不代表端到端显著加速。",
         "",
         "## 运行概览",
         "",
-        "| run | rows | duration | rtf | asr calls | segment calls | cuda peak | stage timing |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| run | rows | duration | rtf | asr calls | segment calls | cache hits | cuda peak | stage timing |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for row in rows:
         if not row.get("exists"):
@@ -312,6 +319,10 @@ def render_report(rows: list[dict[str, Any]], summary: dict[str, Any]) -> str:
                     fmt(row.get("rtf"), 4),
                     str(row.get("asr_calls", "")),
                     str(row.get("segment_evidence_calls", "")),
+                    str(
+                        int(row.get("duration_cache_hits") or 0)
+                        + int(row.get("audio_quality_cache_hits") or 0)
+                    ),
                     fmt(row.get("cuda_peak_allocated_mb"), 3),
                     "yes" if row.get("stage_timing_schema_version") is not None else "no",
                 ]
@@ -345,6 +356,35 @@ def render_report(rows: list[dict[str, Any]], summary: dict[str, Any]) -> str:
             )
     else:
         lines.append("|  | 当前输入 runtime 未包含阶段耗时字段 |  |  |")
+
+    lines.extend(
+        [
+            "",
+            "## V16 Cache 对照",
+            "",
+            "| pair | left duration | right duration | delta | left rtf | right rtf |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    comparisons = summary.get("comparisons", {})
+    for prefix in ["locked_v5_warm_to_v16_cache_pos", "locked_v5_warm_to_v16_cache_neg"]:
+        if comparisons.get(f"{prefix}_available"):
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"`{prefix}`",
+                        f"{fmt(comparisons.get(f'{prefix}_left_duration_s'), 3)}s",
+                        f"{fmt(comparisons.get(f'{prefix}_right_duration_s'), 3)}s",
+                        f"{fmt(comparisons.get(f'{prefix}_duration_delta_s'), 3)}s",
+                        fmt(comparisons.get(f"{prefix}_left_rtf"), 6),
+                        fmt(comparisons.get(f"{prefix}_right_rtf"), 6),
+                    ]
+                )
+                + " |"
+            )
+    if not any(comparisons.get(f"{prefix}_available") for prefix in ["locked_v5_warm_to_v16_cache_pos", "locked_v5_warm_to_v16_cache_neg"]):
+        lines.append("|  |  |  |  |  |  |")
 
     lines.extend(
         [
