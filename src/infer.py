@@ -25,7 +25,7 @@ from .domain_grammar import correct_domain_text
 from .domain_grammar import score_domain_command
 from .enhance import build_enhancer
 from .enhance import EnhancementResult
-from .metrics import cer, cer_counts, rejection_correct
+from .metrics import cer, cer_counts, normalize_text, rejection_correct
 from .postprocess import postprocess_text
 from .post_asr_block import bool_float
 from .post_asr_block import normalized_len
@@ -115,6 +115,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--input-jsonl", required=True, help="Input jsonl file.")
     parser.add_argument("--output", required=True, help="Output submission JSON.")
     parser.add_argument("--error-csv", default=None, help="Optional error analysis CSV.")
+    parser.add_argument(
+        "--metric-failure-csv",
+        default=None,
+        help="Optional local CER/RR failure sample CSV. Requires --with-label.",
+    )
     parser.add_argument("--runtime-report", default=None, help="Optional JSON runtime/resource report.")
     parser.add_argument("--limit", type=int, default=None, help="Limit sample count for quick tests.")
     parser.add_argument("--asr-backend", default="funasr", choices=["funasr", "empty", "label_oracle"])
@@ -295,6 +300,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.metric_failure_csv and not args.with_label:
+        raise ValueError("--metric-failure-csv requires --with-label because failures depend on local labels.")
     cuda_peak_tracking = reset_cuda_peak_memory(args.device)
     post_asr_block_rule: PostAsrBlockRule | None = parse_post_asr_block_rule(args.post_asr_block_rule)
     calibrated_model: CalibratedDecisionModel | None = None
@@ -484,6 +491,7 @@ def main() -> None:
 
     results: list[dict[str, str]] = []
     error_rows: list[dict[str, str | float | int | bool | None]] = []
+    metric_failure_rows: list[dict[str, str | float | int | bool | None]] = []
     edit_sum = 0
     ref_char_sum = 0
     pos_count = 0
@@ -737,10 +745,52 @@ def main() -> None:
             edit_sum += edits
             ref_char_sum += ref_chars
             pos_count += 1
+            metric_error_type = ""
+            if edits > 0:
+                if final.rejected or not normalize_text(final.content):
+                    metric_error_type = "positive_false_reject"
+                else:
+                    metric_error_type = "positive_transcription_error"
         else:
+            edits = None
+            ref_chars = None
             neg_count += 1
             if rejection_correct(sample.label, final.content):
                 neg_reject_count += 1
+            metric_error_type = "negative_false_accept" if normalize_text(final.content) else ""
+
+        if args.metric_failure_csv and metric_error_type:
+            metric_failure_rows.append(
+                {
+                    "id": sample.submit_id,
+                    "split": sample.split,
+                    "error_type": metric_error_type,
+                    "label": sample.label or "",
+                    "content": final.content,
+                    "raw_asr_text": raw_asr_text,
+                    "rejected": final.rejected,
+                    "reason": final.reason,
+                    "cer": sample_cer,
+                    "edits": edits,
+                    "ref_chars": ref_chars,
+                    "speaker_score": speaker_score.score,
+                    "decision_speaker_score": decision_speaker_score.score,
+                    "calibrated_model_score": final.details.get("calibrated_model_score"),
+                    "domain_score": domain_signals.score,
+                    "domain_grammar_score": domain_grammar_score,
+                    "post_asr_blocked": post_asr_blocked,
+                    "post_asr_block_rule": post_asr_block_rule_text,
+                    "cmd_duration_s": cmd_quality.duration_s if cmd_quality else None,
+                    "cmd_snr_db": cmd_quality.snr_db if cmd_quality else None,
+                    "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else None,
+                    "segment_mean_score": segment_evidence.mean_score,
+                    "segment_max_score": segment_evidence.max_score,
+                    "segment_top2_mean_score": segment_evidence.top2_mean_score,
+                    "segment_kept_ratio": segment_evidence.kept_ratio,
+                    "audio_path": str(cmd_path),
+                    "kws_audio_path": str(kws_path),
+                }
+            )
 
         if args.error_csv:
             rms_ratio = quality_signals.rms_ratio if quality_signals is not None else None
@@ -949,6 +999,43 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(error_rows)
 
+    if args.metric_failure_csv:
+        metric_failure_csv = Path(args.metric_failure_csv)
+        metric_failure_csv.parent.mkdir(parents=True, exist_ok=True)
+        with metric_failure_csv.open("w", encoding="utf-8-sig", newline="") as f:
+            fieldnames = [
+                "id",
+                "split",
+                "error_type",
+                "label",
+                "content",
+                "raw_asr_text",
+                "rejected",
+                "reason",
+                "cer",
+                "edits",
+                "ref_chars",
+                "speaker_score",
+                "decision_speaker_score",
+                "calibrated_model_score",
+                "domain_score",
+                "domain_grammar_score",
+                "post_asr_blocked",
+                "post_asr_block_rule",
+                "cmd_duration_s",
+                "cmd_snr_db",
+                "cmd_speech_ratio",
+                "segment_mean_score",
+                "segment_max_score",
+                "segment_top2_mean_score",
+                "segment_kept_ratio",
+                "audio_path",
+                "kws_audio_path",
+            ]
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(metric_failure_rows)
+
     print(f"wrote: {args.output}")
     if final_cer is not None:
         print(f"final_cer: {final_cer:.6f} ({edit_sum}/{ref_char_sum} chars, {pos_count} positive samples)")
@@ -957,6 +1044,8 @@ def main() -> None:
     print(f"duration: {duration:.3f}s")
     if args.runtime_report:
         print(f"runtime_report: {args.runtime_report}")
+    if args.metric_failure_csv:
+        print(f"metric_failure_csv: {args.metric_failure_csv}")
 
 
 if __name__ == "__main__":

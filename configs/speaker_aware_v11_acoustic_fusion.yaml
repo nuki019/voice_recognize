@@ -1,0 +1,35 @@
+# Offline research-only config for V11 acoustic fusion.
+# This file documents the evaluated feature set and constraints; it is not wired
+# into run_final.ps1 and must not replace v5_post_block without new validation.
+
+profile: v11_acoustic_fusion
+status: research_only
+base_profile: v5_post_block
+features_csv: outputs/v11_full_a_v5_acoustic_features.csv
+feature_source:
+  - v5_post_block error CSV
+  - wake/command lightweight acoustic features
+  - no label/cer/ref_chars inference features
+decision:
+  task: accept_candidate_or_reject_empty
+  candidate_text:
+    accepted_rows: content
+    rejected_rows: raw_asr_text
+training:
+  folds: 5
+  seed: 202615
+  model: l2_logistic_numpy
+  l2: 1.0
+  threshold_selection: fold_train_grid_search
+  max_train_cer: 0.402019
+  min_train_rr: 0.930380
+result:
+  baseline_v5:
+    cer: 0.396131
+    rr: 0.930380
+    quality: 0.613699
+  v11_oof:
+    cer: 0.408957
+    rr: 0.928270
+    quality: 0.607725
+  decision: do_not_promote

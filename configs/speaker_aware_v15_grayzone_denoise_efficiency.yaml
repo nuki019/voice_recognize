@@ -1,0 +1,58 @@
+profile: speaker_aware_v15_grayzone_denoise_efficiency
+status: offline_experiment_scaffold_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+faq_constraints:
+  cer_weight: 0.40
+  rr_weight: 0.40
+  efficiency_weight: 0.20
+  final_json_extra_fields_allowed: false
+  positive_false_reject_counts_as_deletion: true
+  negative_nonempty_counts_as_false_accept: true
+grayzone_pressure_set:
+  script: src/build_grayzone_pressure_set.py
+  baseline_csv: outputs/audit_rows_v14_domain_corrections.csv
+  output_csv: outputs/grayzone_pressure_samples.csv
+  output_dir: work/grayzone_pressure
+  selected_rows: 260
+  split_counts:
+    pos: 211
+    neg: 49
+  bucket_counts:
+    post_block_boundary: 32
+    positive_gray_or_noise_failure: 60
+    negative_gray_false_accept: 25
+    low_snr_or_low_speech: 17
+    common_error_review: 60
+    hard_error_review: 51
+    calibrated_gray_band: 15
+frontend_denoise_probe:
+  script: src/frontend_denoise.py
+  mode: wiener_agc
+  apply_to: cmd
+  smoke_rows: 20
+  output_data_root: work/denoise_wiener_agc_datasetA
+  output_jsonl: work/denoise_wiener_agc/all.jsonl
+  cmd_mean_snr_before: 9.497898084800546
+  cmd_mean_snr_after: 10.446073720696743
+  cmd_mean_speech_ratio_before: 0.20490245139075935
+  cmd_mean_speech_ratio_after: 0.24887660336320602
+runtime_audit:
+  script: src/runtime_audit.py
+  output_csv: outputs/runtime_audit_v14.csv
+  summary_json: outputs/runtime_audit_v14_summary.json
+  runs_loaded: 17
+  full_a_v14_total_duration_s: 531.7086631999991
+  full_a_v5_total_duration_s: 546.9759111999883
+  max_cuda_peak_allocated_mb: 1026.17724609375
+hard_requirements_before_promotion:
+  - run raw-vs-denoise paired CER/RR on grayzone pressure pos/neg manifests
+  - run full A raw-vs-denoise if pressure subset improves without RR regression
+  - report runtime and CUDA memory for every candidate
+  - output metric failure CSV for every CER/RR calculation
+  - do not enable full-time denoise or gray-zone rescue unless Full A and stress gates pass
+notes:
+  - "This config records offline scaffolding only; it is not wired into run_final.ps1."
+  - "Generated work/ and outputs/ artifacts are local evidence and are intentionally not committed."
+  - "Labels and error types are audit metadata, not inference features."

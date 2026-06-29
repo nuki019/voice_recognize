@@ -8,6 +8,9 @@ from typing import Any
 
 
 DEFAULT_RUNS = [
+    ("full_a_v14_pos", "outputs/v14_full_a_pos_runtime.json"),
+    ("full_a_v14_neg", "outputs/v14_full_a_neg_runtime.json"),
+    ("v14_smoke_final", "outputs/v14_domain_correction_smoke_final_runtime.json"),
     ("full_a_v5_pos", "outputs/run_final_v5_full_pos_runtime.json"),
     ("full_a_v5_neg", "outputs/run_final_v5_full_neg_runtime.json"),
     ("locked_b_v2_pos", "outputs/stress_eval_pos_locked_b_v2_runtime.json"),
@@ -143,6 +146,8 @@ def pair_summary(rows: list[dict[str, Any]], prefix: str, left: str, right: str)
 
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     available = [row for row in rows if row.get("exists")]
+    full_a_v14_pos = find_row(available, "full_a_v14_pos")
+    full_a_v14_neg = find_row(available, "full_a_v14_neg")
     full_a_v5_pos = find_row(available, "full_a_v5_pos")
     full_a_v5_neg = find_row(available, "full_a_v5_neg")
     locked_v5_pos = find_row(available, "locked_b_v5_pos")
@@ -150,6 +155,9 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     full_a_v5_total = None
     if full_a_v5_pos and full_a_v5_neg:
         full_a_v5_total = float(full_a_v5_pos["duration_s"]) + float(full_a_v5_neg["duration_s"])
+    full_a_v14_total = None
+    if full_a_v14_pos and full_a_v14_neg:
+        full_a_v14_total = float(full_a_v14_pos["duration_s"]) + float(full_a_v14_neg["duration_s"])
     locked_v5_total = None
     if locked_v5_pos and locked_v5_neg:
         locked_v5_total = float(locked_v5_pos["duration_s"]) + float(locked_v5_neg["duration_s"])
@@ -164,6 +172,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "status": "offline_audit_not_default",
         "default_recommended": False,
         "runs_loaded": len(available),
+        "full_a_v14_total_duration_s": full_a_v14_total,
         "full_a_v5_total_duration_s": full_a_v5_total,
         "locked_b_v5_validated_total_duration_s": locked_v5_total,
         "max_cuda_peak_allocated_mb": max_cuda,
@@ -180,6 +189,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "comparisons": {
             **pair_summary(available, "locked_v42_to_v5_pos", "locked_b_v42_pos", "locked_b_v5_pos"),
             **pair_summary(available, "locked_v42_to_v5_neg", "locked_b_v42_neg", "locked_b_v5_neg_rerun"),
+            **pair_summary(available, "full_a_v5_to_v14_pos", "full_a_v5_pos", "full_a_v14_pos"),
+            **pair_summary(available, "full_a_v5_to_v14_neg", "full_a_v5_neg", "full_a_v14_neg"),
             **pair_summary(available, "soft_default_vs_v42_pos", "stress_20x20_v42_pos", "stress_20x20_soft_default_pos"),
             **pair_summary(available, "soft_default_vs_v42_neg", "stress_20x20_v42_neg", "stress_20x20_soft_default_neg"),
         },
@@ -210,7 +221,21 @@ def main() -> None:
     output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"wrote: {args.output_csv}")
     print(f"wrote: {args.summary_output}")
-    print(json.dumps({k: summary[k] for k in ["runs_loaded", "full_a_v5_total_duration_s", "locked_b_v5_validated_total_duration_s", "max_cuda_peak_allocated_mb"]}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {
+                k: summary[k]
+                for k in [
+                    "runs_loaded",
+                    "full_a_v14_total_duration_s",
+                    "full_a_v5_total_duration_s",
+                    "locked_b_v5_validated_total_duration_s",
+                    "max_cuda_peak_allocated_mb",
+                ]
+            },
+            ensure_ascii=False,
+        )
+    )
 
 
 if __name__ == "__main__":

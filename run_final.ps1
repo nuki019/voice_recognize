@@ -4,6 +4,7 @@ param(
     [string]$InputJsonl,
     [string]$Output = "outputs\submission.json",
     [string]$ErrorCsv = "",
+    [string]$MetricFailureCsv = "",
     [string]$RuntimeReport = "",
     [string]$Python = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe",
     [ValidateSet("v5_post_block", "v42_balanced", "v2_safe", "static_threshold")]
@@ -135,6 +136,21 @@ if ($UseLexicon) {
 
 if ($ErrorCsv) {
     $arguments += @("--error-csv", $ErrorCsv)
+}
+
+if ($WithLabel -and $ErrorCsv -and -not $MetricFailureCsv) {
+    $errorDir = Split-Path -Parent $ErrorCsv
+    $errorName = [System.IO.Path]::GetFileNameWithoutExtension($ErrorCsv)
+    $failureName = "${errorName}_metric_failures.csv"
+    if ($errorDir) {
+        $MetricFailureCsv = Join-Path $errorDir $failureName
+    } else {
+        $MetricFailureCsv = $failureName
+    }
+}
+
+if ($MetricFailureCsv) {
+    $arguments += @("--metric-failure-csv", $MetricFailureCsv)
 }
 
 if ($RuntimeReport) {

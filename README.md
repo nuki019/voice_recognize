@@ -43,12 +43,39 @@ The recommended final local profile is `v5_post_block`, exposed by
 - After-decision grammar correction: enabled
 - Segment evidence: enabled
 - Post-ASR block: `text_len>=11 AND segment_mean_score<=0.28`
+- Current text postprocess: V12 `5000/5000K` normalization, V13 numeric
+  normalization, and V14 conservative domain corrections.
 
 Run on a labeled positive set with the same submission entrypoint:
 
 ```powershell
 .\run_final.ps1 -DataRoot datasetA -InputJsonl datasetA\pos.jsonl -Output outputs\pos_final.json -ErrorCsv outputs\pos_final_errors.csv -RuntimeReport outputs\pos_final_runtime.json -WithLabel
 ```
+
+When `-WithLabel` and `-ErrorCsv` are used together, `run_final.ps1`
+also writes `outputs\pos_final_errors_metric_failures.csv` by default.
+That file contains only samples that contribute to local CER/RR failures:
+positive false rejects, positive transcription errors, and negative false
+accepts. Use `-MetricFailureCsv <PATH>` to override the path.
+
+Existing submission JSON files can be scored with the same failure tracking:
+
+```powershell
+python -m src.evaluate --data-root datasetA --input-jsonl datasetA\pos.jsonl --submission outputs\pos_final.json --failure-csv outputs\pos_final_eval_failures.csv
+```
+
+After several profiles have produced audit CSVs, regenerate the cross-profile
+failure summary:
+
+```powershell
+python -m src.a_set_error_audit --listen-limit 80
+python -m src.summarize_failure_cases
+```
+
+The second command writes `outputs\failure_case_all_samples.csv`,
+`outputs\failure_case_summary_by_bucket.csv`,
+`outputs\hard_error_samples_for_review.csv`, and
+`docs\a_set_failure_case_summary_and_next_steps.md`.
 
 Run on an unlabeled test set for submission. The default script profile is now
 `v5_post_block`, which is the locked B-oriented candidate:
@@ -125,6 +152,12 @@ Local A-set checkpoints:
 | V4.2 calibrated + after-decision grammar | 0.389403 | 0.898734 | - |
 | V5 post-block final, full positives | 0.396131 | - | 406.5s |
 | V5 post-block final, full negatives | - | 0.930380 | 140.5s |
+| V5 post-block + V12 text postprocess, full positives | 0.395606 | - | 404.7s |
+| V5 post-block + V12 text postprocess, full negatives | - | 0.930380 | 137.8s |
+| V5 post-block + V13 numeric normalization, full positives | 0.394449 | - | 380.4s |
+| V5 post-block + V13 numeric normalization, full negatives | - | 0.930380 | 124.7s |
+| V5 post-block + V14 domain corrections, full positives | 0.394029 | - | 411.8s |
+| V5 post-block + V14 domain corrections, full negatives | - | 0.930380 | 119.9s |
 
 The old static threshold command is retained only as `-Profile static_threshold`.
 The recommended final profile is V5 post-block because it improves the locked
@@ -286,14 +319,38 @@ Current offline candidate:
 ```
 
 This requires `--segment-evidence true`. Full-A online verification reached CER
-`0.396131` and RR `0.930380`. On locked B stress, V5 reached CER `0.741628`
-and RR `0.874444`, significantly better than V2/V4.2 on paired tests. A
-negative locked-B efficiency rerun kept RR unchanged and reduced duration from
-the anomalous first-run `575.228s` to `162.129s`, so V5 is the recommended final
+`0.396131` and RR `0.930380`; after the V12 text-only `5000/5000K`
+normalization, V13 numeric normalization, and V14 conservative domain
+corrections, the current code rerun reaches CER `0.394029` and RR `0.930380`
+with no decision changes versus V13. On locked B stress, V5 reached CER
+`0.741628` and RR
+`0.874444`, significantly better than V2/V4.2 on paired tests. A negative
+locked-B efficiency rerun kept RR unchanged and reduced duration from the
+anomalous first-run `575.228s` to `162.129s`, so V5 remains the recommended final
 B-oriented default. Keep V4.2 and V2 as rollback profiles.
 
-See `docs/post_asr_block_results.md` for search commands, hashes, and slice
-metrics.
+See `docs/v14_full_a_regression_results.md` for the current V14 full-A rerun,
+`docs/v13_full_a_regression_results.md` for the V13 numeric-normalization
+rerun, `docs/v12_full_a_regression_results.md` for the V12 text-postprocess
+rerun, and `docs/post_asr_block_results.md` for the original V5 search
+commands, hashes, and slice metrics.
+
+## V15 Gray-Zone, Denoise, And Efficiency Scaffold
+
+The next optimization stage is intentionally offline-first. It adds fixed
+pressure manifests and a lightweight denoise data-preparation tool without
+changing `run_final.ps1` defaults:
+
+```powershell
+python -m src.build_grayzone_pressure_set --baseline-csv outputs\audit_rows_v14_domain_corrections.csv --common-csv outputs\common_error_samples.csv --hard-csv outputs\hard_error_samples_for_review.csv --output-csv outputs\grayzone_pressure_samples.csv --output-dir work\grayzone_pressure --summary-json outputs\grayzone_pressure_summary.json --max-total 260
+python -m src.frontend_denoise --data-root datasetA --input-jsonl work\grayzone_pressure\all.jsonl --output-data-root work\denoise_wiener_agc_datasetA --output-jsonl work\denoise_wiener_agc\all.jsonl --mode wiener_agc --apply-to cmd --report-csv outputs\denoise_wiener_agc_prepare_report.csv --summary-json outputs\denoise_wiener_agc_prepare_summary.json
+python -m src.runtime_audit --output-csv outputs\runtime_audit_v14.csv --summary-output outputs\runtime_audit_v14_summary.json
+```
+
+See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
+local `outputs/` and `work/` artifacts; those directories are intentionally not
+committed. Denoise or gray-zone rescue must not become default unless paired
+CER/RR and runtime checks pass on the fixed manifests, full A, and stress sets.
 
 ## V5 Stress Eval
 

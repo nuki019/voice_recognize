@@ -32,6 +32,9 @@ _BRACKET_CONTENT_RE = re.compile(r"[\[【（(][^\]】）)]{0,24}[\]】）)]")
 _PERCENT_RE = re.compile(r"(?<!百分之)(\d{1,3})%")
 _PERCENT_AFTER_RE = re.compile(r"百分之(\d{1,3})")
 _NUMBER_WITH_UNIT_RE = re.compile(r"(?<![A-Za-z0-9])(\d{1,3})(?=(度|档|级|分钟|小时|秒|点|号|%))")
+_FIVE_THOUSAND_RE = re.compile(r"(?<!\d)5000(?=(?:[Kk])?(?!\d))")
+_TIME_MINUTE_RE = re.compile(r"点(\d{1,2})(?![A-Za-z0-9])")
+_WIND_SPEED_RE = re.compile(r"(风(?:速)?)(\d{1,3})(?![A-Za-z0-9])")
 
 
 def _number_to_chinese(value: int) -> str:
@@ -61,6 +64,14 @@ def _replace_number(match: re.Match[str]) -> str:
     return _number_to_chinese(int(match.group(1)))
 
 
+def _replace_time_minute(match: re.Match[str]) -> str:
+    return "点" + _number_to_chinese(int(match.group(1)))
+
+
+def _replace_wind_speed(match: re.Match[str]) -> str:
+    return match.group(1) + _number_to_chinese(int(match.group(2)))
+
+
 def postprocess_text(text: str) -> str:
     value = text or ""
     value = _FUNASR_TAG_RE.sub("", value)
@@ -70,5 +81,8 @@ def postprocess_text(text: str) -> str:
     value = _PERCENT_RE.sub(_replace_percent, value)
     value = _PERCENT_AFTER_RE.sub(_replace_percent, value)
     value = _NUMBER_WITH_UNIT_RE.sub(_replace_number, value)
+    value = _FIVE_THOUSAND_RE.sub("五千", value)
+    value = _TIME_MINUTE_RE.sub(_replace_time_minute, value)
+    value = _WIND_SPEED_RE.sub(_replace_wind_speed, value)
     value = re.sub(r"\s+", "", value)
     return value.strip()
