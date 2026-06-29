@@ -119,6 +119,37 @@ def _detect_segments(
     return merged
 
 
+def detect_speech_segments(
+    audio: np.ndarray,
+    sample_rate: int,
+    frame_ms: float,
+    hop_ms: float,
+    min_rms: float,
+    threshold_ratio: float,
+    min_segment_s: float,
+    merge_gap_s: float,
+    pad_s: float,
+) -> list[SpeechSegment]:
+    """Public wrapper for the segment detector used by SegmentEvidenceExtractor."""
+    return _detect_segments(
+        audio=audio,
+        sample_rate=sample_rate,
+        frame_ms=frame_ms,
+        hop_ms=hop_ms,
+        min_rms=min_rms,
+        threshold_ratio=threshold_ratio,
+        min_segment_s=min_segment_s,
+        merge_gap_s=merge_gap_s,
+        pad_s=pad_s,
+    )
+
+
+def select_longest_segments(segments: list[SpeechSegment], max_segments: int) -> list[SpeechSegment]:
+    if max_segments <= 0:
+        return []
+    return sorted(segments, key=lambda item: item.length, reverse=True)[:max_segments]
+
+
 class SegmentEvidenceExtractor:
     def __init__(
         self,
@@ -178,7 +209,7 @@ class SegmentEvidenceExtractor:
             return SegmentEvidence.empty(enabled=True)
         fallback_score = full_score.score if full_score is not None else None
 
-        segments = _detect_segments(
+        segments = detect_speech_segments(
             audio=audio,
             sample_rate=sample_rate,
             frame_ms=self.frame_ms,
@@ -192,7 +223,7 @@ class SegmentEvidenceExtractor:
         if not segments:
             return self._fallback(audio, fallback_score)
 
-        segments = sorted(segments, key=lambda item: item.length, reverse=True)[: self.max_segments]
+        segments = select_longest_segments(segments, self.max_segments)
         safe_id = submit_id.replace("/", "_").replace("\\", "_").replace(":", "_")
         sample_dir = self.work_dir / safe_id
         sample_dir.mkdir(parents=True, exist_ok=True)

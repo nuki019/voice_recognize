@@ -1,0 +1,86 @@
+profile: v18_dynamic_segment_evidence_audit
+status: audit_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Estimate how many segment evidence scoring windows can be reduced by route-aware policies."
+  - "Separate exact-output no-op safety from metric-safe candidate savings."
+  - "Prepare V18b online research wiring without changing final submission behavior."
+
+inputs:
+  full_a_pos_manifest: datasetA/pos.jsonl
+  full_a_neg_manifest: datasetA/neg.jsonl
+  locked_stress_pos_manifest: outputs/stress_eval_pos_locked_b.jsonl
+  locked_stress_neg_manifest: outputs/stress_eval_neg_locked_b.jsonl
+  full_a_route_csv: outputs/v17_route_shadow_full_a.csv
+  locked_stress_route_csv: outputs/v17_route_shadow_locked_b.csv
+
+outputs:
+  window_audit_csv: outputs/v18_segment_window_audit.csv
+  summary_json: outputs/v18_dynamic_segment_evidence_summary.json
+  report_md: docs/v18_dynamic_segment_evidence_results.md
+
+segment_detector:
+  frame_ms: 25.0
+  hop_ms: 10.0
+  min_rms: 0.001
+  threshold_ratio: 1.8
+  min_segment_s: 0.18
+  merge_gap_s: 0.25
+  pad_s: 0.12
+  baseline_max_segments: 8
+
+metric_safe_candidate:
+  hardpath_full: true
+  fastpath_window_scale: 0.5
+  short_audio_s: 3.0
+  short_audio_window_scale: 0.75
+  long_audio_s: 6.0
+  long_audio_top_k: 3
+  normalpath_top_k: 4
+
+exact_candidate:
+  status: no_op_until_online_equality_validation
+  reason:
+    - "Reducing scored windows can change segment_mean_score, segment_max_score, and segment_top2_mean_score."
+    - "V5 post-block depends on segment_mean_score."
+    - "The calibrated model depends on segment_max_score, segment_kept_ratio, and segment_fallback_used."
+
+allowed_online_features_for_v18b:
+  - speaker_score
+  - cmd_duration_s
+  - cmd_snr_db
+  - cmd_speech_ratio
+  - cmd_spectral_flatness_mean
+  - cmd_spectral_centroid_mean_hz
+  - f0_similarity
+  - hnr_similarity
+
+forbidden_online_features_for_dynamic_segment_routing:
+  - label
+  - cer
+  - ref_chars
+  - manual_listening_notes
+  - manifest_snr_db
+  - manifest_overlap_pct
+  - manifest_noise_mode
+  - segment_mean_score
+  - segment_max_score
+  - segment_top2_mean_score
+  - post_asr_blocked
+
+commands:
+  audit: "python -m src.audit_dynamic_segment_evidence"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
+
+promotion_gates:
+  online_profile_default: "off"
+  full_a_cer_rr: "must not degrade versus v5_post_block"
+  locked_stress_cer_rr: "must not degrade versus v5_post_block"
+  exact_output: "required for exact mode; otherwise metric-safe validation required"
+  minimum_window_savings_for_online_wiring: ">= 0.05 before spending full online validation budget"
+  efficiency: "segment evidence calls or scored windows should decrease and total duration must show measurable improvement"
+  final_default: "do not replace v5_post_block without full quality and efficiency validation"

@@ -51,6 +51,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - `python -m src.analyze_acoustic_risk_buckets` 已把失败样本中的声学风险标签分桶，输出 `docs/a_set_acoustic_risk_bucket_report.md`，用于决定哪些特征只做归因、哪些可进入灰区/前端降噪离线实验。
 - V15 条件触发降噪已完成非默认 online wiring smoke，输出 `docs/v15_conditional_denoise_online_smoke.md`；locked stress online 固定验证见 `docs/v15_conditional_denoise_online_locked_results.md`，结论为 CER 轻微退化、RR 持平、耗时增加，因此保持 research-only，默认提交仍保持 `v5_post_block`。
 - V17 难度感知 shadow router 已生成 `docs/v17_difficulty_router_shadow_results.md`，只对既有 full A / locked stress 声学特征 CSV 打 `FastPath/NormalPath/HardPath` 和难度桶标签，不修改提交 JSON，也不接入 `run_final.ps1` 默认 profile。
+- V18 segment evidence 动态窗口审计已生成 `docs/v18_dynamic_segment_evidence_results.md`；baseline 本身平均窗口数很低，metric-safe 候选仅节省 `9/4773` 个窗口（`0.0019`），不足以抵消改变 segment 特征带来的 CER/RR 风险，因此不推进 online wiring。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表
