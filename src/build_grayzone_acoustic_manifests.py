@@ -159,6 +159,8 @@ def write_jsonl_manifests(
     groups = sorted({str(row["manifest_group"]) for row in selected})
     for group in groups:
         path_map[group] = output_dir / f"{group}.jsonl"
+        path_map[f"{group}_pos"] = output_dir / f"{group}_pos.jsonl"
+        path_map[f"{group}_neg"] = output_dir / f"{group}_neg.jsonl"
 
     handles = {name: path.open("w", encoding="utf-8") for name, path in path_map.items()}
     try:
@@ -172,7 +174,11 @@ def write_jsonl_manifests(
             handles["all"].write(line + "\n")
             if split in handles:
                 handles[split].write(line + "\n")
-            handles[str(row["manifest_group"])].write(line + "\n")
+            group = str(row["manifest_group"])
+            handles[group].write(line + "\n")
+            group_split = f"{group}_{split}"
+            if group_split in handles:
+                handles[group_split].write(line + "\n")
     finally:
         for handle in handles.values():
             handle.close()
@@ -186,6 +192,9 @@ def render_report(
 ) -> None:
     group_counts = Counter(row["manifest_group"] for row in selected)
     split_counts = Counter(row.get("split") or "" for row in selected)
+    group_split_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    for row in selected:
+        group_split_counts[str(row["manifest_group"])][str(row.get("split") or "")] += 1
     lines = [
         "# XH-202615 A 集灰区声学候选 Manifest 计划",
         "",
@@ -211,6 +220,18 @@ def render_report(
     }
     for group, count in sorted(group_counts.items()):
         lines.append(f"| `{group}` | {count} | {purposes.get(group, '')} |")
+    lines.extend(
+        [
+            "",
+            "### 分组/Split 统计",
+            "",
+            "| Group | Pos | Neg |",
+            "| --- | ---: | ---: |",
+        ]
+    )
+    for group in sorted(group_counts):
+        counts = group_split_counts[group]
+        lines.append(f"| `{group}` | {counts.get('pos', 0)} | {counts.get('neg', 0)} |")
     lines.extend(
         [
             "",
@@ -285,12 +306,21 @@ def main() -> None:
     manifest_paths = write_jsonl_manifests(selected, Path(args.output_dir), pos_objects, neg_objects)
     group_counts = Counter(row["manifest_group"] for row in selected)
     split_counts = Counter(row.get("split") or "" for row in selected)
+    group_split_counts: dict[str, dict[str, int]] = {}
+    for row in selected:
+        group = str(row["manifest_group"])
+        split = str(row.get("split") or "")
+        group_split_counts.setdefault(group, {})
+        group_split_counts[group][split] = group_split_counts[group].get(split, 0) + 1
     summary = {
         "schema_version": 1,
         "candidates": args.candidates,
         "selected_rows": len(selected),
         "group_counts": dict(sorted(group_counts.items())),
         "split_counts": dict(sorted(split_counts.items())),
+        "group_split_counts": {
+            group: dict(sorted(counts.items())) for group, counts in sorted(group_split_counts.items())
+        },
         "output_csv": args.output_csv,
         "output_dir": args.output_dir,
         "manifest_paths": manifest_paths,

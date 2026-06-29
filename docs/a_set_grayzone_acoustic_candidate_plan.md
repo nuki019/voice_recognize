@@ -18,6 +18,15 @@
 | `rr_guard` | 30 | 验证负样本保护和强拒识，不允许扩大接受范围 |
 | `target_consistency` | 30 | 验证唤醒/命令目标说话人一致性特征是否能解释误拒 |
 
+### 分组/Split 统计
+
+| Group | Pos | Neg |
+| --- | ---: | ---: |
+| `denoise_or_asr` | 30 | 0 |
+| `grayzone_rescue` | 30 | 0 |
+| `rr_guard` | 0 | 30 |
+| `target_consistency` | 30 | 0 |
+
 ### Split 统计
 
 | Split | Count |
@@ -46,9 +55,17 @@ all: work\grayzone_acoustic_candidates\all.jsonl
 pos: work\grayzone_acoustic_candidates\pos.jsonl
 neg: work\grayzone_acoustic_candidates\neg.jsonl
 denoise_or_asr: work\grayzone_acoustic_candidates\denoise_or_asr.jsonl
+denoise_or_asr_pos: work\grayzone_acoustic_candidates\denoise_or_asr_pos.jsonl
+denoise_or_asr_neg: work\grayzone_acoustic_candidates\denoise_or_asr_neg.jsonl
 grayzone_rescue: work\grayzone_acoustic_candidates\grayzone_rescue.jsonl
+grayzone_rescue_pos: work\grayzone_acoustic_candidates\grayzone_rescue_pos.jsonl
+grayzone_rescue_neg: work\grayzone_acoustic_candidates\grayzone_rescue_neg.jsonl
 rr_guard: work\grayzone_acoustic_candidates\rr_guard.jsonl
+rr_guard_pos: work\grayzone_acoustic_candidates\rr_guard_pos.jsonl
+rr_guard_neg: work\grayzone_acoustic_candidates\rr_guard_neg.jsonl
 target_consistency: work\grayzone_acoustic_candidates\target_consistency.jsonl
+target_consistency_pos: work\grayzone_acoustic_candidates\target_consistency_pos.jsonl
+target_consistency_neg: work\grayzone_acoustic_candidates\target_consistency_neg.jsonl
 ```
 
 ## 4. Top 20 样本
