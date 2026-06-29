@@ -1,0 +1,38 @@
+profile: speaker_aware_v15_conditional_denoise_trigger
+status: offline_replay_candidate_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+candidate_rule:
+  name: post_blocked_and_snr_le_10
+  predicate: "post_asr_blocked == true AND cmd_snr_db <= 10"
+  allowed_features:
+    - post_asr_blocked
+    - cmd_snr_db
+  forbidden_features:
+    - label
+    - cer
+    - ref_chars
+    - manual_listening_notes
+ablation_inputs:
+  raw_pos_errors: outputs/grayzone_raw_pos_errors.csv
+  raw_neg_errors: outputs/grayzone_raw_neg_errors.csv
+  denoise_pos_errors: outputs/grayzone_wiener_agc_pos_errors.csv
+  denoise_neg_errors: outputs/grayzone_wiener_agc_neg_errors.csv
+  ablation_summary: outputs/v15_denoise_ablation_summary.json
+outputs:
+  search_csv: outputs/v15_conditional_denoise_trigger_search.csv
+  best_changes_csv: outputs/v15_conditional_denoise_trigger_best_changes.csv
+  summary_json: outputs/v15_conditional_denoise_trigger_summary.json
+  report_md: docs/v15_conditional_denoise_trigger_results.md
+gates_before_promotion:
+  max_trigger_rate: 0.10
+  max_runtime_overhead: 0.10
+  pressure_cer: "must be <= raw baseline"
+  pressure_rr: "must be >= raw baseline"
+  full_a: "must be replayed or rerun with fixed threshold, without tuning"
+  stress: "must be replayed or rerun with fixed threshold, without tuning"
+notes:
+  - "This is an offline replay config only; run_final.ps1 default remains v5_post_block."
+  - "Runtime is estimated as raw pass plus denoise rerun cost proportional to trigger rate."
+  - "Do not tune this rule on the same pressure manifest after reporting it as fixed."
