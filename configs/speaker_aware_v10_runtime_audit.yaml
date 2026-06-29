@@ -6,9 +6,16 @@ online_wiring: false
 audit_type: existing_runtime_report_analysis
 safe_optimizations:
   - runtime_report_comparison
+  - stage_timing_report_comparison
   - manifest_hashing
   - model_cache_reuse_review
   - output_consistency_hash_check
+outputs:
+  default_csv: outputs/v10_runtime_audit.csv
+  default_summary: outputs/v10_runtime_audit_summary.json
+  stage_timing_csv: outputs/v10_runtime_stage_timing_audit.csv
+  stage_timing_summary: outputs/v10_runtime_stage_timing_audit_summary.json
+  stage_timing_report: docs/v10_runtime_stage_timing_audit.md
 risky_optimizations_require_full_rerun:
   - fp16
   - onnx
