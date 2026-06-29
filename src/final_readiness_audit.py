@@ -119,6 +119,23 @@ def audit_run_final() -> list[dict[str, Any]]:
     ]
 
 
+def audit_runtime_guard() -> list[dict[str, Any]]:
+    guard_text = read_text("src/runtime_guard.py")
+    infer_text = read_text("src/infer.py")
+    package_text = read_text("src/package_submission.py")
+    return [
+        check("resolve_runtime_device" in guard_text, "runtime_guard.resolve_runtime_device"),
+        check("VOICE_RECOGNIZE_FORCE_CPU_FALLBACK" in guard_text, "runtime_guard.force_cpu_smoke_env"),
+        check("cuda_unavailable" in guard_text, "runtime_guard.cuda_unavailable_reason"),
+        check("requested_cuda_device_unavailable" in guard_text, "runtime_guard.bad_cuda_index_reason"),
+        check("runtime_device = resolve_runtime_device(args.device)" in infer_text, "infer.runtime_device_resolved"),
+        check("args.device = runtime_device.effective_device" in infer_text, "infer.effective_device_applied"),
+        check("runtime_device.as_report()" in infer_text, "infer.runtime_device_reported"),
+        check('"effective_device"' in package_text, "package_submission.effective_device_compacted"),
+        check('"fallback_applied"' in package_text, "package_submission.fallback_applied_compacted"),
+    ]
+
+
 def audit_preflight() -> list[dict[str, Any]]:
     text = read_text("run_preflight.ps1")
     return [
@@ -203,6 +220,7 @@ def main() -> None:
     args = parse_args()
     checks = (
         audit_run_final()
+        + audit_runtime_guard()
         + audit_preflight()
         + audit_v5_config()
         + audit_validate_submission()
