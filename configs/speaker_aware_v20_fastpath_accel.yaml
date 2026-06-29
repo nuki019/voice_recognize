@@ -1,0 +1,54 @@
+profile: v20_fastpath_acceleration_audit
+status: audit_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Estimate upper-bound benefit of FastPath-only FP16/ONNX acceleration."
+  - "Avoid touching NormalPath and HardPath boundary samples."
+  - "Decide whether V20 deserves online FP32-vs-FP16 regression work."
+
+inputs:
+  full_a_route_csv: outputs/v17_route_shadow_full_a.csv
+  locked_stress_route_csv: outputs/v17_route_shadow_locked_b.csv
+  full_a_pos_runtime: outputs/run_final_v5_full_pos_runtime.json
+  full_a_neg_runtime: outputs/run_final_v5_full_neg_runtime.json
+  locked_stress_pos_runtime: outputs/v16_cache_locked_pos_runtime.json
+  locked_stress_neg_runtime: outputs/v16_cache_locked_neg_runtime.json
+
+outputs:
+  audit_csv: outputs/v20_fastpath_acceleration_audit.csv
+  summary_json: outputs/v20_fastpath_acceleration_summary.json
+  report_md: docs/v20_fastpath_acceleration_results.md
+
+candidate_scope:
+  route_tag: FastPath
+  required_margin: high
+  forbidden_routes:
+    - NormalPath
+    - HardPath
+
+allowed_future_experiments:
+  - "FastPath-only torch autocast smoke with exact output comparison."
+  - "FastPath-only SenseVoice encoder ONNX export smoke."
+  - "CPU fallback JSON validation after any runtime guard change."
+
+forbidden_without_new_validation:
+  - "Full-profile FP16."
+  - "ONNX/TensorRT on NormalPath or HardPath."
+  - "Skipping ASR from acoustic route alone."
+  - "Replacing v5_post_block default."
+
+gates:
+  min_global_saving_rate_for_online_work: 0.03
+  baseline_fastpath_risk_review: "nonzero FastPath CER/false accepts require delta validation; they are not an absolute promotion gate"
+  fastpath_output_identity: "100% required before exact mode promotion"
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  strict_validation: "must pass after any online wiring"
+
+commands:
+  audit: "python -m src.audit_fastpath_acceleration"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
