@@ -28,6 +28,16 @@ full_a_validation_inputs:
   raw_pos_runtime: outputs/v14_full_a_pos_runtime.json
   raw_neg_runtime: outputs/v14_full_a_neg_runtime.json
   denoise_trigger_runtime: outputs/v15_conditional_denoise_full_a_trigger_pos_runtime.json
+locked_stress_validation_inputs:
+  raw_pos_errors: outputs/stress_eval_pos_locked_b_v5_post_block_errors.csv
+  raw_neg_errors: outputs/stress_eval_neg_locked_b_v5_post_block_rerun1_errors.csv
+  trigger_csv: outputs/v15_conditional_denoise_locked_b_trigger_samples.csv
+  denoise_trigger_pos_errors: outputs/v15_conditional_denoise_locked_b_trigger_pos_errors.csv
+  denoise_trigger_neg_errors: outputs/v15_conditional_denoise_locked_b_trigger_neg_errors.csv
+  raw_pos_runtime: outputs/stress_eval_pos_locked_b_v5_post_block_runtime.json
+  raw_neg_runtime: outputs/stress_eval_neg_locked_b_v5_post_block_rerun1_runtime.json
+  denoise_trigger_pos_runtime: outputs/v15_conditional_denoise_locked_b_trigger_pos_runtime.json
+  denoise_trigger_neg_runtime: outputs/v15_conditional_denoise_locked_b_trigger_neg_runtime.json
 outputs:
   search_csv: outputs/v15_conditional_denoise_trigger_search.csv
   best_changes_csv: outputs/v15_conditional_denoise_trigger_best_changes.csv
@@ -37,6 +47,10 @@ outputs:
   full_a_summary_json: outputs/v15_conditional_denoise_full_a_summary.json
   full_a_changes_csv: outputs/v15_conditional_denoise_full_a_changes.csv
   full_a_report_md: docs/v15_conditional_denoise_full_a_results.md
+  locked_stress_trigger_csv: outputs/v15_conditional_denoise_locked_b_trigger_samples.csv
+  locked_stress_summary_json: outputs/v15_conditional_denoise_locked_b_summary.json
+  locked_stress_changes_csv: outputs/v15_conditional_denoise_locked_b_changes.csv
+  locked_stress_report_md: docs/v15_conditional_denoise_locked_b_results.md
 full_a_fixed_rule_result:
   raw_cer: 0.3940285954583684
   conditional_cer: 0.3924516400336417
@@ -49,15 +63,31 @@ full_a_fixed_rule_result:
   changed_rows: 3
   estimated_runtime_overhead: 0.00623991093170762
   verdict: hold_for_independent_validation
+locked_stress_fixed_rule_result:
+  raw_cer: 0.7416275430359938
+  conditional_cer: 0.7416275430359938
+  delta_cer: 0.0
+  raw_rr: 0.8744444444444445
+  conditional_rr: 0.8744444444444445
+  delta_rr: 0.0
+  trigger_count: 21
+  trigger_rate: 0.011666666666666667
+  trigger_pos_count: 5
+  trigger_neg_count: 16
+  changed_rows: 0
+  estimated_runtime_overhead: 0.02291011470634455
+  verdict: passes_fixed_stress_gate_pending_online_wiring
 gates_before_promotion:
   max_trigger_rate: 0.10
   max_runtime_overhead: 0.10
   pressure_cer: "passed on fixed pressure replay"
   pressure_rr: "passed on fixed pressure replay"
   full_a: "passed as fixed-rule offline merge, still not online wiring"
-  stress: "must be replayed or rerun with fixed threshold, without tuning"
+  locked_stress: "passed as fixed-rule offline merge with no CER/RR change"
+  online_wiring: "must rerun full A and locked stress after any integration"
 notes:
   - "This is an offline replay config only; run_final.ps1 default remains v5_post_block."
   - "Runtime is estimated as raw pass plus denoise rerun cost proportional to trigger rate."
   - "Do not tune this rule on the same pressure manifest after reporting it as fixed."
-  - "Full A gain is small and comes from only 3 changed outputs, so independent stress validation is required."
+  - "Full A gain is small and comes from only 3 changed outputs."
+  - "Locked stress shows no metric regression but also no metric gain; promotion would require real online wiring validation."

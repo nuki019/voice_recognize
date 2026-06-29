@@ -296,6 +296,96 @@ outputs/v15_conditional_denoise_full_a_changes.csv
 outputs/v15_conditional_denoise_full_a_trigger_samples.csv
 ```
 
+### Locked-B stress 固定规则验证
+
+新增：
+
+```text
+src/evaluate_conditional_denoise_merge.py
+```
+
+流程与 full A 相同，但输入换成 locked-B stress 的 V5 raw error/runtime。该 stress manifest 之前已经用于 V5 独立验证，并且不再调阈值。
+
+已运行命令：
+
+```powershell
+python -m src.build_conditional_denoise_manifest `
+  --raw-pos-errors outputs\stress_eval_pos_locked_b_v5_post_block_errors.csv `
+  --raw-neg-errors outputs\stress_eval_neg_locked_b_v5_post_block_rerun1_errors.csv `
+  --pos-jsonl outputs\stress_eval_pos_locked_b.jsonl `
+  --neg-jsonl outputs\stress_eval_neg_locked_b.jsonl `
+  --output-dir work\conditional_denoise_locked_b_trigger `
+  --output-csv outputs\v15_conditional_denoise_locked_b_trigger_samples.csv `
+  --summary-json outputs\v15_conditional_denoise_locked_b_trigger_manifest_summary.json `
+  --snr-threshold 10
+
+python -m src.frontend_denoise `
+  --data-root . `
+  --input-jsonl work\conditional_denoise_locked_b_trigger\all.jsonl `
+  --output-data-root work\denoise_wiener_agc_locked_b_trigger_root `
+  --output-jsonl work\denoise_wiener_agc_locked_b_trigger\all.jsonl `
+  --mode wiener_agc `
+  --apply-to cmd `
+  --report-csv outputs\v15_conditional_denoise_locked_b_prepare_report.csv `
+  --summary-json outputs\v15_conditional_denoise_locked_b_prepare_summary.json
+
+.\run_final.ps1 `
+  -DataRoot work\denoise_wiener_agc_locked_b_trigger_root `
+  -InputJsonl work\conditional_denoise_locked_b_trigger\pos.jsonl `
+  -Output outputs\v15_conditional_denoise_locked_b_trigger_pos_submission.json `
+  -ErrorCsv outputs\v15_conditional_denoise_locked_b_trigger_pos_errors.csv `
+  -RuntimeReport outputs\v15_conditional_denoise_locked_b_trigger_pos_runtime.json `
+  -WithLabel
+
+.\run_final.ps1 `
+  -DataRoot work\denoise_wiener_agc_locked_b_trigger_root `
+  -InputJsonl work\conditional_denoise_locked_b_trigger\neg.jsonl `
+  -Output outputs\v15_conditional_denoise_locked_b_trigger_neg_submission.json `
+  -ErrorCsv outputs\v15_conditional_denoise_locked_b_trigger_neg_errors.csv `
+  -RuntimeReport outputs\v15_conditional_denoise_locked_b_trigger_neg_runtime.json `
+  -WithLabel
+
+python -m src.evaluate_conditional_denoise_merge `
+  --dataset-name locked_b_stress `
+  --raw-pos-errors outputs\stress_eval_pos_locked_b_v5_post_block_errors.csv `
+  --raw-neg-errors outputs\stress_eval_neg_locked_b_v5_post_block_rerun1_errors.csv `
+  --trigger-csv outputs\v15_conditional_denoise_locked_b_trigger_samples.csv `
+  --denoise-pos-errors outputs\v15_conditional_denoise_locked_b_trigger_pos_errors.csv `
+  --denoise-neg-errors outputs\v15_conditional_denoise_locked_b_trigger_neg_errors.csv `
+  --raw-pos-runtime outputs\stress_eval_pos_locked_b_v5_post_block_runtime.json `
+  --raw-neg-runtime outputs\stress_eval_neg_locked_b_v5_post_block_rerun1_runtime.json `
+  --denoise-pos-runtime outputs\v15_conditional_denoise_locked_b_trigger_pos_runtime.json `
+  --denoise-neg-runtime outputs\v15_conditional_denoise_locked_b_trigger_neg_runtime.json `
+  --prepare-summary outputs\v15_conditional_denoise_locked_b_prepare_summary.json `
+  --summary-json outputs\v15_conditional_denoise_locked_b_summary.json `
+  --changes-csv outputs\v15_conditional_denoise_locked_b_changes.csv `
+  --report-md docs\v15_conditional_denoise_locked_b_results.md
+```
+
+结果：
+
+| 指标 | raw V5 | 条件触发 | 变化 |
+| --- | ---: | ---: | ---: |
+| 正样本 CER | 0.741628 | 0.741628 | 0 |
+| 正样本 edits/ref | 4739/6390 | 4739/6390 | 0 |
+| 负样本 RR | 0.874444 | 0.874444 | 0 |
+| 质量分 0.4/0.4 | 0.453127 | 0.453127 | 0 |
+| 触发样本数 | 0 | 21/1800 | +21 |
+| 正/负触发 | 0/0 | 5/16 | +5/+16 |
+| 输出变化样本数 | 0 | 0 | 0 |
+| 估计 runtime overhead | 0 | 0.022910 | +2.2910% |
+
+判定：locked stress 无 CER/RR 退化，但也无收益；该规则只证明没有明显 stress 风险，不证明值得默认接入。若后续接入在线链路，必须重新跑 full A 与 locked stress，而不能只依赖离线合并。
+
+产物：
+
+```text
+docs/v15_conditional_denoise_locked_b_results.md
+outputs/v15_conditional_denoise_locked_b_summary.json
+outputs/v15_conditional_denoise_locked_b_changes.csv
+outputs/v15_conditional_denoise_locked_b_trigger_samples.csv
+```
+
 ### 效率审计
 
 更新：
@@ -337,7 +427,7 @@ python -m src.runtime_audit `
 2. 已完成完整 `work/grayzone_pressure/all.jsonl` 的 `wiener_agc` 数据根目录生成和 denoised V14/V5 回归。
 3. 已完成 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak 对比。
 4. 已完成条件触发降噪离线搜索，固定候选为 `post_asr_blocked == true AND cmd_snr_db <= 10`。
-5. 已完成 full A 固定规则验证；下一步只允许做独立 stress 固定验证，不允许在 full A 上继续调阈值。
+5. 已完成 full A 与 locked-B stress 固定规则离线验证；下一步若继续推进，只能做真实在线 wiring 后的全量复跑。
 6. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
 
 ## 4. 禁止事项
@@ -350,4 +440,4 @@ python -m src.runtime_audit `
 
 ## 5. 当前结论
 
-V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选；第三轮 full A 固定规则验证方向正确但收益极小，仍需独立 stress 验证后才能讨论是否接入。
+V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选；第三轮 full A 固定规则验证方向正确但收益极小；第四轮 locked stress 固定验证无退化但也无收益。因此当前仍不建议接入默认链路，除非后续在线 wiring 复跑证明收益大于额外复杂度。
