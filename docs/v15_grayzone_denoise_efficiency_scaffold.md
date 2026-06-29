@@ -421,6 +421,59 @@ python -m src.runtime_audit `
 
 当前观察：segment evidence 在 V14/V5 关键运行中仍是全样本触发，理论上是效率优化点，但它参与 post-block 证据，不能直接跳过；任何跳过策略都必须 full-A 与 stress paired 复跑。
 
+### Segment evidence 效率审计
+
+新增：
+
+```text
+src/audit_segment_evidence_efficiency.py
+configs/speaker_aware_v15_segment_efficiency_audit.yaml
+```
+
+已运行命令：
+
+```powershell
+python -m src.audit_segment_evidence_efficiency `
+  --full-pos-errors outputs\v14_full_a_pos_errors.csv `
+  --full-neg-errors outputs\v14_full_a_neg_errors.csv `
+  --locked-pos-errors outputs\stress_eval_pos_locked_b_v5_post_block_errors.csv `
+  --locked-neg-errors outputs\stress_eval_neg_locked_b_v5_post_block_rerun1_errors.csv `
+  --full-pos-runtime outputs\v14_full_a_pos_runtime.json `
+  --full-neg-runtime outputs\v14_full_a_neg_runtime.json `
+  --locked-pos-runtime outputs\stress_eval_pos_locked_b_v5_post_block_runtime.json `
+  --locked-neg-runtime outputs\stress_eval_neg_locked_b_v5_post_block_rerun1_runtime.json `
+  --output-json outputs\v15_segment_evidence_efficiency_audit.json `
+  --output-csv outputs\v15_segment_evidence_efficiency_audit.csv `
+  --risk-csv outputs\v15_segment_evidence_efficiency_risk_samples.csv `
+  --report-md docs\v15_segment_evidence_efficiency_audit.md
+```
+
+结果：
+
+| run | rows | segment calls | `text_len>=11` candidates | blocked | possible skip |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| full A pos | 1364 | 1364 | 88 | 17 | 0.9355 |
+| full A neg | 474 | 474 | 7 | 15 | 0.9852 |
+| locked-B pos | 900 | 900 | 20 | 57 | 0.9778 |
+| locked-B neg | 900 | 900 | 26 | 71 | 0.9711 |
+
+汇总：`segment evidence` 当前调用 `3638/3638`，而 `text_len>=11` post-block 候选为 `141/3638`。这说明理论上二阶段计算有空间，但不能直接跳过，原因是：
+
+- V4 calibrated model 使用 `segment_max_score`、`segment_kept_ratio`、`segment_fallback_used`。
+- V5 post-block 使用 `segment_mean_score`。
+- 如果把非候选样本的 segment 特征替换成空值，会改变 calibrated rescue/block 概率。
+
+判定：当前只形成效率优化依据，不接入默认链路。若继续做效率优化，必须新建实验 profile 并重新跑 full A + locked stress；验收线仍是 CER/RR 漂移 `<0.002` 且耗时下降。
+
+产物：
+
+```text
+docs/v15_segment_evidence_efficiency_audit.md
+outputs/v15_segment_evidence_efficiency_audit.json
+outputs/v15_segment_evidence_efficiency_audit.csv
+outputs/v15_segment_evidence_efficiency_risk_samples.csv
+```
+
 ## 3. 下一步固定顺序
 
 1. 已完成 `work/grayzone_pressure/pos.jsonl` 和 `neg.jsonl` 的 raw V14/V5 默认链路回归。
@@ -428,7 +481,8 @@ python -m src.runtime_audit `
 3. 已完成 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak 对比。
 4. 已完成条件触发降噪离线搜索，固定候选为 `post_asr_blocked == true AND cmd_snr_db <= 10`。
 5. 已完成 full A 与 locked-B stress 固定规则离线验证；下一步若继续推进，只能做真实在线 wiring 后的全量复跑。
-6. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
+6. 已完成 segment evidence 效率审计；二阶段精算有理论空间，但属于高风险优化，不能直接改默认。
+7. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
 
 ## 4. 禁止事项
 
@@ -440,4 +494,4 @@ python -m src.runtime_audit `
 
 ## 5. 当前结论
 
-V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选；第三轮 full A 固定规则验证方向正确但收益极小；第四轮 locked stress 固定验证无退化但也无收益。因此当前仍不建议接入默认链路，除非后续在线 wiring 复跑证明收益大于额外复杂度。
+V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选；第三轮 full A 固定规则验证方向正确但收益极小；第四轮 locked stress 固定验证无退化但也无收益；第五轮 segment evidence 审计说明存在理论效率空间但不能直接跳过。因此当前仍不建议接入默认链路，除非后续在线 wiring 复跑证明收益大于额外复杂度。
