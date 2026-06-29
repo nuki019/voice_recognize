@@ -257,6 +257,11 @@ def main() -> None:
             if denoise_cer is not None and raw_cer is not None and denoise_cer > raw_cer
             else "needs_full_a_validation"
         ),
+        "output_files": {
+            "changes_csv": args.changes_csv,
+            "summary_json": args.summary_json,
+            "report_md": args.report_md,
+        },
         "notes": [
             "The pressure subset is intentionally biased toward difficult samples; do not compare its absolute CER/RR to Full A.",
             "This ablation only tests offline denoised command audio with the existing v5_post_block inference chain.",
@@ -318,6 +323,29 @@ def render_report(summary: dict[str, Any], changes: list[dict[str, Any]], top_n:
     denoise_runtime = denoise["runtime"]
     runtime_delta = delta["runtime"]
     prepare = summary.get("prepare_summary") or {}
+    output_files = summary.get("output_files") or {}
+    cer_delta = safe_delta(denoise.get("cer"), raw.get("cer"))
+    rr_delta = safe_delta(denoise.get("rr"), raw.get("rr"))
+    duration_delta = safe_delta(denoise_runtime.get("duration_s"), raw_runtime.get("duration_s"))
+    cer_improved = cer_delta is not None and cer_delta < 0
+    cer_regressed = cer_delta is not None and cer_delta > 0
+    rr_improved = rr_delta is not None and rr_delta > 0
+    rr_regressed = rr_delta is not None and rr_delta < 0
+    if cer_improved and not rr_regressed:
+        finding = "降噪在该固定困难子集上降低了正样本 CER，且没有降低 RR。"
+    elif cer_regressed and rr_improved:
+        finding = "降噪提升了负样本拒识，但正样本 CER 变差。"
+    elif cer_regressed or rr_regressed:
+        finding = "降噪导致 CER 或 RR 退化。"
+    else:
+        finding = "降噪没有带来明确的 CER/RR 收益。"
+    if summary["verdict"] == "do_not_promote_to_default":
+        verdict_reason = "当前结果存在 CER/RR 退化，不能提升为默认策略。"
+    else:
+        verdict_reason = (
+            "当前结果只证明困难子集上存在正向信号，仍必须经过 full A、locked/independent stress 和效率门禁；"
+            "未通过前不得接入默认提交链路。"
+        )
 
     lines = [
         "# V15 前端降噪压力集消融结果",
@@ -325,8 +353,8 @@ def render_report(summary: dict[str, Any], changes: list[dict[str, Any]], top_n:
         "## 结论",
         "",
         "- 本次只验证 `wiener_agc` 离线前端降噪，不修改默认提交链路。",
-        "- 在固定灰区压力集上，降噪提升了负样本拒识，但正样本 CER 变差，因此不得提升为默认策略。",
-        "- 该结果支持后续只在更严格的灰区/低 SNR 分流中继续小规模验证，不建议全量开启降噪。",
+        f"- {finding}",
+        "- 该结果仅支持继续做条件触发验证，不支持全量默认开启降噪。",
         "",
         "## 数据与命令",
         "",
@@ -404,14 +432,15 @@ def render_report(summary: dict[str, Any], changes: list[dict[str, Any]], top_n:
             "## 判定",
             "",
             f"- 自动判定：`{summary['verdict']}`。",
-            "- 原因：压力集上正样本 CER 由 raw 变差，说明当前前端降噪在救负样本的同时破坏了部分命令语音的可识别性。",
-            "- 下一步：不全量接入降噪；只保留脚本与报告，作为后续灰区低 SNR 条件触发的候选实验基础。",
+            f"- 原因：{verdict_reason}",
+            f"- 当前耗时变化：`{fmt(duration_delta, 3)}s`；后续若做条件触发，必须同时报告 CER、RR、耗时、RTF 和显存。",
+            "- 下一步：不全量接入降噪；只保留脚本与报告，作为后续灰区/低 SNR 条件触发的候选实验基础。",
             "",
             "## 生成文件",
             "",
-            "- `outputs/v15_denoise_ablation_summary.json`",
-            "- `outputs/v15_denoise_ablation_changes.csv`",
-            "- `docs/v15_denoise_ablation_results.md`",
+            f"- `{output_files.get('summary_json', '')}`",
+            f"- `{output_files.get('changes_csv', '')}`",
+            f"- `{output_files.get('report_md', '')}`",
             "- `outputs/grayzone_*_errors_metric_failures.csv`：四组 CER/RR 失败样本明细。",
             "",
         ]
