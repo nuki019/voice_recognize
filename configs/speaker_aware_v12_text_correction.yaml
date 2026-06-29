@@ -1,0 +1,75 @@
+profile: speaker_aware_v12_text_correction
+status: partially_promoted_postprocess_only
+replace_default_recommended: false
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+source_summary_csv: outputs/v12_text_correction_replay_summary.csv
+source_details_csv: outputs/v12_text_correction_replay_details.csv
+report: docs/v12_text_correction_replay_results.md
+promoted_change:
+  name: number_5000_boundary
+  implementation: src/postprocess.py
+  rule: "replace standalone 5000 or 5000K with 五千 or 五千K; do not touch 45000K"
+  reason: "Full A CER improves without RR change or positive harm; stress/locked replay has no effect."
+  full_a:
+    cer_before: 0.396131
+    cer_after_replay: 0.395711
+    delta_cer: -0.000421
+    rr_before: 0.930380
+    rr_after_replay: 0.930380
+    positive_harmed: 0
+  stress_locked:
+    stress_20x20_delta_cer: 0.000000
+    stress_ind10x10_delta_cer: 0.000000
+    locked_b_synthetic_delta_cer: 0.000000
+full_a_online_rerun:
+  pos_error_csv: outputs/v12_full_a_pos_errors.csv
+  neg_error_csv: outputs/v12_full_a_neg_errors.csv
+  pos_runtime_report: outputs/v12_full_a_pos_runtime.json
+  neg_runtime_report: outputs/v12_full_a_neg_runtime.json
+  summary_json: outputs/v12_full_a_regression_summary.json
+  cer: 0.395606
+  rr: 0.930380
+  quality_0_4_0_4: 0.613910
+  positive_rows: 1364
+  negative_rows: 474
+  positive_edits: 3763
+  positive_ref_chars: 9512
+  negative_rejects: 441
+  total_duration_s: 542.451
+  positive_rtf: 0.115679
+  negative_rtf: 0.075379
+  text_changed_vs_v5:
+    positive_rows: 7
+    negative_rows: 1
+    decision_changed_rows: 0
+targeted_smoke:
+  input_jsonl: work/v12_text_smoke.jsonl
+  output_json: outputs/v12_text_smoke_submission.json
+  error_csv: outputs/v12_text_smoke_errors.csv
+  validation_report: outputs/v12_text_smoke_validation.json
+  runtime_report: outputs/v12_text_smoke_runtime.json
+  strict_final_validation_ok: true
+  forbidden_final_field_count: 0
+  samples:
+    - id: pos/cmd_50.wav
+      expected: "灯的色温调到五千"
+      output: "灯的色温调到五千"
+      note: "5000 normalized and lexicon/domain correction produced exact target text."
+    - id: pos/cmd_241.wav
+      expected: "灯的色温五千K"
+      output: "灯的45000K"
+      note: "Boundary rule did not corrupt 45000K; remaining ASR error is outside this fix."
+    - id: neg/cmd_5277.wav
+      expected: ""
+      output: "他具备了一台五千瓦用瞬间的"
+      note: "Still false accept; confirms this V12 text fix is CER-only and does not solve this RR failure."
+rejected_changes:
+  domain_near_sound_conservative:
+    reason: "Although it fixes 博览烤箱 and 风度->风速 in some samples, it harms a valid 风度 label on Full A."
+  combined_conservative:
+    reason: "Includes the harmful domain_near_sound_conservative branch."
+notes:
+  - "This is a text-only postprocess normalization and does not use label/cer/ref_chars during inference."
+  - "It does not change rejection policy, speaker scoring, ASR calls, or runtime structure."
+  - "Default profile name remains v5_post_block; this config records the V12 text replay decision only."

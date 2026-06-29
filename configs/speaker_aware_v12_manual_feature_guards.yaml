@@ -1,0 +1,47 @@
+profile: speaker_aware_v12_manual_feature_guards
+status: rejected_research_only
+replace_default_recommended: false
+base_profile: v5_post_block
+source_manual_notes: outputs/listen_review_manual_notes_round1.csv
+source_summary_csv: outputs/v12_manual_feature_guard_summary.csv
+source_details_csv: outputs/v12_manual_feature_guard_details.csv
+report: docs/v12_manual_feature_guard_results.md
+default_profile_unchanged: v5_post_block
+motivation:
+  - "Round 1 manual listening found long monologue, radio/broadcast, weak wake audio, and no-command negatives."
+  - "The experiment tests whether those observations can become post-ASR reject guards without changing ASR or speaker thresholds."
+guards:
+  long_no_domain:
+    rule: "accepted AND text_len>=14 AND domain_score<=0.10"
+    result: "Full A RR improves, but positive CER worsens and locked/stress benefit is not stable."
+  long_action_only:
+    rule: "accepted AND text_len>=14 AND domain_score<=0.45 AND no strong domain evidence AND action_hits<=1"
+    result: "Covers manual samples 06/07/08, but hurts Full A CER and severely hurts ind10x10 CER."
+  weak_wake_long_no_strong_domain:
+    rule: "accepted AND text_len>=8 AND weak wake AND domain_score<=0.45 AND no strong domain evidence"
+    result: "Some RR gain on Full A/stress_20x20, but harms positive samples."
+  manual_union_conservative:
+    rule: "long_no_domain OR long_action_only"
+    result: "Rejected; ind10x10 CER regression is too large."
+  manual_union_plus_weak_wake:
+    rule: "manual_union_conservative OR weak_wake_long_no_strong_domain"
+    result: "Rejected; extra weak-wake branch increases positive harm."
+full_a_best_observed:
+  guard: weak_wake_long_no_strong_domain
+  cer: 0.397813
+  rr: 0.936709
+  delta_cer_vs_v5: 0.001682
+  delta_rr_vs_v5: 0.006329
+  note: "Not enough because it still harms positive samples and does not generalize cleanly."
+failure_gate:
+  dataset: stress_ind10x10
+  guard: manual_union_conservative
+  delta_cer_vs_v5: 0.041400
+  delta_rr_vs_v5: 0.000000
+decision:
+  promote_to_default: false
+  reason: "Manual-feature guards explain a few false accepts but are not stable enough under the plan's stress/locked validation requirements."
+next_steps:
+  - "Do not continue tuning these guard thresholds."
+  - "Move to after-decision text correction for accepted samples only, especially numeric normalization and conservative dialect/domain word fixes."
+  - "Keep media/broadcast/monologue observations in the technical report as failure analysis and RR-risk evidence."

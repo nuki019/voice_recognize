@@ -1,0 +1,40 @@
+# Offline research-only local post-block rescue candidate.
+# This rule was searched on full-A V5 post-block samples. It is not wired into
+# run_final.ps1 and must not replace v5_post_block without stress validation.
+
+profile: v11_local_post_block_rescue
+status: research_only
+base_profile: v5_post_block
+trigger_scope: post_asr_blocked_only
+candidate_text: raw_asr_text
+rule: cmd_duration_s>=3.25 AND cmd_zero_crossing_rate_mean<=0.112075
+full_a_result:
+  baseline_v5:
+    cer: 0.396131
+    rr: 0.930380
+    quality: 0.613699
+  candidate:
+    cer: 0.388772
+    rr: 0.930380
+    quality: 0.616643
+    rescued_pos: 5
+    rescued_neg: 0
+    extra_false_accepts: 0
+significance:
+  cer_bootstrap_candidate_better_p: 0.007
+  rr_mcnemar_p: 1.0
+locked_stress_result:
+  baseline_v5:
+    cer: 0.741628
+    rr: 0.874444
+    quality: 0.453127
+  candidate:
+    cer: 0.766354
+    rr: 0.845556
+    quality: 0.431681
+    rescued_pos: 24
+    rescued_neg: 26
+    extra_false_accepts: 26
+  cer_bootstrap_candidate_better_p: 1.0
+  rr_mcnemar_p: 2.980232e-08
+decision: do_not_promote_stress_failed
