@@ -213,6 +213,89 @@ outputs/v15_conditional_denoise_trigger_best_changes.csv
 outputs/v15_conditional_denoise_trigger_summary.json
 ```
 
+### Full A 固定规则验证
+
+新增：
+
+```text
+src/build_conditional_denoise_manifest.py
+src/evaluate_conditional_denoise_full_a.py
+```
+
+流程：
+
+1. 用 full A raw V14 error CSV 直接生成固定触发 manifest。
+2. 只对触发样本生成 `wiener_agc` 音频，不做全量降噪。
+3. 只重跑触发样本，然后把 denoised 输出合并回 full A raw 输出计算 CER/RR。
+
+已运行命令：
+
+```powershell
+python -m src.build_conditional_denoise_manifest `
+  --raw-pos-errors outputs\v14_full_a_pos_errors.csv `
+  --raw-neg-errors outputs\v14_full_a_neg_errors.csv `
+  --pos-jsonl datasetA\pos.jsonl `
+  --neg-jsonl datasetA\neg.jsonl `
+  --output-dir work\conditional_denoise_full_a_trigger `
+  --output-csv outputs\v15_conditional_denoise_full_a_trigger_samples.csv `
+  --summary-json outputs\v15_conditional_denoise_full_a_trigger_manifest_summary.json `
+  --snr-threshold 10
+
+python -m src.frontend_denoise `
+  --data-root datasetA `
+  --input-jsonl work\conditional_denoise_full_a_trigger\all.jsonl `
+  --output-data-root work\denoise_wiener_agc_full_a_trigger_datasetA `
+  --output-jsonl work\denoise_wiener_agc_full_a_trigger\all.jsonl `
+  --mode wiener_agc `
+  --apply-to cmd `
+  --report-csv outputs\v15_conditional_denoise_full_a_prepare_report.csv `
+  --summary-json outputs\v15_conditional_denoise_full_a_prepare_summary.json
+
+.\run_final.ps1 `
+  -DataRoot work\denoise_wiener_agc_full_a_trigger_datasetA `
+  -InputJsonl work\conditional_denoise_full_a_trigger\pos.jsonl `
+  -Output outputs\v15_conditional_denoise_full_a_trigger_pos_submission.json `
+  -ErrorCsv outputs\v15_conditional_denoise_full_a_trigger_pos_errors.csv `
+  -RuntimeReport outputs\v15_conditional_denoise_full_a_trigger_pos_runtime.json `
+  -WithLabel
+
+python -m src.evaluate_conditional_denoise_full_a `
+  --raw-pos-errors outputs\v14_full_a_pos_errors.csv `
+  --raw-neg-errors outputs\v14_full_a_neg_errors.csv `
+  --trigger-csv outputs\v15_conditional_denoise_full_a_trigger_samples.csv `
+  --denoise-pos-errors outputs\v15_conditional_denoise_full_a_trigger_pos_errors.csv `
+  --raw-pos-runtime outputs\v14_full_a_pos_runtime.json `
+  --raw-neg-runtime outputs\v14_full_a_neg_runtime.json `
+  --denoise-trigger-runtime outputs\v15_conditional_denoise_full_a_trigger_pos_runtime.json `
+  --prepare-summary outputs\v15_conditional_denoise_full_a_prepare_summary.json `
+  --summary-json outputs\v15_conditional_denoise_full_a_summary.json `
+  --changes-csv outputs\v15_conditional_denoise_full_a_changes.csv `
+  --report-md docs\v15_conditional_denoise_full_a_results.md
+```
+
+结果：
+
+| 指标 | raw V14/V5 | 条件触发 | 变化 |
+| --- | ---: | ---: | ---: |
+| 正样本 CER | 0.394029 | 0.392452 | -0.001577 |
+| 正样本 edits/ref | 3748/9512 | 3733/9512 | -15 |
+| 负样本 RR | 0.930380 | 0.930380 | 0 |
+| 质量分 0.4/0.4 | 0.614540 | 0.615171 | +0.000631 |
+| 触发样本数 | 0 | 6/1838 | +6 |
+| 输出变化样本数 | 0 | 3 | +3 |
+| 估计 runtime overhead | 0 | 0.006240 | +0.6240% |
+
+判定：full A 方向正确，但收益来自 3 条样本，不能证明泛化；该规则仍保持 offline candidate，不接入 `run_final.ps1`。下一步只能做独立 stress 固定验证，不能在 full A 上继续调阈值。
+
+产物：
+
+```text
+docs/v15_conditional_denoise_full_a_results.md
+outputs/v15_conditional_denoise_full_a_summary.json
+outputs/v15_conditional_denoise_full_a_changes.csv
+outputs/v15_conditional_denoise_full_a_trigger_samples.csv
+```
+
 ### 效率审计
 
 更新：
@@ -254,7 +337,7 @@ python -m src.runtime_audit `
 2. 已完成完整 `work/grayzone_pressure/all.jsonl` 的 `wiener_agc` 数据根目录生成和 denoised V14/V5 回归。
 3. 已完成 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak 对比。
 4. 已完成条件触发降噪离线搜索，固定候选为 `post_asr_blocked == true AND cmd_snr_db <= 10`。
-5. 下一步只允许用该固定条件做 full A 或独立 stress 验证，不允许在同一压力集继续调阈值。
+5. 已完成 full A 固定规则验证；下一步只允许做独立 stress 固定验证，不允许在 full A 上继续调阈值。
 6. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
 
 ## 4. 禁止事项
@@ -267,4 +350,4 @@ python -m src.runtime_audit `
 
 ## 5. 当前结论
 
-V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选，但仍需 full A 或独立 stress 验证后才能讨论是否接入。
+V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选；第三轮 full A 固定规则验证方向正确但收益极小，仍需独立 stress 验证后才能讨论是否接入。

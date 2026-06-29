@@ -372,6 +372,12 @@ estimated runtime overhead at `2.41%`. This is still not wired into
 `run_final.ps1`; it is a fixed candidate for full-A or independent-stress
 validation only. See `docs/v15_conditional_denoise_trigger_results.md`.
 
+The same fixed rule has now been replayed on full A by denoising only triggered
+samples. It triggered `6/1838` samples, changed 3 outputs, improved CER from
+`0.394029` to `0.392452`, kept RR at `0.930380`, and adds an estimated
+`0.62%` runtime overhead. This remains offline evidence pending independent
+stress validation. See `docs/v15_conditional_denoise_full_a_results.md`.
+
 See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
 local `outputs/` and `work/` artifacts; those directories are intentionally not
 committed. Denoise or gray-zone rescue must not become default unless paired
