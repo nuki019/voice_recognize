@@ -160,6 +160,12 @@ def compact_runtime(runtime: dict[str, Any]) -> dict[str, Any]:
         "asr_skipped",
         "segment_evidence_calls",
         "post_asr_blocked",
+        "stage_timing_schema_version",
+        "stage_seconds",
+        "stage_percent_of_duration",
+        "stage_average_s",
+        "stage_total_s",
+        "stage_unattributed_s",
         "decision_policy",
         "speaker_backend",
     ]

@@ -357,6 +357,7 @@ outputs/v14_cpu_smoke_runtime.json
 
 - 已新增 `src/runtime_guard.py`，在 `src.infer` 入口解析 `requested_device/effective_device`。
 - 已将 runtime device 信息写入 runtime report，并纳入 package manifest 摘要。
+- 已将阶段耗时 `stage_seconds/stage_percent_of_duration/stage_average_s` 写入 runtime report，用于定位 ASR、CAM++、segment evidence 等耗时瓶颈。
 - 已新增 `docs/v14_runtime_optimization_results.md` 记录 CPU fallback smoke 边界。
 - 当前仍未启用 FP16、ONNX/TensorRT 或 segment evidence 跳过；这些属于数值型优化，必须 full A + locked stress 复跑后才能考虑。
 
