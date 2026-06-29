@@ -7,7 +7,7 @@ param(
     [string]$MetricFailureCsv = "",
     [string]$RuntimeReport = "",
     [string]$Python = "$env:USERPROFILE\.conda\envs\voice-recognize\python.exe",
-    [ValidateSet("v5_post_block", "v42_balanced", "v2_safe", "static_threshold")]
+    [ValidateSet("v5_post_block", "v42_balanced", "v2_safe", "v15_conditional_denoise_online", "static_threshold")]
     [string]$Profile = "v5_post_block",
     [double]$RejectThreshold = 0.28,
     [bool]$UseLexicon = $true,
@@ -87,6 +87,31 @@ switch ($Profile) {
             "--domain-grammar-correction", "true",
             "--domain-entity-file", "configs\domain_entities.yaml",
             "--post-asr-block-rule", "text_len>=11 AND segment_mean_score<=0.28"
+        )
+    }
+    "v15_conditional_denoise_online" {
+        $arguments += @(
+            "--decision-policy", "calibrated_model",
+            "--calibrated-model-config", "configs\speaker_aware_v4_calibrated.yaml",
+            "--gray-zone-low", "0.22",
+            "--gray-zone-high", "0.38",
+            "--dynamic-gray-domain-threshold", "0.30",
+            "--dynamic-high-domain-threshold", "0.0",
+            "--dynamic-low-domain-threshold", "0.65",
+            "--dynamic-allow-low-score-rescue", "true",
+            "--dynamic-low-rescue-min-speaker-score", "0.14",
+            "--dynamic-max-command-chars", "60",
+            "--dynamic-min-unique-char-ratio", "0.30",
+            "--segment-evidence", "true",
+            "--audio-quality-features", "true",
+            "--domain-grammar-correction", "true",
+            "--domain-entity-file", "configs\domain_entities.yaml",
+            "--post-asr-block-rule", "text_len>=11 AND segment_mean_score<=0.28",
+            "--conditional-denoise-rerun", "true",
+            "--conditional-denoise-rule", "post_blocked_snr_le",
+            "--conditional-denoise-snr-threshold", "10",
+            "--conditional-denoise-mode", "wiener_agc",
+            "--conditional-denoise-output-dir", "outputs\conditional_denoise_online"
         )
     }
     "v42_balanced" {
