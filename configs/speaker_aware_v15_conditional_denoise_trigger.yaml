@@ -43,6 +43,8 @@ outputs:
   best_changes_csv: outputs/v15_conditional_denoise_trigger_best_changes.csv
   summary_json: outputs/v15_conditional_denoise_trigger_summary.json
   report_md: docs/v15_conditional_denoise_trigger_results.md
+  gate_review_summary_json: outputs/v15_conditional_denoise_gate_review_summary.json
+  gate_review_report_md: docs/v15_conditional_denoise_gate_review.md
   full_a_trigger_csv: outputs/v15_conditional_denoise_full_a_trigger_samples.csv
   full_a_summary_json: outputs/v15_conditional_denoise_full_a_summary.json
   full_a_changes_csv: outputs/v15_conditional_denoise_full_a_changes.csv
@@ -51,6 +53,20 @@ outputs:
   locked_stress_summary_json: outputs/v15_conditional_denoise_locked_b_summary.json
   locked_stress_changes_csv: outputs/v15_conditional_denoise_locked_b_changes.csv
   locked_stress_report_md: docs/v15_conditional_denoise_locked_b_results.md
+acoustic_grayzone_pressure_result:
+  rule: "wiener_agc on all fixed acoustic grayzone samples"
+  role: pressure_signal_only
+  raw_cer: 0.949238578680203
+  denoise_cer: 0.9137055837563451
+  delta_cer: -0.035532994923857864
+  raw_rr: 0.0
+  denoise_rr: 0.26666666666666666
+  delta_rr: 0.26666666666666666
+  trigger_count: 120
+  trigger_rate: 1.0
+  changed_rows: 37
+  estimated_runtime_overhead: 0.19451933134372135
+  verdict: pressure_signal_only_not_default
 full_a_fixed_rule_result:
   raw_cer: 0.3940285954583684
   conditional_cer: 0.3924516400336417
@@ -80,8 +96,8 @@ locked_stress_fixed_rule_result:
 gates_before_promotion:
   max_trigger_rate: 0.10
   max_runtime_overhead: 0.10
-  pressure_cer: "passed on fixed pressure replay"
-  pressure_rr: "passed on fixed pressure replay"
+  pressure_cer: "acoustic grayzone full-denoise improves CER, but this is pressure evidence only"
+  pressure_rr: "acoustic grayzone full-denoise improves RR, but trigger rate and overhead fail promotion gates"
   full_a: "passed as fixed-rule offline merge, still not online wiring"
   locked_stress: "passed as fixed-rule offline merge with no CER/RR change"
   online_wiring: "must rerun full A and locked stress after any integration"
@@ -89,5 +105,6 @@ notes:
   - "This is an offline replay config only; run_final.ps1 default remains v5_post_block."
   - "Runtime is estimated as raw pass plus denoise rerun cost proportional to trigger rate."
   - "Do not tune this rule on the same pressure manifest after reporting it as fixed."
+  - "Acoustic grayzone full-denoise is a pressure signal, not the fixed Full A trigger policy."
   - "Full A gain is small and comes from only 3 changed outputs."
   - "Locked stress shows no metric regression but also no metric gain; promotion would require real online wiring validation."
