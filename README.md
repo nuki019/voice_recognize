@@ -347,6 +347,18 @@ python -m src.frontend_denoise --data-root datasetA --input-jsonl work\grayzone_
 python -m src.runtime_audit --output-csv outputs\runtime_audit_v14.csv --summary-output outputs\runtime_audit_v14_summary.json
 ```
 
+The first fixed pressure-set ablation has been completed with the existing
+`v5_post_block` chain:
+
+| Variant | Pressure CER | Pressure RR | Duration |
+| --- | ---: | ---: | ---: |
+| raw audio | 0.956307 | 0.469388 | 73.417s |
+| `wiener_agc` command denoise | 0.966173 | 0.612245 | 76.680s |
+
+`wiener_agc` improves rejection on this difficult subset but worsens positive
+CER, so it remains research-only and must not be promoted to the default
+submission path. See `docs/v15_denoise_ablation_results.md`.
+
 See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
 local `outputs/` and `work/` artifacts; those directories are intentionally not
 committed. Denoise or gray-zone rescue must not become default unless paired
