@@ -32,6 +32,7 @@ from .post_asr_block import normalized_len
 from .post_asr_block import parse_post_asr_block_rule
 from .post_asr_block import PostAsrBlockRule
 from .post_asr_block import unique_char_ratio
+from .runtime_guard import resolve_runtime_device
 from .segment_evidence import SegmentEvidence
 from .segment_evidence import SegmentEvidenceExtractor
 from .speaker import SpeakerScore
@@ -302,6 +303,8 @@ def main() -> None:
     args = parse_args()
     if args.metric_failure_csv and not args.with_label:
         raise ValueError("--metric-failure-csv requires --with-label because failures depend on local labels.")
+    runtime_device = resolve_runtime_device(args.device)
+    args.device = runtime_device.effective_device
     cuda_peak_tracking = reset_cuda_peak_memory(args.device)
     post_asr_block_rule: PostAsrBlockRule | None = parse_post_asr_block_rule(args.post_asr_block_rule)
     calibrated_model: CalibratedDecisionModel | None = None
@@ -900,6 +903,7 @@ def main() -> None:
             "asr_skipped": asr_skip_count,
             "speaker_backend": args.speaker_backend,
             "decision_policy": args.decision_policy,
+            **runtime_device.as_report(),
             "enhancer_backend": args.enhancer_backend,
             "enhancer_calls": enhancer_call_count,
             "enhancer_trigger_rate": (enhancer_call_count / len(samples)) if samples else None,
