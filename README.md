@@ -359,6 +359,19 @@ The first fixed pressure-set ablation has been completed with the existing
 CER, so it remains research-only and must not be promoted to the default
 submission path. See `docs/v15_denoise_ablation_results.md`.
 
+An offline conditional-trigger replay then searched small denoise routing rules
+using only raw online fields. The fixed next-validation candidate is:
+
+```text
+post_asr_blocked == true AND cmd_snr_db <= 10
+```
+
+On the same pressure set it triggered `6/260` samples, changed only 3 outputs,
+reduced pressure CER from `0.956307` to `0.945736`, kept RR at `0.469388`, and
+estimated runtime overhead at `2.41%`. This is still not wired into
+`run_final.ps1`; it is a fixed candidate for full-A or independent-stress
+validation only. See `docs/v15_conditional_denoise_trigger_results.md`.
+
 See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
 local `outputs/` and `work/` artifacts; those directories are intentionally not
 committed. Denoise or gray-zone rescue must not become default unless paired

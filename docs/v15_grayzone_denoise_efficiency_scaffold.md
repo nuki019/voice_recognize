@@ -149,6 +149,70 @@ outputs/v15_denoise_ablation_summary.json
 outputs/v15_denoise_ablation_changes.csv
 ```
 
+### 条件触发降噪搜索
+
+新增：
+
+```text
+src/search_conditional_denoise_trigger.py
+configs/speaker_aware_v15_conditional_denoise_trigger.yaml
+```
+
+该脚本只做离线 replay：如果样本满足某个在线可计算条件，则采用已生成的 denoised 输出，否则保持 raw 输出。搜索条件只能使用 raw 推理时可获得字段，例如：
+
+```text
+post_asr_blocked
+cmd_snr_db
+cmd_speech_ratio
+segment_mean_score
+domain_score
+```
+
+不允许使用 `label`、`cer`、`ref_chars`、人工试听结论作为触发特征。
+
+已运行命令：
+
+```powershell
+python -m src.search_conditional_denoise_trigger `
+  --raw-pos-errors outputs\grayzone_raw_pos_errors.csv `
+  --raw-neg-errors outputs\grayzone_raw_neg_errors.csv `
+  --denoise-pos-errors outputs\grayzone_wiener_agc_pos_errors.csv `
+  --denoise-neg-errors outputs\grayzone_wiener_agc_neg_errors.csv `
+  --ablation-summary outputs\v15_denoise_ablation_summary.json `
+  --search-csv outputs\v15_conditional_denoise_trigger_search.csv `
+  --best-changes-csv outputs\v15_conditional_denoise_trigger_best_changes.csv `
+  --summary-json outputs\v15_conditional_denoise_trigger_summary.json `
+  --report-md docs\v15_conditional_denoise_trigger_results.md
+```
+
+当前固定候选：
+
+```text
+post_asr_blocked == true AND cmd_snr_db <= 10
+```
+
+结果：
+
+| 指标 | raw | 条件触发 | 变化 |
+| --- | ---: | ---: | ---: |
+| 正样本 CER | 0.956307 | 0.945736 | -0.010571 |
+| 正样本 edits/ref | 1357/1419 | 1342/1419 | -15 |
+| 负样本 RR | 0.469388 | 0.469388 | 0 |
+| 触发样本数 | 0/260 | 6/260 | +6 |
+| 输出变化样本数 | 0 | 3 | +3 |
+| 估计 runtime overhead | 0 | 0.024102 | +2.4102% |
+
+判定：这是“固定候选，等待下一轮验证”，不是默认策略。不能在同一压力集继续调 `cmd_snr_db <= 10` 阈值；下一轮只能用该固定条件跑 full A 或独立 stress，对比 V5 raw、全量 denoise、条件触发三者。
+
+产物：
+
+```text
+docs/v15_conditional_denoise_trigger_results.md
+outputs/v15_conditional_denoise_trigger_search.csv
+outputs/v15_conditional_denoise_trigger_best_changes.csv
+outputs/v15_conditional_denoise_trigger_summary.json
+```
+
 ### 效率审计
 
 更新：
@@ -189,8 +253,8 @@ python -m src.runtime_audit `
 1. 已完成 `work/grayzone_pressure/pos.jsonl` 和 `neg.jsonl` 的 raw V14/V5 默认链路回归。
 2. 已完成完整 `work/grayzone_pressure/all.jsonl` 的 `wiener_agc` 数据根目录生成和 denoised V14/V5 回归。
 3. 已完成 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak 对比。
-4. 当前 `wiener_agc` 不满足“压力子集 CER 降低且 RR 不退化”，因此不扩大到 full A 默认验证。
-5. 下一步若继续灰区方向，应优先做低 SNR/灰区触发条件和耗时熔断，不做全量前端降噪。
+4. 已完成条件触发降噪离线搜索，固定候选为 `post_asr_blocked == true AND cmd_snr_db <= 10`。
+5. 下一步只允许用该固定条件做 full A 或独立 stress 验证，不允许在同一压力集继续调阈值。
 6. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
 
 ## 4. 禁止事项
@@ -203,4 +267,4 @@ python -m src.runtime_audit `
 
 ## 5. 当前结论
 
-V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；它最多作为低 SNR/灰区条件触发候选继续小规模验证。
+V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；第二轮条件触发 replay 给出一个低触发率固定候选，但仍需 full A 或独立 stress 验证后才能讨论是否接入。
