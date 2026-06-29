@@ -17,6 +17,12 @@ outputs:
   trigger_csv: outputs/v19_hardpath_trigger_samples.csv
   summary_json: outputs/v19_hardpath_enhancement_summary.json
   report_md: docs/v19_hardpath_enhancement_results.md
+  v19b_enhance_csv: outputs/v19_hardpath_runtime.csv
+  v19b_enhance_summary_json: outputs/v19_hardpath_enhance_summary.json
+  v19b_enhance_report_md: docs/v19b_hardpath_preservation_results.md
+  v19b_preservation_csv: outputs/v19_target_preservation.csv
+  v19b_preservation_summary_json: outputs/v19_target_preservation_summary.json
+  v19b_preservation_report_md: docs/v19b_target_preservation_results.md
 
 plan_literal_trigger:
   predicate: "route_tag == HardPath AND cmd_speech_ratio < 0.25 AND noise_floor_flag == true"
@@ -86,8 +92,19 @@ current_audit_result:
   recommended_v19b_full_a_trigger_rate: 0.005441
   recommended_v19b_locked_stress_trigger_rate: 0.119444
   recommended_v19b_status: "trigger_only_candidate_requires_target_preservation_and_online_metric_validation"
+  v19b_light_preservation:
+    mode: spectral_gate
+    speaker_backend: light
+    rows: 225
+    snr_gate_passed: 126
+    preservation_pass: 88
+    preservation_pass_rate: 0.391111
+    verdict: "do_not_promote_preservation_gate_failed_or_incomplete"
+    decision: "do not enter ASR rerun before improving preservation or switching strategy"
 
 commands:
   audit: "python -m src.audit_hardpath_enhancement"
+  prepare_v19b_enhanced_audio: "python -m src.hardpath_enhance"
+  check_v19b_target_preservation: "python -m src.target_preservation_check --speaker-backend light --device cpu"
   compile_smoke: "python -m compileall src"
   preflight: ".\\run_preflight.ps1"

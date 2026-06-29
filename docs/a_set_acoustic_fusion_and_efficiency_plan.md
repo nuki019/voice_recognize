@@ -53,6 +53,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - V17 难度感知 shadow router 已生成 `docs/v17_difficulty_router_shadow_results.md`，只对既有 full A / locked stress 声学特征 CSV 打 `FastPath/NormalPath/HardPath` 和难度桶标签，不修改提交 JSON，也不接入 `run_final.ps1` 默认 profile。
 - V18 segment evidence 动态窗口审计已生成 `docs/v18_dynamic_segment_evidence_results.md`；baseline 本身平均窗口数很低，metric-safe 候选仅节省 `9/4773` 个窗口（`0.0019`），不足以抵消改变 segment 特征带来的 CER/RR 风险，因此不推进 online wiring。
 - V19 HardPath 条件增强触发审计已生成 `docs/v19_hardpath_enhancement_results.md`；原计划字面触发在 locked stress 上触发率 `0.445556`，过宽，不适合直接上线；更窄的 `ultra_low_speech_snr6` 可作为 V19b research-only 触发候选，但必须先做目标保留性和在线 CER/RR/效率验证。
+- V19b 已完成 research-only 谱减增强准备与 light-backend 目标保留性检查，见 `docs/v19b_hardpath_preservation_results.md` 和 `docs/v19b_target_preservation_results.md`；`ultra_low_speech_snr6` 共 225 条触发样本中仅 88 条通过 SNR+speaker+segment 保留性门槛（`0.391111`），因此不进入 ASR 复跑，不接入默认提交。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表
