@@ -1,0 +1,75 @@
+profile: v17_difficulty_router_shadow
+status: shadow_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Tag each already-scored sample with FastPath, NormalPath, or HardPath."
+  - "Build difficulty buckets for A-set and locked stress diagnostics."
+  - "Prepare V18 dynamic segment evidence experiments without changing submission JSON."
+
+inputs:
+  full_a_features_csv: outputs/v11_full_a_v5_acoustic_features.csv
+  locked_stress_features_csv: outputs/v11_local_rescue_locked_b_acoustic_features.csv
+
+outputs:
+  full_a_shadow_csv: outputs/v17_route_shadow_full_a.csv
+  locked_stress_shadow_csv: outputs/v17_route_shadow_locked_b.csv
+  summary_json: outputs/v17_difficulty_router_shadow_summary.json
+  report_md: docs/v17_difficulty_router_shadow_results.md
+
+thresholds:
+  fast_snr_db: 12.0
+  fast_f0_similarity: 0.65
+  fast_flatness: 0.40
+  fast_speaker_score: 0.42
+  fast_segment_mean: 0.34
+  fast_domain_score: 0.35
+  hard_snr_db: 5.0
+  hard_speech_ratio: 0.20
+  hard_f0_similarity: 0.35
+  hard_hnr_similarity: 0.35
+  hard_speaker_score: 0.22
+  hard_segment_mean: 0.20
+  low_margin_speaker: 0.28
+  low_margin_segment: 0.28
+  high_margin_speaker: 0.42
+  high_margin_segment: 0.34
+
+allowed_route_features:
+  - cmd_snr_db
+  - cmd_speech_ratio
+  - cmd_spectral_flatness_mean
+  - cmd_spectral_centroid_mean_hz
+  - f0_similarity
+  - hnr_similarity
+  - speaker_score
+  - segment_mean_score
+  - domain_score
+  - noise_floor_flag
+  - post_asr_blocked
+
+forbidden_inference_features:
+  - label
+  - cer
+  - ref_chars
+  - manual_listening_notes
+  - manifest_snr_db
+  - manifest_overlap_pct
+  - manifest_noise_mode
+
+gates:
+  shadow_mode: "must not modify ASR output or final submission JSON"
+  feature_missing_rate: "< 0.01"
+  route_runtime_p95_ms: "< 10"
+  promotion: "requires separate V18/V21 full-A and locked-stress validation"
+
+commands:
+  build_shadow_buckets: "python -m src.build_difficulty_buckets"
+  compile_smoke: "python -m compileall src"
+
+notes:
+  - "Stress manifest labels may be parsed only for offline bucket reporting."
+  - "Do not wire this profile into run_final.ps1 default."
+  - "Current final-safe fallback order remains v5_post_block -> v42_balanced -> v2_safe."
