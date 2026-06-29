@@ -68,7 +68,29 @@
 - V14 只做 after-decision 文本归一化，不改变拒识决策；V9 类更强拦截能减少部分 false accept，但也带来正样本误拒风险，不能直接替换默认提交策略。
 - 后续人工试听只用于确认失败原因类别，例如低音量、噪声、重叠语音、方言发音、广播/独白干扰；不能直接把听感写成规则。
 
-## 5. 下一步计划
+## 5. 人工粗听与声学特征覆盖
+
+- 人工 notes 输入：`outputs/listen_review_manual_notes_round1.csv`，覆盖失败样本 `8` 条。
+- 声学特征输入：`outputs/acoustic_features_common_errors.csv`，覆盖失败样本 `699` 条。
+- 人工粗听标签 Top：
+  - `weak_kws`：`2` 条。
+  - `monologue_no_command`：`1` 条。
+  - `false_accept_risk`：`1` 条。
+  - `radio_broadcast`：`1` 条。
+  - `non_target_media`：`1` 条。
+  - `unclear_monologue`：`1` 条。
+  - `no_command`：`1` 条。
+  - `low_volume`：`1` 条。
+  - `foreground_noise`：`1` 条。
+  - `possible_prior_denoise`：`1` 条。
+- 声学风险标签 Top：
+  - `low_f0_similarity`：`164` 条。
+  - `acoustic_noise_floor`：`158` 条。
+  - `high_spectral_flatness`：`61` 条。
+  - `low_voiced_ratio`：`38` 条。
+- 人工 notes 与声学特征只用于归因和排序，不作为 `run_final.ps1` 的推理输入。
+
+## 6. 下一步计划
 
 1. 保持 `v5_post_block` 入口和 V14 文本后处理作为当前默认链路，不继续调 post-block 阈值。
 2. 每次 full-A、stress 或候选 replay 计算 CER/RR 时，同步输出 `metric_failures_*.csv` 或 `--failure-csv`，明确记录本轮哪条跑不过。
@@ -77,7 +99,7 @@
 5. 若要新增策略，必须在 V2 / V4.2 / V5 / V12 / V13 / V14 / V9 同 manifest 上重新输出 CER、RR、耗时、显存和失败样本清单。
 6. 若下一轮收益只来自 A 集边界规则，必须进入 research-only，不替换最终默认 profile。
 
-## 6. 输出文件
+## 7. 输出文件
 
 - `failure_case_all_samples`: `outputs\failure_case_all_samples.csv`
 - `failure_case_summary_by_bucket`: `outputs\failure_case_summary_by_bucket.csv`
