@@ -1,0 +1,93 @@
+profile: v19_hardpath_enhancement_trigger_audit
+status: audit_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Audit whether HardPath-only enhancement triggers are narrow enough before implementing denoise or soft mask."
+  - "Reject broad triggers that would repeat V15 online denoise risk."
+  - "Choose a fixed V19b research trigger only if full A and locked stress trigger rates stay controlled."
+
+inputs:
+  full_a_route_csv: outputs/v17_route_shadow_full_a.csv
+  locked_stress_route_csv: outputs/v17_route_shadow_locked_b.csv
+
+outputs:
+  trigger_csv: outputs/v19_hardpath_trigger_samples.csv
+  summary_json: outputs/v19_hardpath_enhancement_summary.json
+  report_md: docs/v19_hardpath_enhancement_results.md
+
+plan_literal_trigger:
+  predicate: "route_tag == HardPath AND cmd_speech_ratio < 0.25 AND noise_floor_flag == true"
+  source: docs/v17_difficulty_aware_system_rebuild_plan.md
+  status: "must pass trigger audit before enhancement implementation"
+
+candidate_triggers:
+  - name: low_speech_low_snr
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.15 AND cmd_snr_db <= 8"
+  - name: low_speech_low_segment
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.20 AND segment_mean_score <= 0.28"
+  - name: low_speech_low_margin
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.20 AND decision_margin_bucket == low"
+  - name: very_low_speech_low_segment
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.10 AND segment_mean_score <= 0.28"
+  - name: ultra_low_speech_snr6
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.03 AND cmd_snr_db <= 6"
+    status: "recommended_v19b_research_trigger_after_audit"
+  - name: ultra_low_speech_snr6_low_speaker
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.03 AND cmd_snr_db <= 6 AND speaker_score <= 0.40"
+  - name: ultra_low_speech_snr5
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.03 AND cmd_snr_db <= 5"
+  - name: ultra_low_speech_snr5_low_segment
+    predicate: "route_tag == HardPath AND noise_floor_flag == true AND cmd_speech_ratio < 0.03 AND cmd_snr_db <= 5 AND segment_mean_score <= 0.28"
+
+allowed_trigger_features_for_online_v19b:
+  - route_tag
+  - cmd_speech_ratio
+  - cmd_snr_db
+  - noise_floor_flag
+  - speaker_score
+  - segment_mean_score
+  - segment_max_score
+  - decision_margin_bucket
+
+forbidden_online_features:
+  - label
+  - cer
+  - ref_chars
+  - metric_error_type
+  - manual_listening_notes
+  - manifest_snr_db
+  - manifest_overlap_pct
+  - manifest_noise_mode
+
+target_preservation_required_for_v19b:
+  speaker_score_after: ">= speaker_score_before - 0.03"
+  segment_max_after: ">= segment_max_before - 0.03"
+  asr_text_length: "not explosively longer than raw text"
+  fallback: "use original audio if any preservation check fails"
+
+gates:
+  max_trigger_rate_full_a: 0.15
+  max_trigger_rate_locked_stress: 0.15
+  full_a_quality: "CER/RR must not degrade versus v5_post_block"
+  locked_stress_quality: "CER/RR must not degrade versus v5_post_block"
+  hard_bucket_gain: "CER decrease >= 0.03 or quality gain with RR drop < 0.01"
+  runtime: "full duration overhead <= 0.10"
+  significance: "paired tests required before promotion"
+  final_default: "do not replace v5_post_block without full quality and efficiency validation"
+
+current_audit_result:
+  plan_literal_full_a_trigger_rate: 0.126768
+  plan_literal_locked_stress_trigger_rate: 0.445556
+  plan_literal_verdict: "reject_for_online_enhancement_too_broad_on_locked_stress"
+  recommended_v19b_trigger: ultra_low_speech_snr6
+  recommended_v19b_full_a_trigger_rate: 0.005441
+  recommended_v19b_locked_stress_trigger_rate: 0.119444
+  recommended_v19b_status: "trigger_only_candidate_requires_target_preservation_and_online_metric_validation"
+
+commands:
+  audit: "python -m src.audit_hardpath_enhancement"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
