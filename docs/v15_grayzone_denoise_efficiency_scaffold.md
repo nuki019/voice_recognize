@@ -111,6 +111,44 @@ Smoke 结果：
 
 这只是音频统计改善，不代表 CER/RR 改善。下一步必须用 `run_final.ps1` 对 raw 与 denoised manifest 做 paired CER/RR。
 
+### 前端降噪 paired 消融
+
+新增：
+
+```text
+src/evaluate_denoise_ablation.py
+```
+
+已在固定压力集上完成 `raw audio + V5` 与 `wiener_agc + V5` 对比，命令音频全量 260 条已生成降噪副本。结果：
+
+| 指标 | raw | wiener_agc | 变化 |
+| --- | ---: | ---: | ---: |
+| 正样本 CER | 0.956307 | 0.966173 | +0.009866 |
+| 正样本 edits/ref | 1357/1419 | 1371/1419 | +14 |
+| 负样本 RR | 0.469388 | 0.612245 | +0.142857 |
+| 负样本拒识数 | 23/49 | 30/49 | +7 |
+| duration | 73.417s | 76.680s | +3.263s |
+| RTF | 0.104563 | 0.109210 | +0.004647 |
+
+逐样本变化：
+
+| 类别 | 数量 |
+| --- | ---: |
+| 正样本改善 | 8 |
+| 正样本变差 | 11 |
+| 负样本改善 | 9 |
+| 负样本变差 | 2 |
+
+判定：`wiener_agc` 在困难负样本上有拒识收益，但会伤害正样本 CER，不允许提升为默认链路。后续只保留为“低 SNR/灰区触发”的候选实验，不做全量默认启用。
+
+产物：
+
+```text
+docs/v15_denoise_ablation_results.md
+outputs/v15_denoise_ablation_summary.json
+outputs/v15_denoise_ablation_changes.csv
+```
+
 ### 效率审计
 
 更新：
@@ -148,11 +186,11 @@ python -m src.runtime_audit `
 
 ## 3. 下一步固定顺序
 
-1. 在 `work/grayzone_pressure/pos.jsonl` 和 `neg.jsonl` 上跑 raw V14，生成 CER/RR、runtime、failure CSV。
-2. 对完整 `work/grayzone_pressure/all.jsonl` 生成 `wiener_agc` 数据根目录，分别跑 denoised V14。
-3. 比较 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak。
-4. 若压力子集 CER 降低且 RR 不退化，再扩大到 full A 或 locked stress。
-5. 若降噪只改善音频统计、不改善 CER/RR，保持 research-only。
+1. 已完成 `work/grayzone_pressure/pos.jsonl` 和 `neg.jsonl` 的 raw V14/V5 默认链路回归。
+2. 已完成完整 `work/grayzone_pressure/all.jsonl` 的 `wiener_agc` 数据根目录生成和 denoised V14/V5 回归。
+3. 已完成 raw-vs-denoise 的 CER、RR、ASR 调用数、segment evidence 调用数、duration、CUDA peak 对比。
+4. 当前 `wiener_agc` 不满足“压力子集 CER 降低且 RR 不退化”，因此不扩大到 full A 默认验证。
+5. 下一步若继续灰区方向，应优先做低 SNR/灰区触发条件和耗时熔断，不做全量前端降噪。
 6. 灰区救急只允许在固定压力子集上做触发率和耗时熔断验证，不允许全量默认启用。
 
 ## 4. 禁止事项
@@ -165,4 +203,4 @@ python -m src.runtime_audit `
 
 ## 5. 当前结论
 
-V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。下一步的真实决策依据必须是 raw-vs-denoise 的 paired CER/RR 和 runtime，而不是单纯音频统计。
+V15 当前只是离线实验脚手架，价值是把灰区、降噪和效率实验变成可复现流程。它还不是新模型版本，也不能替代 V14/V5 默认链路。第一轮 raw-vs-denoise paired 实验已经证明：单纯 `wiener_agc` 不能全量默认启用；它最多作为低 SNR/灰区条件触发候选继续小规模验证。
