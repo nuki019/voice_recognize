@@ -378,6 +378,12 @@ samples. It triggered `6/1838` samples, changed 3 outputs, improved CER from
 `0.62%` runtime overhead. This remains offline evidence pending independent
 stress validation. See `docs/v15_conditional_denoise_full_a_results.md`.
 
+Locked-B stress fixed-rule replay has also been completed. It triggered
+`21/1800` samples, changed 0 final outputs, kept CER at `0.741628`, kept RR at
+`0.874444`, and adds an estimated `2.29%` runtime overhead. This passes the
+no-regression stress gate but provides no stress gain, so default wiring still
+remains unchanged. See `docs/v15_conditional_denoise_locked_b_results.md`.
+
 See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
 local `outputs/` and `work/` artifacts; those directories are intentionally not
 committed. Denoise or gray-zone rescue must not become default unless paired
