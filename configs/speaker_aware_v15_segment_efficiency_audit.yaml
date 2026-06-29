@@ -1,0 +1,28 @@
+profile: speaker_aware_v15_segment_efficiency_audit
+status: audit_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+inputs:
+  full_a_pos_errors: outputs/v14_full_a_pos_errors.csv
+  full_a_neg_errors: outputs/v14_full_a_neg_errors.csv
+  locked_b_pos_errors: outputs/stress_eval_pos_locked_b_v5_post_block_errors.csv
+  locked_b_neg_errors: outputs/stress_eval_neg_locked_b_v5_post_block_rerun1_errors.csv
+  full_a_pos_runtime: outputs/v14_full_a_pos_runtime.json
+  full_a_neg_runtime: outputs/v14_full_a_neg_runtime.json
+  locked_b_pos_runtime: outputs/stress_eval_pos_locked_b_v5_post_block_runtime.json
+  locked_b_neg_runtime: outputs/stress_eval_neg_locked_b_v5_post_block_rerun1_runtime.json
+outputs:
+  summary_json: outputs/v15_segment_evidence_efficiency_audit.json
+  audit_csv: outputs/v15_segment_evidence_efficiency_audit.csv
+  risk_csv: outputs/v15_segment_evidence_efficiency_risk_samples.csv
+  report_md: docs/v15_segment_evidence_efficiency_audit.md
+verdict: do_not_skip_segment_evidence_without_retraining_and_full_rerun
+reason:
+  - "Calibrated model depends on segment_max_score, segment_kept_ratio, and segment_fallback_used."
+  - "V5 post-block depends on segment_mean_score."
+  - "Segment evidence is a runtime bottleneck candidate, but skipping it would change inference features."
+next_safe_steps:
+  - "Keep run_final.ps1 default unchanged."
+  - "If optimizing further, implement a separate experimental two-stage profile and rerun full A + locked stress."
+  - "Prefer no-op runtime guard and CPU fallback before numeric-changing acceleration."

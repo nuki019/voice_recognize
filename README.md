@@ -384,6 +384,13 @@ Locked-B stress fixed-rule replay has also been completed. It triggered
 no-regression stress gate but provides no stress gain, so default wiring still
 remains unchanged. See `docs/v15_conditional_denoise_locked_b_results.md`.
 
+A segment-evidence efficiency audit was also added. Across full A and locked-B
+stress, `segment evidence` is called for every sample, while `text_len>=11`
+post-block candidates are only `141/3638` rows. This shows theoretical room for
+two-stage calculation, but it is not safe to skip today because the calibrated
+model also depends on segment features. See
+`docs/v15_segment_evidence_efficiency_audit.md`.
+
 See `docs/v15_grayzone_denoise_efficiency_scaffold.md`. These commands prepare
 local `outputs/` and `work/` artifacts; those directories are intentionally not
 committed. Denoise or gray-zone rescue must not become default unless paired
