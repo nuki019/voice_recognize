@@ -511,31 +511,48 @@ def main() -> None:
     lexicon_changed_count = 0
     domain_grammar_changed_count = 0
     post_asr_blocked_count = 0
+    stage_seconds = {
+        "audio_duration_probe": 0.0,
+        "speaker_score": 0.0,
+        "audio_quality": 0.0,
+        "segment_evidence": 0.0,
+        "enhancer": 0.0,
+        "asr": 0.0,
+        "post_asr_processing": 0.0,
+    }
 
     start = time.perf_counter()
     for sample in tqdm(samples, desc="infer", unit="utt"):
         kws_path = resolve_audio_path(data_root, sample.kws_audio)
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
+        stage_start = time.perf_counter()
         total_cmd_audio_s += safe_duration_seconds(cmd_path)
         total_kws_audio_s += safe_duration_seconds(kws_path)
+        stage_seconds["audio_duration_probe"] += time.perf_counter() - stage_start
 
+        stage_start = time.perf_counter()
         speaker_score = speaker.score(kws_path, cmd_path)
+        stage_seconds["speaker_score"] += time.perf_counter() - stage_start
         kws_quality: AudioQualityFeatures | None = None
         cmd_quality: AudioQualityFeatures | None = None
         quality_signals: QualitySignals | None = None
         if collect_audio_quality:
+            stage_start = time.perf_counter()
             kws_quality = analyze_audio_quality(kws_path)
             cmd_quality = analyze_audio_quality(cmd_path)
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
+            stage_seconds["audio_quality"] += time.perf_counter() - stage_start
         segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
         if segment_evidence_extractor is not None:
             segment_evidence_call_count += 1
+            stage_start = time.perf_counter()
             segment_evidence = segment_evidence_extractor.extract(
                 kws_path,
                 cmd_path,
                 sample.submit_id,
                 full_score=speaker_score,
             )
+            stage_seconds["segment_evidence"] += time.perf_counter() - stage_start
         lexicon_changed = False
         lexicon_candidate = ""
         lexicon_distance: int | None = None
@@ -585,6 +602,7 @@ def main() -> None:
         if strong_gray_reject or static_reject:
             asr_skip_count += 1
             asr_result = ASRResult(text="")
+            stage_start = time.perf_counter()
             final = make_decision(
                 asr_result,
                 decision_speaker_score,
@@ -592,11 +610,14 @@ def main() -> None:
                 quality_signals,
                 segment_evidence,
             )
+            stage_seconds["post_asr_processing"] += time.perf_counter() - stage_start
         else:
             skip_asr_reason = ""
             if enhancer_requested:
                 enhancer_call_count += 1
+                stage_start = time.perf_counter()
                 enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
+                stage_seconds["enhancer"] += time.perf_counter() - stage_start
                 enhancer_kept_segments += enhancement.kept_segments
                 enhancer_total_segments += enhancement.total_segments
                 asr_audio_path = enhancement.audio_path
@@ -626,7 +647,10 @@ def main() -> None:
                 final = Decision(content="", rejected=True, reason=skip_asr_reason)
             else:
                 asr_call_count += 1
+                stage_start = time.perf_counter()
                 asr_result = asr.transcribe(asr_audio_path, sample=sample)
+                stage_seconds["asr"] += time.perf_counter() - stage_start
+                stage_start = time.perf_counter()
                 asr_result.text = postprocess_text(asr_result.text)
                 raw_asr_text = asr_result.text
                 if args.lexicon_apply_stage == "before_decision":
@@ -721,6 +745,7 @@ def main() -> None:
                         final.content = ""
                         final.rejected = True
                         final.reason = "post_asr_block"
+                stage_seconds["post_asr_processing"] += time.perf_counter() - stage_start
         if lexicon_changed:
             lexicon_changed_count += 1
         if domain_grammar_changed:
@@ -883,6 +908,24 @@ def main() -> None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
         average_latency_s = duration / len(samples) if samples else None
         rtf = duration / total_cmd_audio_s if total_cmd_audio_s > 0 else None
+        stage_percent = {
+            name: (seconds / duration if duration > 0 else None)
+            for name, seconds in stage_seconds.items()
+        }
+        stage_total_s = sum(stage_seconds.values())
+        stage_average_s = {
+            "audio_duration_probe_per_row": stage_seconds["audio_duration_probe"] / len(samples) if samples else None,
+            "speaker_score_per_row": stage_seconds["speaker_score"] / len(samples) if samples else None,
+            "audio_quality_per_row": stage_seconds["audio_quality"] / len(samples) if samples else None,
+            "segment_evidence_per_call": (
+                stage_seconds["segment_evidence"] / segment_evidence_call_count
+                if segment_evidence_call_count
+                else None
+            ),
+            "enhancer_per_call": stage_seconds["enhancer"] / enhancer_call_count if enhancer_call_count else None,
+            "asr_per_call": stage_seconds["asr"] / asr_call_count if asr_call_count else None,
+            "post_asr_processing_per_row": stage_seconds["post_asr_processing"] / len(samples) if samples else None,
+        }
         report: dict[str, object] = {
             "schema_version": 1,
             "input_jsonl": args.input_jsonl,
@@ -917,6 +960,12 @@ def main() -> None:
             "domain_grammar_changed": domain_grammar_changed_count,
             "post_asr_blocked": post_asr_blocked_count,
             "post_asr_block_rule": post_asr_block_rule.describe() if post_asr_block_rule is not None else None,
+            "stage_timing_schema_version": 1,
+            "stage_seconds": stage_seconds,
+            "stage_percent_of_duration": stage_percent,
+            "stage_average_s": stage_average_s,
+            "stage_total_s": stage_total_s,
+            "stage_unattributed_s": duration - stage_total_s,
             "cuda_peak_tracking_enabled": cuda_peak_tracking,
             "process_rss_mb": process_rss_mb(),
         }

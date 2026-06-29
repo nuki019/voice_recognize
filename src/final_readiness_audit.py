@@ -131,8 +131,12 @@ def audit_runtime_guard() -> list[dict[str, Any]]:
         check("runtime_device = resolve_runtime_device(args.device)" in infer_text, "infer.runtime_device_resolved"),
         check("args.device = runtime_device.effective_device" in infer_text, "infer.effective_device_applied"),
         check("runtime_device.as_report()" in infer_text, "infer.runtime_device_reported"),
+        check("stage_seconds" in infer_text, "infer.stage_seconds_reported"),
+        check("stage_percent_of_duration" in infer_text, "infer.stage_percent_reported"),
+        check("stage_average_s" in infer_text, "infer.stage_average_reported"),
         check('"effective_device"' in package_text, "package_submission.effective_device_compacted"),
         check('"fallback_applied"' in package_text, "package_submission.fallback_applied_compacted"),
+        check('"stage_seconds"' in package_text, "package_submission.stage_seconds_compacted"),
     ]
 
 
