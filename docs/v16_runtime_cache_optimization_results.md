@@ -82,7 +82,54 @@ audio_quality_cache_size
 | runtime report | pass | cache hit/miss 已记录 |
 | default profile | pass | `run_final.ps1` 默认仍为 `v5_post_block` |
 
-## 5. 下一步
+## 5. Locked Stress 全量验证
+
+在同一 locked stress manifest 上，将 V16 cache 与缓存前 V5 warm baseline 逐条对比：
+
+| Split | 输出一致性 | error CSV 关键字段一致性 | Rows |
+| --- | --- | --- | ---: |
+| pos locked | pass | pass | 900 |
+| neg locked | pass | pass | 900 |
+
+指标一致性：
+
+| Split | Metric | V5 warm | V16 cache | 变化 |
+| --- | --- | ---: | ---: | ---: |
+| pos locked | CER | 0.741628 | 0.741628 | 0.000000 |
+| pos locked | edits/ref | 4739/6390 | 4739/6390 | 0 |
+| neg locked | RR | 0.873333 | 0.873333 | 0.000000 |
+| neg locked | reject/rows | 786/900 | 786/900 | 0 |
+
+runtime 对比：
+
+| Split | V5 warm duration | V16 cache duration | V5 warm RTF | V16 cache RTF |
+| --- | ---: | ---: | ---: | ---: |
+| pos locked | 232.135s | 231.550s | 0.062710 | 0.062552 |
+| neg locked | 220.428s | 222.463s | 0.043915 | 0.044320 |
+
+cache 命中：
+
+| Split | duration hits/misses | audio quality hits/misses | duration cache size | audio quality cache size |
+| --- | ---: | ---: | ---: | ---: |
+| pos locked | 880/920 | 880/920 | 920 | 920 |
+| neg locked | 880/920 | 880/920 | 920 | 920 |
+
+阶段耗时：
+
+| Split | Stage | V5 warm | V16 cache | 变化 |
+| --- | --- | ---: | ---: | ---: |
+| pos locked | audio duration probe | 0.344s | 0.310s | -0.034s |
+| pos locked | audio quality | 6.483s | 4.233s | -2.249s |
+| neg locked | audio duration probe | 0.338s | 0.280s | -0.057s |
+| neg locked | audio quality | 7.533s | 5.546s | -1.986s |
+
+结论：
+
+- V16 cache 在 locked stress 全量上不改变输出，CER/RR 完全一致。
+- cache 对 `audio_quality` 阶段有稳定节省，但整体耗时受 ASR、CAM++、segment evidence 抖动主导，端到端收益不稳定。
+- 因此该优化可以作为安全工程优化保留，但不能宣传为显著加速方案。
+
+## 6. 下一步
 
 1. 在 full A 或 locked stress warm run 中观察 cache hit/miss 和 stage timing。
 2. 若 cache 命中稳定且输出一致，可保留为默认安全优化。
