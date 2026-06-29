@@ -13,6 +13,8 @@ from .asr import build_asr_backend
 from .audio import AudioQualityFeatures
 from .audio import analyze_audio_quality
 from .audio import duration_seconds
+from .audio import read_wav_mono
+from .audio import write_wav_mono
 from .calibrated_model import CalibratedDecisionModel
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
@@ -25,6 +27,8 @@ from .domain_grammar import correct_domain_text
 from .domain_grammar import score_domain_command
 from .enhance import build_enhancer
 from .enhance import EnhancementResult
+from .frontend_denoise import apply_denoise
+from .frontend_denoise import MODES as DENOISE_MODES
 from .metrics import cer, cer_counts, normalize_text, rejection_correct
 from .postprocess import postprocess_text
 from .post_asr_block import bool_float
@@ -294,6 +298,29 @@ def parse_args() -> argparse.Namespace:
             "Only accepted samples can be turned into rejections."
         ),
     )
+    parser.add_argument(
+        "--conditional-denoise-rerun",
+        type=parse_optional_bool,
+        default=False,
+        help=(
+            "Experimental non-default path: after a raw post-ASR block, denoise command audio "
+            "and rerun the full scoring/ASR/decision pass when the fixed trigger matches."
+        ),
+    )
+    parser.add_argument(
+        "--conditional-denoise-rule",
+        default="post_blocked_snr_le",
+        choices=["post_blocked_snr_le"],
+        help="Fixed online denoise trigger. Do not tune on validation/test outputs.",
+    )
+    parser.add_argument("--conditional-denoise-snr-threshold", type=float, default=10.0)
+    parser.add_argument("--conditional-denoise-mode", choices=DENOISE_MODES, default="wiener_agc")
+    parser.add_argument("--conditional-denoise-output-dir", default="outputs/conditional_denoise")
+    parser.add_argument("--target-rms", type=float, default=0.045)
+    parser.add_argument("--max-agc-gain", type=float, default=3.0)
+    parser.add_argument("--noise-quantile", type=float, default=0.20)
+    parser.add_argument("--noise-strength", type=float, default=1.0)
+    parser.add_argument("--gain-floor", type=float, default=0.08)
     parser.add_argument("--with-label", action="store_true", help="Include label/cer in output for local testing.")
     parser.add_argument("--no-normalize", action="store_true", help="Disable CER text normalization.")
     return parser.parse_args()
@@ -314,6 +341,8 @@ def main() -> None:
             args.audio_quality_features = True
         if calibrated_model.requires_segment_evidence:
             args.segment_evidence = True
+    if args.conditional_denoise_rerun:
+        args.audio_quality_features = True
     data_root = Path(args.data_root)
     samples = read_jsonl(args.input_jsonl, data_root, limit=args.limit)
     hotword = args.hotword
@@ -492,6 +521,119 @@ def main() -> None:
             correction.signals.reason,
         )
 
+    def build_post_asr_block_features(
+        *,
+        final: Decision,
+        raw_text: str,
+        speaker_score: SpeakerScore,
+        decision_speaker_score: SpeakerScore,
+        domain_signals,
+        domain_grammar_score: float | None,
+        domain_grammar_blacklist_hits: int,
+        domain_grammar_syntax_valid: bool,
+        cmd_quality: AudioQualityFeatures | None,
+        quality_signals: QualitySignals | None,
+        segment_evidence: SegmentEvidence,
+        enhancement: EnhancementResult,
+    ) -> dict[str, float]:
+        return {
+            "speaker_score": speaker_score.score,
+            "decision_speaker_score": decision_speaker_score.score,
+            "calibrated_model_score": float(final.details.get("calibrated_model_score") or 0.0),
+            "domain_score": domain_signals.score,
+            "domain_grammar_score": float(domain_grammar_score or 0.0),
+            "domain_grammar_blacklist_hits": float(domain_grammar_blacklist_hits),
+            "domain_grammar_syntax_valid_num": bool_float(domain_grammar_syntax_valid),
+            "cmd_duration_s": cmd_quality.duration_s if cmd_quality else 0.0,
+            "cmd_rms": cmd_quality.rms if cmd_quality else 0.0,
+            "cmd_peak": cmd_quality.peak if cmd_quality else 0.0,
+            "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else 0.0,
+            "cmd_clipped_ratio": cmd_quality.clipped_ratio if cmd_quality else 0.0,
+            "cmd_snr_db": cmd_quality.snr_db if cmd_quality else 0.0,
+            "rms_ratio": quality_signals.rms_ratio if quality_signals is not None else 0.0,
+            "segment_count": float(segment_evidence.segment_count),
+            "segment_scored_count": float(segment_evidence.scored_segment_count),
+            "segment_speech_ratio": segment_evidence.speech_ratio,
+            "segment_max_score": float(segment_evidence.max_score or 0.0),
+            "segment_top2_mean_score": float(segment_evidence.top2_mean_score or 0.0),
+            "segment_mean_score": float(segment_evidence.mean_score or 0.0),
+            "segment_score_std": float(segment_evidence.score_std or 0.0),
+            "segment_kept_ratio": segment_evidence.kept_ratio,
+            "segment_kept_speech_ratio": segment_evidence.kept_speech_ratio,
+            "segment_fallback_used_num": bool_float(segment_evidence.fallback_used),
+            "enhancer_kept_segments": float(enhancement.kept_segments),
+            "enhancer_total_segments": float(enhancement.total_segments),
+            "enhancer_kept_ratio": enhancement.kept_ratio,
+            "enhancer_max_segment_score": float(enhancement.max_segment_score or 0.0),
+            "enhancer_mean_kept_score": float(enhancement.mean_kept_score or 0.0),
+            "domain_device_hits": float(domain_signals.device_hits),
+            "domain_action_hits": float(domain_signals.action_hits),
+            "domain_unit_hits": float(domain_signals.unit_hits),
+            "domain_scene_hits": float(domain_signals.scene_hits),
+            "domain_media_hits": float(domain_signals.media_hits),
+            "domain_life_hits": float(domain_signals.life_hits),
+            "text_len": float(normalized_len(final.content)),
+            "raw_text_len": float(normalized_len(raw_text or final.content)),
+            "unique_char_ratio": unique_char_ratio(final.content),
+            "raw_unique_char_ratio": unique_char_ratio(raw_text or final.content),
+            "domain_reason_len": float(len(domain_signals.reason)),
+        }
+
+    def maybe_apply_post_asr_block(
+        *,
+        final: Decision,
+        raw_text: str,
+        speaker_score: SpeakerScore,
+        decision_speaker_score: SpeakerScore,
+        domain_signals,
+        domain_grammar_score: float | None,
+        domain_grammar_blacklist_hits: int,
+        domain_grammar_syntax_valid: bool,
+        cmd_quality: AudioQualityFeatures | None,
+        quality_signals: QualitySignals | None,
+        segment_evidence: SegmentEvidence,
+        enhancement: EnhancementResult,
+    ) -> tuple[Decision, bool]:
+        if post_asr_block_rule is None or final.rejected or not final.content:
+            return final, False
+        block_features = build_post_asr_block_features(
+            final=final,
+            raw_text=raw_text,
+            speaker_score=speaker_score,
+            decision_speaker_score=decision_speaker_score,
+            domain_signals=domain_signals,
+            domain_grammar_score=domain_grammar_score,
+            domain_grammar_blacklist_hits=domain_grammar_blacklist_hits,
+            domain_grammar_syntax_valid=domain_grammar_syntax_valid,
+            cmd_quality=cmd_quality,
+            quality_signals=quality_signals,
+            segment_evidence=segment_evidence,
+            enhancement=enhancement,
+        )
+        if not post_asr_block_rule.matches(block_features):
+            return final, False
+        final.content = ""
+        final.rejected = True
+        final.reason = "post_asr_block"
+        return final, True
+
+    def conditional_denoise_triggered(post_asr_blocked: bool, cmd_quality: AudioQualityFeatures | None) -> bool:
+        if not args.conditional_denoise_rerun:
+            return False
+        if args.conditional_denoise_rule != "post_blocked_snr_le":
+            return False
+        if not post_asr_blocked or cmd_quality is None:
+            return False
+        return cmd_quality.snr_db <= args.conditional_denoise_snr_threshold
+
+    def build_denoised_cmd_audio(cmd_path: Path, submit_id: str) -> Path:
+        safe_id = submit_id.replace("/", "_").replace("\\", "_").replace(":", "_")
+        output_path = Path(args.conditional_denoise_output_dir) / safe_id / f"cmd_{args.conditional_denoise_mode}.wav"
+        audio, sample_rate = read_wav_mono(cmd_path)
+        processed = apply_denoise(audio, sample_rate, args.conditional_denoise_mode, args)
+        write_wav_mono(output_path, processed, sample_rate)
+        return output_path
+
     results: list[dict[str, str]] = []
     error_rows: list[dict[str, str | float | int | bool | None]] = []
     metric_failure_rows: list[dict[str, str | float | int | bool | None]] = []
@@ -511,12 +653,15 @@ def main() -> None:
     lexicon_changed_count = 0
     domain_grammar_changed_count = 0
     post_asr_blocked_count = 0
+    conditional_denoise_triggered_count = 0
+    conditional_denoise_changed_count = 0
     stage_seconds = {
         "audio_duration_probe": 0.0,
         "speaker_score": 0.0,
         "audio_quality": 0.0,
         "segment_evidence": 0.0,
         "enhancer": 0.0,
+        "conditional_denoise": 0.0,
         "asr": 0.0,
         "post_asr_processing": 0.0,
     }
@@ -578,6 +723,8 @@ def main() -> None:
         domain_signals = score_domain_command("")
         decision_speaker_score = speaker_score
         asr_audio_path = cmd_path
+        conditional_denoise_triggered_for_sample = False
+        conditional_denoise_audio_path: Path | None = None
         use_gray_zone = args.decision_policy == "gray_zone"
         use_dynamic = args.decision_policy in {"calibrated_dynamic", "calibrated_model"}
         enhancer_requested = should_apply_enhancer(speaker_score.score)
@@ -697,55 +844,144 @@ def main() -> None:
                         domain_grammar_reason,
                     ) = apply_domain_grammar(final.content)
                     final.content = corrected_text
-                if post_asr_block_rule is not None and not final.rejected and final.content:
-                    block_features = {
-                        "speaker_score": speaker_score.score,
-                        "decision_speaker_score": decision_speaker_score.score,
-                        "calibrated_model_score": float(final.details.get("calibrated_model_score") or 0.0),
-                        "domain_score": domain_signals.score,
-                        "domain_grammar_score": float(domain_grammar_score or 0.0),
-                        "domain_grammar_blacklist_hits": float(domain_grammar_blacklist_hits),
-                        "domain_grammar_syntax_valid_num": bool_float(domain_grammar_syntax_valid),
-                        "cmd_duration_s": cmd_quality.duration_s if cmd_quality else 0.0,
-                        "cmd_rms": cmd_quality.rms if cmd_quality else 0.0,
-                        "cmd_peak": cmd_quality.peak if cmd_quality else 0.0,
-                        "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else 0.0,
-                        "cmd_clipped_ratio": cmd_quality.clipped_ratio if cmd_quality else 0.0,
-                        "cmd_snr_db": cmd_quality.snr_db if cmd_quality else 0.0,
-                        "rms_ratio": quality_signals.rms_ratio if quality_signals is not None else 0.0,
-                        "segment_count": float(segment_evidence.segment_count),
-                        "segment_scored_count": float(segment_evidence.scored_segment_count),
-                        "segment_speech_ratio": segment_evidence.speech_ratio,
-                        "segment_max_score": float(segment_evidence.max_score or 0.0),
-                        "segment_top2_mean_score": float(segment_evidence.top2_mean_score or 0.0),
-                        "segment_mean_score": float(segment_evidence.mean_score or 0.0),
-                        "segment_score_std": float(segment_evidence.score_std or 0.0),
-                        "segment_kept_ratio": segment_evidence.kept_ratio,
-                        "segment_kept_speech_ratio": segment_evidence.kept_speech_ratio,
-                        "segment_fallback_used_num": bool_float(segment_evidence.fallback_used),
-                        "enhancer_kept_segments": float(enhancement.kept_segments),
-                        "enhancer_total_segments": float(enhancement.total_segments),
-                        "enhancer_kept_ratio": enhancement.kept_ratio,
-                        "enhancer_max_segment_score": float(enhancement.max_segment_score or 0.0),
-                        "enhancer_mean_kept_score": float(enhancement.mean_kept_score or 0.0),
-                        "domain_device_hits": float(domain_signals.device_hits),
-                        "domain_action_hits": float(domain_signals.action_hits),
-                        "domain_unit_hits": float(domain_signals.unit_hits),
-                        "domain_scene_hits": float(domain_signals.scene_hits),
-                        "domain_media_hits": float(domain_signals.media_hits),
-                        "domain_life_hits": float(domain_signals.life_hits),
-                        "text_len": float(normalized_len(final.content)),
-                        "raw_text_len": float(normalized_len(raw_asr_text or final.content)),
-                        "unique_char_ratio": unique_char_ratio(final.content),
-                        "raw_unique_char_ratio": unique_char_ratio(raw_asr_text or final.content),
-                        "domain_reason_len": float(len(domain_signals.reason)),
-                    }
-                    if post_asr_block_rule.matches(block_features):
-                        post_asr_blocked = True
-                        final.content = ""
-                        final.rejected = True
-                        final.reason = "post_asr_block"
+                final, post_asr_blocked = maybe_apply_post_asr_block(
+                    final=final,
+                    raw_text=raw_asr_text,
+                    speaker_score=speaker_score,
+                    decision_speaker_score=decision_speaker_score,
+                    domain_signals=domain_signals,
+                    domain_grammar_score=domain_grammar_score,
+                    domain_grammar_blacklist_hits=domain_grammar_blacklist_hits,
+                    domain_grammar_syntax_valid=domain_grammar_syntax_valid,
+                    cmd_quality=cmd_quality,
+                    quality_signals=quality_signals,
+                    segment_evidence=segment_evidence,
+                    enhancement=enhancement,
+                )
                 stage_seconds["post_asr_processing"] += time.perf_counter() - stage_start
+
+                raw_pass_final_content = final.content
+                raw_pass_final_rejected = final.rejected
+                raw_pass_post_asr_blocked = post_asr_blocked
+                conditional_denoise_triggered_for_sample = conditional_denoise_triggered(
+                    post_asr_blocked,
+                    cmd_quality,
+                )
+                if conditional_denoise_triggered_for_sample:
+                    conditional_denoise_triggered_count += 1
+                    stage_conditional_start = time.perf_counter()
+                    conditional_denoise_audio_path = build_denoised_cmd_audio(cmd_path, sample.submit_id)
+                    stage_seconds["conditional_denoise"] += time.perf_counter() - stage_conditional_start
+
+                    stage_conditional_start = time.perf_counter()
+                    speaker_score = speaker.score(kws_path, conditional_denoise_audio_path)
+                    decision_speaker_score = speaker_score
+                    stage_seconds["speaker_score"] += time.perf_counter() - stage_conditional_start
+
+                    if collect_audio_quality:
+                        stage_conditional_start = time.perf_counter()
+                        cmd_quality = analyze_audio_quality(conditional_denoise_audio_path)
+                        if kws_quality is None:
+                            kws_quality = analyze_audio_quality(kws_path)
+                        quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
+                        stage_seconds["audio_quality"] += time.perf_counter() - stage_conditional_start
+
+                    segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
+                    if segment_evidence_extractor is not None:
+                        segment_evidence_call_count += 1
+                        stage_conditional_start = time.perf_counter()
+                        segment_evidence = segment_evidence_extractor.extract(
+                            kws_path,
+                            conditional_denoise_audio_path,
+                            f"{sample.submit_id}__conditional_denoise",
+                            full_score=speaker_score,
+                        )
+                        stage_seconds["segment_evidence"] += time.perf_counter() - stage_conditional_start
+
+                    asr_audio_path = conditional_denoise_audio_path
+                    asr_call_count += 1
+                    stage_conditional_start = time.perf_counter()
+                    asr_result = asr.transcribe(asr_audio_path, sample=sample)
+                    stage_seconds["asr"] += time.perf_counter() - stage_conditional_start
+
+                    stage_conditional_start = time.perf_counter()
+                    asr_result.text = postprocess_text(asr_result.text)
+                    raw_asr_text = asr_result.text
+                    lexicon_changed = False
+                    lexicon_candidate = ""
+                    lexicon_distance = None
+                    lexicon_normalized_distance = None
+                    domain_grammar_changed = False
+                    domain_grammar_replacements = ""
+                    domain_grammar_blacklist_hits = 0
+                    domain_grammar_syntax_valid = False
+                    domain_grammar_score = None
+                    domain_grammar_reason = ""
+                    if args.lexicon_apply_stage == "before_decision":
+                        (
+                            asr_result.text,
+                            lexicon_changed,
+                            lexicon_candidate,
+                            lexicon_distance,
+                            lexicon_normalized_distance,
+                        ) = apply_lexicon(asr_result.text)
+                    domain_signals = score_domain_command(asr_result.text)
+                    final = make_decision(
+                        asr_result,
+                        decision_speaker_score,
+                        domain_signals,
+                        quality_signals,
+                        segment_evidence,
+                    )
+                    if (
+                        args.lexicon_apply_stage == "after_decision"
+                        and not final.rejected
+                        and final.content
+                    ):
+                        (
+                            corrected_text,
+                            lexicon_changed,
+                            lexicon_candidate,
+                            lexicon_distance,
+                            lexicon_normalized_distance,
+                        ) = apply_lexicon(final.content)
+                        final.content = corrected_text
+                    if (
+                        args.domain_grammar_stage == "after_decision"
+                        and not final.rejected
+                        and final.content
+                    ):
+                        (
+                            corrected_text,
+                            domain_grammar_changed,
+                            domain_grammar_replacements,
+                            domain_grammar_blacklist_hits,
+                            domain_grammar_syntax_valid,
+                            domain_grammar_score,
+                            domain_grammar_reason,
+                        ) = apply_domain_grammar(final.content)
+                        final.content = corrected_text
+                    final, post_asr_blocked = maybe_apply_post_asr_block(
+                        final=final,
+                        raw_text=raw_asr_text,
+                        speaker_score=speaker_score,
+                        decision_speaker_score=decision_speaker_score,
+                        domain_signals=domain_signals,
+                        domain_grammar_score=domain_grammar_score,
+                        domain_grammar_blacklist_hits=domain_grammar_blacklist_hits,
+                        domain_grammar_syntax_valid=domain_grammar_syntax_valid,
+                        cmd_quality=cmd_quality,
+                        quality_signals=quality_signals,
+                        segment_evidence=segment_evidence,
+                        enhancement=enhancement,
+                    )
+                    if (
+                        normalize_text(raw_pass_final_content) != normalize_text(final.content)
+                        or raw_pass_final_rejected != final.rejected
+                        or raw_pass_post_asr_blocked != post_asr_blocked
+                    ):
+                        conditional_denoise_changed_count += 1
+                    stage_seconds["post_asr_processing"] += time.perf_counter() - stage_conditional_start
         if lexicon_changed:
             lexicon_changed_count += 1
         if domain_grammar_changed:
@@ -808,6 +1044,8 @@ def main() -> None:
                     "domain_grammar_score": domain_grammar_score,
                     "post_asr_blocked": post_asr_blocked,
                     "post_asr_block_rule": post_asr_block_rule_text,
+                    "conditional_denoise_triggered": conditional_denoise_triggered_for_sample,
+                    "conditional_denoise_audio": str(conditional_denoise_audio_path or ""),
                     "cmd_duration_s": cmd_quality.duration_s if cmd_quality else None,
                     "cmd_snr_db": cmd_quality.snr_db if cmd_quality else None,
                     "cmd_speech_ratio": cmd_quality.speech_ratio if cmd_quality else None,
@@ -846,6 +1084,8 @@ def main() -> None:
                     "enhancer_kept_ratio": enhancement.kept_ratio,
                     "enhancer_max_segment_score": enhancement.max_segment_score,
                     "enhancer_mean_kept_score": enhancement.mean_kept_score,
+                    "conditional_denoise_triggered": conditional_denoise_triggered_for_sample,
+                    "conditional_denoise_audio": str(conditional_denoise_audio_path or ""),
                     "domain_score": domain_signals.score,
                     "domain_reason": domain_signals.reason,
                     "domain_device_hits": domain_signals.device_hits,
@@ -923,6 +1163,11 @@ def main() -> None:
                 else None
             ),
             "enhancer_per_call": stage_seconds["enhancer"] / enhancer_call_count if enhancer_call_count else None,
+            "conditional_denoise_per_call": (
+                stage_seconds["conditional_denoise"] / conditional_denoise_triggered_count
+                if conditional_denoise_triggered_count
+                else None
+            ),
             "asr_per_call": stage_seconds["asr"] / asr_call_count if asr_call_count else None,
             "post_asr_processing_per_row": stage_seconds["post_asr_processing"] / len(samples) if samples else None,
         }
@@ -953,6 +1198,15 @@ def main() -> None:
             "enhancer_kept_segments": enhancer_kept_segments,
             "enhancer_total_segments": enhancer_total_segments,
             "enhancer_kept_ratio": (enhancer_kept_segments / enhancer_total_segments) if enhancer_total_segments else None,
+            "conditional_denoise_rerun": args.conditional_denoise_rerun,
+            "conditional_denoise_rule": args.conditional_denoise_rule,
+            "conditional_denoise_snr_threshold": args.conditional_denoise_snr_threshold,
+            "conditional_denoise_mode": args.conditional_denoise_mode,
+            "conditional_denoise_triggers": conditional_denoise_triggered_count,
+            "conditional_denoise_trigger_rate": (
+                conditional_denoise_triggered_count / len(samples) if samples else None
+            ),
+            "conditional_denoise_changed": conditional_denoise_changed_count,
             "segment_evidence_enabled": args.segment_evidence,
             "segment_evidence_calls": segment_evidence_call_count,
             "segment_evidence_trigger_rate": (segment_evidence_call_count / len(samples)) if samples else None,
@@ -1001,6 +1255,8 @@ def main() -> None:
                 "enhancer_kept_ratio",
                 "enhancer_max_segment_score",
                 "enhancer_mean_kept_score",
+                "conditional_denoise_triggered",
+                "conditional_denoise_audio",
                 "domain_score",
                 "domain_reason",
                 "domain_device_hits",
@@ -1075,6 +1331,8 @@ def main() -> None:
                 "domain_grammar_score",
                 "post_asr_blocked",
                 "post_asr_block_rule",
+                "conditional_denoise_triggered",
+                "conditional_denoise_audio",
                 "cmd_duration_s",
                 "cmd_snr_db",
                 "cmd_speech_ratio",

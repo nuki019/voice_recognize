@@ -49,6 +49,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - `python -m src.evaluate ... --failure-csv ...` 已支持对已有 submission JSON 输出失败样本。
 - `python -m src.a_set_error_audit --listen-limit 80` 已汇总 V2 / V4.2 / V5 / V12 / V9 的全量审计、指标失败样本、共错样本和试听队列。
 - `python -m src.analyze_acoustic_risk_buckets` 已把失败样本中的声学风险标签分桶，输出 `docs/a_set_acoustic_risk_bucket_report.md`，用于决定哪些特征只做归因、哪些可进入灰区/前端降噪离线实验。
+- V15 条件触发降噪已完成非默认 online wiring smoke，输出 `docs/v15_conditional_denoise_online_smoke.md`；默认提交仍保持 `v5_post_block`，后续必须固定规则重跑 full A 与 locked stress 后再判断是否继续推进。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表
