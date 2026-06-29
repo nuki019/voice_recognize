@@ -361,6 +361,7 @@ outputs/v14_cpu_smoke_runtime.json
 - 已将 runtime device 信息写入 runtime report，并纳入 package manifest 摘要。
 - 已将阶段耗时 `stage_seconds/stage_percent_of_duration/stage_average_s` 写入 runtime report，用于定位 ASR、CAM++、segment evidence 等耗时瓶颈。
 - 已新增 `docs/v14_runtime_optimization_results.md` 记录 CPU fallback smoke 边界。
+- 已新增 V16 进程内确定性特征缓存，缓存 `duration_seconds` 与 `analyze_audio_quality`，并在 runtime report 中记录 cache hit/miss；smoke 结果见 `docs/v16_runtime_cache_optimization_results.md`，输出一致性已验证。
 - 当前仍未启用 FP16、ONNX/TensorRT 或 segment evidence 跳过；这些属于数值型优化，必须 full A + locked stress 复跑后才能考虑。
 
 ### 7.4 验收条件

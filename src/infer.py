@@ -60,6 +60,10 @@ def safe_duration_seconds(path: Path) -> float:
         return 0.0
 
 
+def cache_key(path: Path) -> str:
+    return str(path)
+
+
 def _cuda_device_index(device: str) -> int | None:
     normalized = (device or "").lower()
     if not normalized.startswith("cuda"):
@@ -655,6 +659,12 @@ def main() -> None:
     post_asr_blocked_count = 0
     conditional_denoise_triggered_count = 0
     conditional_denoise_changed_count = 0
+    duration_cache: dict[str, float] = {}
+    audio_quality_cache: dict[str, AudioQualityFeatures] = {}
+    duration_cache_hits = 0
+    duration_cache_misses = 0
+    audio_quality_cache_hits = 0
+    audio_quality_cache_misses = 0
     stage_seconds = {
         "audio_duration_probe": 0.0,
         "speaker_score": 0.0,
@@ -666,13 +676,35 @@ def main() -> None:
         "post_asr_processing": 0.0,
     }
 
+    def cached_duration_seconds(path: Path) -> float:
+        nonlocal duration_cache_hits, duration_cache_misses
+        key = cache_key(path)
+        if key in duration_cache:
+            duration_cache_hits += 1
+            return duration_cache[key]
+        duration_cache_misses += 1
+        value = safe_duration_seconds(path)
+        duration_cache[key] = value
+        return value
+
+    def cached_audio_quality(path: Path) -> AudioQualityFeatures:
+        nonlocal audio_quality_cache_hits, audio_quality_cache_misses
+        key = cache_key(path)
+        if key in audio_quality_cache:
+            audio_quality_cache_hits += 1
+            return audio_quality_cache[key]
+        audio_quality_cache_misses += 1
+        value = analyze_audio_quality(path)
+        audio_quality_cache[key] = value
+        return value
+
     start = time.perf_counter()
     for sample in tqdm(samples, desc="infer", unit="utt"):
         kws_path = resolve_audio_path(data_root, sample.kws_audio)
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
         stage_start = time.perf_counter()
-        total_cmd_audio_s += safe_duration_seconds(cmd_path)
-        total_kws_audio_s += safe_duration_seconds(kws_path)
+        total_cmd_audio_s += cached_duration_seconds(cmd_path)
+        total_kws_audio_s += cached_duration_seconds(kws_path)
         stage_seconds["audio_duration_probe"] += time.perf_counter() - stage_start
 
         stage_start = time.perf_counter()
@@ -683,8 +715,8 @@ def main() -> None:
         quality_signals: QualitySignals | None = None
         if collect_audio_quality:
             stage_start = time.perf_counter()
-            kws_quality = analyze_audio_quality(kws_path)
-            cmd_quality = analyze_audio_quality(cmd_path)
+            kws_quality = cached_audio_quality(kws_path)
+            cmd_quality = cached_audio_quality(cmd_path)
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
             stage_seconds["audio_quality"] += time.perf_counter() - stage_start
         segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
@@ -880,9 +912,9 @@ def main() -> None:
 
                     if collect_audio_quality:
                         stage_conditional_start = time.perf_counter()
-                        cmd_quality = analyze_audio_quality(conditional_denoise_audio_path)
+                        cmd_quality = cached_audio_quality(conditional_denoise_audio_path)
                         if kws_quality is None:
-                            kws_quality = analyze_audio_quality(kws_path)
+                            kws_quality = cached_audio_quality(kws_path)
                         quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
                         stage_seconds["audio_quality"] += time.perf_counter() - stage_conditional_start
 
@@ -1189,6 +1221,12 @@ def main() -> None:
             "rtf": rtf,
             "asr_calls": asr_call_count,
             "asr_skipped": asr_skip_count,
+            "duration_cache_hits": duration_cache_hits,
+            "duration_cache_misses": duration_cache_misses,
+            "duration_cache_size": len(duration_cache),
+            "audio_quality_cache_hits": audio_quality_cache_hits,
+            "audio_quality_cache_misses": audio_quality_cache_misses,
+            "audio_quality_cache_size": len(audio_quality_cache),
             "speaker_backend": args.speaker_backend,
             "decision_policy": args.decision_policy,
             **runtime_device.as_report(),
