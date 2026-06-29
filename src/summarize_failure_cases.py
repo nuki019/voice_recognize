@@ -29,6 +29,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--docs-output", default="docs/a_set_failure_case_summary_and_next_steps.md")
     parser.add_argument("--audit-summary", default="outputs/a_set_error_audit_summary.json")
     parser.add_argument("--baseline-profile", default="v14_domain_corrections")
+    parser.add_argument("--manual-notes", default="outputs/listen_review_manual_notes_round1.csv")
+    parser.add_argument("--acoustic-features", default="outputs/acoustic_features_common_errors.csv")
     parser.add_argument("--profile", action="append", default=None)
     parser.add_argument("--top-limit", type=int, default=120)
     return parser.parse_args()
@@ -46,6 +48,18 @@ def write_csv(path: str | Path, rows: list[dict[str, Any]], fieldnames: list[str
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def read_optional_index(path: str | Path, key: str) -> dict[str, dict[str, str]]:
+    input_path = Path(path)
+    if not input_path.exists():
+        return {}
+    output: dict[str, dict[str, str]] = {}
+    for row in read_csv(input_path):
+        row_key = row.get(key) or row.get("id") or row.get("sample_id") or ""
+        if row_key:
+            output[row_key] = row
+    return output
 
 
 def to_float(value: object, default: float | None = None) -> float | None:
@@ -159,6 +173,25 @@ def feature_tags(row: dict[str, str]) -> list[str]:
     return tags
 
 
+def acoustic_tags(row: dict[str, str]) -> list[str]:
+    tags: list[str] = []
+    if str(row.get("noise_floor_flag") or "").strip().lower() == "true":
+        tags.append("acoustic_noise_floor")
+    f0_similarity = to_float(row.get("f0_similarity"))
+    hnr_similarity = to_float(row.get("hnr_similarity"))
+    flatness = to_float(row.get("cmd_spectral_flatness_mean"))
+    voiced_ratio = to_float(row.get("cmd_f0_voiced_ratio"))
+    if f0_similarity is not None and f0_similarity < 0.45:
+        tags.append("low_f0_similarity")
+    if hnr_similarity is not None and hnr_similarity < 0.65:
+        tags.append("low_hnr_similarity")
+    if flatness is not None and flatness > 0.45:
+        tags.append("high_spectral_flatness")
+    if voiced_ratio is not None and voiced_ratio < 0.25:
+        tags.append("low_voiced_ratio")
+    return tags
+
+
 def classify_case(
     split: str,
     profile_count: int,
@@ -210,6 +243,8 @@ def build_case_rows(
     audits: dict[str, dict[str, dict[str, str]]],
     profiles: list[str],
     baseline: str,
+    manual_notes: dict[str, dict[str, str]],
+    acoustic_features: dict[str, dict[str, str]],
 ) -> list[dict[str, Any]]:
     all_ids = sorted({row_id for rows in audits.values() for row_id in rows})
     rows: list[dict[str, Any]] = []
@@ -224,6 +259,12 @@ def build_case_rows(
         error_counts = Counter(profile_error_type(present[profile]) for profile in failed_profiles)
         primary_error_type = error_counts.most_common(1)[0][0] if error_counts else "unknown"
         tags = feature_tags(baseline_row)
+        manual_row = manual_notes.get(row_id, {})
+        acoustic_row = acoustic_features.get(row_id, {})
+        tags.extend(acoustic_tags(acoustic_row))
+        if manual_row.get("tags"):
+            tags.extend(f"manual_{tag}" for tag in str(manual_row["tags"]).split(";") if tag)
+        tags = sorted(dict.fromkeys(tags))
         family, next_action = classify_case(
             split=split,
             profile_count=len(profiles),
@@ -251,6 +292,17 @@ def build_case_rows(
                 "baseline_reason": profile_reason(baseline_row),
                 "label": baseline_row.get("label") or "",
                 "feature_tags": ";".join(tags),
+                "manual_action": manual_row.get("action") or "",
+                "manual_tags": manual_row.get("tags") or "",
+                "manual_engineering_decision": manual_row.get("engineering_decision") or "",
+                "manual_kws_note": manual_row.get("kws_note") or "",
+                "manual_cmd_note": manual_row.get("cmd_note") or "",
+                "f0_similarity": acoustic_row.get("f0_similarity") or "",
+                "hnr_similarity": acoustic_row.get("hnr_similarity") or "",
+                "noise_floor_flag": acoustic_row.get("noise_floor_flag") or "",
+                "cmd_spectral_flatness_mean": acoustic_row.get("cmd_spectral_flatness_mean") or "",
+                "cmd_f0_voiced_ratio": acoustic_row.get("cmd_f0_voiced_ratio") or "",
+                "cmd_hnr_mean_db": acoustic_row.get("cmd_hnr_mean_db") or "",
                 "segment_mean_score": baseline_row.get("segment_mean_score") or "",
                 "domain_score": baseline_row.get("domain_score") or "",
                 "cmd_snr_db": baseline_row.get("cmd_snr_db") or "",
@@ -355,12 +407,27 @@ def write_report(
     bucket_rows: list[dict[str, Any]],
     hard_rows: list[dict[str, Any]],
     outputs: dict[str, str],
+    manual_notes_path: str,
+    acoustic_features_path: str,
 ) -> None:
     profile_metrics = audit_summary.get("profiles", {})
     split_counts = Counter(row["split"] for row in case_rows)
     family_counts = Counter(row["case_family"] for row in case_rows)
     action_counts = Counter(row["next_action"] for row in case_rows)
-    baseline_failures = [row for row in case_rows if row["baseline_profile"] == baseline and row["baseline_error_type"] != "pass"]
+    manual_rows = [row for row in case_rows if row.get("manual_action")]
+    acoustic_rows = [row for row in case_rows if row.get("f0_similarity") or row.get("noise_floor_flag")]
+    manual_tag_counts = Counter(
+        tag
+        for row in manual_rows
+        for tag in str(row.get("manual_tags") or "").split(";")
+        if tag
+    )
+    acoustic_tag_counts = Counter(
+        tag
+        for row in acoustic_rows
+        for tag in str(row.get("feature_tags") or "").split(";")
+        if tag.startswith("acoustic_") or tag in {"low_f0_similarity", "low_hnr_similarity", "high_spectral_flatness", "low_voiced_ratio"}
+    )
 
     lines: list[str] = []
     lines.append("# XH-202615 A 集失败样本统一汇总与下一步优化依据")
@@ -444,7 +511,21 @@ def write_report(
     lines.append("- V14 只做 after-decision 文本归一化，不改变拒识决策；V9 类更强拦截能减少部分 false accept，但也带来正样本误拒风险，不能直接替换默认提交策略。")
     lines.append("- 后续人工试听只用于确认失败原因类别，例如低音量、噪声、重叠语音、方言发音、广播/独白干扰；不能直接把听感写成规则。")
     lines.append("")
-    lines.append("## 5. 下一步计划")
+    lines.append("## 5. 人工粗听与声学特征覆盖")
+    lines.append("")
+    lines.append(f"- 人工 notes 输入：`{manual_notes_path}`，覆盖失败样本 `{len(manual_rows)}` 条。")
+    lines.append(f"- 声学特征输入：`{acoustic_features_path}`，覆盖失败样本 `{len(acoustic_rows)}` 条。")
+    if manual_tag_counts:
+        lines.append("- 人工粗听标签 Top：")
+        for tag, count in manual_tag_counts.most_common(10):
+            lines.append(f"  - `{tag}`：`{count}` 条。")
+    if acoustic_tag_counts:
+        lines.append("- 声学风险标签 Top：")
+        for tag, count in acoustic_tag_counts.most_common(10):
+            lines.append(f"  - `{tag}`：`{count}` 条。")
+    lines.append("- 人工 notes 与声学特征只用于归因和排序，不作为 `run_final.ps1` 的推理输入。")
+    lines.append("")
+    lines.append("## 6. 下一步计划")
     lines.append("")
     lines.append("1. 保持 `v5_post_block` 入口和 V14 文本后处理作为当前默认链路，不继续调 post-block 阈值。")
     lines.append("2. 每次 full-A、stress 或候选 replay 计算 CER/RR 时，同步输出 `metric_failures_*.csv` 或 `--failure-csv`，明确记录本轮哪条跑不过。")
@@ -453,7 +534,7 @@ def write_report(
     lines.append("5. 若要新增策略，必须在 V2 / V4.2 / V5 / V12 / V13 / V14 / V9 同 manifest 上重新输出 CER、RR、耗时、显存和失败样本清单。")
     lines.append("6. 若下一轮收益只来自 A 集边界规则，必须进入 research-only，不替换最终默认 profile。")
     lines.append("")
-    lines.append("## 6. 输出文件")
+    lines.append("## 7. 输出文件")
     lines.append("")
     for name, output_path in outputs.items():
         lines.append(f"- `{name}`: `{output_path}`")
@@ -467,7 +548,15 @@ def main() -> None:
     profiles = args.profile or DEFAULT_PROFILES
     audit_summary = json.loads(Path(args.audit_summary).read_text(encoding="utf-8"))
     audits = load_audits(output_dir, profiles)
-    case_rows = build_case_rows(audits, profiles, args.baseline_profile)
+    manual_notes = read_optional_index(args.manual_notes, "sample_id")
+    acoustic_features = read_optional_index(args.acoustic_features, "id")
+    case_rows = build_case_rows(
+        audits,
+        profiles,
+        args.baseline_profile,
+        manual_notes=manual_notes,
+        acoustic_features=acoustic_features,
+    )
     bucket_rows = build_bucket_rows(case_rows)
     hard_rows = sorted(case_rows, key=lambda row: (-case_priority(row), row["id"]))[: args.top_limit]
 
@@ -488,6 +577,17 @@ def main() -> None:
         "baseline_reason",
         "label",
         "feature_tags",
+        "manual_action",
+        "manual_tags",
+        "manual_engineering_decision",
+        "manual_kws_note",
+        "manual_cmd_note",
+        "f0_similarity",
+        "hnr_similarity",
+        "noise_floor_flag",
+        "cmd_spectral_flatness_mean",
+        "cmd_f0_voiced_ratio",
+        "cmd_hnr_mean_db",
         "segment_mean_score",
         "domain_score",
         "cmd_snr_db",
@@ -530,6 +630,8 @@ def main() -> None:
         bucket_rows=bucket_rows,
         hard_rows=hard_rows,
         outputs=outputs,
+        manual_notes_path=args.manual_notes,
+        acoustic_features_path=args.acoustic_features,
     )
     payload = {
         "profiles": profiles,
@@ -537,6 +639,12 @@ def main() -> None:
         "case_rows": len(case_rows),
         "bucket_rows": len(bucket_rows),
         "hard_rows": len(hard_rows),
+        "manual_note_rows_loaded": len(manual_notes),
+        "manual_note_rows_matched": sum(1 for row in case_rows if row.get("manual_action")),
+        "acoustic_feature_rows_loaded": len(acoustic_features),
+        "acoustic_feature_rows_matched": sum(
+            1 for row in case_rows if row.get("f0_similarity") or row.get("noise_floor_flag")
+        ),
         "outputs": outputs,
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
