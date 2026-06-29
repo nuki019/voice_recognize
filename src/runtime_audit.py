@@ -25,6 +25,8 @@ DEFAULT_RUNS = [
     ("stress_20x20_soft_default_neg", "outputs/stress_eval_neg_20x20_soft_default_runtime.json"),
     ("stress_20x20_soft_strict_pos", "outputs/stress_eval_pos_20x20_soft_strict_runtime.json"),
     ("stress_20x20_soft_strict_neg", "outputs/stress_eval_neg_20x20_soft_strict_runtime.json"),
+    ("v14_cpu_fallback_smoke", "outputs/v14_cpu_fallback_smoke_runtime.json"),
+    ("v14_stage_timing_smoke", "outputs/v14_stage_timing_smoke_runtime.json"),
 ]
 
 
@@ -32,6 +34,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Audit existing runtime reports without changing inference outputs.")
     parser.add_argument("--output-csv", default="outputs/v10_runtime_audit.csv")
     parser.add_argument("--summary-output", default="outputs/v10_runtime_audit_summary.json")
+    parser.add_argument("--report-md", default="docs/v10_runtime_stage_timing_audit.md")
     parser.add_argument(
         "--run",
         action="append",
@@ -67,7 +70,14 @@ def entry(name: str, path: str) -> dict[str, Any]:
     segment_calls = int(runtime.get("segment_evidence_calls") or 0)
     duration_s = float(runtime.get("duration_s") or 0.0)
     total_audio_s = float(runtime.get("total_cmd_audio_s") or 0.0)
-    return {
+    stage_seconds = runtime.get("stage_seconds") if isinstance(runtime.get("stage_seconds"), dict) else {}
+    stage_percent = (
+        runtime.get("stage_percent_of_duration")
+        if isinstance(runtime.get("stage_percent_of_duration"), dict)
+        else {}
+    )
+    stage_average = runtime.get("stage_average_s") if isinstance(runtime.get("stage_average_s"), dict) else {}
+    row = {
         "name": name,
         "path": path,
         "exists": True,
@@ -99,7 +109,24 @@ def entry(name: str, path: str) -> dict[str, Any]:
         "seconds_per_asr_call": duration_s / max(asr_calls, 1),
         "seconds_per_segment_call": duration_s / max(segment_calls, 1),
         "speed_audio_x": total_audio_s / duration_s if duration_s > 0 else None,
+        "stage_timing_schema_version": runtime.get("stage_timing_schema_version"),
+        "stage_total_s": runtime.get("stage_total_s"),
+        "stage_unattributed_s": runtime.get("stage_unattributed_s"),
     }
+    for key in [
+        "audio_duration_probe",
+        "speaker_score",
+        "audio_quality",
+        "segment_evidence",
+        "enhancer",
+        "asr",
+        "post_asr_processing",
+    ]:
+        row[f"stage_{key}_s"] = stage_seconds.get(key)
+        row[f"stage_{key}_pct"] = stage_percent.get(key)
+    for key, value in stage_average.items():
+        row[f"stage_avg_{key}"] = value
+    return row
 
 
 def write_csv(path: str | Path, rows: list[dict[str, Any]]) -> None:
@@ -186,6 +213,12 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             for row in available
             if str(row.get("enhancer_backend") or "none").lower() not in {"none", "noop", ""}
         ],
+        "stage_timing_runs": [
+            row["name"]
+            for row in available
+            if row.get("stage_timing_schema_version") is not None
+        ],
+        "stage_timing_top_components": stage_timing_top_components(available),
         "comparisons": {
             **pair_summary(available, "locked_v42_to_v5_pos", "locked_b_v42_pos", "locked_b_v5_pos"),
             **pair_summary(available, "locked_v42_to_v5_neg", "locked_b_v42_neg", "locked_b_v5_neg_rerun"),
@@ -204,6 +237,133 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return summary
 
 
+def fmt(value: Any, digits: int = 6) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        return f"{value:.{digits}f}"
+    return str(value)
+
+
+def stage_timing_top_components(rows: list[dict[str, Any]], limit: int = 20) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    components = [
+        "audio_duration_probe",
+        "speaker_score",
+        "audio_quality",
+        "segment_evidence",
+        "enhancer",
+        "asr",
+        "post_asr_processing",
+    ]
+    for row in rows:
+        if row.get("stage_timing_schema_version") is None:
+            continue
+        for component in components:
+            seconds = row.get(f"stage_{component}_s")
+            if seconds is None:
+                continue
+            items.append(
+                {
+                    "run": row["name"],
+                    "component": component,
+                    "seconds": seconds,
+                    "percent_of_duration": row.get(f"stage_{component}_pct"),
+                }
+            )
+    items.sort(key=lambda item: float(item.get("seconds") or 0.0), reverse=True)
+    return items[:limit]
+
+
+def render_report(rows: list[dict[str, Any]], summary: dict[str, Any]) -> str:
+    lines = [
+        "# XH-202615 V10 Runtime Audit 效率审计报告",
+        "",
+        "本文档汇总已有 runtime report，不运行模型、不修改推理策略。阶段耗时字段只用于定位瓶颈，不参与 CER/RR 决策。",
+        "",
+        "## 结论",
+        "",
+        "- 默认提交仍保持 `run_final.ps1 -Profile v5_post_block`。",
+        "- ONNX/TensorRT/FP16、跳过 segment evidence 仍属于数值型优化，必须 full A + locked stress 复跑后才能考虑。",
+        "- 新版 runtime report 若包含 `stage_seconds`，本审计会展开 ASR、speaker score、segment evidence 等阶段耗时，便于后续判断优化优先级。",
+        "",
+        "## 运行概览",
+        "",
+        "| run | rows | duration | rtf | asr calls | segment calls | cuda peak | stage timing |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for row in rows:
+        if not row.get("exists"):
+            lines.append(f"| `{row['name']}` |  | missing |  |  |  |  | no |")
+            continue
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    f"`{row['name']}`",
+                    str(row.get("rows", "")),
+                    f"{fmt(row.get('duration_s'), 3)}s",
+                    fmt(row.get("rtf"), 4),
+                    str(row.get("asr_calls", "")),
+                    str(row.get("segment_evidence_calls", "")),
+                    fmt(row.get("cuda_peak_allocated_mb"), 3),
+                    "yes" if row.get("stage_timing_schema_version") is not None else "no",
+                ]
+            )
+            + " |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 阶段耗时 Top 组件",
+            "",
+            "| run | component | seconds | percent of duration |",
+            "| --- | --- | ---: | ---: |",
+        ]
+    )
+    top_components = summary.get("stage_timing_top_components", [])
+    if top_components:
+        for item in top_components:
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        f"`{item['run']}`",
+                        f"`{item['component']}`",
+                        f"{fmt(item.get('seconds'), 6)}s",
+                        fmt(item.get("percent_of_duration"), 4),
+                    ]
+                )
+                + " |"
+            )
+    else:
+        lines.append("|  | 当前输入 runtime 未包含阶段耗时字段 |  |  |")
+
+    lines.extend(
+        [
+            "",
+            "## 当前决策",
+            "",
+            "```text",
+            "runtime audit: keep",
+            "default profile: keep v5_post_block",
+            "stage timing: audit-only, not a decision feature",
+            "numeric-changing acceleration: still blocked until paired full-A and locked-stress validation",
+            "```",
+            "",
+            "## 输出产物",
+            "",
+            "```text",
+            f"{summary.get('output_csv', 'outputs/v10_runtime_audit.csv')}",
+            f"{summary.get('summary_output', 'outputs/v10_runtime_audit_summary.json')}",
+            f"{summary.get('report_md', 'docs/v10_runtime_stage_timing_audit.md')}",
+            "```",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     args = parse_args()
     rows: list[dict[str, Any]] = []
@@ -215,12 +375,18 @@ def main() -> None:
     write_csv(args.output_csv, rows)
     summary = summarize(rows)
     summary["output_csv"] = args.output_csv
+    summary["summary_output"] = args.summary_output
+    summary["report_md"] = args.report_md
     summary["missing_runs"] = [row for row in rows if not row.get("exists")]
     output = Path(args.summary_output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    report = Path(args.report_md)
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(render_report(rows, summary), encoding="utf-8")
     print(f"wrote: {args.output_csv}")
     print(f"wrote: {args.summary_output}")
+    print(f"wrote: {args.report_md}")
     print(
         json.dumps(
             {
