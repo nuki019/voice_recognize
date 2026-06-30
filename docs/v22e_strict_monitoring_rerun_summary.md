@@ -84,7 +84,7 @@ quality_equivalent = true
 full_a_combined_runtime_improved = true
 memory_evidence = mixed
 default_ready = false
-status = research_only_needs_locked_stress
+status = research_only_locked_stress_runtime_gate_not_met
 ```
 
 这不是“失败”，也不是“可以直接默认上线”。更准确的判断是：
@@ -94,12 +94,22 @@ status = research_only_needs_locked_stress
 - 资源侧：allocated/RSS 有部分收益，但 reserved/nvidia-smi used 不是稳定下降。
 - 提交侧：不能替换默认 `v5_post_block`，必须先过 locked stress 和 submission smoke。
 
-## 6. 下一步
+## 6. Locked stress 复验更新
 
-1. 在 locked stress 上按同样严格监测口径重跑 sequential vs batch-prefetch。
-2. 门槛保持：
-   - 逐条输出 mismatch = 0，或 CER/RR 绝对漂移 `<0.002`。
-   - Full A + locked stress 合并耗时下降最好 `>=5%`。
-   - 显存/RSS 没有不可解释的大幅上升。
-3. 若 locked stress 也成立，再新建一个 research-only profile 文档化，不修改最终默认 profile。
-4. 若 locked stress 显示负样本或压力集耗时/显存不稳，则 V22e 保留为赛后效率优化方向，不进入提交默认路径。
+已按同样严格监测口径补跑 locked stress sequential vs batch-prefetch，结果见 `docs/v22e_strict_locked_stress_summary.md`。
+
+门槛保持：
+
+- 逐条输出 mismatch = 0，或 CER/RR 绝对漂移 `<0.002`。
+- locked stress 合并耗时下降 `>=5%`。
+- 显存/RSS 没有不可解释的大幅上升。
+
+locked stress 结果：
+
+| Split | Rows | Content mismatch | Metric | Sequential | Batch-prefetch | Saving ratio |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| positive | 900 | 0 | CER | 0.765415 | 0.765415 | 1.24% |
+| negative | 900 | 0 | RR | 0.874444 | 0.874444 | 3.20% |
+| combined | 1800 | 0 | - | - | - | 2.20% |
+
+结论：质量等价性通过，但 locked stress 合并耗时下降仅 `2.20%`，未达到 `>=5%` 门槛；CUDA allocated peak 微降，但 reserved、RSS max 和 `nvidia-smi` GPU memory used 峰值不是稳定下降。V22e 继续保留为 research-only，不进入默认提交路径。

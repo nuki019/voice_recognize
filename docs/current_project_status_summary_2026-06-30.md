@@ -188,7 +188,7 @@ V16 仅缓存确定性音频特征：
 | V22b batched speaker scorer | research-only | 真实 CAM++ CUDA 小样本等价性通过，Full A 未验证 |
 | V22c batched ASR | research-only | 真实 SenseVoice CUDA 小样本文本等价性通过，Full A 未验证 |
 | V22d batch integration gate | research-only | ASR + full/segment speaker 批处理集成门禁 CUDA 小样本通过，Full A 未验证 |
-| V22e online batch-prefetch | research-only | 显式开关接入 full speaker + segment evidence batch-prefetch；严格监测重跑下 Full A 质量等价，合并耗时约降 `8.96%`，显存证据混合，locked stress 未验证 |
+| V22e online batch-prefetch | research-only | 显式开关接入 full speaker + segment evidence batch-prefetch；严格监测下 Full A 与 locked stress 均质量等价，但 locked stress 合并耗时只降 `2.20%`，未过 `>=5%` 门槛 |
 
 ## 7. V17~V22 系统级重构进展
 
@@ -339,7 +339,7 @@ $py="$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
 
 ### V22e：Online Batch Prefetch 显式接入
 
-状态：**research-only；严格监测 Full A 重跑质量等价，不能默认上线。**
+状态：**research-only；严格监测 Full A 与 locked stress 质量等价，但 locked stress runtime 门槛未过，不能默认上线。**
 
 新增内容：
 
@@ -348,6 +348,7 @@ $py="$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
 - `src/audit_v22e_online_batch_prefetch.py` 自动对比 sequential 与 batch-prefetch 输出、CER/RR、runtime，并采样 RSS、GPU 利用率、`nvidia-smi` 显存 used。
 - `configs/speaker_aware_v22e_online_batch_prefetch.yaml` 固定边界和门禁。
 - `docs/v22e_strict_monitoring_rerun_summary.md` 记录性能模式调整后的严格监测重跑结果。
+- `docs/v22e_strict_locked_stress_summary.md` 记录 locked stress strict monitoring 复验结果。
 
 严格监测重跑结果：
 
@@ -357,6 +358,8 @@ $py="$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
 | neg8 | RR `0.750000 -> 0.750000` | 0 | `11.53%` | allocated/RSS/GPU mem max 均微降 |
 | Full A positive | CER `0.437763 -> 0.437763` | 0 | `10.59%` | allocated/RSS/GPU mem max 下降，reserved 上升 |
 | Full A negative | RR `0.930380 -> 0.930380` | 0 | `2.70%` | allocated 微降，RSS/GPU mem max/reserved 上升 |
+| locked stress positive | CER `0.765415 -> 0.765415` | 0 | `1.24%` | allocated 微降，reserved/RSS/GPU mem max 上升 |
+| locked stress negative | RR `0.874444 -> 0.874444` | 0 | `3.20%` | allocated 微降，reserved/RSS/GPU mem max 上升 |
 
 Full A 合并口径：
 
@@ -372,7 +375,7 @@ saving ratio = 8.96%
 - 这里的 Full A positive CER `0.437763` 是 V22e 审计口径，不是 `run_final.ps1` 默认完整提交口径；它只用于证明 sequential 与 batch-prefetch 质量等价。
 - 性能模式调整后，Full A 合并耗时出现约 `8.96%` 节省；此前非严格监测结果与本轮差异较大，说明该方向对机器状态和外部负载敏感。
 - 显存侧不能只看单一指标：PyTorch allocated peak 基本微降，PyTorch reserved peak 在 Full A 上升，`nvidia-smi` used 在正样本下降、负样本上升。
-- 下一步必须在 locked stress 上按同样严格监测口径重跑，不能直接替换 `run_final.ps1` 默认路径。
+- locked stress strict monitoring 已补跑，合并耗时只下降 `2.20%`，低于 `>=5%` 门槛；因此不能直接替换 `run_final.ps1` 默认路径。
 
 ## 8. 当前主要风险
 
@@ -440,9 +443,9 @@ v5_post_block -> v42_balanced -> v2_safe
 
 优先级：
 
-1. V22e：严格监测 Full A 已完成；下一步必须跑 locked stress sequential vs batch-prefetch，不能直接替换 `run_final.ps1` 默认路径。
-2. V22b/V22c/V22d：CUDA 小样本已通过；如 V22e locked stress 成立，再继续做更彻底的 online batched speaker/ASR profile。
-3. 人工试听 Top 50/80 共错样本。
+1. 人工试听 Top 50/80 共错样本，优先从 locked stress 逐条识别明细和试听候选排序表中选。
+2. V22e：Full A 与 locked stress strict monitoring 均质量等价，但 locked stress runtime 未过门槛；只保留为 research-only 性能线。
+3. V22b/V22c/V22d：CUDA 小样本已通过；只有后续能证明 locked stress 稳定节省 `>=5%`，才继续做更彻底的 online batched speaker/ASR profile。
 4. 更新文档口径，把 V14 作为当前默认链路行为指标。
 5. 暂停 V18/V19/V20/V21 默认化。
 

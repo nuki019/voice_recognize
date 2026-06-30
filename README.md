@@ -185,18 +185,22 @@ V22e 是当前最接近落地的效率优化线：它不追求改变 CER/RR，�
 | Full A positive | CER 一致，mismatch 0 | 10.59% | allocated/RSS/GPU mem max 下降，reserved 上升 |
 | Full A negative | RR 一致，mismatch 0 | 2.70% | allocated 微降，RSS/GPU mem max/reserved 上升 |
 | Full A combined | CER/RR 一致 | 8.96% | 资源指标混合 |
+| locked stress positive | CER 一致，mismatch 0 | 1.24% | allocated 微降，reserved/RSS/GPU mem max 上升 |
+| locked stress negative | RR 一致，mismatch 0 | 3.20% | allocated 微降，reserved/RSS/GPU mem max 上升 |
+| locked stress combined | CER/RR 一致 | 2.20% | 资源指标混合，未过 5% 门槛 |
 
 结论：
 
 ```text
 quality_equivalent = true
 full_a_combined_runtime_improved = true
+locked_stress_runtime_gate = false
 memory_evidence = mixed
 default_ready = false
-status = research_only_needs_locked_stress
+status = research_only
 ```
 
-下一步必须在 locked stress 上用同样监测口径复验。V22e 不应直接替换 `run_final.ps1` 默认 profile。
+结论：V22e 在 Full A 和 locked stress 上都保持逐条输出一致，但 locked stress strict monitoring 合并耗时只下降 `2.20%`，未达到 `>=5%` 门槛；因此仍不应替换 `run_final.ps1` 默认 profile。
 
 ## 质量突破方向
 
@@ -230,6 +234,7 @@ status = research_only_needs_locked_stress
 | `docs/final_submission_readiness_audit.md` | 最终提交前要求逐项审计 |
 | `docs/current_project_status_summary_2026-06-30.md` | 当前全项目状态总览 |
 | `docs/v22e_strict_monitoring_rerun_summary.md` | V22e 严格监测重跑结果 |
+| `docs/v22e_strict_locked_stress_summary.md` | V22e locked stress 严格监测复验结果 |
 | `docs/a_set_acoustic_fusion_and_efficiency_plan.md` | A 集声学融合与效率计划 |
 | `docs/future_version_roadmap.md` | 赛后或后续版本路线 |
 
