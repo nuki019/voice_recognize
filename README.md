@@ -51,6 +51,13 @@ FAQ 中影响工程实现的关键点：
 
 这些指标是本地 A 集开发证据，不代表官方隐藏测试成绩。
 
+指标口径说明：
+
+| 口径 | 命令/入口 | Full A 记录 | 用途 |
+| --- | --- | --- | --- |
+| 最终提交默认口径 | `run_final.ps1 -Profile v5_post_block`，默认 `UseLexicon=true`，包含 after-decision 词典和 V12/V13/V14 文本后处理 | CER `0.394029`，RR `0.930380` | 默认提交与回退决策 |
+| V22e 审计口径 | `src/audit_v22e_online_batch_prefetch.py` 直接调用 `src.infer`，未带 `--command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision` | Full A positive CER `0.437763`，Full A negative RR `0.930380` | 只用于 sequential vs batch-prefetch 等价性和效率对照，不代表默认提交质量 |
+
 ## 快速开始
 
 创建环境：
@@ -166,6 +173,8 @@ python -m src.evaluate `
 ## V22e 性能研究线
 
 V22e 是当前最接近落地的效率优化线：它不追求改变 CER/RR，而是把 full speaker score 和 segment evidence 做 online batch-prefetch，目标是在输出近似或完全一致的前提下降低推理成本。
+
+注意：下表中的 Full A positive CER `0.437763` 属于 V22e 审计口径，不能与 `run_final.ps1` 默认完整提交口径 CER `0.394029` 直接混用。
 
 严格监测重跑结果：
 

@@ -2,6 +2,8 @@
 
 本文档记录在电脑性能模式调整后，对 V22e `--speaker-batch-prefetch true` 重新执行的严格监测审计。V22e 仍为 research-only 路径，不修改 `run_final.ps1` 默认 `v5_post_block`。
 
+口径说明：本文档的 Full A positive CER `0.437763` 来自 `src/audit_v22e_online_batch_prefetch.py` 直接调用 `src.infer` 的 V22e 审计口径，未带 `run_final.ps1` 默认的 `--command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision`。它只用于 sequential vs batch-prefetch 等价性判断，不代表最终提交默认口径；当前默认完整提交口径记录为 CER `0.394029`、RR `0.930380`。
+
 ## 1. 重跑范围
 
 本轮覆盖四组 sequential vs batch-prefetch 对照：
@@ -30,6 +32,8 @@
 | Full A negative | 474 | 0 | RR | 0.930380 | 0.930380 | 一致 |
 
 结论：V22e batch-prefetch 在本轮严格监测下未改变逐条输出，也未改变 CER/RR。质量侧等价性通过。
+
+这里的“未改变 CER/RR”仅表示同一 V22e 审计口径下 sequential 与 batch-prefetch 完全一致，不表示 V22e 审计口径与 `run_final.ps1` 默认完整提交口径数值相同。
 
 ## 3. 时间与 RTF
 

@@ -13,7 +13,7 @@
 | 最终提交校验 | 已接入 | `run_final.ps1 -ValidateSubmission -ValidationReport ...` |
 | 可运行回退 | 已保留 | `v42_balanced` 与 `v2_safe` |
 | V4.1 RR-priority | 仅离线 ablation | `configs/speaker_aware_v41_fused.yaml` 状态为 `offline_replay_candidate` |
-| GitHub main 同步 | 已完成 | 使用 `gh api repos/nuki019/voice_recognize/commits/main --jq .sha` 验证远端 main |
+| GitHub main 合并准备 | 以远端 ref / PR 状态为准 | 不直接推送 `main`；先同步 `github-sync-submission-manifest` 工作分支，再创建或更新面向 `main` 的 PR |
 
 真实 B 集到手后只允许运行固定命令：
 

@@ -80,6 +80,13 @@ run_final.ps1 默认 profile 仍叫 v5_post_block；
 但实际默认链路已包含 V12/V13/V14 的 after-decision 文本后处理。
 ```
 
+### 4.1.1 指标口径说明
+
+| 口径 | 命令/入口 | Full A 记录 | 用途 |
+| --- | --- | --- | --- |
+| 最终提交默认口径 | `run_final.ps1 -Profile v5_post_block`，默认 `UseLexicon=true`，包含 after-decision 词典和 V12/V13/V14 文本后处理 | CER `0.394029`，RR `0.930380` | 默认提交与回退决策 |
+| V22e 审计口径 | `src/audit_v22e_online_batch_prefetch.py` 直接调用 `src.infer`，未带 `--command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision` | Full A positive CER `0.437763`，Full A negative RR `0.930380` | 只用于 sequential vs batch-prefetch 等价性和效率对照，不代表默认提交质量 |
+
 ### 4.2 Locked Stress 指标
 
 | Profile | CER | RR | 判断 |
@@ -362,6 +369,7 @@ saving ratio = 8.96%
 解释：
 
 - 这说明显式 online batch-prefetch 接入路径在 Full A 上保持逐条输出、CER/RR 完全一致。
+- 这里的 Full A positive CER `0.437763` 是 V22e 审计口径，不是 `run_final.ps1` 默认完整提交口径；它只用于证明 sequential 与 batch-prefetch 质量等价。
 - 性能模式调整后，Full A 合并耗时出现约 `8.96%` 节省；此前非严格监测结果与本轮差异较大，说明该方向对机器状态和外部负载敏感。
 - 显存侧不能只看单一指标：PyTorch allocated peak 基本微降，PyTorch reserved peak 在 Full A 上升，`nvidia-smi` used 在正样本下降、负样本上升。
 - 下一步必须在 locked stress 上按同样严格监测口径重跑，不能直接替换 `run_final.ps1` 默认路径。
@@ -396,6 +404,8 @@ ASR + speaker evidence + post-ASR block
 当前代码默认链路已包含 V12/V13/V14；
 Full A 当前默认行为约为 0.394029 / 0.930380。
 ```
+
+另有 V22e 审计文档记录 Full A positive CER `0.437763`。该数字来自 `src/audit_v22e_online_batch_prefetch.py` 的等价性审计口径，未带默认 after-decision 词典，不代表最终提交默认质量。
 
 ### 8.4 人工试听覆盖仍偏少
 
