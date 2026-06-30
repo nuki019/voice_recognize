@@ -18,7 +18,10 @@
 | sequential rows | 8 |
 | batch rows | 8 |
 | content mismatch count | 0 |
+| positive rows | 0 |
+| negative rows | 8 |
 | same final CER | `True` |
+| same RR | `True` |
 | batch prefetch pairs | 17 |
 | batch supported | `True` |
 | batch fallback | `none` |
@@ -27,15 +30,21 @@
 
 | Metric | Sequential | Batch-prefetch |
 | --- | ---: | ---: |
-| duration_s | 2.206 | 2.181 |
-| RTF | 0.112508 | 0.111246 |
+| duration_s | 2.461 | 2.235 |
+| RTF | 0.125486 | 0.113965 |
 | cuda peak allocated MB | 963.198 | 962.206 |
 | cuda peak reserved MB | 1032.000 | 1030.000 |
 
-- duration saving ratio: `0.011219`。
+- duration saving ratio: `0.091807`。
+
+Metric consistency:
+
+| Metric | Sequential | Batch-prefetch |
+| --- | ---: | ---: |
+| RR | 0.750000 | 0.750000 |
 
 ## 4. 判定
 
-- 当前判定：`online_batch_prefetch_output_equivalent_runtime_gate_not_met`。
+- 当前判定：`online_batch_prefetch_passed_runtime_gate_research_only`。
 - 若输出不一致，不能继续扩大到 Full A。
 - 若输出一致但 runtime 未达到 `>=5%` 节省，只能保留为 research-only，不得宣传为效率成果。

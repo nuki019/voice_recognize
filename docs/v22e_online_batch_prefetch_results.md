@@ -1,6 +1,6 @@
 # XH-202615 V22e Online Batch Prefetch Audit
 
-本文档记录 V22e research-only 在线批量预取审计。该路径只在显式传入 `--speaker-batch-prefetch true` 时启用，不修改 `run_final.ps1` 默认 `v5_post_block`。
+本文档汇总 V22e research-only 在线批量预取审计。该路径只在显式传入 `--speaker-batch-prefetch true` 时启用，不修改 `run_final.ps1` 默认 `v5_post_block`。
 
 ## 1. 边界
 
@@ -27,8 +27,8 @@
 
 | Split | Sequential duration | Batch-prefetch duration | Saving ratio | Sequential RTF | Batch RTF |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| pos8 | 2.472s | 2.271s | 0.080992 | 0.106959 | 0.098296 |
-| neg8 | 2.206s | 2.181s | 0.011219 | 0.112508 | 0.111246 |
+| pos8 | 2.640s | 2.493s | 0.055846 | 0.114250 | 0.107870 |
+| neg8 | 2.461s | 2.235s | 0.091807 | 0.125486 | 0.113965 |
 
 CUDA peak allocated:
 
@@ -37,9 +37,16 @@ CUDA peak allocated:
 | pos8 | 993.944MB | 992.956MB |
 | neg8 | 963.198MB | 962.206MB |
 
+Metric consistency:
+
+| Split | Metric | Sequential | Batch-prefetch |
+| --- | --- | ---: | ---: |
+| pos8 | CER | 0.000000 | 0.000000 |
+| neg8 | RR | 0.750000 | 0.750000 |
+
 ## 4. 判定
 
-- 当前判定：`online_batch_prefetch_output_equivalent_runtime_gate_unstable_research_only`。
+- 当前判定：`online_batch_prefetch_passed_small_sample_research_only`。
 - 若输出不一致，不能继续扩大到 Full A。
-- 当前正样本 8 条达到 `>=5%` 小样本节省，负样本 8 条未达到；因此只能说明接入路径输出一致，不能宣传为稳定效率成果。
+- 当前正样本 8 条和负样本 8 条都达到 `>=5%` 小样本节省；但小样本波动仍然很大，因此只能说明接入路径输出一致且值得扩大验证，不能宣传为稳定全量效率成果。
 - 下一步必须在 Full A 和 locked stress 上做同口径 sequential vs batch-prefetch 对比，门槛仍是 CER/RR 绝对漂移 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
