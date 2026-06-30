@@ -181,7 +181,7 @@ V16 仅缓存确定性音频特征：
 | V22b batched speaker scorer | research-only | 真实 CAM++ CUDA 小样本等价性通过，Full A 未验证 |
 | V22c batched ASR | research-only | 真实 SenseVoice CUDA 小样本文本等价性通过，Full A 未验证 |
 | V22d batch integration gate | research-only | ASR + full/segment speaker 批处理集成门禁 CUDA 小样本通过，Full A 未验证 |
-| V22e online batch-prefetch | research-only | 显式开关接入 full speaker + segment evidence batch-prefetch；CUDA 8 条小样本输出一致，Full A/locked stress 未验证 |
+| V22e online batch-prefetch | research-only | 显式开关接入 full speaker + segment evidence batch-prefetch；CUDA pos8/neg8 小样本 CER/RR 与输出一致，Full A/locked stress 未验证 |
 
 ## 7. V17~V22 系统级重构进展
 
@@ -332,7 +332,7 @@ $py="$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
 
 ### V22e：Online Batch Prefetch 显式接入
 
-状态：**research-only；小样本 CUDA smoke 通过，不能默认上线。**
+状态：**research-only；正负小样本 CUDA smoke 通过，不能默认上线。**
 
 新增内容：
 
@@ -346,17 +346,18 @@ CUDA 小样本结果：
 
 | 项目 | 结果 |
 | --- | ---: |
-| manifest | `datasetA\pos.jsonl` |
-| limit | 8 |
-| content mismatch | 0 |
-| sequential duration | `2.472s` |
-| batch-prefetch duration | `2.271s` |
-| saving ratio | `0.080992` |
-| CUDA peak allocated | `993.944MB -> 992.956MB` |
+| pos8 content mismatch | 0 |
+| neg8 content mismatch | 0 |
+| pos8 CER | `0.000000 -> 0.000000` |
+| neg8 RR | `0.750000 -> 0.750000` |
+| pos8 saving ratio | `0.055846` |
+| neg8 saving ratio | `0.091807` |
+| pos8 CUDA peak allocated | `993.944MB -> 992.956MB` |
+| neg8 CUDA peak allocated | `963.198MB -> 962.206MB` |
 
 解释：
 
-- 这说明显式 online batch-prefetch 接入路径可行，且本次小样本输出一致。
+- 这说明显式 online batch-prefetch 接入路径可行，且本次正负小样本输出、CER/RR 均一致。
 - 小样本 runtime 波动较大，不能据此宣传 `>=5%` 全量加速。
 - 下一步必须在 Full A 和 locked stress 上跑同口径 sequential vs batch-prefetch，对比 CER/RR、runtime、RTF、CUDA peak 和输出逐条差异。
 

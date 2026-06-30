@@ -146,6 +146,35 @@ def compare_outputs(seq_path: str, batch_path: str) -> dict[str, Any]:
     }
 
 
+def _metric_equal(left: Any, right: Any, tolerance: float = 1e-12) -> bool:
+    if left is None and right is None:
+        return True
+    if left is None or right is None:
+        return False
+    try:
+        return abs(float(left) - float(right)) <= tolerance
+    except (TypeError, ValueError):
+        return left == right
+
+
+def compare_metrics(seq_runtime_path: str, batch_runtime_path: str) -> dict[str, Any]:
+    seq = load_json(seq_runtime_path)
+    batch = load_json(batch_runtime_path)
+    final_cer_equal = _metric_equal(seq.get("final_cer"), batch.get("final_cer"))
+    rr_equal = _metric_equal(seq.get("rr"), batch.get("rr"))
+    return {
+        "sequential_final_cer": seq.get("final_cer"),
+        "batch_final_cer": batch.get("final_cer"),
+        "same_final_cer": final_cer_equal,
+        "sequential_rr": seq.get("rr"),
+        "batch_rr": batch.get("rr"),
+        "same_rr": rr_equal,
+        "positive_rows": seq.get("positive_rows"),
+        "negative_rows": seq.get("negative_rows"),
+        "metric_passed": final_cer_equal and rr_equal,
+    }
+
+
 def summarize_runtime(seq_runtime_path: str, batch_runtime_path: str) -> dict[str, Any]:
     seq = load_json(seq_runtime_path)
     batch = load_json(batch_runtime_path)
@@ -184,7 +213,15 @@ def fmt(value: Any, digits: int = 6) -> str:
 
 def render_report(summary: dict[str, Any]) -> str:
     compare = summary["output_compare"]
+    metrics = summary["metric_compare"]
     runtime = summary["runtime"]
+    metric_lines = []
+    if metrics["positive_rows"]:
+        metric_lines.append(f"| final CER | {fmt(metrics['sequential_final_cer'])} | {fmt(metrics['batch_final_cer'])} |")
+    if metrics["negative_rows"]:
+        metric_lines.append(f"| RR | {fmt(metrics['sequential_rr'])} | {fmt(metrics['batch_rr'])} |")
+    if not metric_lines:
+        metric_lines.append("| metric | - | - |")
     lines = [
         "# XH-202615 V22e Online Batch Prefetch Audit",
         "",
@@ -206,7 +243,10 @@ def render_report(summary: dict[str, Any]) -> str:
         f"| sequential rows | {compare['row_count_sequential']} |",
         f"| batch rows | {compare['row_count_batch']} |",
         f"| content mismatch count | {compare['content_mismatch_count']} |",
-        f"| same final CER | `{compare['same_final_cer']}` |",
+        f"| positive rows | {metrics['positive_rows']} |",
+        f"| negative rows | {metrics['negative_rows']} |",
+        f"| same final CER | `{metrics['same_final_cer']}` |",
+        f"| same RR | `{metrics['same_rr']}` |",
         f"| batch prefetch pairs | {runtime['batch_prefetch_pairs']} |",
         f"| batch supported | `{runtime['batch_prefetch_batch_supported']}` |",
         f"| batch fallback | `{runtime['batch_prefetch_batch_fallback']}` |",
@@ -222,6 +262,12 @@ def render_report(summary: dict[str, Any]) -> str:
         "",
         f"- duration saving ratio: `{fmt(runtime['saving_ratio'])}`。",
         "",
+        "Metric consistency:",
+        "",
+        "| Metric | Sequential | Batch-prefetch |",
+        "| --- | ---: | ---: |",
+        *metric_lines,
+        "",
         "## 4. 判定",
         "",
         f"- 当前判定：`{summary['verdict']}`。",
@@ -236,11 +282,12 @@ def main() -> None:
     seq_files = infer_command(args, "seq", batch_prefetch=False)
     batch_files = infer_command(args, "batch", batch_prefetch=True)
     output_compare = compare_outputs(seq_files["output"], batch_files["output"])
+    metric_compare = compare_metrics(seq_files["runtime"], batch_files["runtime"])
     runtime = summarize_runtime(seq_files["runtime"], batch_files["runtime"])
     output_passed = (
         output_compare["same_row_count"]
         and output_compare["content_mismatch_count"] == 0
-        and output_compare["same_final_cer"]
+        and metric_compare["metric_passed"]
     )
     runtime_passed = (
         runtime["saving_ratio"] is not None
@@ -267,6 +314,7 @@ def main() -> None:
         "sequential_files": seq_files,
         "batch_files": batch_files,
         "output_compare": output_compare,
+        "metric_compare": metric_compare,
         "runtime": runtime,
         "duration_saving_threshold": args.duration_saving_threshold,
         "output_passed": output_passed,
@@ -277,7 +325,17 @@ def main() -> None:
     Path(args.summary_json).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     Path(args.report_md).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report_md).write_text(render_report(summary), encoding="utf-8")
-    print(json.dumps({"verdict": verdict, "output_passed": output_passed, "runtime_passed": runtime_passed}, indent=2))
+    print(
+        json.dumps(
+            {
+                "verdict": verdict,
+                "output_passed": output_passed,
+                "metric_passed": metric_compare["metric_passed"],
+                "runtime_passed": runtime_passed,
+            },
+            indent=2,
+        )
+    )
     print(f"wrote: {args.summary_json}")
     print(f"wrote: {args.report_md}")
     if exit_code:
