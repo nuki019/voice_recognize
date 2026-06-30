@@ -5,6 +5,11 @@
 ## 结论
 
 - 默认提交仍是 `run_final.ps1 -Profile v5_post_block`。
+- 当前本机 CUDA 诊断结论：项目 conda 环境
+  `C:\Users\wfy\.conda\envs\voice-recognize\python.exe` 使用
+  `torch 2.11.0+cu128`，`torch.cuda.is_available() = true`，可见 1 张
+  NVIDIA Laptop GPU；系统 Anaconda Python 则是 `torch 2.10.0+cpu`，
+  不能用于 CUDA 模型测试。
 - 当前新增的是入口级 runtime device guard：当请求 `cuda` 但运行环境没有可用 CUDA 时，自动回退到 `cpu`，避免提交脚本在无 GPU smoke 或异常环境中直接崩溃。
 - 在官方预计 L20 GPU 环境中，如果 CUDA 可用，`effective_device` 仍为请求的 `cuda`，因此不改变 CER/RR 决策路径。
 - runtime report 与 package manifest 会记录 `requested_device`、`effective_device`、`cuda_available`、`cuda_device_count`、`fallback_applied`、`fallback_reason`，便于复核推理环境。
@@ -14,9 +19,11 @@
 
 ```text
 src/runtime_guard.py
+src/cuda_diagnostics.py
 src/infer.py
 src/package_submission.py
 src/final_readiness_audit.py
+run_cuda_check.ps1
 ```
 
 关键行为：
@@ -27,6 +34,7 @@ src/final_readiness_audit.py
 4. 若请求 CUDA 但 CUDA 不可用、CUDA 探测失败、或请求了不存在的 CUDA index，则回退 `cpu`。
 5. `VOICE_RECOGNIZE_FORCE_CPU_FALLBACK=1` 只用于 no-model smoke，不应在正式 GPU 提交中设置。
 6. `stage_seconds/stage_percent_of_duration/stage_average_s` 仅写入 runtime report 和 package manifest 摘要，不写入正式提交 JSON。
+7. `run_cuda_check.ps1` 固定优先使用项目 conda Python，避免裸 `python` 落到 CPU-only Torch 后误判 CUDA 故障。
 
 ## 验收边界
 
@@ -48,6 +56,20 @@ runtime report 与 package manifest 正常生成
 ```
 
 ## 推荐 smoke
+
+GPU 环境诊断：
+
+```powershell
+.\run_cuda_check.ps1 -MatmulSmoke
+```
+
+期望：
+
+- `verdict = "cuda_ready"`。
+- `torch.cuda_available = true`。
+- `torch.version_cuda` 非空。
+- `python_executable` 指向 `voice-recognize` conda 环境。
+- `matmul_smoke.ok = true`。
 
 no-model CPU fallback smoke：
 

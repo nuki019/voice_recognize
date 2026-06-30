@@ -103,6 +103,17 @@ checks final readiness guardrails:
 Both `run_preflight.ps1` and `run_final.ps1` default to the
 `voice-recognize` conda Python. If that default path is missing, they fall back
 to `python` on `PATH`; pass `-Python <PYTHON_EXE>` to force a specific runtime.
+On this workstation, the system Anaconda Python may contain a CPU-only Torch
+build. Before GPU model runs, verify the project environment explicitly:
+
+```powershell
+.\run_cuda_check.ps1 -MatmulSmoke
+```
+
+Expected local result is `verdict="cuda_ready"` with
+`python_executable` under `C:\Users\wfy\.conda\envs\voice-recognize\`.
+If a bare `python` command reports `torch.version.cuda = None`, it is using the
+wrong interpreter for CUDA model tests.
 
 Manual validation can also be run separately:
 

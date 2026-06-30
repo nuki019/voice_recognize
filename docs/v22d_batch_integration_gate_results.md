@@ -6,20 +6,20 @@
 
 - 默认提交仍为 `v5_post_block`。
 - 本门禁只证明批处理组件可以作为后续 online wiring 的候选基础。
-- CPU 小样本只能证明等价性，不能证明官方 L20 GPU 环境的加速收益。
+- 本次 CUDA 小样本只证明组件级等价性和本机 GPU 可运行，不能单独证明官方 L20 GPU 环境的 Full A 加速收益。
 - 提交 JSON 不得加入 `label`、`cer`、`ref_chars`、runtime、RR、内存等本地字段；本脚本只输出离线审计 CSV/JSON/Markdown。
 
 ## 2. 覆盖
 
 | Item | Value |
 | --- | ---: |
-| samples | 4 |
+| samples | 16 |
 | ASR backend | `funasr` |
-| ASR items | 4 |
+| ASR items | 16 |
 | ASR mismatch count | 0 |
 | ASR batch supported | `True` |
 | speaker backend | `funasr_campp` |
-| speaker pairs | 7 |
+| speaker pairs | 28 |
 | speaker failure count | 0 |
 | speaker batch supported | `True` |
 
@@ -27,10 +27,10 @@
 
 | Metric | Value |
 | --- | ---: |
-| ASR sequential duration | 0.595s |
-| ASR batched duration | 0.591s |
-| speaker sequential duration | 0.431s |
-| speaker batched duration | 0.374s |
+| ASR sequential duration | 1.769s |
+| ASR batched duration | 1.334s |
+| speaker sequential duration | 2.226s |
+| speaker batched duration | 1.538s |
 | speaker max abs delta | 0.000000 |
 | speaker mean abs delta | 0.000000 |
 
@@ -38,10 +38,10 @@
 
 - 当前判定：`batch_integration_gate_passed_research_only`。
 - 若该门禁失败，不能实现 online batched profile。
-- 若该门禁在 CUDA 小样本、Full A、locked stress 都通过，下一步才允许把 batch executor 接入 research-only online profile。
+- 若该门禁在 Full A、locked stress 都通过，下一步才允许把 batch executor 接入 research-only online profile。
 
 ## 5. 下一步
 
-1. CUDA 小样本重跑：`python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8 --speaker-tolerance 0.00001`。
-2. 若 CUDA 小样本通过，再实现 research-only online batch executor。
-3. online 候选必须跑 Full A + locked stress，要求 CER/RR 绝对差 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
+1. 若继续接入 online，先实现 research-only online batch executor，不改默认 `run_final.ps1`。
+2. online 候选必须跑 Full A + locked stress，要求 CER/RR 绝对差 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
+3. 若后续 CUDA 诊断异常，先运行 `.\run_cuda_check.ps1 -MatmulSmoke`，确认没有误用系统 CPU-only Python。
