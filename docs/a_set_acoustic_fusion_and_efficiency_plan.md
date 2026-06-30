@@ -56,6 +56,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - V19b 已完成 research-only 谱减增强准备与 light-backend 目标保留性检查，见 `docs/v19b_hardpath_preservation_results.md` 和 `docs/v19b_target_preservation_results.md`；`ultra_low_speech_snr6` 共 225 条触发样本中仅 88 条通过 SNR+speaker+segment 保留性门槛（`0.391111`），因此不进入 ASR 复跑，不接入默认提交。
 - V20 FastPath 加速收益审计已生成 `docs/v20_fastpath_acceleration_results.md`；FastPath-only ASR 加速 50% 的全量节省率上界约 `0.012732`，低于 `0.03` 在线实验门槛，因此不推进 FP16/ONNX 接线，后续效率方向应优先考虑 ASR/speaker/segment evidence 批处理或跨阶段缓存。
 - V21 难度感知统一路由集成门禁已生成 `docs/v21_difficulty_aware_integration_gate.md`；由于 V18、V19/V19b、V20 依赖门禁均未通过，当前结论为 `do_not_create_v21_runtime_profile_dependency_gates_failed`，不创建 `v21_difficulty_aware` 在线 profile，不修改 `run_final.ps1` 默认 `v5_post_block`。
+- V22 批处理与跨阶段缓存收益审计已生成 `docs/v22_batching_opportunity_results.md`；基于 V16 stage timing，`speaker_score + segment_evidence` 占整体估算耗时约 `0.543475`，若 CAM++ embedding 批处理达到 30% 阶段加速，全局节省上界约 `0.163042`，明显高于 FastPath FP16；下一步应优先做 research-only CAM++ embedding 批处理一致性 smoke，其次才是 ASR batch。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表

@@ -1,0 +1,66 @@
+profile: v22_batching_opportunity_audit
+status: audit_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Estimate whether batching ASR, CAM++ speaker score, and segment evidence is worth implementing after V21 integration gates failed."
+  - "Move efficiency work away from threshold edits and FastPath-only acceleration toward high-coverage compute bottlenecks."
+  - "Keep all changes audit-only until exact-output and paired CER/RR gates pass."
+
+faq_constraints:
+  final_basis: "B set + script review + objective metrics"
+  weights:
+    cer: 0.40
+    rr: 0.40
+    efficiency: 0.20
+  submission_json_extra_fields: false
+  wake_audio_transcription: false
+
+inputs:
+  full_a_pos_runtime: outputs/run_final_v5_full_pos_runtime.json
+  full_a_neg_runtime: outputs/run_final_v5_full_neg_runtime.json
+  locked_v16_pos_runtime: outputs/v16_cache_locked_pos_runtime.json
+  locked_v16_neg_runtime: outputs/v16_cache_locked_neg_runtime.json
+
+outputs:
+  summary_json: outputs/v22_batching_opportunity_summary.json
+  report_md: docs/v22_batching_opportunity_results.md
+
+opportunity_scope:
+  asr_batch_generate:
+    component: "SenseVoice/FunASR generate over multiple command audio files"
+    risk: "text may drift; requires exact-output or paired CER/RR regression"
+  speaker_full_score_batch:
+    component: "CAM++ embedding extraction for wake and command audio"
+    risk: "speaker score delta near thresholds must be audited"
+  segment_evidence_embedding_batch:
+    component: "CAM++ embedding extraction for VAD/window evidence segments"
+    risk: "segment_mean/max/top2 score delta can affect V5 post-block"
+  speaker_plus_segment_embedding_batch:
+    component: "shared CAM++ embedding batch for full speaker score and segment evidence"
+    risk: "highest potential but must prove score identity or safe delta"
+  audio_probe_cache_only:
+    component: "duration/audio-quality cache extension"
+    risk: "low risk but expected low saving"
+
+gates:
+  min_target_saving_rate: 0.05
+  exact_output_smoke: "required before online profile"
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  runtime_target: "measured full-run saving >= 5%"
+  memory: "CUDA peak increase must be explained and acceptable"
+  final_default: "do not replace v5_post_block without full quality and efficiency validation"
+
+forbidden_without_new_validation:
+  - "Change run_final.ps1 default profile."
+  - "Batch ASR only on A-like samples by test-set identity."
+  - "Use label, cer, ref_chars, manual listening notes, or manifest-only labels as inference features."
+  - "Add local diagnostic fields to final submission JSON."
+
+commands:
+  audit: "python -m src.audit_v22_batching_opportunity"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
