@@ -1,0 +1,65 @@
+profile: v22a_speaker_batch_consistency_smoke
+status: research_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Validate the scoring equivalence needed before implementing CAM++ speaker and segment evidence batching."
+  - "Compare current sequential speaker scores against scores recomputed from a batch embedding cache."
+  - "Keep the experiment off the final submission path until CAM++ delta, CER/RR, runtime, and memory gates pass."
+
+default_smoke:
+  backend: light
+  device: cpu
+  command: "python -m src.audit_v22a_speaker_batch_smoke --backend light --device cpu --limit-per-manifest 4"
+  meaning: "validates audit plumbing only; does not prove CAM++ batch safety"
+
+campp_research_smoke:
+  backend: funasr_campp
+  device: cuda
+  command: "python -m src.audit_v22a_speaker_batch_smoke --backend funasr_campp --device cuda --limit-per-manifest 8"
+  required_before_online_profile: true
+
+inputs:
+  pos_manifest: datasetA/pos.jsonl
+  neg_manifest: datasetA/neg.jsonl
+  data_root: datasetA
+
+outputs:
+  detail_csv: outputs/v22a_speaker_batch_smoke_details.csv
+  summary_json: outputs/v22a_speaker_batch_smoke_summary.json
+  report_md: docs/v22a_speaker_batch_smoke_results.md
+
+scope:
+  pair_types:
+    - full
+    - segment
+  segment_selection: "top longest VAD segments, capped by max_segments_per_sample"
+  default_max_segments_per_sample: 2
+
+gates:
+  light_smoke:
+    score_delta_tolerance: 0.000001
+    expected: "all pairs pass; validates plumbing"
+  campp_smoke:
+    score_delta_tolerance: 0.00001
+    expected: "all pairs pass or all failures are reviewed before implementation"
+  online_candidate:
+    exact_output_smoke: "required before online profile"
+    full_a_delta: "absolute CER/RR delta < 0.002"
+    locked_stress_delta: "absolute CER/RR delta < 0.002"
+    runtime_target: "measured full-run saving >= 5%"
+    memory: "CUDA peak increase must be explained and acceptable"
+
+forbidden_without_new_validation:
+  - "Change run_final.ps1 default profile."
+  - "Use batched CAM++ scores in V5 post-block before score delta distribution is audited."
+  - "Use label, cer, ref_chars, manual listening notes, or manifest-only labels as inference features."
+  - "Add local diagnostic fields to final submission JSON."
+
+commands:
+  light_smoke: "python -m src.audit_v22a_speaker_batch_smoke --backend light --device cpu --limit-per-manifest 4"
+  campp_smoke: "python -m src.audit_v22a_speaker_batch_smoke --backend funasr_campp --device cuda --limit-per-manifest 8 --tolerance 0.00001"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
