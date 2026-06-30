@@ -180,6 +180,7 @@ V16 仅缓存确定性音频特征：
 | V22a speaker batch smoke | research-only | light 后端一致性通过，证明脚手架可用 |
 | V22b batched speaker scorer | research-only | 真实 CAM++ CPU 小样本等价性通过，CUDA/Full A 未验证 |
 | V22c batched ASR | research-only | 真实 SenseVoice CPU 小样本文本等价性通过，CUDA/Full A 未验证 |
+| V22d batch integration gate | research-only | ASR + full/segment speaker 批处理集成门禁 CPU 小样本通过，CUDA/Full A 未验证 |
 
 ## 7. V17~V22 系统级重构进展
 
@@ -298,7 +299,7 @@ V22 结论：
 下一轮效率主线应从“减少证据”转向“同样证据，批量执行”。
 ```
 
-### V22a / V22b / V22c：批处理一致性审计
+### V22a / V22b / V22c / V22d：批处理一致性与集成门禁
 
 状态：**research-only；CPU 小样本真实后端已通过，尚未达到 online profile 门禁。**
 
@@ -311,6 +312,8 @@ V22 结论：
 - V22b 真实 CAM++ 后端 CPU 小样本已通过：4 个样本、7 个 full/segment pair，`max_abs_delta = 0`，失败数 `0`，`batch_supported = true`。
 - V22c 新增 `src/batched_asr.py`、`src/audit_v22c_batched_asr_equivalence.py` 和 `configs/speaker_aware_v22c_batched_asr.yaml`。
 - V22c 真实 SenseVoice/FunASR 后端 CPU 小样本已通过：4 个样本，文本 mismatch 数 `0`，`batch_supported = true`。
+- V22d 新增 `src/audit_v22d_batch_integration_gate.py` 和 `configs/speaker_aware_v22d_batch_integration_gate.yaml`，在同一批样本上统一审计 ASR batch 文本、整段 speaker score、segment speaker score。
+- V22d 真实 FunASR/SenseVoice + CAM++ CPU 小样本已通过：4 个样本，ASR mismatch 数 `0`，speaker failure 数 `0`，两路 batch 均 `batch_supported = true`。
 - 当前 Python 环境已补齐 `funasr/modelscope/torchaudio`，并将 `numpy<2` 固化到模型依赖约束，避免 FunASR 在当前 Anaconda 环境触发 NumPy 2 ABI 冲突。
 - 这些结果只证明批处理接口和小样本等价性可用，不证明 CUDA/Full A 上的 CER/RR 稳定性，也不证明官方 GPU 环境的加速收益。
 
@@ -319,6 +322,7 @@ V22 结论：
 ```powershell
 python -m src.audit_v22b_batched_speaker_equivalence --backend funasr_campp --device cuda --limit-per-manifest 8 --tolerance 0.00001
 python -m src.audit_v22c_batched_asr_equivalence --backend funasr --model iic/SenseVoiceSmall --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8
+python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8 --speaker-tolerance 0.00001
 ```
 
 CUDA 小样本仍通过后，才能实现 research-only online batched speaker/ASR profile；online 候选必须继续跑 Full A + locked stress，要求 CER/RR 绝对漂移 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
@@ -387,7 +391,7 @@ v5_post_block -> v42_balanced -> v2_safe
 
 优先级：
 
-1. V22b/V22c：在 CUDA 环境重跑 CAM++ speaker score、segment evidence 和 SenseVoice ASR 批处理一致性。
+1. V22b/V22c/V22d：在 CUDA 环境重跑 CAM++ speaker score、segment evidence、SenseVoice ASR 和集成门禁。
 2. 若 CUDA 小样本通过，再实现 research-only online batched speaker/ASR profile。
 3. 人工试听 Top 50/80 共错样本。
 4. 更新文档口径，把 V14 作为当前默认链路行为指标。
@@ -413,14 +417,14 @@ strict validation 通过
 - 合成 B 风险验证。
 - 多轮研究模块的正反证。
 - 初步效率瓶颈定位。
-- V22b/V22c 批处理接口和 CPU 小样本真实后端等价性审计。
+- V22b/V22c/V22d 批处理接口、组件级集成门禁和 CPU 小样本真实后端等价性审计。
 
 当前项目尚未完成：
 
 - 官方 B 集验证。
 - 真正目标说话人提取。
 - 批处理级主耗时优化。
-- V22b/V22c 的 CUDA、Full A、locked stress online 门禁。
+- V22b/V22c/V22d 的 CUDA、Full A、locked stress online 门禁。
 - 大规模人工试听归因闭环。
 
 当前最稳决策：

@@ -1,0 +1,78 @@
+profile: v22d_batch_integration_gate
+status: research_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Gate online batched inference wiring with a unified component-level equivalence audit."
+  - "Audit ASR batch text, full speaker score, and segment speaker score on the same samples."
+  - "Keep run_final.ps1 and src/infer.py default behavior unchanged."
+
+default_smoke:
+  asr_backend: label_oracle
+  speaker_backend: light
+  device: cpu
+  command: "python -m src.audit_v22d_batch_integration_gate --asr-backend label_oracle --speaker-backend light --device cpu --limit-per-manifest 4"
+  expected:
+    asr_mismatch_count: 0
+    speaker_failure_count: 0
+
+funasr_cpu_smoke:
+  asr_backend: funasr
+  asr_model: iic/SenseVoiceSmall
+  speaker_backend: funasr_campp
+  device: cpu
+  command: "python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cpu --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 2 --speaker-tolerance 0.00001"
+  note: "CPU smoke proves equivalence only, not official GPU speedup."
+
+funasr_cuda_gate:
+  asr_backend: funasr
+  asr_model: iic/SenseVoiceSmall
+  speaker_backend: funasr_campp
+  device: cuda
+  command: "python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8 --speaker-tolerance 0.00001"
+  required_before_online_profile: true
+
+inputs:
+  pos_manifest: datasetA/pos.jsonl
+  neg_manifest: datasetA/neg_new.jsonl
+  data_root: datasetA
+
+outputs:
+  detail_csv: outputs/v22d_batch_integration_gate_details.csv
+  summary_json: outputs/v22d_batch_integration_gate_summary.json
+  report_md: docs/v22d_batch_integration_gate_results.md
+
+scope:
+  modules:
+    - src/batched_asr.py
+    - src/batched_speaker.py
+    - src/audit_v22d_batch_integration_gate.py
+  audited_components:
+    - asr_text
+    - full_speaker_score
+    - segment_speaker_score
+  default_max_segments_per_sample: 2
+
+gates:
+  asr_mismatch_count: 0
+  speaker_failure_count: 0
+  speaker_cpu_tolerance: "<= 0.000001 for light, <= 0.00001 for CAM++ smoke"
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  runtime_target: "measured full-run saving >= 5%"
+  memory: "CUDA peak increase must be explained and acceptable"
+
+forbidden_without_new_validation:
+  - "Modify run_final.ps1 default profile."
+  - "Wire batched ASR or batched speaker scorer into src/infer.py default path."
+  - "Promote CPU-only speed numbers as official efficiency evidence."
+  - "Add label, cer, ref_chars, runtime, RR, or memory fields to final submission JSON."
+
+commands:
+  light_smoke: "python -m src.audit_v22d_batch_integration_gate --asr-backend label_oracle --speaker-backend light --device cpu --limit-per-manifest 4"
+  funasr_cpu_smoke: "python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cpu --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 2 --speaker-tolerance 0.00001"
+  funasr_cuda_gate: "python -m src.audit_v22d_batch_integration_gate --asr-backend funasr --asr-model iic/SenseVoiceSmall --speaker-backend funasr_campp --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8 --speaker-tolerance 0.00001"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
