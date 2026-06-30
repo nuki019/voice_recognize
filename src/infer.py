@@ -15,6 +15,9 @@ from .audio import analyze_audio_quality
 from .audio import duration_seconds
 from .audio import read_wav_mono
 from .audio import write_wav_mono
+from .batched_speaker import SpeakerPair
+from .batched_speaker import build_batch_speaker_scorer
+from .batched_speaker import to_speaker_score
 from .calibrated_model import CalibratedDecisionModel
 from .command_lexicon import CommandLexicon
 from .data import read_jsonl, resolve_audio_path
@@ -37,6 +40,7 @@ from .post_asr_block import parse_post_asr_block_rule
 from .post_asr_block import PostAsrBlockRule
 from .post_asr_block import unique_char_ratio
 from .runtime_guard import resolve_runtime_device
+from .segment_evidence import BatchSegmentEvidenceExtractor
 from .segment_evidence import SegmentEvidence
 from .segment_evidence import SegmentEvidenceExtractor
 from .speaker import SpeakerScore
@@ -146,6 +150,20 @@ def parse_args() -> argparse.Namespace:
         "--speaker-backend",
         default="none",
         choices=["none", "light", "funasr_campp", "funasr_eres2netv2"],
+    )
+    parser.add_argument(
+        "--speaker-batch-prefetch",
+        type=parse_optional_bool,
+        default=False,
+        help=(
+            "Research-only path: batch-prefetch full speaker scores and segment evidence "
+            "before the row loop. Default remains false."
+        ),
+    )
+    parser.add_argument(
+        "--speaker-batch-prefetch-work-dir",
+        default="work/speaker_batch_prefetch",
+        help="Temporary segment audio directory for --speaker-batch-prefetch.",
     )
     parser.add_argument("--reject-threshold", type=float, default=None)
     parser.add_argument("--accept-threshold", type=float, default=None)
@@ -334,6 +352,13 @@ def main() -> None:
     args = parse_args()
     if args.metric_failure_csv and not args.with_label:
         raise ValueError("--metric-failure-csv requires --with-label because failures depend on local labels.")
+    if args.speaker_batch_prefetch:
+        if args.speaker_backend not in {"light", "funasr_campp"}:
+            raise ValueError("--speaker-batch-prefetch currently supports speaker-backend light or funasr_campp.")
+        if args.enhancer_backend != "none":
+            raise ValueError("--speaker-batch-prefetch is research-only and cannot be combined with enhancer-backend.")
+        if args.conditional_denoise_rerun:
+            raise ValueError("--speaker-batch-prefetch cannot be combined with conditional denoise rerun.")
     runtime_device = resolve_runtime_device(args.device)
     args.device = runtime_device.effective_device
     cuda_peak_tracking = reset_cuda_peak_memory(args.device)
@@ -368,23 +393,47 @@ def main() -> None:
         batch_size_s=args.batch_size_s,
         merge_vad=args.merge_vad,
     )
-    speaker = build_speaker_verifier(args.speaker_backend, device=args.device)
+    batch_speaker_scorer = None
+    if args.speaker_batch_prefetch:
+        batch_speaker_scorer = build_batch_speaker_scorer(args.speaker_backend, device=args.device)
+        speaker = build_speaker_verifier("none", device=args.device)
+    else:
+        speaker = build_speaker_verifier(args.speaker_backend, device=args.device)
     segment_evidence_extractor = None
+    batch_segment_evidence_extractor = None
     if args.segment_evidence:
-        segment_evidence_extractor = SegmentEvidenceExtractor(
-            speaker=speaker,
-            work_dir=args.segment_evidence_work_dir,
-            frame_ms=args.segment_evidence_frame_ms,
-            hop_ms=args.segment_evidence_hop_ms,
-            min_rms=args.segment_evidence_min_rms,
-            threshold_ratio=args.segment_evidence_threshold_ratio,
-            min_segment_s=args.segment_evidence_min_segment_s,
-            merge_gap_s=args.segment_evidence_merge_gap_s,
-            pad_s=args.segment_evidence_pad_s,
-            keep_threshold=args.segment_evidence_keep_threshold,
-            max_segments=args.segment_evidence_max_segments,
-            fallback_to_full_score=args.segment_evidence_fallback_full_score,
-        )
+        if args.speaker_batch_prefetch:
+            if batch_speaker_scorer is None:
+                raise RuntimeError("speaker batch prefetch selected without a batch scorer.")
+            batch_segment_evidence_extractor = BatchSegmentEvidenceExtractor(
+                scorer=batch_speaker_scorer,
+                work_dir=args.speaker_batch_prefetch_work_dir,
+                frame_ms=args.segment_evidence_frame_ms,
+                hop_ms=args.segment_evidence_hop_ms,
+                min_rms=args.segment_evidence_min_rms,
+                threshold_ratio=args.segment_evidence_threshold_ratio,
+                min_segment_s=args.segment_evidence_min_segment_s,
+                merge_gap_s=args.segment_evidence_merge_gap_s,
+                pad_s=args.segment_evidence_pad_s,
+                keep_threshold=args.segment_evidence_keep_threshold,
+                max_segments=args.segment_evidence_max_segments,
+                fallback_to_full_score=args.segment_evidence_fallback_full_score,
+            )
+        else:
+            segment_evidence_extractor = SegmentEvidenceExtractor(
+                speaker=speaker,
+                work_dir=args.segment_evidence_work_dir,
+                frame_ms=args.segment_evidence_frame_ms,
+                hop_ms=args.segment_evidence_hop_ms,
+                min_rms=args.segment_evidence_min_rms,
+                threshold_ratio=args.segment_evidence_threshold_ratio,
+                min_segment_s=args.segment_evidence_min_segment_s,
+                merge_gap_s=args.segment_evidence_merge_gap_s,
+                pad_s=args.segment_evidence_pad_s,
+                keep_threshold=args.segment_evidence_keep_threshold,
+                max_segments=args.segment_evidence_max_segments,
+                fallback_to_full_score=args.segment_evidence_fallback_full_score,
+            )
     enhancer = build_enhancer(
         args.enhancer_backend,
         speaker=speaker,
@@ -641,6 +690,58 @@ def main() -> None:
     results: list[dict[str, str]] = []
     error_rows: list[dict[str, str | float | int | bool | None]] = []
     metric_failure_rows: list[dict[str, str | float | int | bool | None]] = []
+    prefetch_full_scores: dict[str, SpeakerScore] = {}
+    prefetch_segment_evidence: dict[str, SegmentEvidence] = {}
+    prefetch_stage_seconds = {"speaker_score": 0.0, "segment_evidence": 0.0}
+    prefetch_pair_count = 0
+    prefetch_unique_audio_count: int | None = None
+    prefetch_batch_supported: bool | None = None
+    prefetch_batch_fallback: str | None = None
+    start = time.perf_counter()
+    if args.speaker_batch_prefetch:
+        if batch_speaker_scorer is None:
+            raise RuntimeError("speaker batch prefetch selected without a batch scorer.")
+        full_pairs = [
+            SpeakerPair(
+                pair_id=sample.submit_id,
+                kws_audio=resolve_audio_path(data_root, sample.kws_audio),
+                cmd_audio=resolve_audio_path(data_root, sample.cmd_audio),
+            )
+            for sample in samples
+        ]
+        prefetch_start = time.perf_counter()
+        full_batch_scores = batch_speaker_scorer.score_pairs(full_pairs)
+        prefetch_stage_seconds["speaker_score"] = time.perf_counter() - prefetch_start
+        prefetch_pair_count += len(full_pairs)
+        for sample in samples:
+            prefetch_full_scores[sample.submit_id] = to_speaker_score(full_batch_scores[sample.submit_id])
+        full_batch_details = getattr(batch_speaker_scorer, "last_batch_details", {})
+        prefetch_unique_audio_count = full_batch_details.get("unique_audio_count")
+        prefetch_batch_supported = full_batch_details.get("batch_supported")
+        prefetch_batch_fallback = full_batch_details.get("batch_fallback")
+
+        if batch_segment_evidence_extractor is not None:
+            segment_requests = [
+                (
+                    sample.submit_id,
+                    resolve_audio_path(data_root, sample.kws_audio),
+                    resolve_audio_path(data_root, sample.cmd_audio),
+                    prefetch_full_scores[sample.submit_id],
+                )
+                for sample in samples
+            ]
+            prefetch_start = time.perf_counter()
+            prefetch_segment_evidence = batch_segment_evidence_extractor.extract_many(segment_requests)
+            prefetch_stage_seconds["segment_evidence"] = time.perf_counter() - prefetch_start
+            prefetch_pair_count += sum(
+                evidence.scored_segment_count
+                for evidence in prefetch_segment_evidence.values()
+                if evidence.enabled and not evidence.fallback_used
+            )
+            segment_batch_details = getattr(batch_speaker_scorer, "last_batch_details", {})
+            prefetch_unique_audio_count = segment_batch_details.get("unique_audio_count", prefetch_unique_audio_count)
+            prefetch_batch_supported = segment_batch_details.get("batch_supported", prefetch_batch_supported)
+            prefetch_batch_fallback = segment_batch_details.get("batch_fallback", prefetch_batch_fallback)
     edit_sum = 0
     ref_char_sum = 0
     pos_count = 0
@@ -675,6 +776,9 @@ def main() -> None:
         "asr": 0.0,
         "post_asr_processing": 0.0,
     }
+    if args.speaker_batch_prefetch:
+        stage_seconds["speaker_score"] += prefetch_stage_seconds["speaker_score"]
+        stage_seconds["segment_evidence"] += prefetch_stage_seconds["segment_evidence"]
 
     def cached_duration_seconds(path: Path) -> float:
         nonlocal duration_cache_hits, duration_cache_misses
@@ -698,7 +802,6 @@ def main() -> None:
         audio_quality_cache[key] = value
         return value
 
-    start = time.perf_counter()
     for sample in tqdm(samples, desc="infer", unit="utt"):
         kws_path = resolve_audio_path(data_root, sample.kws_audio)
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
@@ -707,9 +810,12 @@ def main() -> None:
         total_kws_audio_s += cached_duration_seconds(kws_path)
         stage_seconds["audio_duration_probe"] += time.perf_counter() - stage_start
 
-        stage_start = time.perf_counter()
-        speaker_score = speaker.score(kws_path, cmd_path)
-        stage_seconds["speaker_score"] += time.perf_counter() - stage_start
+        if args.speaker_batch_prefetch:
+            speaker_score = prefetch_full_scores[sample.submit_id]
+        else:
+            stage_start = time.perf_counter()
+            speaker_score = speaker.score(kws_path, cmd_path)
+            stage_seconds["speaker_score"] += time.perf_counter() - stage_start
         kws_quality: AudioQualityFeatures | None = None
         cmd_quality: AudioQualityFeatures | None = None
         quality_signals: QualitySignals | None = None
@@ -720,7 +826,13 @@ def main() -> None:
             quality_signals = QualitySignals(cmd=cmd_quality, kws=kws_quality)
             stage_seconds["audio_quality"] += time.perf_counter() - stage_start
         segment_evidence = SegmentEvidence.empty(enabled=args.segment_evidence)
-        if segment_evidence_extractor is not None:
+        if args.speaker_batch_prefetch and args.segment_evidence:
+            segment_evidence_call_count += 1
+            segment_evidence = prefetch_segment_evidence.get(
+                sample.submit_id,
+                SegmentEvidence.empty(enabled=True),
+            )
+        elif segment_evidence_extractor is not None:
             segment_evidence_call_count += 1
             stage_start = time.perf_counter()
             segment_evidence = segment_evidence_extractor.extract(
@@ -1228,6 +1340,12 @@ def main() -> None:
             "audio_quality_cache_misses": audio_quality_cache_misses,
             "audio_quality_cache_size": len(audio_quality_cache),
             "speaker_backend": args.speaker_backend,
+            "speaker_batch_prefetch": args.speaker_batch_prefetch,
+            "speaker_batch_prefetch_pairs": prefetch_pair_count,
+            "speaker_batch_prefetch_unique_audio_count": prefetch_unique_audio_count,
+            "speaker_batch_prefetch_batch_supported": prefetch_batch_supported,
+            "speaker_batch_prefetch_batch_fallback": prefetch_batch_fallback,
+            "speaker_batch_prefetch_stage_seconds": prefetch_stage_seconds,
             "decision_policy": args.decision_policy,
             **runtime_device.as_report(),
             "enhancer_backend": args.enhancer_backend,

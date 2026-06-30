@@ -181,6 +181,7 @@ V16 仅缓存确定性音频特征：
 | V22b batched speaker scorer | research-only | 真实 CAM++ CUDA 小样本等价性通过，Full A 未验证 |
 | V22c batched ASR | research-only | 真实 SenseVoice CUDA 小样本文本等价性通过，Full A 未验证 |
 | V22d batch integration gate | research-only | ASR + full/segment speaker 批处理集成门禁 CUDA 小样本通过，Full A 未验证 |
+| V22e online batch-prefetch | research-only | 显式开关接入 full speaker + segment evidence batch-prefetch；CUDA 8 条小样本输出一致，Full A/locked stress 未验证 |
 
 ## 7. V17~V22 系统级重构进展
 
@@ -329,6 +330,36 @@ $py="$env:USERPROFILE\.conda\envs\voice-recognize\python.exe"
 
 后续若继续推进，才能实现 research-only online batched speaker/ASR profile；online 候选必须继续跑 Full A + locked stress，要求 CER/RR 绝对漂移 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
 
+### V22e：Online Batch Prefetch 显式接入
+
+状态：**research-only；小样本 CUDA smoke 通过，不能默认上线。**
+
+新增内容：
+
+- `src.infer` 新增显式参数 `--speaker-batch-prefetch true`，默认仍为 `false`。
+- `src/segment_evidence.py` 新增 `BatchSegmentEvidenceExtractor`，用于批量计算 segment evidence。
+- `src/audit_v22e_online_batch_prefetch.py` 自动对比 sequential 与 batch-prefetch 输出、CER 和 runtime。
+- `configs/speaker_aware_v22e_online_batch_prefetch.yaml` 固定边界和门禁。
+- `docs/v22e_online_batch_prefetch_results.md` 记录本轮结果。
+
+CUDA 小样本结果：
+
+| 项目 | 结果 |
+| --- | ---: |
+| manifest | `datasetA\pos.jsonl` |
+| limit | 8 |
+| content mismatch | 0 |
+| sequential duration | `2.472s` |
+| batch-prefetch duration | `2.271s` |
+| saving ratio | `0.080992` |
+| CUDA peak allocated | `993.944MB -> 992.956MB` |
+
+解释：
+
+- 这说明显式 online batch-prefetch 接入路径可行，且本次小样本输出一致。
+- 小样本 runtime 波动较大，不能据此宣传 `>=5%` 全量加速。
+- 下一步必须在 Full A 和 locked stress 上跑同口径 sequential vs batch-prefetch，对比 CER/RR、runtime、RTF、CUDA peak 和输出逐条差异。
+
 ## 8. 当前主要风险
 
 ### 8.1 官方 B 集未知
@@ -394,7 +425,7 @@ v5_post_block -> v42_balanced -> v2_safe
 优先级：
 
 1. V22b/V22c/V22d：CUDA 小样本已通过；下一步如继续推进，应实现 research-only online batched speaker/ASR profile。
-2. online 候选必须先跑 Full A + locked stress，不能直接替换 `run_final.ps1` 默认路径。
+2. V22e：显式 online batch-prefetch 已接入；下一步必须跑 Full A + locked stress，不能直接替换 `run_final.ps1` 默认路径。
 3. 人工试听 Top 50/80 共错样本。
 4. 更新文档口径，把 V14 作为当前默认链路行为指标。
 5. 暂停 V18/V19/V20/V21 默认化。
@@ -420,13 +451,14 @@ strict validation 通过
 - 多轮研究模块的正反证。
 - 初步效率瓶颈定位。
 - V22b/V22c/V22d 批处理接口、组件级集成门禁和 CUDA 小样本真实后端等价性审计。
+- V22e research-only online batch-prefetch 显式接入与 CUDA 小样本输出一致性审计。
 
 当前项目尚未完成：
 
 - 官方 B 集验证。
 - 真正目标说话人提取。
 - 批处理级主耗时优化。
-- V22b/V22c/V22d 的 Full A、locked stress online 门禁。
+- V22e 的 Full A、locked stress online 门禁。
 - 大规模人工试听归因闭环。
 
 当前最稳决策：

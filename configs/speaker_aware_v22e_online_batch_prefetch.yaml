@@ -1,0 +1,39 @@
+profile: v22e_online_batch_prefetch
+status: research_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: research_only_flag
+
+purpose:
+  - "Audit explicit online batch-prefetch wiring for full speaker score and segment evidence."
+  - "Keep ASR sequential to avoid extra ASR calls for samples rejected before ASR."
+  - "Keep run_final.ps1 default profile unchanged."
+
+flag:
+  infer_arg: "--speaker-batch-prefetch true"
+  default: false
+  incompatible:
+    - "--enhancer-backend != none"
+    - "--conditional-denoise-rerun true"
+
+gates:
+  output_equivalence: "submission result rows, content, and final CER must match sequential baseline."
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  runtime_target: "measured full-run saving >= 5%"
+  memory: "CUDA peak increase must be explained and acceptable"
+
+commands:
+  light_smoke: "python -m src.audit_v22e_online_batch_prefetch --python <PROJECT_PYTHON> --input-jsonl datasetA/pos.jsonl --limit 8 --extra-infer-arg --asr-backend --extra-infer-arg label_oracle --extra-infer-arg --speaker-backend --extra-infer-arg light --extra-infer-arg --device --extra-infer-arg cpu"
+  funasr_cuda_smoke: "python -m src.audit_v22e_online_batch_prefetch --python <PROJECT_PYTHON> --input-jsonl datasetA/pos.jsonl --limit 8"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
+
+outputs:
+  summary_json: outputs/v22e_online_batch_prefetch_summary.json
+  report_md: docs/v22e_online_batch_prefetch_results.md
+
+forbidden_without_new_validation:
+  - "Modify run_final.ps1 default profile."
+  - "Promote V22e as a final submission profile before Full A and locked stress gates."
+  - "Add label, cer, ref_chars, runtime, RR, or memory fields to final submission JSON."
