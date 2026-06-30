@@ -1,0 +1,59 @@
+profile: v22b_batched_speaker_equivalence
+status: research_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Introduce a reusable research-only batch speaker scorer interface."
+  - "Validate equivalence between current sequential speaker scores and batch scorer outputs."
+  - "Prepare CAM++ speaker_score + segment_evidence batching without touching the final submission path."
+
+default_smoke:
+  backend: light
+  device: cpu
+  command: "python -m src.audit_v22b_batched_speaker_equivalence --backend light --device cpu --limit-per-manifest 4"
+  expected: "all score deltas within 1e-6"
+
+campp_research_smoke:
+  backend: funasr_campp
+  device: cuda
+  command: "python -m src.audit_v22b_batched_speaker_equivalence --backend funasr_campp --device cuda --limit-per-manifest 8 --tolerance 0.00001"
+  required_before_online_profile: true
+
+inputs:
+  pos_manifest: datasetA/pos.jsonl
+  neg_manifest: datasetA/neg_new.jsonl
+  data_root: datasetA
+
+outputs:
+  detail_csv: outputs/v22b_batched_speaker_equivalence_details.csv
+  summary_json: outputs/v22b_batched_speaker_equivalence_summary.json
+  report_md: docs/v22b_batched_speaker_equivalence_results.md
+
+scope:
+  module: src/batched_speaker.py
+  pair_types:
+    - full
+    - segment
+  default_max_segments_per_sample: 2
+
+gates:
+  light_smoke_delta: "<= 0.000001"
+  campp_smoke_delta: "<= 0.00001"
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  runtime_target: "measured full-run saving >= 5%"
+  memory: "CUDA peak increase must be explained and acceptable"
+
+forbidden_without_new_validation:
+  - "Replace src/speaker.py default verifier."
+  - "Wire batch speaker scorer into run_final.ps1 default profile."
+  - "Use batched CAM++ scores in post-block before score delta distribution is audited."
+  - "Add label, cer, ref_chars, runtime, or memory fields to final submission JSON."
+
+commands:
+  light_smoke: "python -m src.audit_v22b_batched_speaker_equivalence --backend light --device cpu --limit-per-manifest 4"
+  campp_smoke: "python -m src.audit_v22b_batched_speaker_equivalence --backend funasr_campp --device cuda --limit-per-manifest 8 --tolerance 0.00001"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
