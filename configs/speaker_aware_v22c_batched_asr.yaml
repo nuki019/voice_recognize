@@ -1,0 +1,67 @@
+profile: v22c_batched_asr_equivalence
+status: research_only_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Introduce a reusable research-only batch ASR interface."
+  - "Validate equivalence between current sequential ASR text and batch ASR text."
+  - "Prepare SenseVoice/FunASR ASR batching without touching the final submission path."
+
+default_smoke:
+  backend: label_oracle
+  device: cpu
+  command: "python -m src.audit_v22c_batched_asr_equivalence --backend label_oracle --device cpu --limit-per-manifest 4"
+  expected: "all transcripts exactly match sequential label_oracle outputs"
+
+empty_smoke:
+  backend: empty
+  device: cpu
+  command: "python -m src.audit_v22c_batched_asr_equivalence --backend empty --device cpu --limit-per-manifest 4"
+  expected: "all transcripts exactly match sequential empty outputs"
+
+funasr_research_smoke:
+  backend: funasr
+  model: iic/SenseVoiceSmall
+  device: cuda
+  command: "python -m src.audit_v22c_batched_asr_equivalence --backend funasr --model iic/SenseVoiceSmall --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8"
+  required_before_online_profile: true
+
+inputs:
+  pos_manifest: datasetA/pos.jsonl
+  neg_manifest: datasetA/neg_new.jsonl
+  data_root: datasetA
+
+outputs:
+  detail_csv: outputs/v22c_batched_asr_equivalence_details.csv
+  summary_json: outputs/v22c_batched_asr_equivalence_summary.json
+  report_md: docs/v22c_batched_asr_equivalence_results.md
+
+scope:
+  module: src/batched_asr.py
+  item_types:
+    - command_audio
+  default_limit_per_manifest: 4
+
+gates:
+  no_model_smoke_mismatch_count: 0
+  funasr_smoke_mismatch_count: 0
+  full_a_delta: "absolute CER/RR delta < 0.002"
+  locked_stress_delta: "absolute CER/RR delta < 0.002"
+  runtime_target: "measured full-run saving >= 5%"
+  memory: "CUDA peak increase must be explained and acceptable"
+
+forbidden_without_new_validation:
+  - "Replace src/asr.py default backend behavior."
+  - "Wire batch ASR into run_final.ps1 default profile."
+  - "Use batched ASR in post-block before transcript delta distribution is audited."
+  - "Add label, cer, ref_chars, runtime, or memory fields to final submission JSON."
+
+commands:
+  label_oracle_smoke: "python -m src.audit_v22c_batched_asr_equivalence --backend label_oracle --device cpu --limit-per-manifest 4"
+  empty_smoke: "python -m src.audit_v22c_batched_asr_equivalence --backend empty --device cpu --limit-per-manifest 4"
+  funasr_cuda_smoke: "python -m src.audit_v22c_batched_asr_equivalence --backend funasr --model iic/SenseVoiceSmall --device cuda --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 8"
+  funasr_cpu_fallback_smoke: "python -m src.audit_v22c_batched_asr_equivalence --backend funasr --model iic/SenseVoiceSmall --device cpu --vad-model fsmn-vad --language zh --use-itn --limit-per-manifest 1"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"

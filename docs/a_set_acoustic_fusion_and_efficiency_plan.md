@@ -58,8 +58,10 @@ v5_post_block -> v42_balanced -> v2_safe
 - V20 FastPath 加速收益审计已生成 `docs/v20_fastpath_acceleration_results.md`；FastPath-only ASR 加速 50% 的全量节省率上界约 `0.012732`，低于 `0.03` 在线实验门槛，因此不推进 FP16/ONNX 接线，后续效率方向应优先考虑 ASR/speaker/segment evidence 批处理或跨阶段缓存。
 - V21 难度感知统一路由集成门禁已生成 `docs/v21_difficulty_aware_integration_gate.md`；由于 V18、V19/V19b、V20 依赖门禁均未通过，当前结论为 `do_not_create_v21_runtime_profile_dependency_gates_failed`，不创建 `v21_difficulty_aware` 在线 profile，不修改 `run_final.ps1` 默认 `v5_post_block`。
 - V22 批处理与跨阶段缓存收益审计已生成 `docs/v22_batching_opportunity_results.md`；基于 V16 stage timing，`speaker_score + segment_evidence` 占整体估算耗时约 `0.543475`，若 CAM++ embedding 批处理达到 30% 阶段加速，全局节省上界约 `0.163042`，明显高于 FastPath FP16；下一步应优先做 research-only CAM++ embedding 批处理一致性 smoke，其次才是 ASR batch。
-- V22a speaker batch 一致性 smoke 已生成 `docs/v22a_speaker_batch_smoke_results.md`；当前仅在无模型依赖的 `light` 后端跑通 8 个样本、14 个 full/segment pair，分数差异 `0`、失败数 `0`，证明审计脚手架可用；真实 CAM++ 仍需在安装 FunASR 的模型环境执行 `--backend funasr_campp --device cuda` 后才能考虑 batched speaker verifier。
-- V22b 已新增 research-only `src/batched_speaker.py` 和等价性审计 `docs/v22b_batched_speaker_equivalence_results.md`；light 后端 8 个样本、14 个 full/segment pair 与当前逐条 scorer 的 `max_abs_delta=0`、失败数 `0`，证明批量 scorer 接口可复用；真实 CAM++ 仍需 `funasr_campp` 后端等价性验证后才能接入在线 profile。
+- V22a speaker batch 一致性 smoke 已生成 `docs/v22a_speaker_batch_smoke_results.md`；`light` 后端跑通 8 个样本、14 个 full/segment pair，分数差异 `0`、失败数 `0`，证明审计脚手架可用。
+- V22b 已新增 research-only `src/batched_speaker.py` 和等价性审计 `docs/v22b_batched_speaker_equivalence_results.md`；FunASR/CAM++ 已在 CPU 小样本真实后端跑通，覆盖 4 个样本、7 个 full/segment pair，`max_abs_delta=0`、失败数 `0`，且 `batch_supported=true`；但本机无 CUDA，因此只能证明小样本等价性，不能证明官方 GPU 环境加速收益。
+- V22c 已新增 research-only `src/batched_asr.py`、`src/audit_v22c_batched_asr_equivalence.py` 和配置 `configs/speaker_aware_v22c_batched_asr.yaml`；SenseVoice/FunASR 已在 CPU 小样本真实后端跑通，覆盖 4 个样本，文本 mismatch 数 `0`，且 `batch_supported=true`；仍需 CUDA + Full A + locked stress 门禁后才允许考虑 online batched ASR profile。
+- 当前模型依赖已补齐 `funasr/modelscope/torchaudio`，并把 `numpy<2` 写入模型依赖约束；这是因为当前 Anaconda 环境中的 `scipy/sklearn/numba` 与用户级 NumPy 2 会触发 ABI 冲突，导致 FunASR import 失败。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表
@@ -373,6 +375,7 @@ outputs/v14_cpu_smoke_runtime.json
 - 已新增 `docs/v14_runtime_optimization_results.md` 记录 CPU fallback smoke 边界。
 - 已新增 V16 进程内确定性特征缓存，缓存 `duration_seconds` 与 `analyze_audio_quality`，并在 runtime report 中记录 cache hit/miss；locked stress 全量验证见 `docs/v16_runtime_cache_optimization_results.md`，CER/RR 与输出逐条一致，`audio_quality` 阶段耗时下降，但端到端收益受模型推理抖动影响，不应宣传为显著加速。
 - 已将 V16 cache locked stress 结果纳入统一 runtime audit，输出 `docs/v16_runtime_stage_timing_audit.md`、`outputs/v16_runtime_audit.csv` 和 `outputs/v16_runtime_audit_summary.json`，用于后续判断 ASR、speaker score、segment evidence 的真实瓶颈。
+- V22b/V22c 已完成 research-only 批处理接口和 CPU 小样本真实后端等价性审计，但尚未接入在线推理链路；下一步必须在 CUDA 环境跑 `limit-per-manifest=8`、Full A 和 locked stress，门槛仍是 CER/RR 绝对漂移 `<0.002`、runtime 下降 `>=5%`、显存峰值可解释。
 - 当前仍未启用 FP16、ONNX/TensorRT 或 segment evidence 跳过；这些属于数值型优化，必须 full A + locked stress 复跑后才能考虑。
 
 ### 7.4 验收条件
