@@ -29,8 +29,8 @@
 | mean abs delta | 0.000000 |
 | failures over tolerance | 0 |
 | tolerance | 1e-06 |
-| sequential score time | 0.055s |
-| batch embedding time | 0.065s |
+| sequential score time | 0.049s |
+| batch embedding time | 0.048s |
 
 ## 4. 判定
 

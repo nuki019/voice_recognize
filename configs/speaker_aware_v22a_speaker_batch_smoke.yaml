@@ -23,7 +23,7 @@ campp_research_smoke:
 
 inputs:
   pos_manifest: datasetA/pos.jsonl
-  neg_manifest: datasetA/neg.jsonl
+  neg_manifest: datasetA/neg_new.jsonl
   data_root: datasetA
 
 outputs:

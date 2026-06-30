@@ -21,7 +21,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hard-csv", default="outputs/hard_error_samples_for_review.csv")
     parser.add_argument("--data-root", default="datasetA")
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--output-csv", default="outputs/grayzone_pressure_samples.csv")
     parser.add_argument("--output-dir", default="work/grayzone_pressure")
     parser.add_argument("--summary-json", default="outputs/grayzone_pressure_summary.json")

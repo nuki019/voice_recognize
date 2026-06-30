@@ -68,7 +68,7 @@ def main() -> None:
             "识别音频": "cmd.wav",
         }
         input_jsonl.write_text(json.dumps(sample, ensure_ascii=False) + "\n", encoding="utf-8")
-        submit_id = "cmd.wav"
+        submit_id = "smoke-1"
 
         clean_submission = temp_dir / "clean_submission.json"
         clean_summary = temp_dir / "clean_summary.json"
@@ -124,7 +124,50 @@ def main() -> None:
         cer_payload = json.loads(cer_summary.read_text(encoding="utf-8"))
         require(cer_payload["result_final_cer_empty"] is False, "non-empty final_cer must be reported")
 
-        print(json.dumps({"ok": True, "cases": 3}, ensure_ascii=False))
+        duplicate_input_jsonl = temp_dir / "duplicate_input.jsonl"
+        duplicate_samples = [
+            {
+                "id": "dup",
+                "唤醒音频": "wake.wav",
+                "唤醒文本": "你好小智",
+                "识别音频": "cmd_a.wav",
+            },
+            {
+                "id": "dup",
+                "唤醒音频": "wake.wav",
+                "唤醒文本": "你好小智",
+                "识别音频": "cmd_b.wav",
+            },
+        ]
+        duplicate_input_jsonl.write_text(
+            "\n".join(json.dumps(item, ensure_ascii=False) for item in duplicate_samples) + "\n",
+            encoding="utf-8",
+        )
+        duplicate_submission = temp_dir / "duplicate_submission.json"
+        duplicate_summary = temp_dir / "duplicate_summary.json"
+        write_json(
+            duplicate_submission,
+            {
+                "result": {
+                    "results": [
+                        {"id": "cmd_a.wav", "content": ""},
+                        {"id": "cmd_b.wav", "content": ""},
+                    ],
+                    "final_cer": "",
+                    "duration": "0.000000",
+                }
+            },
+        )
+        duplicate = run_validator(data_root, duplicate_input_jsonl, duplicate_submission, duplicate_summary)
+        require(
+            duplicate.returncode == 0,
+            f"duplicate-id fallback strict-final submission failed:\n{duplicate.stdout}\n{duplicate.stderr}",
+        )
+        duplicate_payload = json.loads(duplicate_summary.read_text(encoding="utf-8"))
+        require(duplicate_payload["ok"] is True, "duplicate fallback summary ok must be true")
+        require(duplicate_payload["input_duplicate_id_count"] == 0, "fallback submit ids must be unique")
+
+        print(json.dumps({"ok": True, "cases": 4}, ensure_ascii=False))
     finally:
         if args.keep_temp:
             print(f"kept_temp: {temp_dir}")

@@ -28,6 +28,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - V9 `slot conservative block` 虽然在部分 A 集/locked stress 指标上有收益，但存在合法长文本误伤风险，且 Full A RR 提升不显著。
 - 后续不建议继续围绕 V9 做 A 集边界规则堆叠。
 - 下一步应围绕“更稳健的多证据融合”和“最终脚本效率/合规”推进。
+- 当前 A 集负样本默认 manifest 改为 `datasetA/neg_new.jsonl`，它与旧 `neg.jsonl` 行数一致但修复了重复 `id`；旧 `neg.jsonl` 仍由 loader 自动回退到命令音频路径作为提交 id，用于历史兼容。
 
 ## 2. 重要边界
 

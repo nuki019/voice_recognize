@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build SNR/overlap stress eval set for XH-202615.")
     parser.add_argument("--data-root", default="datasetA")
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--output-dir", default="outputs/stress_eval_audio")
     parser.add_argument("--pos-output-jsonl", default="outputs/stress_eval_pos.jsonl")
     parser.add_argument("--neg-output-jsonl", default="outputs/stress_eval_neg.jsonl")

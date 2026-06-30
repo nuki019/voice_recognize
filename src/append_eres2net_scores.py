@@ -33,7 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Append gray-zone ERes2NetV2 speaker scores to V4 error CSV rows.")
     parser.add_argument("--data-root", default="datasetA")
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--pos-csv", default="outputs/pos_v4_online_full_errors.csv")
     parser.add_argument("--neg-csv", default="outputs/neg_v4_online_full_errors.csv")
     parser.add_argument("--output", default="outputs/v41_eres2net_enriched.csv")

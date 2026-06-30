@@ -15,7 +15,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--raw-pos-errors", required=True)
     parser.add_argument("--raw-neg-errors", required=True)
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--output-dir", default="work/conditional_denoise_full_a_trigger")
     parser.add_argument("--output-csv", default="outputs/v15_conditional_denoise_full_a_trigger_samples.csv")
     parser.add_argument("--summary-json", default="outputs/v15_conditional_denoise_full_a_trigger_manifest_summary.json")

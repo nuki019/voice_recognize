@@ -36,7 +36,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--candidates", default="outputs/failure_case_all_samples.csv")
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--output-dir", default="work/grayzone_acoustic_candidates")
     parser.add_argument("--output-csv", default="outputs/grayzone_acoustic_candidate_manifest.csv")
     parser.add_argument("--summary-json", default="outputs/grayzone_acoustic_candidate_manifest_summary.json")

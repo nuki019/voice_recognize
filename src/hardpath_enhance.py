@@ -18,7 +18,7 @@ from .frontend_denoise import apply_denoise
 
 DEFAULT_MANIFESTS = [
     ("full_a_pos", "datasetA/pos.jsonl", "datasetA"),
-    ("full_a_neg", "datasetA/neg.jsonl", "datasetA"),
+    ("full_a_neg", "datasetA/neg_new.jsonl", "datasetA"),
     ("locked_stress_pos", "outputs/stress_eval_pos_locked_b.jsonl", "."),
     ("locked_stress_neg", "outputs/stress_eval_neg_locked_b.jsonl", "."),
 ]

@@ -15,21 +15,25 @@ Smoke test the data/evaluation/submission pipeline:
 
 ```powershell
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_oracle.json --asr-backend label_oracle --limit 20 --with-label
-python -m src.infer --data-root datasetA --input-jsonl datasetA\neg.jsonl --output outputs\neg_empty.json --asr-backend empty --limit 20 --with-label
+python -m src.infer --data-root datasetA --input-jsonl datasetA\neg_new.jsonl --output outputs\neg_empty.json --asr-backend empty --limit 20 --with-label
 ```
 
 Run with FunASR after installing model dependencies:
 
 ```powershell
 python -m src.infer --data-root datasetA --input-jsonl datasetA\pos.jsonl --output outputs\pos_funasr.json --asr-backend funasr --with-label
-python -m src.infer --data-root datasetA --input-jsonl datasetA\neg.jsonl --output outputs\neg_funasr.json --asr-backend funasr --speaker-backend funasr_campp --reject-threshold 0.50 --with-label
+python -m src.infer --data-root datasetA --input-jsonl datasetA\neg_new.jsonl --output outputs\neg_funasr.json --asr-backend funasr --speaker-backend funasr_campp --reject-threshold 0.50 --with-label
 ```
 
 ## Notes
 
 - `label_oracle` is only for pipeline validation. Do not use it for leaderboard submission.
 - Submission JSON follows the contest example and does not add RR or memory fields.
-- `neg.jsonl` has non-unique numeric `id` values, so this code uses the command audio path as the submitted `id`.
+- Current A-set negative runs should use `datasetA\neg_new.jsonl`; it only fixes
+  the duplicate `id` values in the legacy `neg.jsonl`. When manifest IDs are
+  unique, submissions use the manifest `id`. For legacy duplicate-ID manifests,
+  the loader falls back to the command audio path to keep local validation
+  unambiguous.
 
 ## Current Best Local Profile
 

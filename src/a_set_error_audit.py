@@ -96,7 +96,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--data-root", default="datasetA")
     parser.add_argument("--pos-jsonl", default="datasetA/pos.jsonl")
-    parser.add_argument("--neg-jsonl", default="datasetA/neg.jsonl")
+    parser.add_argument("--neg-jsonl", default="datasetA/neg_new.jsonl")
     parser.add_argument("--output-dir", default="outputs")
     parser.add_argument("--summary", default="docs/a_set_error_audit_results.md")
     parser.add_argument("--summary-json", default="outputs/a_set_error_audit_summary.json")

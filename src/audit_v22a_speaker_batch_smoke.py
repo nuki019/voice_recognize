@@ -23,7 +23,7 @@ from .speaker import build_speaker_verifier
 
 DEFAULT_MANIFESTS = [
     ("pos", "datasetA/pos.jsonl", "datasetA"),
-    ("neg", "datasetA/neg.jsonl", "datasetA"),
+    ("neg", "datasetA/neg_new.jsonl", "datasetA"),
 ]
 
 

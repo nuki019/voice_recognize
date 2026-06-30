@@ -27,7 +27,7 @@ DEFAULT_DATASETS = [
     ),
     (
         "full_a_neg",
-        "datasetA/neg.jsonl",
+        "datasetA/neg_new.jsonl",
         "datasetA",
         "outputs/v17_route_shadow_full_a.csv",
     ),
