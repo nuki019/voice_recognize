@@ -55,6 +55,7 @@ v5_post_block -> v42_balanced -> v2_safe
 - V19 HardPath 条件增强触发审计已生成 `docs/v19_hardpath_enhancement_results.md`；原计划字面触发在 locked stress 上触发率 `0.445556`，过宽，不适合直接上线；更窄的 `ultra_low_speech_snr6` 可作为 V19b research-only 触发候选，但必须先做目标保留性和在线 CER/RR/效率验证。
 - V19b 已完成 research-only 谱减增强准备与 light-backend 目标保留性检查，见 `docs/v19b_hardpath_preservation_results.md` 和 `docs/v19b_target_preservation_results.md`；`ultra_low_speech_snr6` 共 225 条触发样本中仅 88 条通过 SNR+speaker+segment 保留性门槛（`0.391111`），因此不进入 ASR 复跑，不接入默认提交。
 - V20 FastPath 加速收益审计已生成 `docs/v20_fastpath_acceleration_results.md`；FastPath-only ASR 加速 50% 的全量节省率上界约 `0.012732`，低于 `0.03` 在线实验门槛，因此不推进 FP16/ONNX 接线，后续效率方向应优先考虑 ASR/speaker/segment evidence 批处理或跨阶段缓存。
+- V21 难度感知统一路由集成门禁已生成 `docs/v21_difficulty_aware_integration_gate.md`；由于 V18、V19/V19b、V20 依赖门禁均未通过，当前结论为 `do_not_create_v21_runtime_profile_dependency_gates_failed`，不创建 `v21_difficulty_aware` 在线 profile，不修改 `run_final.ps1` 默认 `v5_post_block`。
 - 这些 CSV 只用于本地 A 集诊断；`label`、`cer`、`ref_chars`、人工试听结论不得作为推理特征或正式 JSON 字段。
 
 ### 3.1 拒识样本列表

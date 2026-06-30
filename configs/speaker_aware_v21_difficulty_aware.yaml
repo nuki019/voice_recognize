@@ -1,0 +1,77 @@
+profile: v21_difficulty_aware_integration_gate
+status: integration_gate_failed_not_default
+base_profile: v5_post_block
+default_profile_unchanged: v5_post_block
+online_wiring: false
+
+purpose:
+  - "Evaluate whether V17-V20 evidence is sufficient to create a unified difficulty-aware runtime profile."
+  - "Prevent research-only routing, dynamic segment pruning, enhancement, or acceleration paths from entering the final default before gates pass."
+  - "Keep the competition-safe fallback chain fixed while documenting why V21 is not promoted."
+
+faq_constraints:
+  final_basis: "B set + script review + objective metrics"
+  weights:
+    cer: 0.40
+    rr: 0.40
+    efficiency: 0.20
+  efficiency_split:
+    runtime: 0.10
+    memory: 0.10
+  submission_json_extra_fields: false
+  wake_audio_transcription: false
+
+inputs:
+  v17_summary: outputs/v17_difficulty_router_shadow_summary.json
+  v18_summary: outputs/v18_dynamic_segment_evidence_summary.json
+  v19_summary: outputs/v19_hardpath_enhancement_summary.json
+  v19b_summary: outputs/v19_target_preservation_summary.json
+  v20_summary: outputs/v20_fastpath_acceleration_summary.json
+
+outputs:
+  summary_json: outputs/v21_difficulty_aware_integration_gate_summary.json
+  report_md: docs/v21_difficulty_aware_integration_gate.md
+
+dependency_gates:
+  v17_shadow_router:
+    required: "shadow tags available without changing submission JSON"
+    current_status: "pass_shadow_only"
+    promotion_note: "diagnostic only; not a runtime profile"
+  v18_dynamic_segment:
+    required: "measurable segment evidence saving without CER/RR risk"
+    current_status: "failed_negligible_savings"
+  v19_hardpath_trigger:
+    required: "narrow trigger on full A and locked stress"
+    current_status: "plan_literal_failed_on_locked_stress"
+  v19b_target_preservation:
+    required: "target preservation gate passes before ASR rerun"
+    current_status: "failed_preservation_gate"
+  v20_fastpath_acceleration:
+    required: "measurable global speedup and output delta validation"
+    current_status: "failed_low_coverage"
+
+decision:
+  create_v21_runtime_profile: false
+  wire_run_final_default: false
+  keep_default_profile: v5_post_block
+  fallback_order:
+    - v5_post_block
+    - v42_balanced
+    - v2_safe
+
+next_research_directions:
+  - "ASR batching"
+  - "speaker and segment evidence batching"
+  - "cross-stage deterministic cache"
+  - "failure-case data loop before new enhancement modules"
+
+forbidden_without_new_validation:
+  - "Create v21_difficulty_aware as an online runtime profile."
+  - "Change run_final.ps1 default away from v5_post_block."
+  - "Use label, cer, ref_chars, manual listening notes, or manifest-only labels as inference features."
+  - "Add local diagnostic fields to final submission JSON."
+
+commands:
+  audit: "python -m src.audit_v21_integration_gate"
+  compile_smoke: "python -m compileall src"
+  preflight: ".\\run_preflight.ps1"
