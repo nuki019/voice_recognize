@@ -51,6 +51,13 @@ REQUIRED_DOC_PATTERNS = {
         "-PackageManifest",
         "validation/runtime/submission",
     ],
+    "docs/v23_faq_compliance_and_blind_input_audit.md": [
+        "content mismatch: 0",
+        "id mutation mismatch: 0",
+        "B strict-final forbidden fields: 0",
+        "wake conditioned rows: 1838",
+        "V23 通过",
+    ],
     "docs/final_test_runbook.md": [
         ".\\run_preflight.ps1",
         "v5_post_block",
@@ -149,6 +156,7 @@ def audit_preflight() -> list[dict[str, Any]]:
         check("ParseFile" in text and "run_final.ps1" in text, "preflight.run_final_parse"),
         check("src.final_submission_schema_smoke" in text, "preflight.schema_smoke"),
         check("src.final_package_manifest_smoke" in text, "preflight.package_manifest_smoke"),
+        check("src.v23_faq_compliance smoke" in text, "preflight.v23_faq_smoke"),
         check("src.final_readiness_audit" in text, "preflight.static_audit"),
         check("outputs\\final_readiness_static_audit.json" in text, "preflight.default_audit_output"),
     ]
@@ -200,6 +208,30 @@ def audit_validate_submission() -> list[dict[str, Any]]:
     return [check(pattern in text, f"validate_submission.{pattern}") for pattern in required]
 
 
+def audit_v23() -> list[dict[str, Any]]:
+    infer_text = read_text("src/infer.py")
+    audit_text = read_text("src/v23_faq_compliance.py")
+    required_infer = [
+        'processing_keys = [f"row_{index:08d}"',
+        'asr_sample = sample if args.asr_backend == "label_oracle" else None',
+        '"wake_mode": "wake_all"',
+        '"outer_batch_size": 1',
+        '"rng_reset_per_asr_call": True',
+        '"decision_processing_key_source": "row_index"',
+    ]
+    required_audit = [
+        "full_path_order_label_invariance",
+        "id_mutation_content_invariant",
+        "b_strict_schema_clean",
+        "wake_all_runtime_complete",
+        "batch_1_e2e_reported",
+        "offline_case_passed",
+    ]
+    checks = [check(pattern in infer_text, f"v23.infer.{pattern}") for pattern in required_infer]
+    checks.extend(check(pattern in audit_text, f"v23.audit.{pattern}") for pattern in required_audit)
+    return checks
+
+
 def audit_docs() -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     for path, patterns in REQUIRED_DOC_PATTERNS.items():
@@ -229,6 +261,7 @@ def main() -> None:
         + audit_v5_config()
         + audit_validate_submission()
         + audit_package_submission()
+        + audit_v23()
         + audit_docs()
     )
     summary = summarize(checks)

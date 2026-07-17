@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
+import random
 import time
 from pathlib import Path
 
@@ -55,6 +57,50 @@ def parse_optional_bool(value: str) -> bool:
     if normalized in {"0", "false", "no", "n", "off"}:
         return False
     raise argparse.ArgumentTypeError(f"Expected a boolean value, got: {value}")
+
+
+def configure_deterministic_inference(seed: int) -> dict[str, object]:
+    random.seed(seed)
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    report: dict[str, object] = {
+        "enabled": True,
+        "seed": seed,
+        "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        "torch_deterministic_algorithms": None,
+        "cudnn_deterministic": None,
+        "cudnn_benchmark": None,
+    }
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        report.update(
+            {
+                "torch_deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+                "cudnn_deterministic": torch.backends.cudnn.deterministic,
+                "cudnn_benchmark": torch.backends.cudnn.benchmark,
+            }
+        )
+    except Exception as exc:
+        report["configuration_error"] = type(exc).__name__
+    return report
+
+
+def reset_inference_rng(seed: int) -> None:
+    random.seed(seed)
+    try:
+        import torch
+
+        torch.manual_seed(seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(seed)
+    except Exception:
+        pass
 
 
 def safe_duration_seconds(path: Path) -> float:
@@ -135,6 +181,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--runtime-report", default=None, help="Optional JSON runtime/resource report.")
     parser.add_argument("--limit", type=int, default=None, help="Limit sample count for quick tests.")
+    parser.add_argument(
+        "--deterministic-seed",
+        type=int,
+        default=202623,
+        help="Seed used to keep model inference invariant to manifest order and path names.",
+    )
     parser.add_argument("--asr-backend", default="funasr", choices=["funasr", "empty", "label_oracle"])
     parser.add_argument("--asr-model", default="paraformer-zh")
     parser.add_argument("--device", default="cuda")
@@ -359,6 +411,7 @@ def main() -> None:
             raise ValueError("--speaker-batch-prefetch is research-only and cannot be combined with enhancer-backend.")
         if args.conditional_denoise_rerun:
             raise ValueError("--speaker-batch-prefetch cannot be combined with conditional denoise rerun.")
+    deterministic_report = configure_deterministic_inference(args.deterministic_seed)
     runtime_device = resolve_runtime_device(args.device)
     args.device = runtime_device.effective_device
     cuda_peak_tracking = reset_cuda_peak_memory(args.device)
@@ -697,24 +750,25 @@ def main() -> None:
     prefetch_unique_audio_count: int | None = None
     prefetch_batch_supported: bool | None = None
     prefetch_batch_fallback: str | None = None
+    processing_keys = [f"row_{index:08d}" for index in range(len(samples))]
     start = time.perf_counter()
     if args.speaker_batch_prefetch:
         if batch_speaker_scorer is None:
             raise RuntimeError("speaker batch prefetch selected without a batch scorer.")
         full_pairs = [
             SpeakerPair(
-                pair_id=sample.submit_id,
+                pair_id=processing_key,
                 kws_audio=resolve_audio_path(data_root, sample.kws_audio),
                 cmd_audio=resolve_audio_path(data_root, sample.cmd_audio),
             )
-            for sample in samples
+            for sample, processing_key in zip(samples, processing_keys, strict=True)
         ]
         prefetch_start = time.perf_counter()
         full_batch_scores = batch_speaker_scorer.score_pairs(full_pairs)
         prefetch_stage_seconds["speaker_score"] = time.perf_counter() - prefetch_start
         prefetch_pair_count += len(full_pairs)
-        for sample in samples:
-            prefetch_full_scores[sample.submit_id] = to_speaker_score(full_batch_scores[sample.submit_id])
+        for processing_key in processing_keys:
+            prefetch_full_scores[processing_key] = to_speaker_score(full_batch_scores[processing_key])
         full_batch_details = getattr(batch_speaker_scorer, "last_batch_details", {})
         prefetch_unique_audio_count = full_batch_details.get("unique_audio_count")
         prefetch_batch_supported = full_batch_details.get("batch_supported")
@@ -723,12 +777,12 @@ def main() -> None:
         if batch_segment_evidence_extractor is not None:
             segment_requests = [
                 (
-                    sample.submit_id,
+                    processing_key,
                     resolve_audio_path(data_root, sample.kws_audio),
                     resolve_audio_path(data_root, sample.cmd_audio),
-                    prefetch_full_scores[sample.submit_id],
+                    prefetch_full_scores[processing_key],
                 )
-                for sample in samples
+                for sample, processing_key in zip(samples, processing_keys, strict=True)
             ]
             prefetch_start = time.perf_counter()
             prefetch_segment_evidence = batch_segment_evidence_extractor.extract_many(segment_requests)
@@ -760,6 +814,7 @@ def main() -> None:
     post_asr_blocked_count = 0
     conditional_denoise_triggered_count = 0
     conditional_denoise_changed_count = 0
+    wake_conditioned_rows = 0
     duration_cache: dict[str, float] = {}
     audio_quality_cache: dict[str, AudioQualityFeatures] = {}
     duration_cache_hits = 0
@@ -802,7 +857,8 @@ def main() -> None:
         audio_quality_cache[key] = value
         return value
 
-    for sample in tqdm(samples, desc="infer", unit="utt"):
+    for sample_index, sample in enumerate(tqdm(samples, desc="infer", unit="utt")):
+        processing_key = processing_keys[sample_index]
         kws_path = resolve_audio_path(data_root, sample.kws_audio)
         cmd_path = resolve_audio_path(data_root, sample.cmd_audio)
         stage_start = time.perf_counter()
@@ -811,11 +867,12 @@ def main() -> None:
         stage_seconds["audio_duration_probe"] += time.perf_counter() - stage_start
 
         if args.speaker_batch_prefetch:
-            speaker_score = prefetch_full_scores[sample.submit_id]
+            speaker_score = prefetch_full_scores[processing_key]
         else:
             stage_start = time.perf_counter()
             speaker_score = speaker.score(kws_path, cmd_path)
             stage_seconds["speaker_score"] += time.perf_counter() - stage_start
+        wake_conditioned_rows += 1
         kws_quality: AudioQualityFeatures | None = None
         cmd_quality: AudioQualityFeatures | None = None
         quality_signals: QualitySignals | None = None
@@ -829,7 +886,7 @@ def main() -> None:
         if args.speaker_batch_prefetch and args.segment_evidence:
             segment_evidence_call_count += 1
             segment_evidence = prefetch_segment_evidence.get(
-                sample.submit_id,
+                processing_key,
                 SegmentEvidence.empty(enabled=True),
             )
         elif segment_evidence_extractor is not None:
@@ -838,7 +895,7 @@ def main() -> None:
             segment_evidence = segment_evidence_extractor.extract(
                 kws_path,
                 cmd_path,
-                sample.submit_id,
+                processing_key,
                 full_score=speaker_score,
             )
             stage_seconds["segment_evidence"] += time.perf_counter() - stage_start
@@ -907,7 +964,7 @@ def main() -> None:
             if enhancer_requested:
                 enhancer_call_count += 1
                 stage_start = time.perf_counter()
-                enhancement = enhancer.enhance(kws_path, cmd_path, sample.submit_id)
+                enhancement = enhancer.enhance(kws_path, cmd_path, processing_key)
                 stage_seconds["enhancer"] += time.perf_counter() - stage_start
                 enhancer_kept_segments += enhancement.kept_segments
                 enhancer_total_segments += enhancement.total_segments
@@ -939,7 +996,9 @@ def main() -> None:
             else:
                 asr_call_count += 1
                 stage_start = time.perf_counter()
-                asr_result = asr.transcribe(asr_audio_path, sample=sample)
+                reset_inference_rng(args.deterministic_seed)
+                asr_sample = sample if args.asr_backend == "label_oracle" else None
+                asr_result = asr.transcribe(asr_audio_path, sample=asr_sample)
                 stage_seconds["asr"] += time.perf_counter() - stage_start
                 stage_start = time.perf_counter()
                 asr_result.text = postprocess_text(asr_result.text)
@@ -1014,7 +1073,7 @@ def main() -> None:
                 if conditional_denoise_triggered_for_sample:
                     conditional_denoise_triggered_count += 1
                     stage_conditional_start = time.perf_counter()
-                    conditional_denoise_audio_path = build_denoised_cmd_audio(cmd_path, sample.submit_id)
+                    conditional_denoise_audio_path = build_denoised_cmd_audio(cmd_path, processing_key)
                     stage_seconds["conditional_denoise"] += time.perf_counter() - stage_conditional_start
 
                     stage_conditional_start = time.perf_counter()
@@ -1037,7 +1096,7 @@ def main() -> None:
                         segment_evidence = segment_evidence_extractor.extract(
                             kws_path,
                             conditional_denoise_audio_path,
-                            f"{sample.submit_id}__conditional_denoise",
+                            f"{processing_key}__conditional_denoise",
                             full_score=speaker_score,
                         )
                         stage_seconds["segment_evidence"] += time.perf_counter() - stage_conditional_start
@@ -1045,7 +1104,9 @@ def main() -> None:
                     asr_audio_path = conditional_denoise_audio_path
                     asr_call_count += 1
                     stage_conditional_start = time.perf_counter()
-                    asr_result = asr.transcribe(asr_audio_path, sample=sample)
+                    reset_inference_rng(args.deterministic_seed)
+                    asr_sample = sample if args.asr_backend == "label_oracle" else None
+                    asr_result = asr.transcribe(asr_audio_path, sample=asr_sample)
                     stage_seconds["asr"] += time.perf_counter() - stage_conditional_start
 
                     stage_conditional_start = time.perf_counter()
@@ -1322,6 +1383,18 @@ def main() -> None:
             "error_csv": args.error_csv,
             "data_root": args.data_root,
             "rows": len(samples),
+            "submission_schema_mode": "a_local_evaluation" if args.with_label else "b_strict_candidate",
+            "outer_batch_size": 1,
+            "sample_processing_mode": (
+                "cross_sample_speaker_prefetch" if args.speaker_batch_prefetch else "sequential_batch_1"
+            ),
+            "wake_mode": "wake_all",
+            "wake_conditioned_rows": wake_conditioned_rows,
+            "wake_conditioned_ratio": (wake_conditioned_rows / len(samples)) if samples else None,
+            "asr_sample_metadata_forwarded": args.asr_backend == "label_oracle",
+            "decision_processing_key_source": "row_index",
+            "deterministic_inference": deterministic_report,
+            "rng_reset_per_asr_call": True,
             "positive_rows": pos_count,
             "negative_rows": neg_count,
             "final_cer": final_cer,

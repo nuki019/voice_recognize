@@ -47,7 +47,8 @@ FAQ 中影响工程实现的关键点：
 | V2 safe | 0.402019 | 0.898734 | 保守回退 |
 | V4.2 balanced | 0.389403 | 0.898734 | A-like CER 候选 |
 | V5 post-block original | 0.396131 | 0.930380 | RR 显著提升 |
-| Current default with V12/V13/V14 | 0.394029 | 0.930380 | 当前默认链路口径 |
+| Pre-V23 default with V12/V13/V14 | 0.394029 | 0.930380 | V23 前历史默认口径 |
+| V23 deterministic local reference | 0.392767 | 0.928270 | profile/阈值不变；逐 ASR RNG 重置后口径 |
 
 这些指标是本地 A 集开发证据，不代表官方隐藏测试成绩。
 
@@ -55,7 +56,8 @@ FAQ 中影响工程实现的关键点：
 
 | 口径 | 命令/入口 | Full A 记录 | 用途 |
 | --- | --- | --- | --- |
-| 最终提交默认口径 | `run_final.ps1 -Profile v5_post_block`，默认 `UseLexicon=true`，包含 after-decision 词典和 V12/V13/V14 文本后处理 | CER `0.394029`，RR `0.930380` | 默认提交与回退决策 |
+| V23 前默认历史口径 | `run_final.ps1 -Profile v5_post_block`，默认 `UseLexicon=true`，包含 after-decision 词典和 V12/V13/V14 文本后处理 | CER `0.394029`，RR `0.930380` | 历史默认提交与回退决策 |
+| V23 当前确定性口径 | 同一 profile、模型、词典和阈值；增加元数据隔离与逐 ASR RNG 重置 | CER `0.392767`，RR `0.928270` | FAQ 无泄漏和顺序/路径不变性审计 |
 | V22e 审计口径 | `src/audit_v22e_online_batch_prefetch.py` 直接调用 `src.infer`，未带 `--command-lexicon-file configs\commands_from_dev.txt --lexicon-apply-stage after_decision` | Full A positive CER `0.437763`，Full A negative RR `0.930380` | 只用于 sequential vs batch-prefetch 等价性和效率对照，不代表默认提交质量 |
 
 ## 快速开始
@@ -95,6 +97,7 @@ preflight 会检查：
 - `run_final.ps1` 可解析。
 - final submission schema smoke 通过。
 - package manifest smoke 通过。
+- V23 FAQ 合规与无泄漏构造 smoke 通过。
 - final readiness static audit 通过。
 - 最终 JSON 不包含 `label`、`cer`、`ref_chars`、`识别文本` 等本地字段。
 
@@ -170,6 +173,28 @@ python -m src.evaluate `
   --failure-csv outputs\pos_final_eval_failures.csv
 ```
 
+## V23 FAQ 合规与无泄漏盲测基座
+
+V23 已完成。完整 A 输入被构造成去标签、正负混合、随机排序的 `dir1.jsonl` / `dir2.jsonl`，音频通过无语义路径硬链接，输入 id 保持不变。
+
+最终门禁：
+
+| 项目 | 结果 |
+| --- | --- |
+| 原始输入 vs dir1 盲输入 | 1838/1838 id 集合一致，content mismatch `0` |
+| 顺序 | 原始、dir1、dir2 顺序均不同 |
+| 标签 | 盲 manifest 标签字段 `0` |
+| 路径 | 盲路径中的 pos/neg 语义命中 `0` |
+| id 变异 probe | 16 条 content mismatch `0`，输出 id 原样透传 |
+| 静态泄漏审计 | `sample.split/label/id` 不进入默认推理决策 |
+| 唤醒输入 | `wake_all`，1838/1838 样本统一使用 |
+| B strict-final | 禁用字段 `0`，strict validation 通过 |
+| 离线权重 | SenseVoice、FSMN-VAD、CAM++ 本地缓存完整，离线实跑通过 |
+| batch=1 | blind e2e RTF `0.120535`，RSS max `4449.805 MB`，CUDA allocated/reserved `1024.515/1098 MB` |
+
+首轮审计曾出现 47 条 raw ASR 顺序差异；speaker/segment 分数完全一致。通过生产 ASR 元数据隔离、决策临时键改为行序号、每次 ASR 前重置 RNG 后，47 条难例 probe 和 1838 条全量对照均达到 mismatch `0`。该修复未调整模型权重、词典、CER/RR 阈值或拒识规则。
+
+注意：V23 当前确定性口径的 Full A 本地指标为 CER `0.392767`、RR `0.928270`。相对 V23 前历史口径 CER `0.394029`、RR `0.930380`，CER 略好、RR 少 1 条正确拒识；这是确定性工程修复的输出变化，不是阈值调优。
 ## V22e 性能研究线
 
 V22e 是当前最接近落地的效率优化线：它不追求改变 CER/RR，而是把 full speaker score 和 segment evidence 做 online batch-prefetch，目标是在输出近似或完全一致的前提下降低推理成本。
@@ -233,6 +258,8 @@ status = research_only
 | `docs/final_test_runbook.md` | 官方测试到手后的固定执行手册 |
 | `docs/final_submission_readiness_audit.md` | 最终提交前要求逐项审计 |
 | `docs/current_project_status_summary_2026-06-30.md` | 当前全项目状态总览 |
+| `docs/faq_aligned_status_and_next_plan_2026-07-17.md` | 最新 FAQ 对齐后的版本计划 |
+| `docs/v23_faq_compliance_and_blind_input_audit.md` | V23 无泄漏盲测与 batch=1 审计结果 |
 | `docs/v22e_strict_monitoring_rerun_summary.md` | V22e 严格监测重跑结果 |
 | `docs/v22e_strict_locked_stress_summary.md` | V22e locked stress 严格监测复验结果 |
 | `docs/a_set_acoustic_fusion_and_efficiency_plan.md` | A 集声学融合与效率计划 |
