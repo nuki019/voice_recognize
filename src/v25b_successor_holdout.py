@@ -110,6 +110,20 @@ def known_speaker_keys(phase0_manifest: dict[str, Any]) -> set[str]:
     return keys
 
 
+def known_speaker_ids_for_dataset(
+    phase0_manifest: dict[str, Any], dataset_id: str
+) -> set[str]:
+    ids: set[str] = set()
+    for source in phase0_manifest.get("source_manifests", []):
+        if source.get("dataset_id") != dataset_id:
+            continue
+        speakers = source.get("speakers")
+        if isinstance(speakers, dict):
+            for split_speakers in speakers.values():
+                ids.update(str(value) for value in split_speakers)
+    return ids
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -159,6 +173,14 @@ def main() -> None:
     intersection = sorted(known_keys.intersection(selected_keys))
     if intersection:
         raise RuntimeError(f"speaker overlap with frozen Phase 0 sources: {intersection}")
+    same_corpus_known_ids = known_speaker_ids_for_dataset(
+        phase0_manifest, "librispeech_slr12"
+    )
+    raw_id_intersection = sorted(same_corpus_known_ids.intersection(selected_set))
+    if raw_id_intersection:
+        raise RuntimeError(
+            f"raw LibriSpeech reader overlap with frozen Phase 0 sources: {raw_id_intersection}"
+        )
 
     speaker_rows = []
     for speaker_id in selected_speakers:
@@ -220,7 +242,11 @@ def main() -> None:
             "selected_key_count": len(selected_keys),
             "intersection_count": len(intersection),
             "intersection": intersection,
-            "pass": not intersection,
+            "same_corpus_reference_dataset": "librispeech_slr12",
+            "same_corpus_known_speaker_id_count": len(same_corpus_known_ids),
+            "raw_speaker_id_intersection_count": len(raw_id_intersection),
+            "raw_speaker_id_intersection": raw_id_intersection,
+            "pass": not intersection and not raw_id_intersection,
             "namespace_rule": "dataset_id::speaker_id; the successor archive is not one of the Phase 0 sources",
         },
         "artifacts": {
