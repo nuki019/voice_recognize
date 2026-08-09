@@ -7,8 +7,10 @@ read the retired external test waveform, access Dataset A, or train a model.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
+import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -60,6 +62,90 @@ def current_git_commit(repo_root: Path) -> str:
         cwd=repo_root,
         text=True,
     ).strip()
+
+
+def summarize_gradients(phase1r_root: Path, seed: str) -> dict[str, Any]:
+    path = phase1r_root / f"gradient_contributions_seed_{seed}.csv"
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    by_loss: dict[str, list[dict[str, float]]] = {}
+    for row in rows:
+        loss_name = str(row["loss_name"])
+        by_loss.setdefault(loss_name, []).append(
+            {
+                key: float(row[key])
+                for key in (
+                    "global_gradient_norm",
+                    "cosine_with_total_gradient",
+                    "gradient_wake_projection",
+                    "gradient_frame_head",
+                    "gradient_utterance_head",
+                )
+            }
+        )
+    summary: dict[str, Any] = {}
+    for loss_name, values in sorted(by_loss.items()):
+        summary[loss_name] = {
+            f"mean_{key}": statistics.fmean(item[key] for item in values)
+            for key in values[0]
+        }
+        summary[loss_name]["batch_count"] = len(values)
+    return summary
+
+
+def hard_negative_coverage(summary: dict[str, Any]) -> dict[str, Any]:
+    hard_conditions = {
+        "non_target_only",
+        "target_plus_non_target",
+        "target_plus_non_target_plus_noise",
+    }
+    composition = [
+        row
+        for row in summary["sample_composition"]
+        if row["condition"] in hard_conditions
+    ]
+    by_split: dict[str, dict[str, Any]] = {}
+    for split in ("train", "dev"):
+        rows = [row for row in composition if row["split"] == split]
+        by_split[split] = {
+            "conditions": sorted(row["condition"] for row in rows),
+            "recipe_count": sum(int(row["recipe_count"]) for row in rows),
+            "non_target_frame_count": sum(int(row["non_target_frames"]) for row in rows),
+            "non_speech_frame_count": sum(int(row["non_speech_frames"]) for row in rows),
+        }
+    by_seed: dict[str, Any] = {}
+    for seed, seed_report in sorted(summary["seeds"].items()):
+        metrics = seed_report["modes"]["correct"]["summary"]["condition_metrics"]
+        by_seed[seed] = {
+            condition: {
+                "count": metrics[condition]["count"],
+                "negative_count": metrics[condition]["negative_count"],
+                "at_0.001": metrics[condition]["at_0.001"],
+                "at_0.005": metrics[condition]["at_0.005"],
+                "at_0.01": metrics[condition]["at_0.01"],
+            }
+            for condition in sorted(hard_conditions)
+        }
+    return {
+        "definition": sorted(hard_conditions),
+        "by_split": by_split,
+        "correct_enrollment_by_seed": by_seed,
+    }
+
+
+def operating_point_evidence(summary: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for seed, seed_report in sorted(summary["seeds"].items()):
+        correct = seed_report["modes"]["correct"]["summary"]
+        result[seed] = {
+            "fpr_0.001": correct["fpr_0.001"],
+            "fpr_0.005": correct["fpr_0.005"],
+            "fpr_0.01": correct["fpr_0.01"],
+            "target_only": correct["condition_metrics"]["target_only"],
+            "sir_buckets": correct["sir_buckets"],
+            "overlap_buckets": correct["overlap_buckets"],
+        }
+    return result
 
 
 def main() -> None:
@@ -165,6 +251,19 @@ def main() -> None:
             "alignment": summary["alignment"],
             "sample_composition": summary["sample_composition"],
             "enrollment_assignment": summary["enrollment_assignment"],
+            "causal_modes": sorted(
+                summary["seeds"][next(iter(summary["seeds"]))]["modes"]
+            ),
+            "operating_point_evidence": operating_point_evidence(summary),
+            "hard_negative_coverage": hard_negative_coverage(summary),
+            "pooling_by_seed": {
+                seed: report["pooling"]
+                for seed, report in sorted(summary["seeds"].items())
+            },
+            "gradient_contributions_by_seed": {
+                seed: summarize_gradients(phase1r_root, seed)
+                for seed in sorted(summary["seeds"])
+            },
             "failure_attribution": failure,
             "seed_divergence": summary["seed_divergence"],
             "failure_case_count": summary["failure_case_count"],
