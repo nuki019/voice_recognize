@@ -148,6 +148,20 @@ def operating_point_evidence(summary: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def score_tail_evidence(summary: dict[str, Any]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for seed, seed_report in sorted(summary["seeds"].items()):
+        result[seed] = {}
+        for mode in ("correct", "wrong", "random_exchange", "zero"):
+            mode_summary = seed_report["modes"][mode]["summary"]
+            result[seed][mode] = {
+                "positive_score_tail": mode_summary["positive_score_tail"],
+                "negative_score_tail": mode_summary["negative_score_tail"],
+                "auroc": mode_summary["auroc"],
+            }
+    return result
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--external-root", default=str(DEFAULT_EXTERNAL_ROOT))
@@ -254,6 +268,7 @@ def main() -> None:
             "causal_modes": sorted(
                 summary["seeds"][next(iter(summary["seeds"]))]["modes"]
             ),
+            "score_tail_evidence": score_tail_evidence(summary),
             "operating_point_evidence": operating_point_evidence(summary),
             "hard_negative_coverage": hard_negative_coverage(summary),
             "pooling_by_seed": {
