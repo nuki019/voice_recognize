@@ -109,18 +109,33 @@ class RecipeDataset(Dataset):
         self.recipes = recipes
         self.store = store
         self.embeddings = embeddings
+        self.example_cache: dict[int, dict[str, Any]] = {}
 
     def __len__(self) -> int:
         return len(self.recipes)
 
     def __getitem__(self, index: int) -> dict[str, Any]:
         recipe = self.recipes[index]
-        example = example_from_recipe(recipe, self.store)
+        if index not in self.example_cache:
+            self.example_cache[index] = example_from_recipe(recipe, self.store)
+        example = dict(self.example_cache[index])
         key = embedding_key(recipe)
         if key not in self.embeddings:
             raise KeyError(f"CAM++ embedding missing for enrollment {key}")
         example["embedding"] = torch.from_numpy(self.embeddings[key]).float()
         return example
+
+    def cache_stats(self) -> dict[str, int]:
+        feature_bytes = 0
+        label_bytes = 0
+        for example in self.example_cache.values():
+            feature_bytes += int(example["features"].numel() * example["features"].element_size())
+            label_bytes += int(example["labels"].numel() * example["labels"].element_size())
+        return {
+            "cached_examples": len(self.example_cache),
+            "cached_feature_bytes": feature_bytes,
+            "cached_label_bytes": label_bytes,
+        }
 
 
 def collate_with_embeddings(examples: list[dict[str, Any]]) -> dict[str, Any]:
@@ -426,6 +441,11 @@ def train_one_seed(
         "loss_gap_pass": checkpoint["loss_gap_max_observed"] <= float(settings["loss_gap_max"]),
         "train_recipe_count": len(train_recipes),
         "dev_recipe_count": len(dev_recipes),
+        "train_example_cache": train_loader.dataset.cache_stats(),
+        "dev_example_cache": dev_loader.dataset.cache_stats(),
+        "source_audio_cache": {
+            "train": store.cache_stats(),
+        },
     }
     write_json(seed_root / "training_summary.json", summary)
     return summary
