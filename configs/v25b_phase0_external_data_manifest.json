@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V25b-Phase0",
+  "frozen_at": "2026-08-08",
+  "status": "split_manifest_materialized",
+  "purpose": "External-data and license freeze for Wake-Conditioned Personal VAD; no training data is included in this repository.",
+  "source_policy": {
+    "primary_target_speech": "aishell3_slr93",
+    "cross_lingual_replication": "librispeech_slr12",
+    "noise": "musan_slr17",
+    "rir": "rirs_noises_slr28",
+    "dataset_a_allowed_use": "format_coverage_only",
+    "dataset_a_training": false,
+    "dataset_a_pseudo_labels": false,
+    "dataset_a_hard_negative_mining": false,
+    "dataset_a_normalizer_fit": false
+  },
+  "datasets": [
+    {
+      "id": "aishell3_slr93",
+      "role": "primary_target_and_non_target_speech",
+      "provider": "OpenSLR / Beijing Shell Shell Technology Co.,Ltd.",
+      "source_page": "https://www.openslr.org/93/",
+      "download_url": "https://openslr.trmal.net/resources/93/data_aishell3.tgz",
+      "archive_name": "data_aishell3.tgz",
+      "archive_size_bytes": 19057141777,
+      "declared_size": "about 19G",
+      "content_summary": "About 85 hours of emotion-neutral Mandarin recordings from 218 native speakers with transcripts.",
+      "license": "Apache-2.0",
+      "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "license_evidence": "OpenSLR SLR93 page states: License: Apache License v.2.0.",
+      "speaker_id_source": "official speaker directory / metadata after extraction",
+      "speaker_split_required": true,
+      "download_status": "downloaded",
+      "local_archive": "D:/XH-202615_V25b_datasets/archives/data_aishell3.tgz",
+      "sha256": "BE2507D431AD59419EC871E60674CAEDB2B585F84FFA01FE359784686DB0E0CC",
+      "sha256_required_before_training": true,
+      "attribution_required": true,
+      "notes": "Primary Mandarin source. Do not infer exact speaker IDs or split counts before the archive and official metadata are present locally.",
+      "archive_verified_at": "2026-08-09T03:13:36.162355+00:00",
+      "archive_source_evidence": {
+        "zone_identifier_zone_id": 3,
+        "host_url": "https://openslr.trmal.net/resources/93/data_aishell3.tgz",
+        "source_page": "https://www.openslr.org/93/",
+        "observed_downloaded_at": "2026-08-09T01:33:07.326140+00:00",
+        "time_basis": "local archive last-write timestamp; original network receipt is not retained"
+      }
+    },
+    {
+      "id": "librispeech_slr12",
+      "role": "cross_lingual_replication_and_speaker_disjoint_sanity",
+      "provider": "OpenSLR / LibriSpeech",
+      "source_page": "https://www.openslr.org/12/",
+      "download_url": "https://openslr.trmal.net/resources/12/dev-clean.tar.gz",
+      "archive_name": "dev-clean.tar.gz",
+      "archive_size_bytes": 337926286,
+      "declared_size": "about 337M for dev-clean",
+      "content_summary": "16 kHz read English speech with book/reader speaker identities.",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "OpenSLR SLR12 page states: License: CC BY 4.0.",
+      "speaker_id_source": "official reader directory and metadata after extraction",
+      "speaker_split_required": true,
+      "download_status": "downloaded",
+      "local_archive": "D:/XH-202615_V25b_datasets/archives/dev-clean.tar.gz",
+      "sha256": "76F87D090650617FCA0CAC8F88B9416E0EBF80350ACB97B343A85FA903728AB3",
+      "sha256_required_before_training": true,
+      "attribution_required": true,
+      "notes": "Secondary multilingual-domain sanity source; never mix its speakers with AISHELL-3 speaker IDs.",
+      "archive_verified_at": "2026-08-09T03:13:36.162355+00:00",
+      "archive_source_evidence": {
+        "zone_identifier_zone_id": 3,
+        "host_url": "https://openslr.trmal.net/resources/12/dev-clean.tar.gz",
+        "source_page": "https://www.openslr.org/12/",
+        "observed_downloaded_at": "2026-08-09T01:05:41.596364+00:00",
+        "time_basis": "local archive last-write timestamp; original network receipt is not retained"
+      }
+    },
+    {
+      "id": "musan_slr17",
+      "role": "noise_music_and_non_target_noise_source",
+      "provider": "OpenSLR / MUSAN",
+      "source_page": "https://www.openslr.org/17/",
+      "download_url": "https://openslr.trmal.net/resources/17/musan.tar.gz",
+      "archive_name": "musan.tar.gz",
+      "archive_size_bytes": 11086114085,
+      "declared_size": "about 11G",
+      "content_summary": "Speech, music, and noise recordings for additive corruption; not used as target speaker labels.",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_evidence": "OpenSLR SLR17 page states: License: Attribution 4.0 International (CC BY 4.0).",
+      "speaker_id_source": "not applicable for noise role; file-level split required",
+      "speaker_split_required": false,
+      "download_status": "downloaded",
+      "local_archive": "D:/XH-202615_V25b_datasets/archives/musan.tar.gz",
+      "sha256": "86D1061C7E15B5C9E906777685C519701DF51BFDE3001E1070DCC9FFAC955EE1",
+      "sha256_required_before_training": true,
+      "attribution_required": true,
+      "notes": "Use only as an external corruption source. For speech category, treat each source file as a held-out unit and do not use it as a target identity.",
+      "archive_verified_at": "2026-08-09T03:13:36.162355+00:00",
+      "archive_source_evidence": {
+        "zone_identifier_zone_id": 3,
+        "host_url": "https://openslr.trmal.net/resources/17/musan.tar.gz",
+        "source_page": "https://www.openslr.org/17/",
+        "observed_downloaded_at": "2026-08-09T01:21:54.215516+00:00",
+        "time_basis": "local archive last-write timestamp; original network receipt is not retained"
+      }
+    },
+    {
+      "id": "rirs_noises_slr28",
+      "role": "room_impulse_response_and_reverberation_source",
+      "provider": "OpenSLR / RIRS_NOISES",
+      "source_page": "https://www.openslr.org/28/",
+      "download_url": "https://openslr.trmal.net/resources/28/rirs_noises.zip",
+      "archive_name": "rirs_noises.zip",
+      "archive_size_bytes": 1311166223,
+      "declared_size": "about 1.3G",
+      "content_summary": "Real and simulated room impulse responses and associated noise recordings.",
+      "license": "Apache-2.0",
+      "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+      "license_evidence": "OpenSLR SLR28 page states: License: Apache 2.0.",
+      "speaker_id_source": "not applicable; RIR/file-level split required",
+      "speaker_split_required": false,
+      "download_status": "downloaded",
+      "local_archive": "D:/XH-202615_V25b_datasets/archives/rirs_noises.zip",
+      "sha256": "3B50CFDE915B3984738169B4BEB341E9F6B8062AE4C2076146C5DB71C2C05DC7",
+      "sha256_required_before_training": true,
+      "attribution_required": true,
+      "notes": "Use for convolution/reverberation only. Never use A-derived room or noise statistics to choose RIR buckets.",
+      "archive_verified_at": "2026-08-09T03:13:36.162355+00:00",
+      "archive_source_evidence": {
+        "zone_identifier_zone_id": 3,
+        "host_url": "https://openslr.trmal.net/resources/28/rirs_noises.zip",
+        "source_page": "https://www.openslr.org/28/",
+        "observed_downloaded_at": "2026-08-09T01:07:21.809157+00:00",
+        "time_basis": "local archive last-write timestamp; original network receipt is not retained"
+      }
+    }
+  ],
+  "split_protocol": {
+    "protocol_id": "speaker_hash_v1",
+    "split_seed": 20260808,
+    "ratios": {
+      "train": 0.8,
+      "dev": 0.1,
+      "test": 0.1
+    },
+    "assignment": "split = hash(dataset_id + ':' + speaker_id + ':' + str(split_seed), sha256) modulo 100; 0-79=train, 80-89=dev, 90-99=test",
+    "speaker_disjoint": true,
+    "content_disjoint": true,
+    "enrollment_command_disjoint": "wake enrollment and target command must use different utterance IDs from the same speaker",
+    "noise_rir_assignment": "hash(dataset_id + ':' + source_file + ':' + str(split_seed)) with the same 80/10/10 bins; no source file may cross splits",
+    "materialization_status": "materialized",
+    "speaker_manifest_files": [
+      "configs/v25b_phase0_speaker_split_manifest.json"
+    ],
+    "required_materialized_fields": [
+      "dataset_id",
+      "speaker_id",
+      "split",
+      "source_utterance_ids",
+      "source_archive_sha256",
+      "license_id"
+    ],
+    "hard_stop": "Do not start pVAD training until every external dataset has a populated speaker/file manifest, exact archive SHA256, and zero train-dev-test identity overlap."
+  },
+  "license_gate": {
+    "source_license_evidence_verified": true,
+    "local_license_texts_present": true,
+    "local_license_text_paths": [
+      "work/v25b_phase0_external_data/licenses/Apache-2.0.txt",
+      "work/v25b_phase0_external_data/licenses/CC-BY-4.0-legalcode.txt"
+    ],
+    "attribution_record_path": "work/v25b_phase0_external_data/licenses/ATTRIBUTION.md",
+    "archive_hashes_present": true,
+    "checkpoint_distribution_allowed": "not assessed in Phase 0; model licenses are a separate gate",
+    "cc_by_attribution_record_required": true,
+    "cc_by_nc_allowed_for_primary": false,
+    "training_ready": true
+  },
+  "retrieval_evidence": {
+    "retrieved_at": "2026-08-08",
+    "method": "curl.exe official OpenSLR landing pages",
+    "network_evidence_is_not_archive_integrity": true,
+    "next_required_receipts": [
+      "download receipt",
+      "archive SHA256",
+      "license text receipt",
+      "speaker/file manifest SHA256",
+      "split audit receipt"
+    ],
+    "archive_receipt_path": "work/v25b_phase0_external_data/download_receipts.json",
+    "archive_root": "D:\\XH-202615_V25b_datasets\\archives",
+    "archive_imported_at": "2026-08-09T02:30:50.685877+00:00",
+    "source_provenance": "official HostUrl and exact expected byte counts verified"
+  }
+}

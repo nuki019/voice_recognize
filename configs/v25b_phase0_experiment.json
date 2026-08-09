@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V25b-Phase0",
+  "frozen_at": "2026-08-08",
+  "role": "external_training_protocol_not_started",
+  "dataset_boundary": {
+    "external_only_for_training": true,
+    "dataset_a_mode": "unlabeled_format_coverage_only",
+    "dataset_a_may_be_used_for": [
+      "sample_rate_and_channel_coverage",
+      "duration_and_file_integrity_coverage",
+      "missing_or_corrupt_audio_report"
+    ],
+    "dataset_a_must_not_be_used_for": [
+      "training",
+      "pseudo_labeling",
+      "normalizer_statistics",
+      "hard_negative_mining",
+      "architecture_selection",
+      "enhancement_bucket_selection",
+      "threshold_search"
+    ]
+  },
+  "input_contract": {
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "feature": "80-dim log-Mel, 25ms window, 10ms hop",
+    "wake_condition": "frozen CAM++ wake embedding, expected dimension 192",
+    "embedding_norm": "L2-normalized before projection",
+    "causal": true,
+    "right_context_frames": 0
+  },
+  "architecture": {
+    "architecture_id": "pvad_film_depthwise_tcn_v0_1",
+    "description": "Causal depthwise-separable TCN with one frozen wake-embedding projection and per-block FiLM conditioning.",
+    "mel_dim": 80,
+    "wake_embedding_dim": 192,
+    "channels": 64,
+    "film_dim": 32,
+    "blocks": 4,
+    "kernel_size": 5,
+    "frame_classes": [
+      "target_speaker",
+      "non_target_speaker",
+      "non_speech"
+    ],
+    "parameter_count": 67684,
+    "parameter_count_method": "exact PyTorch module count; input projection + wake projection + 4*(depthwise conv + pointwise conv + affine norm + FiLM projection) + frame/utterance heads",
+    "preferred_limit": 500000,
+    "hard_limit": 1500000,
+    "backbone_trainable": true,
+    "speaker_encoder_trainable": false,
+    "speaker_encoder_reloaded": false
+  },
+  "loss": {
+    "frame": {
+      "type": "weighted_pairwise_softmax",
+      "pair_weights": {
+        "target_vs_non_target": 1.0,
+        "target_vs_non_speech": 1.0,
+        "non_target_vs_non_speech": 0.1
+      }
+    },
+    "target_present_weight": 0.3,
+    "temporal_smoothness_weight": 0.1,
+    "enrollment_consistency_weight": 0.1,
+    "early_stop": {
+      "validation_train_loss_gap_max": 0.1,
+      "action": "stop_then_increase_regularization_or_reduce_width; never add layers"
+    }
+  },
+  "random_seeds": [
+    20260808,
+    20260809
+  ],
+  "operating_points": [
+    {
+      "name": "strict",
+      "target_present_threshold": 0.90,
+      "target_active_ratio_threshold": 0.20,
+      "longest_target_run_ms_threshold": 180,
+      "posterior_margin_threshold": 0.20,
+      "intended_use": "high precision shadow rescue evidence"
+    },
+    {
+      "name": "balanced",
+      "target_present_threshold": 0.80,
+      "target_active_ratio_threshold": 0.12,
+      "longest_target_run_ms_threshold": 120,
+      "posterior_margin_threshold": 0.10,
+      "intended_use": "primary external-dev comparison candidate"
+    },
+    {
+      "name": "recall",
+      "target_present_threshold": 0.65,
+      "target_active_ratio_threshold": 0.06,
+      "longest_target_run_ms_threshold": 80,
+      "posterior_margin_threshold": 0.05,
+      "intended_use": "recall stress only; never selected by A label search"
+    }
+  ],
+  "synthetic_mixture": {
+    "protocol_id": "external_mixture_v1",
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "random_seed_base": 20260808,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "overlap_percent": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "snr_db": [
+      -5,
+      0,
+      5,
+      10,
+      15,
+      20
+    ],
+    "sir_db": [
+      -5,
+      0,
+      5,
+      10,
+      15,
+      20
+    ],
+    "rir_probability": [
+      0.0,
+      0.5
+    ],
+    "enrollment_duration_s": [
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      4.0
+    ],
+    "enrollment_noise_snr_db": [
+      0,
+      5,
+      10,
+      20
+    ],
+    "target_command_duration_s": [
+      0.5,
+      1.0,
+      2.0,
+      4.0,
+      8.0
+    ],
+    "embedding_near_negative": {
+      "enabled": true,
+      "scope": "external_train_split_only",
+      "model": "frozen CAM++ checkpoint after separate model-license audit",
+      "selection": "nearest non-target speaker centroids by cosine; retain top 10 percent hard-negative pairs; never use Dataset A",
+      "recompute_after_audit": false
+    },
+    "mixing_rules": [
+      "normalize each source only by the fixed external protocol, never by Dataset A statistics",
+      "sample target and non-target utterances from different utterance IDs and the same speaker split",
+      "apply overlap by timestamp placement, not by transcript or label heuristics",
+      "keep clean target-only and clean non-target-only controls in every external split",
+      "store source IDs, speaker IDs, gain values, overlap, SNR, SIR, RIR ID and mixture seed"
+    ]
+  },
+  "shadow_output_schema": [
+    "id",
+    "pvad_target_mean",
+    "pvad_target_max",
+    "pvad_target_p95",
+    "pvad_target_active_ratio",
+    "pvad_longest_target_run_ms",
+    "pvad_target_present_prob",
+    "pvad_non_target_ratio",
+    "pvad_entropy",
+    "pvad_status",
+    "latency_ms",
+    "baseline_decision",
+    "speaker_score",
+    "snr_bucket",
+    "overlap_bucket",
+    "wake_duration_bucket",
+    "fallback_reason"
+  ],
+  "fallback": {
+    "on_nan_timeout_oom_missing_embedding_or_bad_audio": "mark unavailable and keep baseline output",
+    "on_high_entropy_or_short_enrollment": "do not rescue; keep baseline output",
+    "on_pvad_checkpoint_missing": "skip pVAD entirely; keep SenseVoice + CAM++ + v5_post_block",
+    "default_inference_output_change_allowed": false,
+    "run_final_change_allowed": false
+  },
+  "protected_files": {
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B"
+  },
+  "gates": {
+    "external_target_present_auroc_min": 0.95,
+    "external_recall_at_1pct_fpr_min": 0.70,
+    "external_sir_le_0db_recall_min": 0.50,
+    "target_only_over_suppression": "no_significant_degradation",
+    "seed_direction_consistency": "both_seeds_same_direction_on_primary_metrics",
+    "a_holdout_reject_precision_min": 0.90,
+    "a_holdout_false_reject_coverage_min": 0.15,
+    "a_holdout_false_reject_coverage_target": 0.20,
+    "mean_incremental_latency_ms_max": 5.0,
+    "p95_incremental_latency_ms_max": 10.0,
+    "full_batch1_duration_growth_max": 0.03,
+    "cuda_or_rss_growth_mb_max": 200,
+    "all_hard_gates_required": true
+  },
+  "promotion": {
+    "phase0_training_ready_requires": [
+      "all required external archives downloaded",
+      "all archive SHA256 values populated and verified",
+      "all applicable license texts and attribution records stored",
+      "speaker/file split manifests materialized and disjoint",
+      "pVAD parameter count <= 500000",
+      "two seeds and three operating points frozen",
+      "Dataset A audit confirms format-only access",
+      "default run_final.ps1 and infer.py hashes unchanged"
+    ],
+    "phase0_current_decision": "NO_GO_UNTIL_EXTERNAL_ARCHIVES_AND_SPLITS_ARE_MATERIALIZED",
+    "online_integration_allowed_in_phase0": false
+  }
+}

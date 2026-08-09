@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V25b-Phase1",
+  "phase0_protocol_id": "XH-202615-V25b-Phase0",
+  "phase0_split_protocol_id": "speaker_hash_v1",
+  "phase0_split_seed": 20260808,
+  "role": "external_pvad_training_and_speaker_disjoint_holdout",
+  "dataset_boundary": {
+    "external_only_for_training": true,
+    "dataset_a_mode": "format_coverage_only",
+    "dataset_a_access_allowed": false,
+    "default_inference_integration_allowed": false
+  },
+  "source_materialization": {
+    "source_audio_subdirectory": "source_audio",
+    "recipes_subdirectory": "recipes",
+    "no_mixture_waveform_directory": true,
+    "recipe_generation": "deterministic_on_the_fly_v1"
+  },
+  "feature": {
+    "sample_rate_hz": 16000,
+    "source_resampling": "scipy_resample_poly_to_16k_v1",
+    "mel_dim": 80,
+    "n_fft": 512,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "fmin_hz": 20,
+    "fmax_hz": 7600,
+    "normalizer": "external_train_only_streaming_mean_std_v1"
+  },
+  "label_method": {
+    "id": "energy_v1_target_priority",
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "noise_floor_percentile": 20,
+    "active_threshold": "max(noise_floor*2.5, utterance_rms*0.35, 0.0015)",
+    "overlap_precedence": "target_speaker_then_non_target_speaker_then_non_speech",
+    "source_transcript_usage": false
+  },
+  "recipe_counts_per_condition": {
+    "train": 1024,
+    "dev": 256,
+    "test": 256
+  },
+  "augmentation_protocol_source": "configs/v25b_phase0_experiment.json",
+  "training": {
+    "epochs": 8,
+    "batch_size": 8,
+    "num_workers": 0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "feature_dropout": 0.0,
+    "adaptive_weight_decay": 0.001,
+    "adaptive_feature_dropout": 0.10,
+    "loss_gap_max": 0.1,
+    "early_stop_patience": 2,
+    "early_stop_min_delta": 0.0001,
+    "deterministic_algorithms": true
+  },
+  "seeds": [20260808, 20260809],
+  "operating_points": ["strict", "balanced", "recall"],
+  "campp": {
+    "model_id": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "model_revision": "v1.0.0",
+    "modelscope_source": "https://modelscope.cn/models/damo/speech_campplus_sv_zh-cn_16k-common",
+    "license": "Apache-2.0",
+    "embedding_dim": 192,
+    "frozen": true
+  },
+  "evaluation": {
+    "speaker_cluster_bootstrap_replicates": 1000,
+    "bootstrap_seed": 20260808,
+    "batch1_latency_repeats": 3,
+    "test_evaluation_passes_per_seed": 1
+  },
+  "promotion": {
+    "go": "GO_TO_V25B_SHADOW",
+    "no_go": "NO_GO_EXTERNAL_HOLDOUT",
+    "test_callback_allowed": false,
+    "dataset_a_shadow_allowed": false,
+    "infer_integration_allowed": false,
+    "run_final_modification_allowed": false
+  }
+}
