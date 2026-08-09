@@ -388,6 +388,11 @@ def train_one_seed(
                 **{f"dev_{key}": value for key, value in dev_loss.items() if key != "total"},
             }
             curves.append(row)
+            print(
+                f"seed={seed} attempt={attempt} epoch={epoch} "
+                f"train_loss={train_loss['total']:.6f} dev_loss={dev_loss['total']:.6f} gap={gap:.6f}",
+                flush=True,
+            )
             if dev_loss["total"] < best_dev:
                 best_dev = dev_loss["total"]
                 best_state = {key: value.detach().cpu().clone() for key, value in model.state_dict().items()}
