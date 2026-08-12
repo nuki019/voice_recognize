@@ -1,1 +1,120 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27h_external_fpr_calibrated_asnorm_protocol.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27h-external-fpr-calibrated-asnorm-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_ONLY",
+  "purpose": "Calibrate one fixed AS-Norm presence threshold from an independent external dev recipe at a pre-registered target-absent FPR, then verify it once on a newly materialized external test without changing V5.",
+  "dataset_boundary": {
+    "dataset_a_access_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "formal_submission_json_change_allowed": false,
+    "source_root": "D:/XH-202615_V25b_external_data/phase1",
+    "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+    "speaker_split_manifest_sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+    "calibration_recipe": "D:/XH-202615_V27c_external_pse/recipes/dev.jsonl",
+    "calibration_recipe_sha256": "2E92648BA19E424CF36ADE29F820A91A6B674074CA588A2EB3B395E01489A3AF",
+    "calibration_recipe_rows": 384,
+    "blocked_test_recipe": "D:/XH-202615_V27d_phase_consistent_pse/recipes/test.jsonl",
+    "blocked_test_recipe_sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "blocked_test_source_manifest": "D:/XH-202615_V27d_phase_consistent_pse/test_source_manifest.jsonl",
+    "blocked_test_source_manifest_sha256": "831DA290D21BCD6D126C4604DFBCEDBC8ACB0D2F3BBF1AB51FF79B51F2E77780",
+    "test_speaker_split": "AISHELL-3 test speakers; every new test source audio path must be absent from the blocked V27g/V27d test recipe payloads",
+    "raw_policy": "raw rows contain opaque case/window IDs and score statistics only; references and conditions are joined after raw sealing"
+  },
+  "external_root": "D:/XH-202615_V27h_external_fpr_calibrated_asnorm",
+  "test_materialization": {
+    "split": "test",
+    "seed_base": 20260813,
+    "count_per_condition": 32,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "source_path_disjointness": "all speech, MUSAN, and RIR payload paths must be disjoint from blocked V27g/V27d test recipe payload paths",
+    "recipe_generation": "deterministic external-only generation using the frozen phase0 speaker split and one fixed seed; no outcome-based seed selection"
+  },
+  "base_embeddings": {
+    "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+    "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+    "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "dimension": 192
+  },
+  "fixed_cohort": {
+    "source": "V27f/V27g frozen train-only cohort",
+    "keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ],
+    "count": 16,
+    "speaker_split_required": true
+  },
+  "windowing": {
+    "sample_rate": 16000,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "include_all_windows": true
+  },
+  "scoring": {
+    "backend": "funasr_campp",
+    "batch_input": true,
+    "normalization": "symmetric_as_norm",
+    "formula": "0.5*((s_et-mu_e)/max(sigma_e,0.01)+(s_et-mu_t)/max(sigma_t,0.01))",
+    "cohort_statistics": "mean_and_population_std_over_all_16_fixed_cohort_embeddings",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "identity_margin_threshold": 0.0,
+    "fixed_before_inference": true
+  },
+  "calibration": {
+    "target_absent_fpr": 0.01,
+    "threshold_name": "asnorm_presence_threshold",
+    "method": "allowed=floor(n_absent*target_fpr); sort target-absent correct AS-Norm top1 descending; if allowed=0 use nextafter(max_score,+inf), otherwise use the score at index allowed and nextafter upward only when ties exceed allowed; then max with raw_score_floor",
+    "tie_policy": "smallest deterministic upward float adjustment that makes empirical FPR <= target; no grid or outcome search",
+    "calibration_source_only": true,
+    "test_threshold_locked": true
+  },
+  "gates": {
+    "calibration_target_absent_fpr_le_target": true,
+    "test_target_only_presence_rate_min": 0.95,
+    "test_target_absent_fpr_max": 0.01,
+    "test_target_present_identity_accuracy_min": 0.90,
+    "test_target_present_asnorm_gap_min": 0.5,
+    "test_cluster_bootstrap_p_max": 0.05,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "source_path_disjoint_from_v27g": true
+  },
+  "decision": {
+    "go": "GO_TO_V27H_A_BLIND_SHADOW_PREP",
+    "no_go": "NO_GO_V27H_FPR_CALIBRATED_ASNORM_KEEP_V5",
+    "default_submission_change_allowed": false,
+    "on_no_go": "PIVOT_TO_CONDITIONAL_TSE_PREFLIGHT"
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "outputs/final_submission_v5_post_block"
+  ]
+}

@@ -1,1 +1,76 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27p_posneg_enroll_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27p-positive-negative-enroll-source-gate-v1",
+  "artifact_type": "v27p_posneg_enroll_source_gate",
+  "candidate_id": "V27p_TSE_Pos_Neg_Enroll",
+  "status": "NO_GO_V27P_POS_NEG_ENROLL_INPUT_OR_LICENSE_KEEP_V5",
+  "decision": "NO_GO_V27P_POS_NEG_ENROLL_INPUT_OR_LICENSE_KEEP_V5",
+  "created_at": "2026-08-12T12:46:38.748987+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27p_posneg_enroll_source_gate.json",
+    "sha256": "A582C5947CE9C01E677F532B26472682E33DCC821121FD3994294C93DF525DE5"
+  },
+  "official_code": {
+    "repository": "https://github.com/xu-shitong/TSE-through-Positive-Negative-Enroll",
+    "commit": "c8fb49bdd2a25f0753563b2884fd49c2a35ee8e6",
+    "license_spdx": null,
+    "license_file_present": false,
+    "actual_commit": "c8fb49bdd2a25f0753563b2884fd49c2a35ee8e6",
+    "tree_sha256": "DA1EB0885F209C7BD12115F6172A3C899CB409B9CF56D96BC7925D6DA36EFABF",
+    "evidence": {
+      "README.md": {
+        "source": "D:\\XH-202615_V27p_posneg_source\\README.md",
+        "path": "D:\\XH-202615_V27p_posneg_source_gate\\source_evidence\\README.md",
+        "bytes": 5089,
+        "sha256": "119BF27B25A45ADA3755772B1BFF71EA004D00C1100E54E88E5806E4181A56D1"
+      },
+      "eval_monaural.py": {
+        "source": "D:\\XH-202615_V27p_posneg_source\\eval_monaural.py",
+        "path": "D:\\XH-202615_V27p_posneg_source_gate\\source_evidence\\eval_monaural.py",
+        "bytes": 15092,
+        "sha256": "CF12C09299F166B6C04F63FE5CA0F3515B337AE78F2AB5BCADFD176D9C4761DF"
+      }
+    }
+  },
+  "official_weights": {
+    "repository": "https://huggingface.co/ShitongXu/TSE-Pos-Neg-Enroll",
+    "model_path": "improved-monaural.pt",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "compatibility": {
+    "positive_negative_enrollment_interface": true,
+    "single_audio_enrollment_compatible": false,
+    "README_mentions_huggingface_checkpoint": true
+  },
+  "gates": {
+    "source_checkout_present": true,
+    "fixed_revision": true,
+    "positive_negative_enrollment_interface": true,
+    "single_audio_enrollment_compatible": false,
+    "explicit_code_license": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "the official evaluation path requires both positive and negative enrollment waveforms; the contest provides only one wake audio",
+    "the pinned repository has no LICENSE/COPYING file and GitHub metadata did not provide an explicit code SPDX license",
+    "README points to a Hugging Face checkpoint, but weight license, immutable revision, and SHA256 were not sealed",
+    "source gate failed before checkpoint download; no external audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "The method is scientifically relevant to enrollment-conditioned TSE, but its required two-stream enrollment contract is unavailable in the contest input.",
+    "No checkpoint was downloaded and no inference was run.",
+    "V5 remains the formal submission baseline; historical No-Go receipts are untouched."
+  ]
+}

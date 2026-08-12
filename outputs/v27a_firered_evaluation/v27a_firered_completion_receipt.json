@@ -1,1 +1,31 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27a_firered_evaluation\v27a_firered_completion_receipt.json
+{
+  "artifact_type": "v27a_firered_a_shadow_completion_receipt",
+  "baseline_cer": 0.3940285954583684,
+  "baseline_rr": 0.930379746835443,
+  "candidate_cer": 0.3788898233809924,
+  "candidate_rr": 0.930379746835443,
+  "created_at": "2026-08-10T01:29:20.051088+00:00",
+  "current_v5_csv_matches_frozen_receipt": false,
+  "dataset_a_inference_policy": "raw ASR only on frozen neutral manifest; labels/key opened only in this evaluator",
+  "decision": "NO_GO_FIREREDASR2_KEEP_V5",
+  "experiment_matrix": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\experiment_matrix.csv",
+  "experiment_matrix_sha256": "B4DEB895E702FC082498DC6065A3802C64D1D784A5AE74C3E504CE2721B72553",
+  "frozen_v5_replay_rows_sha256": "B1474E64F169562B256F5A57A222DB10FDA47A014F4E79126A3B7312A5138D00",
+  "frozen_v5_replay_summary_sha256": "C3ACD2800ADEB73AECB9F345DA4CD8E4E4CC49FD7766D6D82EB1BCA923F8A6E7",
+  "gates": {
+    "batch1_runtime_increase_le_20pct_vs_v5_reported_total": false,
+    "external_pilot_pass": true,
+    "full_cer_absolute_improvement_ge_0_015": true,
+    "helped_at_least_three_times_harmed": false,
+    "negative_decisions_exactly_match": true,
+    "no_empty_or_repeated_or_invalid_or_length_outlier_accepted": false,
+    "paired_cluster_bootstrap_pass": true
+  },
+  "project_git_commit": "52ea9c09a8a2924bdff81712427bf01df4642a9b",
+  "protocol_id": "XH-202615-V27a-FireRedASR2-AED-A-shadow",
+  "raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+  "schema_version": 1,
+  "status": "NO_GO_FIREREDASR2_KEEP_V5",
+  "summary": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\v27a_firered_evaluation.json",
+  "summary_sha256": "D1FCE2EAFFB5826E132396C709BBE6C1DFC974EFD22F4C570AA4FBBB989410E1"
+}

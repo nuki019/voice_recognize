@@ -1,1 +1,109 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27o_dave_source_gate_receipt_corrected_v2.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27o-DAVE-source-gate-v1",
+  "artifact_type": "v27o_dave_source_gate_corrected",
+  "candidate_id": "V27o_DAVE_audio_only_backbone",
+  "status": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+  "decision": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+  "created_at": "2026-08-12T12:50:04.198260+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27o_dave_source_gate.json",
+    "sha256": "0001BC5BD906FF0205A976F578C865CFDF6C39F3C59B226184246F70266807AC"
+  },
+  "official_code": {
+    "repository": "https://github.com/TaurenMountain/DAVE",
+    "commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "license_spdx": "Apache-2.0",
+    "root_license_file_present": true,
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\repo.json",
+        "endpoint": "repos/TaurenMountain/DAVE",
+        "bytes": 6830,
+        "sha256": "89506FB7064AA8D8D6214EABC3AF515A3D8FE5B13E097C44141B5A3DBD3F57B2"
+      },
+      "root_contents.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\root_contents.json",
+        "endpoint": "repos/TaurenMountain/DAVE/contents?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+        "bytes": 14035,
+        "sha256": "2259A41B3F3E721969876FBDD6AB03BBD44EE11439204EC8E347175E9BC07D4D"
+      },
+      "readme.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\readme.json",
+        "endpoint": "repos/TaurenMountain/DAVE/contents/README.md?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+        "bytes": 20508,
+        "sha256": "C9E17FD4CF63C0E15F9B788C772847141468BBBAFF5ACC74FD3B2FD1BF5D8BCE"
+      },
+      "inference.py.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\inference.py.json",
+        "endpoint": "repos/TaurenMountain/DAVE/contents/inference.py?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+        "bytes": 4676,
+        "sha256": "BF0061DF9EE14702056AC6FE5857E995353AF056C4E7D143ACAE9E8B33BC7C80"
+      },
+      "reference_readme.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\reference_readme.json",
+        "endpoint": "repos/TaurenMountain/DAVE/contents/reference/README.md?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+        "bytes": 2819,
+        "sha256": "6F56C32F3E892DD2FB72F36B5F58E98983EC8FB8A87EC66FA3A1CD2F05B676FA"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27o_DAVE_source_gate_corrected_v2\\source_evidence\\tree.json",
+        "endpoint": "repos/TaurenMountain/DAVE/git/trees/f0d8fca363d01205912f0c0e68f38821550f9161?recursive=1",
+        "bytes": 29031,
+        "sha256": "BDA830EA9733AE5B1387B351BA85AAFEBE22CC51B72845112F0DFE7F0D96A9A8"
+      }
+    },
+    "content_sha256": {
+      "readme_api": "5fab0e820a5d49074300f7d621c4e02295ef8b7b",
+      "inference_api": "4c0822eaca3291f754e9eae9f6469cb53b552047",
+      "reference_readme_api": "0e23485fbf716a0d220e228fa722f4ce7c769eab"
+    },
+    "tree_api_sha": "f0d8fca363d01205912f0c0e68f38821550f9161"
+  },
+  "official_weights": {
+    "repository_path": "model/real_avse_tiger_m.ckpt",
+    "fixed_commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "git_blob_sha": "0b4d567841d7ab2e5222b73101d0821ccd099d26",
+    "downloaded": false,
+    "sha256": null,
+    "weight_license": "Apache-2.0 as repository-distributed work; no separate weight license file needed for this source gate",
+    "checkpoint_sha256": null
+  },
+  "compatibility": {
+    "audio_only_backbone": true,
+    "mixture_only_entrypoint": true,
+    "anonymous_stream_output": true,
+    "video_or_face_attribution_required": true,
+    "audio_only_enrollment_conditioning": false
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "explicit_code_license": true,
+    "fixed_code_revision": true,
+    "audio_only_backbone": true,
+    "mixture_only_entrypoint": true,
+    "anonymous_stream_output": true,
+    "video_or_face_attribution_required": true,
+    "audio_only_enrollment_conditioning": false,
+    "target_identity_from_audio_enrollment": false,
+    "checkpoint_sha256_sealed": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "official inference.py accepts a mixture path and emits two anonymous streams; it has no enrollment/reference audio argument",
+    "official README/reference separates audio-only TIGER-M reconstruction from face/video speaker attribution",
+    "DAVE cannot identify the wake-enrolled target speaker in this audio-only contest input",
+    "checkpoint was intentionally not downloaded after the mechanism gate failed"
+  ],
+  "notes": [
+    "This corrected receipt supersedes no historical receipt; the first V27o receipt remains the transient-fetch record.",
+    "The DAVE checkpoint was not downloaded and no audio or Dataset A inference was run.",
+    "V5 remains the formal submission baseline."
+  ]
+}

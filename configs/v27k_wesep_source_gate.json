@@ -1,1 +1,47 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27k_wesep_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27k-wesep-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27k_wesep_bsrnn_ecapa_vox1",
+  "purpose": "Audit the official WeSep audio-only target-speaker extraction route before any external audio inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/wenet-e2e/wesep",
+    "commit": "99eca54b60300d39b9353d93cf285a14bba37854",
+    "license_endpoint": "https://api.github.com/repos/wenet-e2e/wesep",
+    "root_contents_endpoint": "https://api.github.com/repos/wenet-e2e/wesep/contents?ref=99eca54b60300d39b9353d93cf285a14bba37854",
+    "readme_api": "https://api.github.com/repos/wenet-e2e/wesep/contents/README.md?ref=99eca54b60300d39b9353d93cf285a14bba37854",
+    "extractor_raw": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/cli/extractor.py",
+    "hub_raw": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/cli/hub.py",
+    "model_raw": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/models/convtasnet.py"
+  },
+  "official_weights": {
+    "repository": "https://www.modelscope.cn/datasets/wenet/wesep_pretrained_models",
+    "dataset_id": "44521",
+    "revision": "b77ec86561b647a08717d4c27c9e0c971d694252",
+    "tree_endpoint": "https://www.modelscope.cn/api/v1/datasets/44521/repo/tree?Revision=master&Root=%2F&Recursive=True&PageNumber=1&PageSize=100",
+    "metadata_endpoint": "https://www.modelscope.cn/api/v1/datasets/wenet/wesep_pretrained_models?Revision=master",
+    "checkpoint_path": "bsrnn_ecapa_vox1.tar.gz",
+    "checkpoint_size": 261570027,
+    "checkpoint_sha256": "a129b8247e47a2a2fe7407768c69a55c0f97433ba1016c943e9afa1ad2414ffb",
+    "checkpoint_download": "https://www.modelscope.cn/datasets/wenet/wesep_pretrained_models/resolve/master/bsrnn_ecapa_vox1.tar.gz",
+    "license": "Apache License 2.0"
+  },
+  "expected_gates": {
+    "audio_only_enrollment": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision": {
+    "go": "GO_TO_V27K_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+    "no_download_on_code_license_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

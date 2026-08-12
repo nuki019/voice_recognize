@@ -1,1 +1,229 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27d_phase_consistent_pse_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27d-phase-consistent-conditioned-pse-v1",
+  "artifact_type": "v27d_phase_consistent_pse_gate",
+  "candidate_id": "V27d_phase_consistent_conditioned_pse",
+  "status": "NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5",
+  "decision": "NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5",
+  "created_at": "2026-08-10T09:52:57.633642+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "historical_evaluator_receipt": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27d_external_pse_gate_receipt_corrected.json",
+    "sha256": "EA6322CA9767C18715FB43CD1638B93329B36D2B0F22F752F78555638841B004"
+  },
+  "protocol": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27d_phase_consistent_pse_protocol.json",
+    "sha256": "3A8C65FDB6A2CD305F63DD9F625E9136B740B84F49A65C381802F3B72A620490"
+  },
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\raw_test\\pse_raw_receipt.json",
+    "sha256": "E06ACACE1440948DB0DD79F44458B975A6099C98FD3313FE859BD5E178738619"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\raw_test\\pse_raw.jsonl",
+    "sha256": "E77596EF69D37C8ED29A2ACC24C92928913F89C9766766B0875920D0048144E9",
+    "rows": 768
+  },
+  "source_manifest": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\test_source_manifest.jsonl",
+    "sha256": "831DA290D21BCD6D126C4604DFBCEDBC8ACB0D2F3BBF1AB51FF79B51F2E77780",
+    "rows": 377,
+    "all_match": true,
+    "mismatches": []
+  },
+  "test_recipe": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\recipes\\test.jsonl",
+    "sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "rows": 192
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\evaluation_corrected_v2\\evaluated_rows.jsonl",
+    "sha256": "53420C11A06275E825A1735157FDCC67706D9555497E615BFD34543185E797BC",
+    "rows": 384
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\evaluation_corrected_v2\\failure_rows.jsonl",
+    "sha256": "8793EFC4F20316FB1580C02EB801D2931E90A64BCA4A2C1DC6742658DC6588E3",
+    "rows": 247
+  },
+  "synthesis": {
+    "analysis_window": "Hann 400 samples",
+    "n_fft": 512,
+    "hop_length": 160,
+    "center": false,
+    "method": "analytic_irfft_overlap_add_with_analysis_window_squared_denominator",
+    "frame_offset": 56,
+    "mask_and_model_unchanged": true,
+    "no_threshold_search": true
+  },
+  "runtime": {
+    "20260810": {
+      "checkpoint": "D:\\XH-202615_V27c_external_pse\\training\\seed_20260810\\pse_conditioned_irm_film_v0_1.pt",
+      "checkpoint_sha256": "C5CF2AC4E3F35BCD1D0907E9740DA5E42414435AA0CCAA6F6F159DFDAC023C57",
+      "parameter_count": 140769,
+      "inference_seconds": 12.239967,
+      "latency_mean_ms": 31.874914,
+      "latency_p95_ms": 66.05255,
+      "audio_seconds": 542.5,
+      "rtf": 0.022562,
+      "row_count": 384,
+      "resumed_from_unsealed_partial": true
+    },
+    "20260811": {
+      "checkpoint": "D:\\XH-202615_V27c_external_pse\\training\\seed_20260811\\pse_conditioned_irm_film_v0_1.pt",
+      "checkpoint_sha256": "9B514CA888B3C51B78A9CA8D74D7B557CCD70CA9490A60602AC7C967344573C0",
+      "parameter_count": 140769,
+      "inference_seconds": 19.881247,
+      "latency_mean_ms": 31.212789,
+      "latency_p95_ms": 70.039685,
+      "audio_seconds": 542.5,
+      "rtf": 0.022093,
+      "row_count": 384
+    }
+  },
+  "deterministic": {
+    "20260810": {
+      "exact": true,
+      "max_abs_diff": 0.0,
+      "identity_reconstruction_note": "phase-consistent overlap-add; no test labels used"
+    },
+    "20260811": {
+      "exact": true,
+      "max_abs_diff": 0.0,
+      "identity_reconstruction_note": "phase-consistent overlap-add; no test labels used"
+    }
+  },
+  "metrics_by_seed": {
+    "20260810": {
+      "target_only": {
+        "rows": 32,
+        "left_errors": 61,
+        "right_errors": 208,
+        "ref_chars": 338,
+        "left_cer": 0.1804733727810651,
+        "right_cer": 0.6153846153846154,
+        "delta_errors_right_minus_left": 147
+      },
+      "mixture": {
+        "rows": 96,
+        "left_errors": 905,
+        "right_errors": 1024,
+        "ref_chars": 1059,
+        "left_cer": 0.8545797922568461,
+        "right_cer": 0.9669499527856469,
+        "delta_errors_right_minus_left": 119
+      },
+      "relative_cer_reduction_vs_mixture": -0.13149171270718235,
+      "helped_characters": 51,
+      "harmed_characters": 170,
+      "target_absent": {
+        "rows": 64,
+        "nonempty_threshold_ratio": 0.1,
+        "nonempty_count": 55,
+        "nonempty_rate": 0.859375
+      },
+      "wrong_enrollment": {
+        "rows": 128,
+        "correct_target_corr_mean": 0.039531445463640465,
+        "wrong_target_corr_mean": 0.0398707841940653
+      },
+      "bootstrap": {
+        "cluster_count": 27,
+        "replicates": 2000,
+        "seed": 20260810,
+        "observed_delta_cer": 0.11237016052880075,
+        "ci95": {
+          "lower": 0.06855993886449085,
+          "median": 0.1115071849115808,
+          "upper": 0.15567747590359635
+        },
+        "p_value_delta_ge_zero": 1.0
+      },
+      "failure_count": 124,
+      "gates": {
+        "target_only_degradation_lt_0_005": false,
+        "mixture_relative_reduction_ge_0_15": false,
+        "target_absent_nonempty_rate_le_0_01": false,
+        "paired_cluster_bootstrap_p_lt_0_05": false,
+        "deterministic_exact": true,
+        "source_hashes_match": true
+      }
+    },
+    "20260811": {
+      "target_only": {
+        "rows": 32,
+        "left_errors": 61,
+        "right_errors": 201,
+        "ref_chars": 338,
+        "left_cer": 0.1804733727810651,
+        "right_cer": 0.5946745562130178,
+        "delta_errors_right_minus_left": 140
+      },
+      "mixture": {
+        "rows": 96,
+        "left_errors": 905,
+        "right_errors": 1005,
+        "ref_chars": 1059,
+        "left_cer": 0.8545797922568461,
+        "right_cer": 0.9490084985835694,
+        "delta_errors_right_minus_left": 100
+      },
+      "relative_cer_reduction_vs_mixture": -0.11049723756906073,
+      "helped_characters": 60,
+      "harmed_characters": 160,
+      "target_absent": {
+        "rows": 64,
+        "nonempty_threshold_ratio": 0.1,
+        "nonempty_count": 54,
+        "nonempty_rate": 0.84375
+      },
+      "wrong_enrollment": {
+        "rows": 128,
+        "correct_target_corr_mean": 0.040629130144202455,
+        "wrong_target_corr_mean": 0.037713271499182854
+      },
+      "bootstrap": {
+        "cluster_count": 27,
+        "replicates": 2000,
+        "seed": 20260810,
+        "observed_delta_cer": 0.09442870632672333,
+        "ci95": {
+          "lower": 0.050878141817514676,
+          "median": 0.09320104363948448,
+          "upper": 0.13846511627906977
+        },
+        "p_value_delta_ge_zero": 1.0
+      },
+      "failure_count": 123,
+      "gates": {
+        "target_only_degradation_lt_0_005": false,
+        "mixture_relative_reduction_ge_0_15": false,
+        "target_absent_nonempty_rate_le_0_01": false,
+        "paired_cluster_bootstrap_p_lt_0_05": false,
+        "deterministic_exact": true,
+        "source_hashes_match": true
+      }
+    }
+  },
+  "gates": {
+    "each_seed_external_gates_pass": false,
+    "seed_direction_consistent": false,
+    "source_hashes_match": true,
+    "decision_gate": false
+  },
+  "failure_reasons": [
+    "phase-consistent reconstruction still severely degrades target-only CER",
+    "target-absent outputs remain non-empty far above the 1% gate",
+    "mixture CER improvement is negative and paired bootstrap p=1.0",
+    "the candidate cannot be promoted to a V5 gray-zone enhancement"
+  ],
+  "notes": [
+    "This receipt corrects only the V27d artifact identity and decision wording.",
+    "The two earlier V27d receipts remain unchanged historical artifacts.",
+    "No inference was rerun and no Dataset A labels or evaluation keys were read.",
+    "V5 remains the only formal submission path."
+  ]
+}

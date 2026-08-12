@@ -1,1 +1,133 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27s_td_speakerbeam_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27s-TD-SpeakerBeam-source-gate-v1",
+  "artifact_type": "v27s_td_speakerbeam_source_gate",
+  "candidate_id": "V27s_TD_SpeakerBeam_PyTorch",
+  "status": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+  "decision": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+  "created_at": "2026-08-12T13:23:41.634884+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27s_td_speakerbeam_source_gate.json",
+    "sha256": "9F85DF9D04C5BAE6843D9C7F63B125F98AC56EDD8965A76441653F364A4777A8"
+  },
+  "official_code": {
+    "repository": "https://github.com/HailongDing/td-speakerbeam-pytorch",
+    "commit": "8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "actual_tree_sha": "8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "license_spdx": "Apache-2.0",
+    "tree_paths_count": 50,
+    "tree_sha": "8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "tree_truncated": false,
+    "blob_sha": {
+      "readme": "d63e58741a239d25dc3a535c372fa6b9ed0b293a",
+      "model": "c3ecc1777f5156d49cfcd6ea5449b369242b5eeb",
+      "dataset": "1ce2beeb8f937077b35c3c2d09fab218c081f054",
+      "eval": "a97d6bd1ef98a855dcc7129603343e8e95303a7f",
+      "license": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\repo.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch",
+        "bytes": 6066,
+        "sha256": "9CF6EB35C713D81BBB6F468590267314CEFC17BB4299C1FE4E71EE761C07071E"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\tree.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/git/trees/8712a5b3af26eabb4d3032faebb37c6ae1833bf1?recursive=1",
+        "bytes": 12470,
+        "sha256": "9B7F83503C9D47BA14B60A56BF61F7F2B11A61FBBF0B6A0BC1C70C81A866FDBD"
+      },
+      "README.md.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\README.md.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/README.md?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+        "bytes": 5724,
+        "sha256": "48D856C35325DB720C4E94295B07664D2FC1FEE2350C9EAFB2FCAE52D40EF24A"
+      },
+      "td_speakerbeam.py.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\td_speakerbeam.py.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/src/models/td_speakerbeam.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+        "bytes": 11466,
+        "sha256": "C9636A5716124AD881F9AC939095BAD07CB4026128193525EABC8F35A0012804"
+      },
+      "librimix_informed.py.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\librimix_informed.py.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/src/datasets/librimix_informed.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+        "bytes": 6717,
+        "sha256": "1CF08984FF4660C7EDDC78050C42A1523DF7053FC7F8A510DE4747B4C1D72C97"
+      },
+      "eval.py.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\eval.py.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/egs/libri2mix/eval.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+        "bytes": 8778,
+        "sha256": "E2D86BD9A78E890BF3608E0B6DD47CE9B82A01EB466C4F43B254F190744ACF11"
+      },
+      "LICENSE.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\LICENSE.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/LICENSE?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+        "bytes": 16697,
+        "sha256": "82958E1BA0A4D93716E60A007AB947F34A62CADC221A9AE9CA393EEDD19C2CE3"
+      },
+      "releases.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\releases.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/releases?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      },
+      "tags.json": {
+        "path": "D:\\XH-202615_V27s_td_speakerbeam_source_gate\\source_evidence\\tags.json",
+        "endpoint": "repos/HailongDing/td-speakerbeam-pytorch/tags?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "README expects a locally trained exp/speakerbeam/best_model.pth but provides no official checkpoint download, release asset, immutable weight revision or SHA256.",
+    "documented_local_path": "exp/speakerbeam/best_model.pth",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false,
+    "tree_weight_paths": [],
+    "release_assets": [],
+    "release_count": 0,
+    "tag_count": 0,
+    "documented_model_path_present": true
+  },
+  "compatibility": {
+    "single_audio_enrollment_interface": true,
+    "documented_local_model_path": true,
+    "eval_source_mentions_model_path": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_interface": true,
+    "official_pretrained_checkpoint": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "README names exp/speakerbeam/best_model.pth as an evaluation input, but does not provide an official download or immutable source",
+    "the pinned repository tree contains no .pt/.pth/.ckpt/.onnx/.safetensors/.bin checkpoint or weight path",
+    "the official GitHub release list contains no checkpoint asset",
+    "the repository is a code port and its documented workflow trains SpeakerBeam locally on Libri2Mix before evaluation",
+    "without a fixed checkpoint, weight license, and SHA256, offline external smoke cannot be reproduced or sealed"
+  ],
+  "notes": [
+    "The TD-SpeakerBeam mechanism is relevant and accepts a clean enrollment waveform, but the pinned public checkout does not deliver a runnable pretrained model.",
+    "No checkpoint was downloaded, no external audio was read, and no Dataset A material was accessed.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

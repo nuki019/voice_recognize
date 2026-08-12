@@ -1,1 +1,558 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27g_external_campp_asnorm_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27g-external-campp-asnorm-v1",
+  "artifact_type": "v27g_external_campp_asnorm_gate",
+  "candidate_id": "V27g_external_campp_asnorm",
+  "status": "NO_GO_V27G_ASNORM_KEEP_V5",
+  "decision": "NO_GO_V27G_ASNORM_KEEP_V5",
+  "created_at": "2026-08-10T11:58:41.705939+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27g_external_campp_asnorm_protocol.json",
+    "sha256": "5E439C81D5255789B2A2FC9722579DBED5AB9D53062AA8DEEE7A4F41879CB8F7"
+  },
+  "protocol_freeze_receipt": {
+    "path": "D:\\XH-202615_V27g_external_campp_asnorm\\protocol_freeze_receipt.json",
+    "sha256": "F44DCF5D843AA256C05E8868F92304BDFEDAFF4FB9DBF7465728620FD1EAFE14"
+  },
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27g_external_campp_asnorm\\raw\\asnorm_raw_receipt.json",
+    "sha256": "67BE5D7D371BDF7E421F2DE589F6FF73FFCF5558DA80FF9C1D4B829B4E493F67"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27g_external_campp_asnorm\\raw\\asnorm_raw.jsonl",
+    "sha256": "E0D7C84E3C9BE637B403817197AE3DC2831068116AF38DD25A0B91542D9BD364",
+    "rows": 1195
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27g_external_campp_asnorm\\evaluation\\evaluated_rows.jsonl",
+    "sha256": "5235FB2D9D469431FDDA1FFE7DAD07886B25453B725D14713285604E2CB1A197",
+    "rows": 192
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27g_external_campp_asnorm\\evaluation\\failure_rows.jsonl",
+    "sha256": "F01C1E518BC62A349D08F345E4FF05AF0F4ECC1B901675ACF3485DB1E438A3C5",
+    "rows": 4
+  },
+  "fixed_cohort": {
+    "selection": "the same 16 train-only enrollment embeddings frozen for V27f, after excluding every speaker appearing in test target, enrollment, or wrong_enrollment roles",
+    "keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ],
+    "count": 16,
+    "test_speaker_overlap_allowed": false
+  },
+  "scoring": {
+    "backend": "funasr_campp",
+    "batch_input": true,
+    "normalization": "symmetric_as_norm",
+    "formula": "0.5*((s_et-mu_e)/max(sigma_e,0.01)+(s_et-mu_t)/max(sigma_t,0.01))",
+    "cohort_statistics": "mean_and_population_std_over_all_16_fixed_cohort_embeddings",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "asnorm_presence_threshold": 0.0,
+    "identity_margin_threshold": 0.0,
+    "fixed_before_inference": true,
+    "threshold_search": false
+  },
+  "metrics": {
+    "rows": {
+      "all": 192,
+      "target_only": 32,
+      "target_present": 128,
+      "target_absent": 64
+    },
+    "target_only": {
+      "asnorm_presence_rate": 0.96875
+    },
+    "target_present": {
+      "identity_margin_accuracy": 0.984375,
+      "mean_identity_gap": 5.047263927628922,
+      "mean_correct_asnorm": 4.604539555143559
+    },
+    "target_absent": {
+      "asnorm_nonempty_rate": 0.03125
+    },
+    "cluster_bootstrap": {
+      "cluster_count": 28,
+      "replicates": 2000,
+      "seed": 20260810,
+      "observed_gap": 5.047263927628922,
+      "p_value_gap_le_zero": 0.0,
+      "ci95": {
+        "lower": 4.593395608532436,
+        "median": 5.03942183507746,
+        "upper": 5.463796396455046
+      }
+    },
+    "deterministic_exact": true,
+    "source_hashes_match": true
+  },
+  "gates": {
+    "target_only_asnorm_presence_rate_ge_0_95": true,
+    "target_absent_asnorm_nonempty_rate_le_0_01": false,
+    "target_present_identity_accuracy_ge_0_90": true,
+    "target_present_asnorm_gap_ge_0_5": true,
+    "cluster_bootstrap_p_lt_0_05": true,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "decision_gate": false
+  },
+  "runtime": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "model_load_seconds": 39.788669,
+    "embedding_windows": 1195,
+    "raw_rows": 1195,
+    "inference_seconds": 243.923063,
+    "batch_details": [
+      {
+        "offset": 0,
+        "count": 32,
+        "elapsed_s": 7.699264,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 32
+      },
+      {
+        "offset": 32,
+        "count": 32,
+        "elapsed_s": 6.617618,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 64
+      },
+      {
+        "offset": 64,
+        "count": 32,
+        "elapsed_s": 6.359656,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 96
+      },
+      {
+        "offset": 96,
+        "count": 32,
+        "elapsed_s": 6.342085,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 128
+      },
+      {
+        "offset": 128,
+        "count": 32,
+        "elapsed_s": 6.261932,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 160
+      },
+      {
+        "offset": 160,
+        "count": 32,
+        "elapsed_s": 6.73826,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 192
+      },
+      {
+        "offset": 192,
+        "count": 32,
+        "elapsed_s": 6.548981,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 224
+      },
+      {
+        "offset": 224,
+        "count": 32,
+        "elapsed_s": 6.598038,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 256
+      },
+      {
+        "offset": 256,
+        "count": 32,
+        "elapsed_s": 6.7281,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 288
+      },
+      {
+        "offset": 288,
+        "count": 32,
+        "elapsed_s": 6.413635,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 320
+      },
+      {
+        "offset": 320,
+        "count": 32,
+        "elapsed_s": 6.439134,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 352
+      },
+      {
+        "offset": 352,
+        "count": 32,
+        "elapsed_s": 6.621992,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 384
+      },
+      {
+        "offset": 384,
+        "count": 32,
+        "elapsed_s": 6.761851,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 416
+      },
+      {
+        "offset": 416,
+        "count": 32,
+        "elapsed_s": 6.663465,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 448
+      },
+      {
+        "offset": 448,
+        "count": 32,
+        "elapsed_s": 6.501862,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 480
+      },
+      {
+        "offset": 480,
+        "count": 32,
+        "elapsed_s": 6.601061,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 512
+      },
+      {
+        "offset": 512,
+        "count": 32,
+        "elapsed_s": 6.664278,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 544
+      },
+      {
+        "offset": 544,
+        "count": 32,
+        "elapsed_s": 6.639272,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 576
+      },
+      {
+        "offset": 576,
+        "count": 32,
+        "elapsed_s": 6.31315,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 608
+      },
+      {
+        "offset": 608,
+        "count": 32,
+        "elapsed_s": 6.247977,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 640
+      },
+      {
+        "offset": 640,
+        "count": 32,
+        "elapsed_s": 6.468909,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 672
+      },
+      {
+        "offset": 672,
+        "count": 32,
+        "elapsed_s": 6.247506,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 704
+      },
+      {
+        "offset": 704,
+        "count": 32,
+        "elapsed_s": 6.661172,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 736
+      },
+      {
+        "offset": 736,
+        "count": 32,
+        "elapsed_s": 6.299573,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 768
+      },
+      {
+        "offset": 768,
+        "count": 32,
+        "elapsed_s": 6.247107,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 800
+      },
+      {
+        "offset": 800,
+        "count": 32,
+        "elapsed_s": 6.184015,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 832
+      },
+      {
+        "offset": 832,
+        "count": 32,
+        "elapsed_s": 6.189013,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 864
+      },
+      {
+        "offset": 864,
+        "count": 32,
+        "elapsed_s": 6.136399,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 896
+      },
+      {
+        "offset": 896,
+        "count": 32,
+        "elapsed_s": 6.114338,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 928
+      },
+      {
+        "offset": 928,
+        "count": 32,
+        "elapsed_s": 6.17462,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 960
+      },
+      {
+        "offset": 960,
+        "count": 32,
+        "elapsed_s": 6.253633,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 992
+      },
+      {
+        "offset": 992,
+        "count": 32,
+        "elapsed_s": 6.180122,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1024
+      },
+      {
+        "offset": 1024,
+        "count": 32,
+        "elapsed_s": 6.280479,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1056
+      },
+      {
+        "offset": 1056,
+        "count": 32,
+        "elapsed_s": 6.25313,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1088
+      },
+      {
+        "offset": 1088,
+        "count": 32,
+        "elapsed_s": 6.329928,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1120
+      },
+      {
+        "offset": 1120,
+        "count": 32,
+        "elapsed_s": 6.280162,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1152
+      },
+      {
+        "offset": 1152,
+        "count": 32,
+        "elapsed_s": 6.363312,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1184
+      },
+      {
+        "offset": 1184,
+        "count": 11,
+        "elapsed_s": 2.192067,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 11,
+        "cache_hits": 0,
+        "cache_size": 1195
+      }
+    ],
+    "memory": {
+      "rss_mb": 1429.723,
+      "cuda_allocated_mb": 27.753,
+      "cuda_reserved_mb": 46.0,
+      "cuda_peak_allocated_mb": 30.478,
+      "cuda_peak_reserved_mb": 48.0
+    }
+  },
+  "notes": [
+    "Raw score statistics were sealed before external recipe metadata was joined.",
+    "No Dataset A, ASR, waveform synthesis, or formal submission path was used.",
+    "V5 remains unchanged."
+  ]
+}

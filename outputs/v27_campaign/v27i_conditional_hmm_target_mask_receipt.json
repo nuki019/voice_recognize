@@ -1,1 +1,733 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27i_conditional_hmm_target_mask_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27i-conditional-hmm-target-mask-v1",
+  "artifact_type": "v27i_conditional_hmm_target_mask_gate",
+  "candidate_id": "V27i_conditional_hmm_target_mask",
+  "status": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+  "decision": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+  "created_at": "2026-08-10T13:55:28.455168+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27i_conditional_hmm_target_mask_protocol.json",
+    "sha256": "1E0A590BB0FCBFFE1C9887F4C57613EC14274C1E43A0C7AA9B9763DFACEDBDB7"
+  },
+  "protocol_freeze_receipt": {
+    "path": "D:\\XH-202615_V27i_conditional_hmm_target_mask\\protocol_freeze_receipt.json",
+    "sha256": "E617150D013963152CFFC60718B2320788FC100857991E8B8DBEE26D67D60631"
+  },
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27i_conditional_hmm_target_mask\\raw\\hmm_raw_receipt.json",
+    "sha256": "60C795E936C8CD2A7D942DF9FA17CF8B0942898848FD83E44E6AF405D3BC4264"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27i_conditional_hmm_target_mask\\raw\\hmm_raw.jsonl",
+    "sha256": "E5A4F04C42CD6AECB077FA2F73C933A44142A698B1C51E43430B9A342BC47564",
+    "rows": 1249
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27i_conditional_hmm_target_mask\\evaluation\\evaluated_rows.jsonl",
+    "sha256": "85190BB858C6FED76F415BF714D74D752BEAE613C9E755D4622C85F195CDFDE0",
+    "rows": 192
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27i_conditional_hmm_target_mask\\evaluation\\failure_rows.jsonl",
+    "sha256": "00D588C867B17728BB7F646DE6352A14E68ECB11E7CEDD7BD822018F7FEB8E13",
+    "rows": 43
+  },
+  "fixed_cohort": {
+    "source": "V27f/V27g frozen train-only cohort",
+    "keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ],
+    "count": 16,
+    "speaker_split_required": true
+  },
+  "scoring": {
+    "backend": "funasr_campp",
+    "normalization": "symmetric_as_norm",
+    "formula": "0.5*((s_et-mu_e)/max(sigma_e,0.01)+(s_et-mu_t)/max(sigma_t,0.01))",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "batch_input": true
+  },
+  "hmm": {
+    "states": [
+      "non_target",
+      "target"
+    ],
+    "emission_llr": "clip(correct_asnorm_score, -6, 6)",
+    "target_emission": "0.5*llr",
+    "non_target_emission": "-0.5*llr",
+    "initial_state_probability": [
+      0.5,
+      0.5
+    ],
+    "transition_stay_probability": 0.92,
+    "transition_switch_probability": 0.08,
+    "raw_score_floor_for_target_state": 0.34,
+    "min_target_windows": 2,
+    "min_target_ratio": 0.25,
+    "min_longest_target_run": 2,
+    "identity_ratio_margin": 0.05,
+    "fixed_before_inference": true,
+    "threshold_search": false
+  },
+  "metrics": {
+    "rows": {
+      "all": 192,
+      "target_only": 32,
+      "target_present": 128,
+      "target_absent": 64
+    },
+    "target_only": {
+      "presence_rate": 0.9375
+    },
+    "target_present": {
+      "identity_accuracy": 0.6640625,
+      "mean_identity_ratio_gap": 0.5074780049081036,
+      "mean_identity_viterbi_score_gap": -4.044971438938431
+    },
+    "target_absent": {
+      "nonempty_rate": 0.0
+    },
+    "cluster_bootstrap": {
+      "cluster_count": 28,
+      "replicates": 2000,
+      "seed": 20260814,
+      "observed_gap": 0.5074780049081036,
+      "p_value_gap_le_zero": 0.0,
+      "ci95": {
+        "lower": 0.451685471375483,
+        "median": 0.5071447629506445,
+        "upper": 0.5683047737605503
+      }
+    },
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "source_path_disjoint_from_v27g_v27h": true
+  },
+  "gates": {
+    "target_only_presence_rate_ge_0_95": false,
+    "target_absent_nonempty_rate_le_0_01": true,
+    "target_present_identity_accuracy_ge_0_90": false,
+    "target_present_identity_gap_ge_0_05": true,
+    "cluster_bootstrap_p_lt_0_05": true,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "source_path_disjoint_from_v27g_v27h": true,
+    "decision_gate": false
+  },
+  "runtime": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "model_load_seconds": 7.885876,
+    "window_count": 1249,
+    "raw_rows": 1249,
+    "inference_seconds": 37.583828,
+    "embedding_batches": [
+      {
+        "offset": 0,
+        "count": 32,
+        "elapsed_s": 1.83096,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 32
+      },
+      {
+        "offset": 32,
+        "count": 32,
+        "elapsed_s": 1.579366,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 64
+      },
+      {
+        "offset": 64,
+        "count": 32,
+        "elapsed_s": 1.550776,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 96
+      },
+      {
+        "offset": 96,
+        "count": 32,
+        "elapsed_s": 1.481422,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 128
+      },
+      {
+        "offset": 128,
+        "count": 32,
+        "elapsed_s": 1.486226,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 160
+      },
+      {
+        "offset": 160,
+        "count": 32,
+        "elapsed_s": 1.32106,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 192
+      },
+      {
+        "offset": 192,
+        "count": 32,
+        "elapsed_s": 1.485592,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 224
+      },
+      {
+        "offset": 224,
+        "count": 32,
+        "elapsed_s": 1.36296,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 256
+      },
+      {
+        "offset": 256,
+        "count": 32,
+        "elapsed_s": 1.349839,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 288
+      },
+      {
+        "offset": 288,
+        "count": 32,
+        "elapsed_s": 1.196021,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 320
+      },
+      {
+        "offset": 320,
+        "count": 32,
+        "elapsed_s": 1.174467,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 352
+      },
+      {
+        "offset": 352,
+        "count": 23,
+        "elapsed_s": 0.931153,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 23,
+        "cache_hits": 0,
+        "cache_size": 375
+      }
+    ],
+    "window_batches": [
+      {
+        "offset": 0,
+        "count": 32,
+        "elapsed_s": 0.894446,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 407
+      },
+      {
+        "offset": 32,
+        "count": 32,
+        "elapsed_s": 0.910861,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 439
+      },
+      {
+        "offset": 64,
+        "count": 32,
+        "elapsed_s": 0.89308,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 471
+      },
+      {
+        "offset": 96,
+        "count": 32,
+        "elapsed_s": 0.874516,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 503
+      },
+      {
+        "offset": 128,
+        "count": 32,
+        "elapsed_s": 0.912182,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 535
+      },
+      {
+        "offset": 160,
+        "count": 32,
+        "elapsed_s": 0.862643,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 567
+      },
+      {
+        "offset": 192,
+        "count": 32,
+        "elapsed_s": 0.859613,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 599
+      },
+      {
+        "offset": 224,
+        "count": 32,
+        "elapsed_s": 0.940064,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 631
+      },
+      {
+        "offset": 256,
+        "count": 32,
+        "elapsed_s": 0.872402,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 663
+      },
+      {
+        "offset": 288,
+        "count": 32,
+        "elapsed_s": 0.895062,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 695
+      },
+      {
+        "offset": 320,
+        "count": 32,
+        "elapsed_s": 0.871324,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 727
+      },
+      {
+        "offset": 352,
+        "count": 32,
+        "elapsed_s": 0.876435,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 759
+      },
+      {
+        "offset": 384,
+        "count": 32,
+        "elapsed_s": 0.854922,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 791
+      },
+      {
+        "offset": 416,
+        "count": 32,
+        "elapsed_s": 0.859607,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 823
+      },
+      {
+        "offset": 448,
+        "count": 32,
+        "elapsed_s": 0.950462,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 855
+      },
+      {
+        "offset": 480,
+        "count": 32,
+        "elapsed_s": 0.952485,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 887
+      },
+      {
+        "offset": 512,
+        "count": 32,
+        "elapsed_s": 0.918553,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 919
+      },
+      {
+        "offset": 544,
+        "count": 32,
+        "elapsed_s": 0.907428,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 951
+      },
+      {
+        "offset": 576,
+        "count": 32,
+        "elapsed_s": 0.954913,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 983
+      },
+      {
+        "offset": 608,
+        "count": 32,
+        "elapsed_s": 0.973404,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1015
+      },
+      {
+        "offset": 640,
+        "count": 32,
+        "elapsed_s": 0.870716,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1047
+      },
+      {
+        "offset": 672,
+        "count": 32,
+        "elapsed_s": 0.972499,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1079
+      },
+      {
+        "offset": 704,
+        "count": 32,
+        "elapsed_s": 0.918714,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1111
+      },
+      {
+        "offset": 736,
+        "count": 32,
+        "elapsed_s": 1.083553,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1143
+      },
+      {
+        "offset": 768,
+        "count": 32,
+        "elapsed_s": 1.142511,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1175
+      },
+      {
+        "offset": 800,
+        "count": 32,
+        "elapsed_s": 0.993358,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1207
+      },
+      {
+        "offset": 832,
+        "count": 32,
+        "elapsed_s": 1.133302,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1239
+      },
+      {
+        "offset": 864,
+        "count": 32,
+        "elapsed_s": 0.873348,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1271
+      },
+      {
+        "offset": 896,
+        "count": 32,
+        "elapsed_s": 0.929807,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1303
+      },
+      {
+        "offset": 928,
+        "count": 32,
+        "elapsed_s": 0.941786,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1335
+      },
+      {
+        "offset": 960,
+        "count": 32,
+        "elapsed_s": 0.953395,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1367
+      },
+      {
+        "offset": 992,
+        "count": 32,
+        "elapsed_s": 1.137093,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1399
+      },
+      {
+        "offset": 1024,
+        "count": 32,
+        "elapsed_s": 1.086744,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1431
+      },
+      {
+        "offset": 1056,
+        "count": 32,
+        "elapsed_s": 1.140749,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1463
+      },
+      {
+        "offset": 1088,
+        "count": 32,
+        "elapsed_s": 0.99273,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1495
+      },
+      {
+        "offset": 1120,
+        "count": 32,
+        "elapsed_s": 0.91865,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1527
+      },
+      {
+        "offset": 1152,
+        "count": 32,
+        "elapsed_s": 1.090811,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1559
+      },
+      {
+        "offset": 1184,
+        "count": 32,
+        "elapsed_s": 0.87671,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1591
+      },
+      {
+        "offset": 1216,
+        "count": 32,
+        "elapsed_s": 0.924949,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1623
+      },
+      {
+        "offset": 1248,
+        "count": 1,
+        "elapsed_s": 0.039509,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 1,
+        "cache_hits": 0,
+        "cache_size": 1624
+      }
+    ],
+    "memory": {
+      "rss_mb": 1689.043,
+      "cuda_allocated_mb": 28.172,
+      "cuda_reserved_mb": 46.0,
+      "cuda_peak_allocated_mb": 72.017,
+      "cuda_peak_reserved_mb": 106.0
+    }
+  },
+  "notes": [
+    "The HMM parameters were sealed before raw inference and were not fitted on any external outcome.",
+    "This is a target-mask identity preflight, not a TSE waveform or ASR result.",
+    "No Dataset A, ASR, or formal submission path was used; V5 remains unchanged."
+  ]
+}

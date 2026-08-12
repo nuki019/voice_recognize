@@ -1,1 +1,150 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27b_source_audit_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27b-MossFormer2-SS16K-source-audit",
+  "created_at": "2026-08-10T05:31:21.145393+00:00",
+  "candidate": "MossFormer2_SS_16K + CAM++ enrollment-conditioned separate-select",
+  "source": {
+    "github_repo": "https://github.com/modelscope/ClearerVoice-Studio",
+    "github_main_at_audit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "github_fixed_commit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "github_commit_message": "Update README.md",
+    "official_modelscope_repo": "https://www.modelscope.cn/models/iic/ClearerVoice-Studio/summary",
+    "modelscope_fixed_revision": "873142431e608e0249bea2c3adab330f8954c936",
+    "modelscope_model_path": "MossFormer2_SS_16K",
+    "modelscope_weight_info": {
+      "CommitMessage": "add model",
+      "CommittedDate": 1735549033,
+      "CommitterName": "alibabasglab",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "last_best_checkpoint.pt",
+      "Path": "MossFormer2_SS_16K/last_best_checkpoint.pt",
+      "Revision": "873142431e608e0249bea2c3adab330f8954c936",
+      "Sha256": "00a3a48bda492db1e829b85dd443f8f43a43039a3e90f1a24962ea9caf14a11a",
+      "Size": 670353271,
+      "Type": "blob"
+    },
+    "modelscope_pointer_info": {
+      "CommitMessage": "add model",
+      "CommittedDate": 1735549033,
+      "CommitterName": "alibabasglab",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "last_best_checkpoint",
+      "Path": "MossFormer2_SS_16K/last_best_checkpoint",
+      "Revision": "873142431e608e0249bea2c3adab330f8954c936",
+      "Sha256": "315744c841441f8831cb2f896e06102b4d864776bf272febaa30c639c903e1c0",
+      "Size": 24,
+      "Type": "blob"
+    },
+    "source_files": {
+      "LICENSE": {
+        "api_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "size": 11357,
+        "content_sha256": "C71D239DF91726FC519C6EB72D318EC65820627232B2F796219E87DCF35D0AB4",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/LICENSE"
+      },
+      "clearvoice/clearvoice/__init__.py": {
+        "api_sha": "c880a48c8fbf9ba9ba54370d85f1ca6f4bb025e6",
+        "size": 3176,
+        "content_sha256": "411B832EB9B566B8A75F559C2182098806893ECB3ADB8F14B9039417C279B320",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/__init__.py"
+      },
+      "clearvoice/clearvoice/network_wrapper.py": {
+        "api_sha": "1ad2f755a50c59534b1df368f582377fd83c9ea6",
+        "size": 15020,
+        "content_sha256": "39CCC11557A5D805A15564996D7C5D1B5793D2528D1855E71787A6DA0601A2E0",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/network_wrapper.py"
+      },
+      "clearvoice/clearvoice/networks.py": {
+        "api_sha": "f0b2ab422f30aee5140d1a50cc975cec2f281cf0",
+        "size": 29040,
+        "content_sha256": "3FEFFFB1DB6DD095368F359775E480CFA181741645EF8752EA8EE4ED2358423F",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/networks.py"
+      },
+      "clearvoice/clearvoice/config/inference/MossFormer2_SS_16K.yaml": {
+        "api_sha": "325877913a675ee337738d47ac39b76558403ef7",
+        "size": 866,
+        "content_sha256": "839FB7CC7EAC064552E397172EF2D48FB2762180F3AABA12C04B5899F9EDFB00",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/config/inference/MossFormer2_SS_16K.yaml"
+      },
+      "clearvoice/clearvoice/models/mossformer2_ss/mossformer2.py": {
+        "api_sha": "9387cc8e0cef83da240bbee8f0e80980c76b95f7",
+        "size": 28213,
+        "content_sha256": "66F14AF8EFC0758D8C79BD7D1054851558081C5F6F1150CDF133AE4B6CA9C442",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/mossformer2.py"
+      },
+      "clearvoice/clearvoice/models/mossformer2_ss/mossformer2_block.py": {
+        "api_sha": "b01747a960a125520b66b8bd6f4cdf6483c279bf",
+        "size": 34003,
+        "content_sha256": "2760C18C1EB68F8BA2F1160E9A46DC6ADFBCB397A693DAD27AE6E43E8A02FAF0",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/mossformer2_block.py"
+      },
+      "clearvoice/clearvoice/models/mossformer2_ss/conv_module.py": {
+        "api_sha": "a0775fb0dc19710493ba2546c5fa2afe78ac8d7e",
+        "size": 12400,
+        "content_sha256": "B413AA0CB0DF34742460A1F1AF2E2CD1D2005900AF8AC17E8DE8675B8F80DE86",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/conv_module.py"
+      },
+      "clearvoice/clearvoice/models/mossformer2_ss/fsmn.py": {
+        "api_sha": "393b18530e908fe59605b994e794ad33d206be28",
+        "size": 10621,
+        "content_sha256": "62C376B2708AC1C59853C13CBE9ACB7EA011082C39F1A42E1AF0F8213A00BB76",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/fsmn.py"
+      },
+      "clearvoice/clearvoice/models/mossformer2_ss/layer_norm.py": {
+        "api_sha": "4ce6a884f846f8b55d9b4d977f40cb99b27c4973",
+        "size": 4075,
+        "content_sha256": "D28FEA41B3C5A2DD8BB7A1A8C1C97492FCC7EB88CC7B46283FC21E4DBF19F062",
+        "download_url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/mossformer2_ss/layer_norm.py"
+      }
+    }
+  },
+  "license": {
+    "github_spdx": "Apache-2.0",
+    "github_license_file_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "model_card_front_matter": "Apache License 2.0",
+    "modelscope_license_name_field": "",
+    "modelscope_license_link_field": "",
+    "separate_weight_license_file": false,
+    "interpretation": "Apache-2.0 is declared by the official source repository and the official ModelScope model-card front matter; no separate per-weight LICENSE file was found."
+  },
+  "local_checkpoint": {
+    "path": "D:\\XH-202615_V27b_source_audit\\MossFormer2_SS_16K\\last_best_checkpoint.pt",
+    "exists": true,
+    "size": 670353271,
+    "sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "matches_official_size": true,
+    "matches_official_sha256": true
+  },
+  "environment": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "python_version": "3.10.20 | packaged by Anaconda, Inc. | (main, Mar 11 2026, 17:42:35) [MSC v.1942 64 bit (AMD64)]",
+    "clearvoice_version": "0.1.2",
+    "torch_version": "2.11.0+cu128",
+    "modelscope_version": "1.37.1",
+    "cuda_available": true,
+    "cuda_version": "12.8"
+  },
+  "network_policy": {
+    "runtime_must_be_offline": true,
+    "download_url": "https://www.modelscope.cn/iic/ClearerVoice-Studio/resolve/873142431e608e0249bea2c3adab330f8954c936/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "offline_load_path": "D:\\XH-202615_V27b_source_audit\\MossFormer2_SS_16K\\last_best_checkpoint.pt",
+    "online_api_used_for_inference": false
+  },
+  "gates": {
+    "official_source": true,
+    "fixed_revision": true,
+    "license_evidence": true,
+    "checkpoint_size_and_sha256": true,
+    "source_gate": "PASS_WITH_MODEL_CARD_LICENSE_CAVEAT",
+    "external_smoke_allowed": true
+  },
+  "limitations": [
+    "Hugging Face metadata was not reachable in this environment; the official ModelScope mirror and GitHub source were used instead.",
+    "The ModelScope top-level LicenseName and LicenseLink fields are blank; Apache-2.0 is taken from the model-card front matter and GitHub LICENSE, with the caveat recorded above.",
+    "MossFormer2_SS_16K is unordered two-speaker separation; target identity must be selected by CAM++ enrollment scoring, not by track index."
+  ]
+}

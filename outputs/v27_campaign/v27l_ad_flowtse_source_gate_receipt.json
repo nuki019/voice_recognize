@@ -1,1 +1,95 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27l_ad_flowtse_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27l-ad-flowtse-source-gate-v1",
+  "artifact_type": "v27l_ad_flowtse_source_gate",
+  "candidate_id": "V27l_ad_flowtse",
+  "status": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "decision": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "created_at": "2026-08-10T14:42:42.942626+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27l_ad_flowtse_source_gate.json",
+    "sha256": "D363BC9FF2AA139521DB18593F9C7C13F3A2E57264753065DF7E8014A29D3D19"
+  },
+  "official_code": {
+    "repository": "https://github.com/aleXiehta/AD-FlowTSE",
+    "commit": "101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+    "license_spdx": "MIT",
+    "root_license_file_present": true,
+    "evidence": {
+      "github_api.json": {
+        "path": "D:\\XH-202615_V27l_ad_flowtse_source_gate\\source_evidence\\github_api.json",
+        "url": "https://api.github.com/repos/aleXiehta/AD-FlowTSE",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 5286,
+        "sha256": "BAA26B891E255200177B8B968AEE8BC0F9944D0F4823EE199F24953E2F097CF2"
+      },
+      "github_root_contents.json": {
+        "path": "D:\\XH-202615_V27l_ad_flowtse_source_gate\\source_evidence\\github_root_contents.json",
+        "url": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 7898,
+        "sha256": "2DD518D892C4E79D803412C916D10A7D5F026E8BCFAA4931E308FCE518DCDE98"
+      },
+      "readme.json": {
+        "path": "D:\\XH-202615_V27l_ad_flowtse_source_gate\\source_evidence\\readme.json",
+        "url": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/README.md?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 6022,
+        "sha256": "85FCBD012B73EE27852FF8E5BF0E1BC011447B39C72666BD8745E5B8112D2E5E"
+      },
+      "eval.py.json": {
+        "path": "D:\\XH-202615_V27l_ad_flowtse_source_gate\\source_evidence\\eval.py.json",
+        "url": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/eval.py?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 15685,
+        "sha256": "7B1F0136AD8F22BA746848A79205BF2EC875AE64442876486163F29604B1D966"
+      },
+      "config.yaml.json": {
+        "path": "D:\\XH-202615_V27l_ad_flowtse_source_gate\\source_evidence\\config.yaml.json",
+        "url": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/config/config_FlowTSE_large.yaml?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 4060,
+        "sha256": "F49C82FC85E43BA1255DBC6BC0EC994C7A28A69A283AD1C2367DF727BEAC5385"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "README SharePoint pretrained-checkpoint folder",
+    "pretrained_link_found": true,
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null
+  },
+  "compatibility": {
+    "audio_only_enrollment": true,
+    "visual_or_lip_dependency_found": false,
+    "pretrained_route_documented": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "audio_only_enrollment": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "pretrained_route_documented": true,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "README provides a SharePoint checkpoint folder but no explicit weight license",
+    "SharePoint folder is not a fixed model revision or immutable checkpoint identifier",
+    "official README/config provide no checkpoint SHA256",
+    "source provenance gate failed before checkpoint download; no audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "AD-FlowTSE source uses mixture and enrollment/reference audio and is therefore mechanism-compatible with audio-only enrollment-conditioned TSE.",
+    "The released checkpoint link is a mutable SharePoint folder without weight license, revision, or SHA256 evidence; it is not eligible for an offline reproducible gate.",
+    "V5 remains the formal submission baseline; no model weight was downloaded and no inference was run."
+  ]
+}

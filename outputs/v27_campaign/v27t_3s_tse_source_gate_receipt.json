@@ -1,1 +1,159 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27t_3s_tse_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27t-3S-TSE-source-gate-v1",
+  "artifact_type": "v27t_3s_tse_source_gate",
+  "candidate_id": "V27t_3S_TSE_spatial_anchor",
+  "status": "NO_GO_V27T_3S_TSE_SIX_MIC_OR_WEIGHT_GATE_KEEP_V5",
+  "decision": "NO_GO_V27T_3S_TSE_SIX_MIC_OR_WEIGHT_GATE_KEEP_V5",
+  "created_at": "2026-08-12T13:34:05.115108+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27t_3s_tse_source_gate.json",
+    "sha256": "E374D1A4EDD795DDBC996EE4998B64597A0A6D1D4D25FC62EBDC0511C8832442"
+  },
+  "official_code": {
+    "repository": "https://github.com/hkafri/3s_tse",
+    "commit": "6d718684edb3d36c8c575b7594892680d3492d7f",
+    "actual_tree_sha": "6d718684edb3d36c8c575b7594892680d3492d7f",
+    "license_spdx": null,
+    "root_names": [
+      "README.md",
+      "__pycache__",
+      "config.py",
+      "data",
+      "losses.py",
+      "model.py",
+      "modules",
+      "test_forward.py",
+      "train_example.py",
+      "utils"
+    ],
+    "tree_paths_count": 39,
+    "tree_sha": "6d718684edb3d36c8c575b7594892680d3492d7f",
+    "tree_truncated": false,
+    "blob_sha": {
+      "readme": "b9d673526c694a90af5a98cda5e9107043d38881",
+      "model": "83cd9951cf04eb0f66f8c381f67443326e2f32af",
+      "config": "6ff4c6ab90d6ec98f1772dde11e6b608bb6e647f",
+      "dataset": "c2c1ec0488e8a35d0fa8693d962ba0c23e8fbeaa",
+      "test": "80078c9db344b2cfa89dcbae0912be6546c68c01",
+      "ts_doa": "c15f045c79f74177ab06b4952bce1173ef271de0"
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\repo.json",
+        "endpoint": "repos/hkafri/3s_tse",
+        "bytes": 4987,
+        "sha256": "804FA62F427B17563A4ABC9AE624D24A4AF6026E42271552E47259870AB19DCB"
+      },
+      "root_contents.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\root_contents.json",
+        "endpoint": "repos/hkafri/3s_tse/contents?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 8442,
+        "sha256": "2A8D865DE64CA8CBA93F642B1D50AE14A51C61B0396A86EF45BD8B39D01912F8"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\tree.json",
+        "endpoint": "repos/hkafri/3s_tse/git/trees/6d718684edb3d36c8c575b7594892680d3492d7f?recursive=1",
+        "bytes": 8951,
+        "sha256": "D86108E9C2996E19D4A09AF8549EF1253B8D807AA7758734F605D08F716CBA51"
+      },
+      "README.md.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\README.md.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/README.md?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 19094,
+        "sha256": "A0453FAF5736EF0AED87123689C1BB97D247FE55B1D4C1FE1CCEBB95746F43DE"
+      },
+      "model.py.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\model.py.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/model.py?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 5082,
+        "sha256": "57372F424A6B9265F76F512EA641AD08E0FEB62ABDD26CF75BEA1A73A46FD7AF"
+      },
+      "config.py.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\config.py.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/config.py?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 11355,
+        "sha256": "5225E1A9DEFF4E264BC9079640151950E12C596C82118E95F065D67377A9F958"
+      },
+      "dataset.py.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\dataset.py.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/data/dataset.py?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 4724,
+        "sha256": "3D151336AAF1ACA1A552E8ADF4BE44E7ABD738D2ABCB24A6C455EDBFCDD39528"
+      },
+      "test_forward.py.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\test_forward.py.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/test_forward.py?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 3241,
+        "sha256": "3E7B72B18FA680E7B9DB3F868A55380AD9479530967281AECEC283C4D9F8DE67"
+      },
+      "ts_doa.py.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\ts_doa.py.json",
+        "endpoint": "repos/hkafri/3s_tse/contents/modules/ts_doa.py?ref=6d718684edb3d36c8c575b7594892680d3492d7f",
+        "bytes": 7579,
+        "sha256": "6D21AE6FB4A1F1C9FAB5DC51E98EE78F3376FD8DAACE998268C101BE1A5EDD78"
+      },
+      "releases.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\releases.json",
+        "endpoint": "repos/hkafri/3s_tse/releases?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      },
+      "tags.json": {
+        "path": "D:\\XH-202615_V27t_3s_tse_source_gate\\source_evidence\\tags.json",
+        "endpoint": "repos/hkafri/3s_tse/tags?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "Pinned repository is a from-scratch, non-official reconstruction and contains no released checkpoint or release asset.",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false,
+    "tree_weight_paths": [],
+    "release_assets": [],
+    "release_count": 0,
+    "tag_count": 0
+  },
+  "compatibility": {
+    "single_channel_anchor_interface": true,
+    "six_mic_mixture_required": true,
+    "spatial_doa_route": true,
+    "unofficial_from_scratch_reconstruction": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": false,
+    "single_channel_anchor_interface": true,
+    "six_mic_mixture_required": true,
+    "single_channel_contest_mixture_compatible": false,
+    "spatial_doa_route": true,
+    "official_pretrained_checkpoint": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "the fixed model asserts a six-channel mixture input (N_MICS=6) and the data pipeline stores 6-channel mix WAVs",
+    "XH-202615 provides a single-channel recognition audio, so the six-microphone spatial input contract cannot be met without changing the task input or synthesizing an array",
+    "the README explicitly states that no official code was released and this repository is a from-scratch reconstruction",
+    "the repository has no explicit SPDX code license, official pretrained checkpoint, release asset, fixed weight revision, or checkpoint SHA256"
+  ],
+  "notes": [
+    "This route is spatial multi-microphone target extraction, not an audio-only enrollment-conditioned separator for the contest input.",
+    "No checkpoint was downloaded, no external audio was read, and no Dataset A material was accessed.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

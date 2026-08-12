@@ -1,1 +1,120 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27i_conditional_hmm_target_mask_protocol.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27i-conditional-hmm-target-mask-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_ONLY",
+  "purpose": "Preflight a conditional enrollment-conditioned HMM/Viterbi target mask using frozen CAM++ window evidence before any waveform extraction or Dataset A shadow.",
+  "dataset_boundary": {
+    "dataset_a_access_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "formal_submission_json_change_allowed": false,
+    "source_root": "D:/XH-202615_V25b_external_data/phase1",
+    "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+    "speaker_split_manifest_sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+    "blocked_v27g_recipe": "D:/XH-202615_V27d_phase_consistent_pse/recipes/test.jsonl",
+    "blocked_v27g_recipe_sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "blocked_v27h_recipe": "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/recipes/test.jsonl",
+    "blocked_v27h_recipe_sha256": "16669AC13E89D4D7CAC0A4D9BDF91D1DD8FC9BD33F75FF2039ACF13B71FF2F1A",
+    "raw_policy": "raw rows contain opaque case/window IDs and score statistics only; external recipe metadata is joined after raw sealing"
+  },
+  "external_root": "D:/XH-202615_V27i_conditional_hmm_target_mask",
+  "test_materialization": {
+    "split": "test",
+    "seed_base": 20260814,
+    "count_per_condition": 32,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "source_path_disjointness": "all payload paths must be absent from both blocked V27g and V27h test recipes",
+    "recipe_generation": "deterministic external-only generation with one fixed seed; no outcome-based seed selection"
+  },
+  "base_embeddings": {
+    "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+    "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+    "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "dimension": 192
+  },
+  "fixed_cohort": {
+    "source": "V27f/V27g frozen train-only cohort",
+    "keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ],
+    "count": 16,
+    "speaker_split_required": true
+  },
+  "windowing": {
+    "sample_rate": 16000,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "include_all_windows": true
+  },
+  "scoring": {
+    "backend": "funasr_campp",
+    "normalization": "symmetric_as_norm",
+    "formula": "0.5*((s_et-mu_e)/max(sigma_e,0.01)+(s_et-mu_t)/max(sigma_t,0.01))",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "batch_input": true
+  },
+  "hmm": {
+    "states": ["non_target", "target"],
+    "emission_llr": "clip(correct_asnorm_score, -6, 6)",
+    "target_emission": "0.5*llr",
+    "non_target_emission": "-0.5*llr",
+    "initial_state_probability": [0.5, 0.5],
+    "transition_stay_probability": 0.92,
+    "transition_switch_probability": 0.08,
+    "raw_score_floor_for_target_state": 0.34,
+    "min_target_windows": 2,
+    "min_target_ratio": 0.25,
+    "min_longest_target_run": 2,
+    "identity_ratio_margin": 0.05,
+    "fixed_before_inference": true,
+    "threshold_search": false
+  },
+  "gates": {
+    "target_only_presence_rate_min": 0.95,
+    "target_absent_nonempty_rate_max": 0.01,
+    "target_present_identity_accuracy_min": 0.90,
+    "target_present_identity_gap_min": 0.05,
+    "cluster_bootstrap_p_max": 0.05,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "source_path_disjoint_from_v27g_v27h": true
+  },
+  "decision": {
+    "go": "GO_TO_CONDITIONAL_TSE_A_BLIND_SHADOW_PREP",
+    "no_go": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+    "default_submission_change_allowed": false,
+    "on_no_go": "STOP_GENERIC_TARGET_TRACK_AND_KEEP_V5"
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "outputs/final_submission_v5_post_block"
+  ]
+}

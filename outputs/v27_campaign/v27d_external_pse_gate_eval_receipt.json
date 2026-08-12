@@ -1,1 +1,181 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27d_external_pse_gate_eval_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27c-self-trained-enrollment-conditioned-pse-v1",
+  "artifact_type": "v27c_external_pse_gate",
+  "status": "NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5",
+  "decision": "NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5",
+  "created_at": "2026-08-10T09:39:51.088729+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\raw_test\\pse_raw_receipt.json",
+    "sha256": "E06ACACE1440948DB0DD79F44458B975A6099C98FD3313FE859BD5E178738619"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\raw_test\\pse_raw.jsonl",
+    "sha256": "E77596EF69D37C8ED29A2ACC24C92928913F89C9766766B0875920D0048144E9",
+    "rows": 768
+  },
+  "source_manifest": {
+    "row_count": 377,
+    "mismatches": [],
+    "all_match": true,
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\test_source_manifest.jsonl",
+    "sha256": "831DA290D21BCD6D126C4604DFBCEDBC8ACB0D2F3BBF1AB51FF79B51F2E77780"
+  },
+  "test_recipe": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\recipes\\test.jsonl",
+    "sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "rows": 192
+  },
+  "runtime": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "asr_model": "iic/SenseVoiceSmall",
+    "asr_model_load_seconds": 9.984193,
+    "asr_calls": 384,
+    "asr_latency_mean_ms": 69.917264,
+    "asr_latency_p95_ms": 105.505725,
+    "memory_after_evaluation": {
+      "rss_mb": 2482.324,
+      "cuda_allocated_mb": 917.399,
+      "cuda_reserved_mb": 988.0,
+      "cuda_peak_allocated_mb": 945.977,
+      "cuda_peak_reserved_mb": 1020.0
+    }
+  },
+  "metrics_by_seed": {
+    "20260810": {
+      "target_only": {
+        "rows": 32,
+        "left_errors": 61,
+        "right_errors": 208,
+        "ref_chars": 338,
+        "left_cer": 0.1804733727810651,
+        "right_cer": 0.6153846153846154,
+        "delta_errors_right_minus_left": 147
+      },
+      "mixture": {
+        "rows": 96,
+        "left_errors": 905,
+        "right_errors": 1024,
+        "ref_chars": 1059,
+        "left_cer": 0.8545797922568461,
+        "right_cer": 0.9669499527856469,
+        "delta_errors_right_minus_left": 119
+      },
+      "relative_cer_reduction_vs_mixture": -0.13149171270718235,
+      "helped_characters": 51,
+      "harmed_characters": 170,
+      "target_absent": {
+        "rows": 64,
+        "nonempty_threshold_ratio": 0.1,
+        "nonempty_count": 55,
+        "nonempty_rate": 0.859375
+      },
+      "wrong_enrollment": {
+        "rows": 128,
+        "correct_target_corr_mean": 0.039531445463640465,
+        "wrong_target_corr_mean": 0.0398707841940653
+      },
+      "bootstrap": {
+        "cluster_count": 27,
+        "replicates": 2000,
+        "seed": 20260810,
+        "observed_delta_cer": 0.11237016052880075,
+        "ci95": {
+          "lower": 0.06855993886449085,
+          "median": 0.1115071849115808,
+          "upper": 0.15567747590359635
+        },
+        "p_value_delta_ge_zero": 1.0
+      },
+      "failure_count": 124,
+      "gates": {
+        "target_only_degradation_lt_0_005": false,
+        "mixture_relative_reduction_ge_0_15": false,
+        "target_absent_nonempty_rate_le_0_01": false,
+        "paired_cluster_bootstrap_p_lt_0_05": false,
+        "deterministic_exact": false,
+        "source_hashes_match": true
+      }
+    },
+    "20260811": {
+      "target_only": {
+        "rows": 32,
+        "left_errors": 61,
+        "right_errors": 201,
+        "ref_chars": 338,
+        "left_cer": 0.1804733727810651,
+        "right_cer": 0.5946745562130178,
+        "delta_errors_right_minus_left": 140
+      },
+      "mixture": {
+        "rows": 96,
+        "left_errors": 905,
+        "right_errors": 1005,
+        "ref_chars": 1059,
+        "left_cer": 0.8545797922568461,
+        "right_cer": 0.9490084985835694,
+        "delta_errors_right_minus_left": 100
+      },
+      "relative_cer_reduction_vs_mixture": -0.11049723756906073,
+      "helped_characters": 60,
+      "harmed_characters": 160,
+      "target_absent": {
+        "rows": 64,
+        "nonempty_threshold_ratio": 0.1,
+        "nonempty_count": 54,
+        "nonempty_rate": 0.84375
+      },
+      "wrong_enrollment": {
+        "rows": 128,
+        "correct_target_corr_mean": 0.040629130144202455,
+        "wrong_target_corr_mean": 0.037713271499182854
+      },
+      "bootstrap": {
+        "cluster_count": 27,
+        "replicates": 2000,
+        "seed": 20260810,
+        "observed_delta_cer": 0.09442870632672333,
+        "ci95": {
+          "lower": 0.050878141817514676,
+          "median": 0.09320104363948448,
+          "upper": 0.13846511627906977
+        },
+        "p_value_delta_ge_zero": 1.0
+      },
+      "failure_count": 123,
+      "gates": {
+        "target_only_degradation_lt_0_005": false,
+        "mixture_relative_reduction_ge_0_15": false,
+        "target_absent_nonempty_rate_le_0_01": false,
+        "paired_cluster_bootstrap_p_lt_0_05": false,
+        "deterministic_exact": false,
+        "source_hashes_match": true
+      }
+    }
+  },
+  "gates": {
+    "each_seed_external_gates_pass": false,
+    "seed_direction_consistent": false,
+    "source_hashes_match": true,
+    "decision_gate": false
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\evaluation_corrected\\evaluated_rows.jsonl",
+    "sha256": "53420C11A06275E825A1735157FDCC67706D9555497E615BFD34543185E797BC",
+    "rows": 384
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27d_phase_consistent_pse\\evaluation_corrected\\failure_rows.jsonl",
+    "sha256": "8793EFC4F20316FB1580C02EB801D2931E90A64BCA4A2C1DC6742658DC6588E3",
+    "rows": 247
+  },
+  "notes": [
+    "References and CER were joined only after the raw PSE JSONL and source hashes were sealed.",
+    "The external result does not alter V5, src/infer.py, run_final.ps1, or the formal submission JSON.",
+    "If this gate fails, no additional generic ASR candidate is added; V5 remains the submission baseline."
+  ]
+}

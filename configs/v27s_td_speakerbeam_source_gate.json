@@ -1,1 +1,49 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27s_td_speakerbeam_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27s-TD-SpeakerBeam-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27s_TD_SpeakerBeam_PyTorch",
+  "purpose": "Audit a single-audio enrollment TD-SpeakerBeam implementation before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/HailongDing/td-speakerbeam-pytorch",
+    "commit": "8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "license_endpoint": "repos/HailongDing/td-speakerbeam-pytorch",
+    "tree_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/git/trees/8712a5b3af26eabb4d3032faebb37c6ae1833bf1?recursive=1",
+    "readme_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/README.md?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "model_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/src/models/td_speakerbeam.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "dataset_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/src/datasets/librimix_informed.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "eval_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/egs/libri2mix/eval.py?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "license_file_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/contents/LICENSE?ref=8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+    "releases_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/releases?per_page=100",
+    "tags_endpoint": "repos/HailongDing/td-speakerbeam-pytorch/tags?per_page=100"
+  },
+  "official_weights": {
+    "source_description": "README expects a locally trained exp/speakerbeam/best_model.pth but provides no official checkpoint download, release asset, immutable weight revision or SHA256.",
+    "documented_local_path": "exp/speakerbeam/best_model.pth",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "expected_gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_interface": true,
+    "official_pretrained_checkpoint": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27S_EXTERNAL_SPEAKER_DISJOINT_SMOKE",
+    "no_go": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+    "no_download_on_weight_gate_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

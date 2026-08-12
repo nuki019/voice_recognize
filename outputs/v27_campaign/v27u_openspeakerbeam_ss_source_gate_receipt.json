@@ -1,1 +1,176 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27u_openspeakerbeam_ss_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27u-OpenSpeakerBeam-SS-source-gate-v1",
+  "artifact_type": "v27u_openspeakerbeam_ss_source_gate",
+  "candidate_id": "V27u_OpenSpeakerBeam_SS",
+  "status": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+  "decision": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+  "created_at": "2026-08-12T14:00:10.730128+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27u_openspeakerbeam_ss_source_gate.json",
+    "sha256": "0C71A979E95E2420544CE1EE7DA89A1629F0D4D0385074C8918A033773E18CFB"
+  },
+  "official_code": {
+    "repository": "https://github.com/helloooideeeeea/OpenSpeakerBeam-SS",
+    "commit": "0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "actual_commit": "0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "tree_sha_expected": "f379137f5a23ede2a77918b90b9fc5bf65da1c62",
+    "tree_sha_actual": "f379137f5a23ede2a77918b90b9fc5bf65da1c62",
+    "license_spdx": null,
+    "root_names": [
+      ".gitignore",
+      "README.md",
+      "create_mixture_data_and_csv.py",
+      "data",
+      "inference.py",
+      "model",
+      "note.ipynb",
+      "requirements.txt",
+      "tools",
+      "train.py"
+    ],
+    "tree_paths_count": 22,
+    "checkpoint_paths": [],
+    "release_assets": [],
+    "release_count": 0,
+    "tag_count": 0,
+    "blob_sha": {
+      "readme": "f9e12ae2a284967a2803fa07dbcb5cf869836293",
+      "inference": "70cc9a85b15a6dacb5b8e494b1d3867e1f70a9f0",
+      "model": "2bed9c55bb4b101e268f99877ee22274a9562ea7",
+      "train": "b5bc6fcd9834a9877d6f952974ae09a886b22cb8",
+      "requirements": "8fba461fe6cae42430a4bd5fd2d504d33cf7a959",
+      "license": null
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\repo.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS",
+        "bytes": 6118,
+        "sha256": "2DC6149FA33606D99CCE5BFE0B8731A279A1493C65C2C29AA3F96F9C18975CA9"
+      },
+      "commit.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\commit.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/commits/0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 5495,
+        "sha256": "748E095DEFA249CA31523B1BF87F4AA825ED1104C983AEB2926C984A81ECC063"
+      },
+      "root_contents.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\root_contents.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 10062,
+        "sha256": "40588524C714B7654A1DBEA8CD50D6314BE24BDA34DD589A6927C147331BD92B"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\tree.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/git/trees/f379137f5a23ede2a77918b90b9fc5bf65da1c62?recursive=1",
+        "bytes": 5538,
+        "sha256": "0D174D2942C99C337BAC844D3DD4C427154CCBFE1137F687911252A25BDE04B8"
+      },
+      "README.md.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\README.md.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/README.md?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 6066,
+        "sha256": "DEE2115EE89A836D48D235068AAA3E8F4394185B106DB5B484A73E82B7E902B4"
+      },
+      "inference.py.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\inference.py.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/inference.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 5935,
+        "sha256": "C4420D461734084F6640B4DDED71E09D3C8B9BF703CDCC22F531A1D19C32AB95"
+      },
+      "model_init.py.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\model_init.py.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/model/__init__.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 21753,
+        "sha256": "78EEA107B88D23034537B4D9896237AA164596B651AC9160DCF69E50D69015EC"
+      },
+      "train.py.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\train.py.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/train.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 16174,
+        "sha256": "06EDFE705A4C557EFE352A72A1D9E6957C97D3F5A03D9E3BDA8C4FDC60327D44"
+      },
+      "requirements.txt.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\requirements.txt.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/requirements.txt?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+        "bytes": 1183,
+        "sha256": "B9EC45665C2CCD51508411CDBB15398A1A80A1B51BF4317410FA04880BE9A627"
+      },
+      "releases.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\releases.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/releases?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      },
+      "tags.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\tags.json",
+        "endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/tags?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      },
+      "huggingface_metadata_receipt.json": {
+        "path": "D:\\XH-202615_V27u_openspeakerbeam_ss_source_gate\\source_evidence\\huggingface_metadata_receipt.json",
+        "endpoint": "metadata-only requests; no checkpoint GET",
+        "bytes": 1518,
+        "sha256": "713829AC02C7BFD1E256B5140DC541A341FED56B022874622F60F3E72EA45624"
+      }
+    }
+  },
+  "official_weights": {
+    "claimed_repository": "https://huggingface.co/datasets/helloidea/OpenSpeakerBeam-SS-dataset",
+    "claimed_path": "checkpoints/best_model.pth",
+    "metadata_api": "https://huggingface.co/api/datasets/helloidea/OpenSpeakerBeam-SS-dataset",
+    "metadata_tree_api": "https://huggingface.co/api/datasets/helloidea/OpenSpeakerBeam-SS-dataset/tree/main?recursive=true&expand=false&limit=1000",
+    "weight_head_url": "https://huggingface.co/datasets/helloidea/OpenSpeakerBeam-SS-dataset/resolve/main/checkpoints/best_model.pth",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false,
+    "checkpoint_claimed_in_readme": true,
+    "hf_metadata_ok": false,
+    "hf_weight_head_accessible": false
+  },
+  "compatibility": {
+    "single_audio_enrollment_interface": true,
+    "single_channel_mixture_interface": true,
+    "speaker_encoder_dependency_mentions_resemblyzer": true,
+    "pretrained_claim_is_independent_reimplementation": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": false,
+    "single_audio_enrollment_interface": true,
+    "single_channel_mixture_interface": true,
+    "official_pretrained_checkpoint": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false,
+    "offline_speaker_encoder_provenance": false
+  },
+  "failure_reasons": [
+    "LICENSE.json: RuntimeError: gh api failed: attempt=5, returncode=1, stderr=gh: Not Found (HTTP 404)",
+    "GitHub repository license metadata is null and README declares the license as TBD (likely MIT or Apache 2.0)",
+    "the pinned repository has no readable LICENSE file",
+    "README claims a Hugging Face checkpoint path, but no immutable dataset revision or checkpoint SHA256 is declared",
+    "Hugging Face metadata API did not return a verifiable 200 response in the source gate",
+    "metadata-only HEAD for the claimed checkpoint did not produce a verifiable accessible response",
+    "the source uses Resemblyzer for speaker embeddings without a pinned local encoder weight receipt",
+    "no local checkpoint was present and no checkpoint was downloaded under the no-download-on-failure rule"
+  ],
+  "notes": [
+    "The model mechanism is relevant and exposes mixture plus enrollment inputs, but public source delivery is not a legally and reproducibly frozen offline model package.",
+    "Hugging Face requests were metadata-only; the checkpoint bytes were never downloaded.",
+    "No external audio, Dataset A material, src.infer import, or formal submission change occurred.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

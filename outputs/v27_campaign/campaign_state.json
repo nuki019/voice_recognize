@@ -1,1 +1,1254 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\campaign_state.json
+{
+  "schema_version": 1,
+  "campaign_id": "XH-202615-V27-CER-BREAKTHROUGH",
+  "status": "active",
+  "created_at": "2026-08-10T05:10:21.180289+00:00",
+  "updated_at": "2026-08-12T14:38:49.096653+00:00",
+  "current_stage": "v27_campaign_closure",
+  "default_submission": {
+    "script": "run_final.ps1",
+    "profile": "v5_post_block",
+    "cer": 0.3940285954583684,
+    "rr": 0.930379746835443,
+    "reference_chars": 9512,
+    "negative_rows": 474
+  },
+  "frozen_protocol": {
+    "dataset_a_may_be_used_for": [
+      "one_pass_blind_shadow_after_external_gate"
+    ],
+    "dataset_a_may_not_be_used_for": [
+      "training",
+      "pseudo_labels",
+      "threshold_or_decoder_search",
+      "prompt_or_selector_search",
+      "postprocess_rule_search"
+    ],
+    "input_policy": "neutral_manifest_without labels, split names, pos/neg paths, or evaluation key",
+    "one_writer": true,
+    "no_historical_receipt_overwrite": true
+  },
+  "git_start": {
+    "commit": "52ea9c09a8a2924bdff81712427bf01df4642a9b",
+    "worktree_dirty": true,
+    "status_lines": [
+      "M docs/future_version_roadmap.md",
+      " M src/v25b_pvad_scaffold.py",
+      "?? configs/v25a2_mimo_candidate.json",
+      "?? configs/v25a_asr_candidates.json",
+      "?? configs/v25b_phase2_label_patch_manifest.json",
+      "?? configs/v25b_phase2_v02_experiment.json",
+      "?? configs/v26b_phase0_primary.json",
+      "?? configs/v27a_external_pilot.json",
+      "?? docs/download_directory_migration_handoff_2026-08-09.md",
+      "?? docs/leaderboard_score_optimization_plan_2026-08-08.md",
+      "?? docs/neural_target_speaker_asr_literature_review_2026-08-08.md",
+      "?? docs/v25a2_successor_test_report_2026-08-09.md",
+      "?? docs/v25a2_successor_test_verification_2026-08-10.md",
+      "?? docs/v25a_asr_shadow_test_final_report_2026-08-09.md",
+      "?? docs/v25a_asr_shadow_test_protocol_2026-08-09.md",
+      "?? docs/v25b_phase2_v02_execution_status_2026-08-09.md",
+      "?? docs/v25b_phase2_v02_final_evaluation_2026-08-09.md",
+      "?? docs/v25b_phase2_v02_training_handoff.md",
+      "?? docs/v26b_phase0_report_2026-08-10.md",
+      "?? docs/v26b_phase0_report_2026-08-10.md.sha256",
+      "?? docs/v27_reference_models_listening_math_review_2026-08-10.md",
+      "?? docs/v27_sota_cer_breakthrough_plan_2026-08-10.md",
+      "?? docs/v27a_firered_aed_final_report_2026-08-10.md",
+      "?? docs/v27a_firered_source_audit_reconciliation_2026-08-10.md",
+      "?? src/build_listen_review_package_v2.py",
+      "?? src/v25a2_evaluate.py",
+      "?? src/v25a2_finalize.py",
+      "?? src/v25a2_mimo_shadow.py",
+      "?? src/v25a2_mimo_source_audit.py",
+      "?? src/v25a2_replay.py",
+      "?? src/v25a_asr_shadow.py",
+      "?? src/v25a_asr_shadow_evaluate.py",
+      "?? src/v25b_phase2_prepare.py",
+      "?? src/v25b_phase2_v02.py",
+      "?? src/v26b_phase0_audit.py",
+      "?? src/v26b_phase0_finalize.py",
+      "?? src/v26b_phase0_prepare.py",
+      "?? src/v27_campaign_state.py",
+      "?? src/v27a_build_external_pilot.py",
+      "?? src/v27a_evaluate_external_pilot.py",
+      "?? src/v27a_firered_evaluate.py",
+      "?? src/v27a_firered_shadow.py",
+      "?? src/v27a_prepare_external_pilot.py",
+      "?? src/v27a_run_external_pilot.py",
+      "?? tests/"
+    ]
+  },
+  "frozen_artifacts": {
+    "v5_config": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\speaker_aware_v5_post_block.yaml",
+      "exists": true,
+      "sha256": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+    },
+    "v5_replay_rows": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v25a2\\verification_20260810_identity\\v5_identity_replay_rows.csv",
+      "exists": true,
+      "sha256": "B1474E64F169562B256F5A57A222DB10FDA47A014F4E79126A3B7312A5138D00"
+    },
+    "v5_replay_summary": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v25a2\\verification_20260810_identity\\v5_identity_replay_summary.json",
+      "exists": true,
+      "sha256": "C3ACD2800ADEB73AECB9F345DA4CD8E4E4CC49FD7766D6D82EB1BCA923F8A6E7"
+    },
+    "v27a_completion_receipt": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\v27a_firered_completion_receipt.json",
+      "exists": true,
+      "sha256": "64F1BBF9E62ADE1F36E70027E0B6667D1213B008DC63FC1629211156F016962D"
+    },
+    "v27a_raw": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_shadow\\raw.jsonl",
+      "exists": true,
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5"
+    },
+    "v27a_neutral_manifest": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\work\\v25a_blind\\raw_manifest.jsonl",
+      "exists": true,
+      "sha256": "B7370F1325B594BCD0474A6810272B4D09435E44FFC7727AD673360BAA2A2F74"
+    },
+    "v27b_external_gate_receipt": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27b_external_gate_receipt.json",
+      "exists": true,
+      "sha256": "EDD6492D5F958DFD833A2DAD0089E3A40710ADE20C48097BCA6FAE0F9D453500"
+    },
+    "v27b_external_raw": {
+      "path": "D:\\XH-202615_V27b_external_asr_sir_stress_32\\sensevoice_external_raw.jsonl",
+      "exists": true,
+      "sha256": "48DBD4B44845ACE5682BCB028DCE4ADEC7400FA240726E2F93E04389596859D1"
+    },
+    "v27b_external_replay": {
+      "path": "D:\\XH-202615_V27b_external_asr_sir_postprocess_stress_32\\postprocessed_evaluated.jsonl",
+      "exists": true,
+      "sha256": "096A087DA409F35C2F4EB3514C4DCA3E49E11C72D6AA2254EA51C0654987D782"
+    },
+    "v27c_usef_source_gate_receipt": {
+      "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_usef_tse_source_gate_receipt.json",
+      "exists": true,
+      "sha256": "57073CD3B5792EF03460B8809A5CE93262C41457A32C8107ADED2A83925164B1"
+    }
+  },
+  "completed_items": [
+    {
+      "id": "stage_0_protocol_read",
+      "status": "completed",
+      "evidence": [
+        "docs/v27_sota_cer_breakthrough_plan_2026-08-10.md",
+        "docs/v27_reference_models_listening_math_review_2026-08-10.md"
+      ]
+    },
+    {
+      "id": "v27a_fireredasr2_aed",
+      "status": "completed_no_go",
+      "decision": "NO_GO_FIREREDASR2_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\v27a_firered_completion_receipt.json"
+    },
+    {
+      "id": "v27b_mossformer2_campp_separate_select",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27B_MOSSFORMER2_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27b_external_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27b_external_gate_report_2026-08-10.md",
+      "reason": "target-only CER degradation +0.127236652 exceeded the <0.005 preservation gate"
+    },
+    {
+      "id": "v27c_usef_tse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_SOURCE_LICENSE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_usef_tse_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27c_usef_tse_source_gate_2026-08-10.md",
+      "reason": "official CC BY-NC 4.0 license and no fixed local checkpoint receipt"
+    },
+    {
+      "id": "v27f_external_camp_cohort_presence_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27F_COHORT_PRESENCE_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27f_external_camp_cohort_presence_gate_receipt.json",
+        "docs/v27f_external_camp_cohort_presence_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "id": "v27g_external_campp_asnorm",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27G_ASNORM_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27g_external_campp_asnorm_receipt.json",
+        "docs/v27g_external_campp_asnorm_report_2026-08-10.md",
+        "D:/XH-202615_V27g_external_campp_asnorm/raw/asnorm_raw.jsonl",
+        "D:/XH-202615_V27g_external_campp_asnorm/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "id": "v27h_external_fpr_calibrated_asnorm",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27H_FPR_CALIBRATED_ASNORM_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27h_external_fpr_calibrated_asnorm_receipt.json",
+        "docs/v27h_external_fpr_calibrated_asnorm_report_2026-08-10.md",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/calibration/threshold_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "id": "v27i_conditional_hmm_target_mask",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27i_conditional_hmm_target_mask_receipt.json",
+        "docs/v27i_conditional_hmm_target_mask_report_2026-08-10.md",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/raw/hmm_raw_receipt.json",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "id": "v27j_av_mossformer2_tse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27j_av_mossformer2_tse_source_receipt_corrected.json",
+        "docs/v27j_av_mossformer2_tse_source_gate_report_2026-08-10_corrected.md"
+      ]
+    },
+    {
+      "id": "v27k_wesep_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+      "evidence": [
+        "configs/v27k_wesep_source_gate.json",
+        "src/v27k_wesep_source_audit.py",
+        "outputs/v27_campaign/v27k_wesep_source_gate_receipt_corrected.json",
+        "docs/v27k_wesep_source_gate_report_2026-08-10_corrected.md"
+      ]
+    },
+    {
+      "id": "v27l_ad_flowtse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "evidence": [
+        "configs/v27l_ad_flowtse_source_gate.json",
+        "src/v27l_ad_flowtse_source_audit.py",
+        "outputs/v27_campaign/v27l_ad_flowtse_source_gate_receipt.json",
+        "docs/v27l_ad_flowtse_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "id": "v27m_real_tse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "evidence": [
+        "configs/v27m_real_tse_source_gate.json",
+        "src/v27m_real_tse_source_audit.py",
+        "outputs/v27_campaign/v27m_real_tse_source_gate_receipt.json",
+        "docs/v27m_real_tse_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "id": "v27n_target_conversation_extraction_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "evidence": [
+        "configs/v27n_target_conversation_extraction_source_gate.json",
+        "src/v27n_target_conversation_extraction_source_audit.py",
+        "outputs/v27_campaign/v27n_target_conversation_extraction_source_gate_receipt.json",
+        "docs/v27n_target_conversation_extraction_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "id": "v27o_dave_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+      "evidence": [
+        "configs/v27o_dave_source_gate.json",
+        "src/v27o_dave_source_audit.py",
+        "src/v27o_dave_source_audit_corrected.py",
+        "outputs/v27_campaign/v27o_dave_source_gate_receipt.json",
+        "outputs/v27_campaign/v27o_dave_source_gate_receipt_corrected_v2.json",
+        "docs/v27o_dave_source_gate_report_2026-08-12.md",
+        "docs/v27o_dave_source_gate_report_2026-08-12_corrected_v2.md",
+        "configs/v27p_posneg_enroll_source_gate.json",
+        "src/v27p_posneg_enroll_source_audit.py",
+        "outputs/v27_campaign/v27p_posneg_enroll_source_gate_receipt.json",
+        "docs/v27p_posneg_enroll_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27p_posneg_enroll_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27P_POS_NEG_ENROLL_INPUT_OR_LICENSE_KEEP_V5",
+      "evidence": [
+        "configs/v27p_posneg_enroll_source_gate.json",
+        "src/v27p_posneg_enroll_source_audit.py",
+        "outputs/v27_campaign/v27p_posneg_enroll_source_gate_receipt.json",
+        "docs/v27p_posneg_enroll_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27q_voicefilter_lite_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "evidence": [
+        "configs/v27q_voicefilter_lite_source_gate.json",
+        "src/v27q_voicefilter_lite_source_audit.py",
+        "src/v27q_voicefilter_lite_source_audit_corrected.py",
+        "outputs/v27_campaign/v27q_voicefilter_lite_source_gate_receipt.json",
+        "outputs/v27_campaign/v27q_voicefilter_lite_source_gate_receipt_corrected_v2.json",
+        "docs/v27q_voicefilter_lite_source_gate_report_2026-08-12_corrected_v2.md"
+      ]
+    },
+    {
+      "id": "v27r_dae_tse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+      "evidence": [
+        "configs/v27r_dae_tse_source_gate.json",
+        "src/v27r_dae_tse_source_audit.py",
+        "src/v27r_dae_tse_source_audit_corrected.py",
+        "outputs/v27_campaign/v27r_dae_tse_source_gate_receipt.json",
+        "outputs/v27_campaign/v27r_dae_tse_source_gate_receipt_corrected_v2.json",
+        "docs/v27r_dae_tse_source_gate_report_2026-08-12_corrected_v2.md"
+      ]
+    },
+    {
+      "id": "v27s_td_speakerbeam_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "evidence": [
+        "configs/v27s_td_speakerbeam_source_gate.json",
+        "src/v27s_td_speakerbeam_source_audit.py",
+        "outputs/v27_campaign/v27s_td_speakerbeam_source_gate_receipt.json",
+        "docs/v27s_td_speakerbeam_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27t_3s_tse_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27T_3S_TSE_SIX_MIC_OR_WEIGHT_GATE_KEEP_V5",
+      "evidence": [
+        "configs/v27t_3s_tse_source_gate.json",
+        "src/v27t_3s_tse_source_audit.py",
+        "outputs/v27_campaign/v27t_3s_tse_source_gate_receipt.json",
+        "docs/v27t_3s_tse_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27u_openspeakerbeam_source_gate",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+      "evidence": [
+        "configs/v27u_openspeakerbeam_ss_source_gate.json",
+        "src/v27u_openspeakerbeam_source_audit.py",
+        "outputs/v27_campaign/v27u_openspeakerbeam_ss_source_gate_receipt.json",
+        "docs/v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "decision": "KEEP_V5_CLOSE_PUBLIC_CANDIDATE_SEARCH_AFTER_V27V",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "docs/future_version_roadmap.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "id": "v27v_DAGGER",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+      "evidence": [
+        "configs/v27v_dagger_source_gate.json",
+        "src/v27v_dagger_source_audit.py",
+        "outputs/v27_campaign/v27v_dagger_source_gate_receipt.json",
+        "docs/v27v_dagger_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "id": "v27_campaign_closure",
+      "status": "completed",
+      "decision": "NO_GO_V27_PUBLIC_CANDIDATE_SEARCH_EXHAUSTED_KEEP_V5",
+      "evidence": [
+        "outputs/v27_campaign/v27_closure_receipt_2026-08-12.json",
+        "docs/v27_campaign_closure_receipt_2026-08-12.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "docs/v27_campaign_final_closure_2026-08-12.md"
+      ]
+    }
+  ],
+  "next_action": {
+    "candidate": "conditional_enrollment_conditioned_tse_pse",
+    "action": "Wait for a genuinely audio-only, single-wake-enrollment, permissively licensed, fixed-weight, offline-loadable TSE/PSE source; no Dataset A access until all gates pass."
+  },
+  "candidate_registry": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\candidate_registry.json",
+  "a_access_ledger": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\a_access_ledger.jsonl",
+  "process_info": {
+    "checked_at": "2026-08-12T14:38:49.096653+00:00",
+    "writer_pid": 23140,
+    "host": "wfy2007",
+    "active_v27_processes": [
+      {
+        "ProcessId": 69936,
+        "ParentProcessId": 70248,
+        "Name": "powershell.exe",
+        "CommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\npython src\\v27_campaign_state.py update --stage v27_campaign_closure --status completed --completed-id v27_campaign_closure --completed-status completed --decision NO_GO_V27_PUBLIC_CANDIDATE_SEARCH_EXHAUSTED_KEEP_V5 --next-candidate conditional_enrollment_conditioned_tse_pse --next-action \\\"Wait for a genuinely audio-only, single-wake-enrollment, permissively licensed, fixed-weight, offline-loadable TSE/PSE source; no Dataset A access until all gates pass.\\\" --note \\\"V27 closure finalized from frozen evidence: 23 concrete candidates have receipt/report No-Go evidence; V27c and V27k research parent routes are closed pending a genuinely new source. V5 remains the only formal submission.\\\" --evidence outputs/v27_campaign/v27_closure_receipt_2026-08-12.json docs/v27_campaign_closure_receipt_2026-08-12.md outputs/v27_campaign/candidate_registry.json docs/v27_campaign_final_closure_2026-08-12.md\""
+      },
+      {
+        "ProcessId": 23140,
+        "ParentProcessId": 69936,
+        "Name": "python.exe",
+        "CommandLine": "\"D:\\msys64\\mingw64\\bin\\python.exe\" src\\v27_campaign_state.py update --stage v27_campaign_closure --status completed --completed-id v27_campaign_closure --completed-status completed --decision NO_GO_V27_PUBLIC_CANDIDATE_SEARCH_EXHAUSTED_KEEP_V5 --next-candidate conditional_enrollment_conditioned_tse_pse --next-action \"Wait for a genuinely audio-only, single-wake-enrollment, permissively licensed, fixed-weight, offline-loadable TSE/PSE source; no Dataset A access until all gates pass.\" --note \"V27 closure finalized from frozen evidence: 23 concrete candidates have receipt/report No-Go evidence; V27c and V27k research parent routes are closed pending a genuinely new source. V5 remains the only formal submission.\" --evidence outputs/v27_campaign/v27_closure_receipt_2026-08-12.json docs/v27_campaign_closure_receipt_2026-08-12.md outputs/v27_campaign/candidate_registry.json docs/v27_campaign_final_closure_2026-08-12.md"
+      },
+      {
+        "ProcessId": 31528,
+        "ParentProcessId": 23140,
+        "Name": "powershell.exe",
+        "CommandLine": "powershell -NoProfile -NonInteractive -Command \"Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'v27|MossFormer|FireRed|campaign' } | Select-Object ProcessId,ParentProcessId,Name,CommandLine | ConvertTo-Json -Compress\""
+      }
+    ]
+  },
+  "writer": {
+    "mode": "single_writer",
+    "pid": 37964,
+    "host": "wfy2007",
+    "tool": "src/v27_campaign_state.py"
+  },
+  "failure_retries": {
+    "v27f_external_camp_cohort_protocol": 1
+  },
+  "event_log": [
+    {
+      "timestamp": "2026-08-10T05:11:54.899219+00:00",
+      "stage": "stage_0_freeze_protocol",
+      "status": "completed",
+      "note": "Protocol documents, dirty worktree, frozen V5/V27a hashes, prior A access ledger, and one-writer state are recorded.",
+      "evidence": [
+        "outputs/v27_campaign/campaign_state.json",
+        "outputs/v27_campaign/a_access_ledger.jsonl",
+        "outputs/v27_campaign/candidate_registry.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T05:19:29.482349+00:00",
+      "stage": "v27b_source_gate",
+      "status": "in_progress",
+      "note": "Official GitHub and ModelScope endpoints are reachable; fixed source/model revisions and model-card license evidence are being sealed before external smoke.",
+      "evidence": [
+        "https://github.com/modelscope/ClearerVoice-Studio",
+        "https://www.modelscope.cn/models/iic/ClearerVoice-Studio/summary"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T05:45:59.861349+00:00",
+      "stage": "v27b_identity_smoke",
+      "status": "in_progress",
+      "note": "V27b official source gate passed with fixed local checkpoint; non-A AISHELL-3 identity smoke tool compiled and is ready for one external run.",
+      "evidence": [
+        "src/v27b_external_identity_smoke.py",
+        "outputs/v27_campaign/v27b_source_audit_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T07:59:53.315677+00:00",
+      "stage": "v27b_external_asr_sir_smoke",
+      "status": "in_progress",
+      "note": "External identity smoke passed: 4/4 correct and wrong enrollment selection, mean score gap 0.4032, exact deterministic repeat, no anomalies. Preparing one external SenseVoice SIR=0 dB ASR smoke.",
+      "evidence": [
+        "D:\\XH-202615_V27b_external_identity_smoke\\v27b_external_identity_smoke_receipt.json",
+        "src/v27b_external_asr_sir_smoke.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:06:47.553726+00:00",
+      "stage": "v27b_external_identity_stress",
+      "status": "in_progress",
+      "note": "Four-case external identity and postprocessed ASR smoke passed, but sample size is insufficient for the external gate. Starting one fixed 32-case speaker-disjoint AISHELL-3 stress with no Dataset A access.",
+      "evidence": [
+        "D:\\XH-202615_V27b_external_asr_sir_postprocess_replay\\v27b_external_asr_sir_postprocess_replay_receipt.json",
+        "src/v27b_external_identity_smoke.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:08:11.259460+00:00",
+      "stage": "v27b_external_asr_stress",
+      "status": "in_progress",
+      "note": "Fixed 32-case AISHELL-3 identity stress completed: correct selection 32/32, wrong enrollment interferer selection 31/32, mean gap 0.4230, bootstrap lower 0.3687, no anomalies.",
+      "evidence": [
+        "D:\\XH-202615_V27b_external_identity_stress_32\\v27b_external_identity_smoke_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:23:39.407354+00:00",
+      "stage": "v27b_external_gate",
+      "status": "completed_no_go",
+      "note": "Independent 32-case external gate verification completed: source manifest 161/161 hashes match, correct enrollment 32/32, wrong enrollment interferer 31/32, replay 128 rows, target-only degradation +0.127236652 failed the <0.005 preservation gate.",
+      "evidence": [
+        "outputs/v27_campaign/v27b_external_gate_receipt.json",
+        "docs/v27b_external_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27b_external_asr_sir_postprocess_stress_32/postprocessed_evaluated.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:23:40.718061+00:00",
+      "stage": "v27c_external_preflight",
+      "status": "pending",
+      "note": "V27b is a frozen No-Go. The next route must use enrollment-conditioned target extraction and pass target-only preservation, target-absent, wrong-enrollment, determinism, and resource gates on new external data before any A shadow.",
+      "evidence": [
+        "outputs/v27_campaign/v27b_external_gate_receipt.json",
+        "docs/v27b_external_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:42:51.783092+00:00",
+      "stage": "v27c_usef_source_gate",
+      "status": "completed_no_go",
+      "note": "Official USEF-TSE is enrollment-conditioned, but fixed source audit confirms CC BY-NC 4.0 and no fixed local checkpoint receipt; no model inference or Dataset A access.",
+      "evidence": [
+        "outputs/v27_campaign/v27c_usef_tse_source_gate_receipt.json",
+        "docs/v27c_usef_tse_source_gate_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:42:53.198111+00:00",
+      "stage": "v27c_external_pse_preflight",
+      "status": "pending",
+      "note": "V27c USEF-TSE source candidate is No-Go on license. The self-trained external PSE route is now the only new-information candidate; first freeze architecture, external speaker split, seeds, and target-preservation gates.",
+      "evidence": [
+        "outputs/v27_campaign/v27c_usef_tse_source_gate_receipt.json",
+        "outputs/v27_campaign/v27c_dependency_preflight_voice_env.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:58:23.337426+00:00",
+      "stage": "v27c_external_pse_protocol",
+      "status": "in_progress",
+      "note": "V27c self-trained enrollment-conditioned PSE protocol and external-only recipe freeze are in progress; no Dataset A access and no formal submission path changes.",
+      "evidence": [
+        "configs/v27c_external_pse_protocol.json",
+        "src/v27c_external_pse.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T08:58:51.288315+00:00",
+      "stage": "v27c_external_pse_protocol",
+      "status": "completed",
+      "note": "External-only V27c protocol and speaker-disjoint train/dev/test recipes are frozen; AISHELL-3 train/dev/test speakers are 176/14/28 with zero overlap and test recipe hash is sealed before model access.",
+      "evidence": [
+        "configs/v27c_external_pse_protocol.json",
+        "D:/XH-202615_V27c_external_pse/protocol_freeze_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T09:00:00.885712+00:00",
+      "stage": "v27c_external_pse_embeddings",
+      "status": "completed",
+      "note": "218 frozen external enrollment paths were embedded with the audited CAM++ backend; embedding array and manifest are sealed, Dataset A was not accessed.",
+      "evidence": [
+        "D:/XH-202615_V27c_external_pse/embeddings.npz",
+        "D:/XH-202615_V27c_external_pse/embeddings_manifest.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T09:17:30.437083+00:00",
+      "stage": "v27c_external_pse_training",
+      "status": "completed",
+      "note": "Two fixed seeds trained on 1536 external train recipes for four epochs; 140769-parameter conditioned STFT IRM model checkpoints and loss curves are sealed, with no Dataset A or src.infer access.",
+      "evidence": [
+        "D:/XH-202615_V27c_external_pse/training/training_summary.json",
+        "D:/XH-202615_V27c_external_pse/training/seed_20260810/pse_conditioned_irm_film_v0_1.pt",
+        "D:/XH-202615_V27c_external_pse/training/seed_20260811/pse_conditioned_irm_film_v0_1.pt"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T09:22:28.949804+00:00",
+      "stage": "v27c_external_pse_raw",
+      "status": "completed",
+      "note": "Single frozen external raw pass completed: 768 rows across two seeds and correct/wrong enrollment; raw SHA256 sealed, 377 source file hashes recorded, deterministic dev repeats exact, no labels joined.",
+      "evidence": [
+        "D:/XH-202615_V27c_external_pse/raw_test/pse_raw_receipt.json",
+        "D:/XH-202615_V27c_external_pse/raw_test/pse_raw.jsonl",
+        "D:/XH-202615_V27c_external_pse/test_source_manifest.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T09:30:04.588524+00:00",
+      "stage": "v27c_external_pse_gate",
+      "status": "completed_no_go",
+      "note": "Corrected post-seal external evaluation confirms NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5: target-only CER degradation +0.230769, target-absent nonempty rate 1.0, correct/wrong enrollment correlation indistinguishable, and paired cluster bootstrap p=0.162/0.170. The first tag-unstripped evaluator receipt is preserved as historical; corrected receipt is authoritative.",
+      "evidence": [
+        "outputs/v27_campaign/v27c_external_pse_gate_receipt_corrected.json",
+        "docs/v27c_external_pse_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27c_external_pse/evaluation_corrected/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:02:21.353396+00:00",
+      "stage": "v27d_phase_consistent_pse_gate",
+      "status": "in_progress",
+      "note": "V27d raw and corrected evaluation artifacts are sealed; assembling an independent V27d receipt without rerunning inference.",
+      "evidence": [
+        "outputs/v27_campaign/v27d_external_pse_gate_receipt_corrected.json",
+        "D:/XH-202615_V27d_phase_consistent_pse/raw_test/pse_raw_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:02:24.091441+00:00",
+      "stage": "v27d_phase_consistent_pse_gate",
+      "status": "completed_no_go",
+      "note": "V27d independently sealed as NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5: target-only preservation, target-absent abstention, mixture gain, and paired bootstrap gates failed. Historical V27d evaluator receipts remain unchanged.",
+      "evidence": [
+        "outputs/v27_campaign/v27d_phase_consistent_pse_gate_receipt.json",
+        "docs/v27d_phase_consistent_pse_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27d_phase_consistent_pse/evaluation_corrected_v2/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:02:27.373695+00:00",
+      "stage": "v27e_external_campp_sliding_protocol",
+      "status": "in_progress",
+      "note": "V27e protocol and fixed window/scoring gates are frozen; preparing external-only CAM++ raw evidence with no ASR or Dataset A access.",
+      "evidence": [
+        "configs/v27e_external_campp_sliding_target_evidence_protocol.json",
+        "src/v27e_external_campp_sliding_target_evidence.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:04:38.293957+00:00",
+      "stage": "v27e_external_campp_sliding_protocol",
+      "status": "completed",
+      "note": "V27e fixed external window protocol sealed: 192 cases, 1195 windows, fixed 0.8s/0.4s CAM++ scoring, no ASR or Dataset A.",
+      "evidence": [
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/protocol_freeze_receipt.json",
+        "configs/v27e_external_campp_sliding_target_evidence_protocol.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:04:41.388362+00:00",
+      "stage": "v27e_external_campp_sliding_raw",
+      "status": "in_progress",
+      "note": "CAM++ window identity smoke passed exact repeat; starting the single external raw pass over 1195 windows and two frozen enrollment embeddings.",
+      "evidence": [
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/smoke/campp_sliding_smoke_receipt.json",
+        "src/v27e_external_campp_sliding_target_evidence.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:10:20.042665+00:00",
+      "stage": "v27e_external_campp_sliding_raw",
+      "status": "completed",
+      "note": "V27e single external CAM++ raw pass sealed: 1195 fixed windows, 2390 correct/wrong enrollment score rows, no evaluation metadata in raw.",
+      "evidence": [
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/raw/campp_sliding_raw_receipt.json",
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/raw/campp_sliding_raw.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:10:22.684330+00:00",
+      "stage": "v27e_external_campp_sliding_gate",
+      "status": "in_progress",
+      "note": "Raw is sealed; independent evaluator is now joining only external recipe metadata and fixed V27e gates.",
+      "evidence": [
+        "configs/v27e_external_campp_sliding_target_evidence_protocol.json",
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/raw/campp_sliding_raw_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:12:07.788876+00:00",
+      "stage": "v27e_external_campp_sliding_gate",
+      "status": "completed_no_go",
+      "note": "V27e external-only CAM++ sliding evidence gate completed: target-present identity signal is strong, but target-absent fixed-threshold false-positive rate is 0.03125 (>0.01); no A shadow.",
+      "evidence": [
+        "outputs/v27_campaign/v27e_external_campp_sliding_target_evidence_gate_receipt.json",
+        "docs/v27e_external_campp_sliding_target_evidence_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27e_external_campp_sliding_target_evidence/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:17:07.697826+00:00",
+      "stage": "v27f_external_camp_cohort_protocol",
+      "status": "in_progress",
+      "note": "V27f cohort presence protocol pre-registered with 16 train-only non-test-speaker CAM++ references; fixed target/cohort score gates, no threshold search and no Dataset A access.",
+      "evidence": [
+        "configs/v27f_external_camp_cohort_presence_gate_protocol.json",
+        "src/v27f_external_camp_cohort_presence_gate.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:25:58.662799+00:00",
+      "stage": "v27f_external_camp_cohort_protocol",
+      "status": "in_progress",
+      "note": "V27f protocol boundary strengthened: fixed cohort excludes every test recipe target, enrollment, and wrong_enrollment speaker; config/code compile passed; no Dataset A access.",
+      "evidence": [
+        "configs/v27f_external_camp_cohort_presence_gate_protocol.json",
+        "src/v27f_external_camp_cohort_presence_gate.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:27:50.741521+00:00",
+      "stage": "v27f_external_camp_cohort_protocol",
+      "status": "in_progress",
+      "note": "V27f freeze receipt was atomically sealed; the first run failed only after receipt creation because the reporting path lacked json import. Import fixed and receipt retained without rerun.",
+      "evidence": [
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/protocol_freeze_receipt.json",
+        "src/v27f_external_camp_cohort_presence_gate.py",
+        "src/v27_campaign_state.py"
+      ],
+      "retry_count": 1
+    },
+    {
+      "timestamp": "2026-08-10T11:29:13.582988+00:00",
+      "stage": "v27f_external_camp_cohort_presence_smoke",
+      "status": "completed",
+      "note": "V27f fixed cohort CAM++ smoke passed: 4 windows, exact repeat max_abs_embedding_diff=0.0, finite cohort scores, CUDA available, no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/protocol_freeze_receipt.json",
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/smoke/cohort_presence_smoke_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:35:02.825537+00:00",
+      "stage": "v27f_external_camp_cohort_presence_raw",
+      "status": "completed",
+      "note": "V27f single external CAM++ raw pass sealed: 1195 windows, unique row IDs, no evaluation fields, SHA256 14A42024AD266BBF117CA4D1809F5680DA8EABE2CB10EE938580CA411E90A55C, no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/raw/cohort_presence_raw_receipt.json",
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/raw/cohort_presence_raw.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:41:22.692123+00:00",
+      "stage": "v27f_external_camp_cohort_presence_gate",
+      "status": "completed_no_go",
+      "note": "V27f external-only gate completed: target-absent nonempty 0.000000, target-present gap 0.217417 and bootstrap p=0.0 passed, but fixed identity margin accuracy 0.875000 < 0.90; no Dataset A shadow.",
+      "evidence": [
+        "outputs/v27_campaign/v27f_external_camp_cohort_presence_gate_receipt.json",
+        "docs/v27f_external_camp_cohort_presence_gate_report_2026-08-10.md",
+        "D:/XH-202615_V27f_external_camp_cohort_presence_gate/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:41:25.707313+00:00",
+      "stage": "v27g_external_campp_asnorm_protocol",
+      "status": "in_progress",
+      "note": "V27f is frozen No-Go. V27g is the next mechanism-different route: external cohort-normalized CAM++ scoring, with fixed formula and gates before any A access.",
+      "evidence": [
+        "outputs/v27_campaign/v27f_external_camp_cohort_presence_gate_receipt.json",
+        "docs/v27f_external_camp_cohort_presence_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:48:16.825059+00:00",
+      "stage": "v27g_external_campp_asnorm_protocol",
+      "status": "in_progress",
+      "note": "V27g symmetric AS-Norm protocol pre-registered with fixed cohort, formula, std floor, presence/identity gates, and external-only boundary; no Dataset A access.",
+      "evidence": [
+        "configs/v27g_external_campp_asnorm_protocol.json",
+        "src/v27g_external_campp_asnorm.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:49:03.829740+00:00",
+      "stage": "v27g_external_campp_asnorm_protocol",
+      "status": "completed",
+      "note": "V27g symmetric AS-Norm protocol freeze passed: 192 external cases, fixed 16-speaker cohort, all source/window/inference/embedding hashes verified, no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27g_external_campp_asnorm/protocol_freeze_receipt.json",
+        "configs/v27g_external_campp_asnorm_protocol.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:50:29.641911+00:00",
+      "stage": "v27g_external_campp_asnorm_smoke",
+      "status": "completed",
+      "note": "V27g fixed AS-Norm smoke passed: 4 windows, finite cohort statistics, exact repeat max_abs_embedding_diff=0.0, batch CAM++ supported, CUDA available.",
+      "evidence": [
+        "D:/XH-202615_V27g_external_campp_asnorm/protocol_freeze_receipt.json",
+        "D:/XH-202615_V27g_external_campp_asnorm/smoke/asnorm_smoke_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T11:56:56.173703+00:00",
+      "stage": "v27g_external_campp_asnorm_raw",
+      "status": "completed",
+      "note": "V27g single external CAM++ AS-Norm raw pass sealed: 1195 windows, unique row IDs, no evaluation fields, SHA256 E0D7C84E3C9BE637B403817197AE3DC2831068116AF38DD25A0B91542D9BD364, no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27g_external_campp_asnorm/raw/asnorm_raw_receipt.json",
+        "D:/XH-202615_V27g_external_campp_asnorm/raw/asnorm_raw.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:16:56.986651+00:00",
+      "stage": "v27g_external_campp_asnorm_gate",
+      "status": "completed_no_go",
+      "note": "V27g fixed symmetric AS-Norm external gate completed: target-only presence 0.968750, target-present identity accuracy 0.984375 and mean gap 5.047264 passed, but target-absent nonempty rate 0.031250 exceeded the fixed <=0.01 gate. Preserve V5; no Dataset A shadow.",
+      "evidence": [
+        "outputs/v27_campaign/v27g_external_campp_asnorm_receipt.json",
+        "docs/v27g_external_campp_asnorm_report_2026-08-10.md",
+        "D:/XH-202615_V27g_external_campp_asnorm/raw/asnorm_raw.jsonl",
+        "D:/XH-202615_V27g_external_campp_asnorm/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:35:52.112643+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_protocol",
+      "status": "in_progress",
+      "note": "V27g No-Go registered. V27h pre-registered with fixed 1% external-dev FPR calibration, new test seed 20260813, source-path disjointness, locked threshold before test, no Dataset A access.",
+      "evidence": [
+        "configs/v27h_external_fpr_calibrated_asnorm_protocol.json",
+        "src/v27h_external_fpr_calibrated_asnorm.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:37:26.000865+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_protocol",
+      "status": "completed",
+      "note": "V27h external freeze completed: 384 fixed dev calibration cases, 192 newly materialized test cases, source payload-path overlap with V27g/V27d test is zero, fixed cohort remains train-only; no inference or Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/protocol_freeze_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/recipes/dev.jsonl",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/recipes/test.jsonl",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/manifests/dev_window_manifest.jsonl",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/manifests/test_window_manifest.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:38:43.635984+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_smoke",
+      "status": "completed",
+      "note": "V27h CAM++ smoke passed: CUDA available, finite embeddings, exact repeat max_abs_embedding_diff=0.0, batch backend supported; no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/smoke/asnorm_smoke_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:40:23.399408+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_dev_raw",
+      "status": "completed",
+      "note": "V27h single dev CAM++ raw pass sealed: 2240 window rows from 384 external calibration cases, SHA256 8E84EEC663D5C176C59AEF38CF4B7CE4AE8155A5A553AFD0FF95F8A2CEBE7051, no evaluation fields and no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/raw/dev/asnorm_raw_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/raw/dev/asnorm_raw.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:41:16.576086+00:00",
+      "stage": "v27h_external_fpr_calibration",
+      "status": "completed",
+      "note": "V27h threshold locked from sealed external dev only: 128 target-absent rows, fixed target FPR 0.01, allowed false accepts 1, threshold 2.48622275668442, observed dev FPR 0.000000. Dev target-only presence is 0.859375 and is reported as a prospective risk; threshold is not changed.",
+      "evidence": [
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/calibration/threshold_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/calibration/dev_evaluated_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:42:48.210830+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_test_raw",
+      "status": "completed",
+      "note": "V27h single locked-threshold external test raw pass sealed: 1361 windows from 192 new source-disjoint cases, SHA256 59E4B5FE3E48FEC53B1CD066E8367D27A72C5C654B9B5BF20AE7453C2543303D, no evaluation fields and no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/raw/test/asnorm_raw_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/raw/test/asnorm_raw.jsonl",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/raw/test/enrollment_embeddings_manifest.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:43:33.354465+00:00",
+      "stage": "v27h_external_fpr_calibrated_asnorm_gate",
+      "status": "completed_no_go",
+      "note": "V27h locked external test gate completed: test target-only presence 0.968750, target-present identity accuracy 1.000000, mean gap 5.115395 and bootstrap p=0.0 passed; one non_target_only false accept among 64 target-absent cases produced nonempty rate 0.015625 > 0.01. Decision is NO_GO; preserve V5 and pivot to conditional enrollment-conditioned TSE/PSE preflight.",
+      "evidence": [
+        "outputs/v27_campaign/v27h_external_fpr_calibrated_asnorm_receipt.json",
+        "docs/v27h_external_fpr_calibrated_asnorm_report_2026-08-10.md",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/calibration/threshold_receipt.json",
+        "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:51:55.633154+00:00",
+      "stage": "v27i_conditional_hmm_target_mask_protocol",
+      "status": "in_progress",
+      "note": "V27h external FPR-calibrated AS-Norm No-Go registered: target-absent test nonempty 0.015625 > 0.01. V27i is pre-registered as a fixed-parameter enrollment-conditioned HMM/Viterbi target-mask preflight; new external test must be disjoint from V27g and V27h, no ASR or Dataset A access.",
+      "evidence": [
+        "configs/v27i_conditional_hmm_target_mask_protocol.json",
+        "src/v27i_conditional_hmm_target_mask.py"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:52:58.261514+00:00",
+      "stage": "v27i_conditional_hmm_target_mask_protocol",
+      "status": "completed",
+      "note": "V27i external freeze completed: 192 fixed test cases, all payload paths disjoint from V27g and V27h, train-only cohort remains speaker-disjoint, HMM parameters sealed before inference; no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/protocol_freeze_receipt.json",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/recipes/test.jsonl",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/manifests/test_window_manifest.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:53:40.696415+00:00",
+      "stage": "v27i_conditional_hmm_target_mask_smoke",
+      "status": "completed",
+      "note": "V27i fixed CAM++ smoke passed: CUDA available, exact repeat max_abs_embedding_diff=0.0, finite batch embeddings; no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/smoke/hmm_smoke_receipt.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:55:14.898266+00:00",
+      "stage": "v27i_conditional_hmm_target_mask_raw",
+      "status": "completed",
+      "note": "V27i single external CAM++ raw pass sealed: 1249 window rows from 192 new source-disjoint test cases, SHA256 E5A4F04C42CD6AECB077FA2F73C933A44142A698B1C51E43430B9A342BC47564, raw schema has no evaluation fields and no Dataset A access.",
+      "evidence": [
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/raw/hmm_raw_receipt.json",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/raw/hmm_raw.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T13:58:47.845896+00:00",
+      "stage": "v27i_conditional_hmm_target_mask_gate",
+      "status": "completed_no_go",
+      "note": "V27i fixed HMM/Viterbi target-mask external gate completed: target-absent nonempty 0.000000, ratio-gap bootstrap p=0.0 and source/determinism gates passed, but target-only presence 0.937500 < 0.95 and target-present identity accuracy 0.664063 < 0.90. Preserve V5; do not tune HMM or add generic target-track variants.",
+      "evidence": [
+        "outputs/v27_campaign/v27i_conditional_hmm_target_mask_receipt.json",
+        "docs/v27i_conditional_hmm_target_mask_report_2026-08-10.md",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/raw/hmm_raw_receipt.json",
+        "D:/XH-202615_V27i_conditional_hmm_target_mask/evaluation/failure_rows.jsonl"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:04:33.616246+00:00",
+      "stage": "v27j_av_mossformer2_tse_source_gate",
+      "status": "completed_no_go",
+      "note": "V27j official source gate completed: AV_MossFormer2_TSE_16K is conditioned on lip/video features, not audio-only wake enrollment; ModelScope has no weight-specific license and no local checkpoint was present. No 734 MB weight download, no audio inference, no Dataset A access.",
+      "evidence": [
+        "outputs/v27_campaign/v27j_av_mossformer2_tse_source_receipt_corrected.json",
+        "docs/v27j_av_mossformer2_tse_source_gate_report_2026-08-10_corrected.md",
+        "D:/XH-202615_V27j_av_mossformer2_tse_source_gate_corrected/source_evidence"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:05:28.790695+00:00",
+      "stage": "v27j_av_mossformer2_tse_source_gate",
+      "status": "completed_no_go",
+      "note": "V27j official source gate completed: AV_MossFormer2_TSE_16K is conditioned on lip/video features, not audio-only wake enrollment; ModelScope has no weight-specific license and no local checkpoint was present. No 734 MB weight download, no audio inference, no Dataset A access.",
+      "evidence": [
+        "outputs/v27_campaign/v27j_av_mossformer2_tse_source_receipt_corrected.json",
+        "docs/v27j_av_mossformer2_tse_source_gate_report_2026-08-10_corrected.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:08:28.856980+00:00",
+      "stage": "v27k_licensed_audio_only_tse_source_gate",
+      "status": "pending",
+      "note": "V27a-V27j candidate chain is complete with independent No-Go evidence. V5 is the only submit-ready strategy. V27k is intentionally pending external availability of a genuinely audio-only, licensed, fixed-weight, offline-loadable enrollment-conditioned TSE/PSE; no Dataset A access or default-path change is permitted before that source gate.",
+      "evidence": [
+        "docs/v27_campaign_closure_and_next_route_2026-08-10.md",
+        "outputs/v27_campaign/candidate_registry.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:31:28.275088+00:00",
+      "stage": "v27k_wesep_source_gate",
+      "status": "completed_no_go",
+      "note": "WeSep audio-only extractor and fixed ModelScope weight metadata were verified without Dataset A access, but the pinned GitHub code repository has no explicit repository or required-file license; preserve corrected receipt and continue to the next source candidate.",
+      "evidence": [
+        "configs/v27k_wesep_source_gate.json",
+        "src/v27k_wesep_source_audit.py",
+        "outputs/v27_campaign/v27k_wesep_source_gate_receipt_corrected.json",
+        "docs/v27k_wesep_source_gate_report_2026-08-10_corrected.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:43:47.660286+00:00",
+      "stage": "v27l_ad_flowtse_source_gate",
+      "status": "completed_no_go",
+      "note": "AD-FlowTSE is audio-only enrollment-compatible and MIT-licensed at code level, but its official SharePoint checkpoint release has no explicit weight license, fixed revision, or SHA256; no weight or audio inference was performed.",
+      "evidence": [
+        "configs/v27l_ad_flowtse_source_gate.json",
+        "src/v27l_ad_flowtse_source_audit.py",
+        "outputs/v27_campaign/v27l_ad_flowtse_source_gate_receipt.json",
+        "docs/v27l_ad_flowtse_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:49:15.168229+00:00",
+      "stage": "v27m_real_tse_source_gate",
+      "status": "completed_no_go",
+      "note": "REAL-TSE official WeSep baseline is scenario-relevant and audio-only enrollment-compatible, but the pinned code repository and Google Drive checkpoint lack explicit licenses and immutable weight provenance; no checkpoint or inference was run.",
+      "evidence": [
+        "configs/v27m_real_tse_source_gate.json",
+        "src/v27m_real_tse_source_audit.py",
+        "outputs/v27_campaign/v27m_real_tse_source_gate_receipt.json",
+        "docs/v27m_real_tse_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-10T14:53:40.556648+00:00",
+      "stage": "v27n_target_conversation_extraction_source_gate",
+      "status": "completed_no_go",
+      "note": "Target-Conversation-Extraction is the most Mandarin/target-conversation relevant source found, with clean enrollment and ASR-RAMC support, but its Google Drive checkpoints have no weight license, immutable revision, or SHA256; no checkpoint or inference was run.",
+      "evidence": [
+        "configs/v27n_target_conversation_extraction_source_gate.json",
+        "src/v27n_target_conversation_extraction_source_audit.py",
+        "outputs/v27_campaign/v27n_target_conversation_extraction_source_gate_receipt.json",
+        "docs/v27n_target_conversation_extraction_source_gate_report_2026-08-10.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T12:51:10.840276+00:00",
+      "stage": "v27o_dave_source_gate",
+      "status": "completed_no_go",
+      "note": "DAVE corrected source evidence sealed at pinned commit. Audio-only TIGER-M emits anonymous streams; official attribution requires face/video cues, so it cannot use wake audio as target enrollment. No checkpoint download, audio inference, or Dataset A access.",
+      "evidence": [
+        "configs/v27o_dave_source_gate.json",
+        "src/v27o_dave_source_audit.py",
+        "src/v27o_dave_source_audit_corrected.py",
+        "outputs/v27_campaign/v27o_dave_source_gate_receipt.json",
+        "outputs/v27_campaign/v27o_dave_source_gate_receipt_corrected_v2.json",
+        "docs/v27o_dave_source_gate_report_2026-08-12.md",
+        "docs/v27o_dave_source_gate_report_2026-08-12_corrected_v2.md",
+        "configs/v27p_posneg_enroll_source_gate.json",
+        "src/v27p_posneg_enroll_source_audit.py",
+        "outputs/v27_campaign/v27p_posneg_enroll_source_gate_receipt.json",
+        "docs/v27p_posneg_enroll_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T12:51:12.322459+00:00",
+      "stage": "v27p_posneg_enroll_source_gate",
+      "status": "completed_no_go",
+      "note": "Pinned source requires positive and negative enrollment waveforms, while XH-202615 provides only one wake audio. Code LICENSE, weight license, immutable revision and checkpoint SHA256 are not sealed. No checkpoint or inference was run.",
+      "evidence": [
+        "configs/v27p_posneg_enroll_source_gate.json",
+        "src/v27p_posneg_enroll_source_audit.py",
+        "outputs/v27_campaign/v27p_posneg_enroll_source_gate_receipt.json",
+        "docs/v27p_posneg_enroll_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T12:52:17.334145+00:00",
+      "stage": "v27q_single_audio_enrollment_source_gate",
+      "status": "in_progress",
+      "note": "V27o DAVE and V27p positive/negative enrollment routes are completed No-Go. Begin one-candidate-at-a-time audit of a genuinely single-audio enrollment source; no Dataset A access or checkpoint download before source gates."
+    },
+    {
+      "timestamp": "2026-08-12T13:04:18.085643+00:00",
+      "stage": "v27q_single_audio_enrollment_source_gate",
+      "status": "completed_no_go",
+      "note": "V27q corrected source evidence sealed. Single-audio enrollment interface and Apache-2.0 code pass, but pinned source has no official pretrained checkpoint/release asset/weight SHA256; bundled ASR is small.en and no Chinese-ready offline route. First parser-error receipt remains immutable. No external audio or Dataset A access.",
+      "evidence": [
+        "configs/v27q_voicefilter_lite_source_gate.json",
+        "src/v27q_voicefilter_lite_source_audit.py",
+        "src/v27q_voicefilter_lite_source_audit_corrected.py",
+        "outputs/v27_campaign/v27q_voicefilter_lite_source_gate_receipt.json",
+        "outputs/v27_campaign/v27q_voicefilter_lite_source_gate_receipt_corrected_v2.json",
+        "docs/v27q_voicefilter_lite_source_gate_report_2026-08-12_corrected_v2.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:17:32.896975+00:00",
+      "stage": "v27r_dae_tse_source_gate",
+      "status": "completed_no_go",
+      "note": "V27r corrected source evidence sealed. Fixed DAE-TSE accepts keyword/phoneme text cue via test_text_enroll and kw_label, not single wake-audio enrollment; official example is English LibriMix/g2p_en without Chinese route. First parser-error receipt remains immutable. No weights/audio/Dataset A accessed.",
+      "evidence": [
+        "configs/v27r_dae_tse_source_gate.json",
+        "src/v27r_dae_tse_source_audit.py",
+        "src/v27r_dae_tse_source_audit_corrected.py",
+        "outputs/v27_campaign/v27r_dae_tse_source_gate_receipt.json",
+        "outputs/v27_campaign/v27r_dae_tse_source_gate_receipt_corrected_v2.json",
+        "docs/v27r_dae_tse_source_gate_report_2026-08-12_corrected_v2.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:24:05.037902+00:00",
+      "stage": "v27s_td_speakerbeam_source_gate",
+      "status": "completed_no_go",
+      "note": "V27s source evidence sealed. TD-SpeakerBeam supports single-audio enrollment and Apache-2.0 code, but fixed repository has no official checkpoint/release asset/weight SHA256; best_model.pth is only a locally trained evaluation input. No checkpoint/audio/Dataset A accessed.",
+      "evidence": [
+        "configs/v27s_td_speakerbeam_source_gate.json",
+        "src/v27s_td_speakerbeam_source_audit.py",
+        "outputs/v27_campaign/v27s_td_speakerbeam_source_gate_receipt.json",
+        "docs/v27s_td_speakerbeam_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:28:54.323948+00:00",
+      "stage": "v27t_3s_tse_source_gate",
+      "status": "in_progress",
+      "note": "V27s is frozen No-Go. Audit one final public candidate: 3s_tse, checking six-microphone/DOA input contract, single anchor compatibility, explicit license, official checkpoint provenance and offline load. No Dataset A access or checkpoint download before all gates."
+    },
+    {
+      "timestamp": "2026-08-12T13:36:28.662530+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "in_progress",
+      "note": "V27t source gate is frozen No-Go. Close the public candidate search; retain only a conditional enrollment-conditioned TSE/PSE preflight with explicit source, offline, and external identity gates. No Dataset A access and no formal-path changes.",
+      "evidence": [
+        "outputs/v27_campaign/v27t_3s_tse_source_gate_receipt.json",
+        "docs/v27t_3s_tse_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:37:34.390234+00:00",
+      "stage": "v27t_3s_tse_source_gate",
+      "status": "completed_no_go",
+      "note": "V27t source gate completed No-Go. Six-microphone spatial input is incompatible with the single-channel contest mixture, and official license/weight provenance gates are incomplete.",
+      "evidence": [
+        "configs/v27t_3s_tse_source_gate.json",
+        "src/v27t_3s_tse_source_audit.py",
+        "outputs/v27_campaign/v27t_3s_tse_source_gate_receipt.json",
+        "docs/v27t_3s_tse_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:41:19.873748+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "note": "V27 public candidate search is closed after V27t No-Go. V5 remains the only formal submission; future work is limited to a conditional enrollment-conditioned TSE/PSE source gate.",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T13:48:36.593134+00:00",
+      "stage": "v27u_openspeakerbeam_source_gate",
+      "status": "in_progress",
+      "note": "New public candidate discovered from GitHub API: OpenSpeakerBeam-SS. Pre-register one source-only gate for single-audio target speaker extraction, explicit code/weight license, fixed checkpoint provenance, offline loading, and contest input compatibility. No Dataset A access or checkpoint download before all gates."
+    },
+    {
+      "timestamp": "2026-08-12T14:00:48.346719+00:00",
+      "stage": "v27u_openspeakerbeam_source_gate",
+      "status": "completed_no_go",
+      "note": "V27u source gate completed No-Go. OpenSpeakerBeam-SS fits the audio/enrollment interface, but code and weight licensing, fixed checkpoint provenance, SHA256, and offline speaker-encoder provenance are incomplete. No checkpoint/audio/Dataset A access.",
+      "evidence": [
+        "configs/v27u_openspeakerbeam_ss_source_gate.json",
+        "src/v27u_openspeakerbeam_source_audit.py",
+        "outputs/v27_campaign/v27u_openspeakerbeam_ss_source_gate_receipt.json",
+        "docs/v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:07:46.140136+00:00",
+      "stage": "v27v_dagger_source_gate",
+      "status": "in_progress",
+      "note": "V27u OpenSpeakerBeam-SS is frozen No-Go. Begin one-candidate source-only DAGGER audit; metadata and pinned source only, no weights, external audio, or Dataset A.",
+      "evidence": [
+        "configs/v27u_openspeakerbeam_ss_source_gate.json",
+        "src/v27u_openspeakerbeam_source_audit.py",
+        "outputs/v27_campaign/v27u_openspeakerbeam_ss_source_gate_receipt.json",
+        "docs/v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:16:21.152335+00:00",
+      "stage": "v27v_dagger_source_gate",
+      "status": "completed_no_go",
+      "note": "V27v DAGGER source gate completed No-Go: Apache-2.0 code and pinned commit pass, but the fixed route requires oracle RTTM/solo-region enrollment; real diarization is untested; evaluation is 8 kHz 3-speaker LibriMix; checkpoint revision/SHA256/offline runtime provenance are not frozen. No checkpoint, external audio, or Dataset A access.",
+      "evidence": [
+        "configs/v27v_dagger_source_gate.json",
+        "src/v27d_dagger_source_audit.py",
+        "outputs/v27_campaign/v27v_dagger_source_gate_receipt.json",
+        "docs/v27v_dagger_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:21:39.883131+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "in_progress",
+      "note": "V27v DAGGER is frozen No-Go. Public candidate search is now being closed; V5 remains the only formal submission.",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:23:43.020585+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "note": "V27 public candidate search is closed after V27u and V27v No-Go. V5 remains the only formal submission; future work is limited to a conditional source-gated enrollment-conditioned TSE/PSE preflight.",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "docs/future_version_roadmap.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:24:12.960703+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "note": "V27v DAGGER source gate completed No-Go. Corrected evidence path after audit-script rename; no checkpoint, external audio, or Dataset A access.",
+      "evidence": [
+        "configs/v27v_dagger_source_gate.json",
+        "src/v27v_dagger_source_audit.py",
+        "outputs/v27_campaign/v27v_dagger_source_gate_receipt.json",
+        "docs/v27v_dagger_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:24:42.382372+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "in_progress",
+      "note": "V27 public candidate search closure is the current stage after V27u and V27v No-Go; V5 remains the only formal submission.",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "docs/future_version_roadmap.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:24:45.737848+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "note": "V27 public candidate search is closed after V27u and V27v No-Go. V5 remains the only formal submission; future work is limited to a conditional source-gated enrollment-conditioned TSE/PSE preflight.",
+      "evidence": [
+        "docs/v27_campaign_final_closure_2026-08-12.md",
+        "docs/future_version_roadmap.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "outputs/v27_campaign/campaign_state.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:25:33.128658+00:00",
+      "stage": "v27_public_candidate_search_closure",
+      "status": "completed",
+      "note": "V27v DAGGER source gate completed No-Go. Evidence path corrected after audit-script rename; no checkpoint, external audio, or Dataset A access.",
+      "evidence": [
+        "configs/v27v_dagger_source_gate.json",
+        "src/v27v_dagger_source_audit.py",
+        "outputs/v27_campaign/v27v_dagger_source_gate_receipt.json",
+        "docs/v27v_dagger_source_gate_report_2026-08-12.md"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:37:45.466771+00:00",
+      "stage": "v27_campaign_closure",
+      "status": "in_progress",
+      "note": "V27 closure audit passed for 23 concrete candidates. Finalize campaign state from frozen receipts; V5 remains the only formal submission.",
+      "evidence": [
+        "outputs/v27_campaign/v27_closure_receipt_2026-08-12.json",
+        "docs/v27_campaign_closure_receipt_2026-08-12.md",
+        "outputs/v27_campaign/candidate_registry.json"
+      ]
+    },
+    {
+      "timestamp": "2026-08-12T14:38:49.096653+00:00",
+      "stage": "v27_campaign_closure",
+      "status": "completed",
+      "note": "V27 closure finalized from frozen evidence: 23 concrete candidates have receipt/report No-Go evidence; V27c and V27k research parent routes are closed pending a genuinely new source. V5 remains the only formal submission.",
+      "evidence": [
+        "outputs/v27_campaign/v27_closure_receipt_2026-08-12.json",
+        "docs/v27_campaign_closure_receipt_2026-08-12.md",
+        "outputs/v27_campaign/candidate_registry.json",
+        "docs/v27_campaign_final_closure_2026-08-12.md"
+      ]
+    }
+  ]
+}

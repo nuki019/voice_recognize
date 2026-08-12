@@ -1,1 +1,318 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\candidate_registry.json
+{
+  "schema_version": 1,
+  "campaign_id": "XH-202615-V27-CER-BREAKTHROUGH",
+  "policy": "one candidate at a time; no Dataset A access before external source and identity gates",
+  "candidates": [
+    {
+      "id": "V27a_FireRedASR2_AED",
+      "status": "NO_GO",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\v27a_firered_completion_receipt.json",
+      "reason": "helped_harmed, output_sanity, and batch1 efficiency gates failed"
+    },
+    {
+      "id": "V27b_MossFormer2_SS_16K_CAMPP_separate_select",
+      "status": "NO_GO",
+      "role": "conditional target-track selection for overlap/gray-zone only",
+      "source": "ClearerVoice-Studio official MossFormer2_SS_16K route",
+      "decision": "NO_GO_V27B_MOSSFORMER2_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27b_external_gate_receipt.json",
+      "reason": "target-only CER degradation +0.127236652 exceeded the <0.005 preservation gate",
+      "external_gate": [
+        "official code and checkpoint source",
+        "license and revision evidence",
+        "offline load",
+        "correct/wrong/random/zero enrollment contrast",
+        "target-absent non-empty rate <= 1%",
+        "target-only CER degradation < 0.005"
+      ],
+      "a_access": "not_allowed_until_external_gate_passes"
+    },
+    {
+      "id": "V27c_conditional_TSE_or_SE_DiCoW",
+      "status": "CLOSED_NO_GO_WAIT_NEW_SOURCE",
+      "role": "research-only fallback after V27b no-go",
+      "next_route": "conditional_enrollment_conditioned_tse_pse_source_gate_only",
+      "sub_candidates": [
+        {
+          "id": "V27c_USEF_TSE_official",
+          "status": "NO_GO_SOURCE_LICENSE",
+          "decision": "NO_GO_SOURCE_LICENSE_KEEP_V5",
+          "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_usef_tse_source_gate_receipt.json",
+          "reason": "official repository declares CC BY-NC 4.0 and no fixed local weight receipt is available"
+        },
+        {
+          "id": "V27c_self_trained_external_enrollment_conditioned_pse",
+          "status": "NO_GO",
+          "role": "external-only research preflight; self-trained weights under project-controlled source/data boundary",
+          "decision": "NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5",
+          "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_external_pse_gate_receipt_corrected.json",
+          "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27c_external_pse_gate_report_2026-08-10.md",
+          "reason": "target-only CER degradation +0.230769, target-absent nonempty rate 1.0, identity correlation unchanged, and paired cluster bootstrap p >= 0.162",
+          "raw_receipt": "D:\\XH-202615_V27c_external_pse\\raw_test\\pse_raw_receipt.json",
+          "a_access": "not_allowed"
+        }
+      ],
+      "a_access": "not_allowed_until_new_external_evidence",
+      "next_candidate": "V27k_licensed_audio_only_tse_source_gate",
+      "v27d": {
+        "status": "NO_GO",
+        "protocol": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27d_phase_consistent_pse_protocol.json",
+        "decision": "NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27d_phase_consistent_pse_gate_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27d_phase_consistent_pse_gate_report_2026-08-10.md",
+        "reason": "phase-consistent reconstruction still degraded target-only CER, target-absent nonempty rate exceeded 0.01, and mixture paired bootstrap p was 1.0",
+        "raw_receipt": "D:\\XH-202615_V27d_phase_consistent_pse\\raw_test\\pse_raw_receipt.json",
+        "a_access": "not_allowed"
+      },
+      "v27e": {
+        "status": "NO_GO",
+        "protocol": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27e_external_campp_sliding_target_evidence_protocol.json",
+        "decision": "NO_GO_V27E_CAMPP_SLIDING_EVIDENCE_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27e_external_campp_sliding_target_evidence_gate_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27e_external_campp_sliding_target_evidence_gate_report_2026-08-10.md",
+        "reason": "target-present identity gates passed, but target-absent fixed-threshold nonempty rate was 0.03125 > 0.01",
+        "a_access": "not_allowed"
+      },
+      "v27f": {
+        "status": "NO_GO",
+        "protocol": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27f_external_camp_cohort_presence_gate_protocol.json",
+        "decision": "NO_GO_V27F_COHORT_PRESENCE_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27f_external_camp_cohort_presence_gate_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27f_external_camp_cohort_presence_gate_report_2026-08-10.md",
+        "raw_receipt": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\raw\\cohort_presence_raw_receipt.json",
+        "reason": "target-present fixed identity margin accuracy 0.875000 < 0.90 despite target-absent nonempty 0.000000 and mean cohort gap 0.217417",
+        "a_access": "not_allowed"
+      },
+      "v27g": {
+        "status": "NO_GO",
+        "protocol": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27g_external_campp_asnorm_protocol.json",
+        "decision": "NO_GO_V27G_ASNORM_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27g_external_campp_asnorm_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27g_external_campp_asnorm_report_2026-08-10.md",
+        "raw_receipt": "D:\\XH-202615_V27g_external_campp_asnorm\\raw\\asnorm_raw_receipt.json",
+        "reason": "target-only presence 0.968750, identity accuracy 0.984375 and cluster bootstrap p=0.0 passed, but target-absent AS-Norm nonempty rate 0.031250 exceeded the fixed <=0.01 gate",
+        "a_access": "not_allowed"
+      },
+      "v27h": {
+        "status": "NO_GO",
+        "decision": "NO_GO_V27H_FPR_CALIBRATED_ASNORM_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27h_external_fpr_calibrated_asnorm_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27h_external_fpr_calibrated_asnorm_report_2026-08-10.md",
+        "dev_recipe": "D:\\XH-202615_V27c_external_pse\\recipes\\dev.jsonl",
+        "dev_recipe_sha256": "2E92648BA19E424CF36ADE29F820A91A6B674074CA588A2EB3B395E01489A3AF",
+        "test_boundary": "new external test materialization, disjoint from V27g test and with threshold locked before test evaluation",
+        "threshold_policy": "pre-registered target-absent FPR target; no threshold search on V27g test, Dataset A, or any test outcome",
+        "reason": "locked threshold achieved test target-only presence 0.968750 and identity accuracy 1.000000, but target-absent nonempty rate was 0.015625 > 0.01",
+        "raw_receipts": {
+          "dev": "D:\\XH-202615_V27h_external_fpr_calibrated_asnorm\\raw\\dev\\asnorm_raw_receipt.json",
+          "test": "D:\\XH-202615_V27h_external_fpr_calibrated_asnorm\\raw\\test\\asnorm_raw_receipt.json",
+          "test_sha256": "59E4B5FE3E48FEC53B1CD066E8367D27A72C5C654B9B5BF20AE7453C2543303D"
+        },
+        "a_access": "not_allowed"
+      },
+      "v27i": {
+        "status": "NO_GO",
+        "protocol": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27i_conditional_hmm_target_mask_protocol.json",
+        "implementation": "C:\\Users\\wfy\\Desktop\\voice_recognize\\src\\v27i_conditional_hmm_target_mask.py",
+        "a_access": "not_allowed_until_external_gate_passes",
+        "role": "conditional TSE/PSE preflight after V27h AS-Norm no-go",
+        "restriction": "must be gray-zone or target-track only; never replace V5 globally; source/license/offline/target-absent gates precede any A shadow",
+        "fixed_mechanism": "two-state HMM/Viterbi target mask over enrollment-conditioned CAM++ window AS-Norm evidence",
+        "test_boundary": "new external test seed 20260814, payload-path disjoint from V27g and V27h, no outcome-based seed selection"
+      },
+      "v27i_result": {
+        "status": "NO_GO",
+        "decision": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27i_conditional_hmm_target_mask_receipt.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27i_conditional_hmm_target_mask_report_2026-08-10.md",
+        "reason": "target-absent nonempty 0.000000 passed, but target-only presence 0.937500 < 0.95 and target-present identity accuracy 0.664063 < 0.90",
+        "raw_sha256": "E5A4F04C42CD6AECB077FA2F73C933A44142A698B1C51E43430B9A342BC47564",
+        "a_access": "not_allowed"
+      },
+      "v27j": {
+        "status": "NO_GO",
+        "role": "source-only conditional TSE applicability gate",
+        "official_repository": "https://github.com/modelscope/ClearerVoice-Studio",
+        "code_revision": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+        "modelscope_revision": "873142431e608e0249bea2c3adab330f8954c936",
+        "model_path": "AV_MossFormer2_TSE_16K/last_best_checkpoint.pt",
+        "source_gate": [
+          "audio-only enrollment input compatibility",
+          "explicit code and weight license",
+          "fixed revision and weight SHA256",
+          "offline local load"
+        ],
+        "decision": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+        "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27j_av_mossformer2_tse_source_receipt_corrected.json",
+        "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27j_av_mossformer2_tse_source_gate_report_2026-08-10_corrected.md",
+        "reason": "official config requires lip/video reference, ModelScope has no weight-specific license, and no local offline checkpoint was available; weight was not downloaded",
+        "a_access": "not_allowed"
+      },
+      "v27k": {
+        "status": "CLOSED_NO_GO_WAIT_NEW_SOURCE",
+        "role": "future source gate only; one candidate is audited at a time",
+        "a_access": "not_allowed_until_source_gate_passes",
+        "required_evidence": [
+          "audio-only wake-enrollment interface",
+          "explicit code and checkpoint license",
+          "fixed revision and checkpoint SHA256",
+          "local checkpoint and offline load",
+          "external speaker-disjoint identity/target-absent gate"
+        ],
+        "wesep": {
+          "status": "NO_GO",
+          "role": "official audio-only TSE source gate",
+          "code_repository": "https://github.com/wenet-e2e/wesep",
+          "code_revision": "99eca54b60300d39b9353d93cf285a14bba37854",
+          "weight_repository": "https://www.modelscope.cn/datasets/wenet/wesep_pretrained_models",
+          "weight_revision": "b77ec86561b647a08717d4c27c9e0c971d694252",
+          "weight_sha256": "a129b8247e47a2a2fe7407768c69a55c0f97433ba1016c943e9afa1ad2414ffb",
+          "decision": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+          "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27k_wesep_source_gate_receipt_corrected.json",
+          "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27k_wesep_source_gate_report_2026-08-10_corrected.md",
+          "reason": "audio-only interface and licensed fixed weight are present, but the pinned code repository has no explicit repository or required-file license",
+          "a_access": "not_allowed"
+        },
+        "decision": "NO_GO_V27K_PUBLIC_SOURCE_SEARCH_EXHAUSTED_KEEP_V5",
+        "closure_receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27_closure_receipt_2026-08-12.json",
+        "closure_report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27_campaign_closure_receipt_2026-08-12.md"
+      },
+      "decision": "NO_GO_V27C_RESEARCH_ROUTES_EXHAUSTED_KEEP_V5",
+      "closure_receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27_closure_receipt_2026-08-12.json",
+      "closure_report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27_campaign_closure_receipt_2026-08-12.md"
+    },
+    {
+      "id": "V27l_ad_flowtse",
+      "status": "NO_GO",
+      "role": "official audio-only enrollment-conditioned flow-TSE source gate",
+      "code_repository": "https://github.com/aleXiehta/AD-FlowTSE",
+      "code_revision": "101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+      "decision": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27l_ad_flowtse_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27l_ad_flowtse_source_gate_report_2026-08-10.md",
+      "reason": "audio-only interface and MIT code pass, but the SharePoint checkpoint has no explicit weight license, fixed revision, or SHA256",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27m_real_tse_wesep_baseline",
+      "status": "NO_GO",
+      "role": "official REAL-TSE audio-only enrollment-conditioned baseline source gate",
+      "code_repository": "https://github.com/REAL-TSE/wesep-real-tse",
+      "code_revision": "2a540977a348fbaa92e623210505430e2cec608d",
+      "decision": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27m_real_tse_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27m_real_tse_source_gate_report_2026-08-10.md",
+      "reason": "audio-only interface and scenario match pass, but code license, weight license, fixed revision, and checkpoint SHA256 are absent",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27n_target_conversation_extraction",
+      "status": "NO_GO",
+      "role": "Mandarin target-conversation extraction source gate",
+      "code_repository": "https://github.com/chentuochao/Target-Conversation-Extraction",
+      "code_revision": "5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+      "decision": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27n_target_conversation_extraction_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27n_target_conversation_extraction_source_gate_report_2026-08-10.md",
+      "reason": "Mandarin audio-enrollment mechanism passes, but Google Drive checkpoint license, immutable revision, and SHA256 are absent",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27q_voicefilter_lite_reproduction",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/DavidZago/voicefilter_lite_reproduction",
+      "commit": "c61e1b887437f39d393c5bca812a3ec9a98604aa",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27q_voicefilter_lite_source_gate_receipt_corrected_v2.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27q_voicefilter_lite_source_gate_report_2026-08-12_corrected_v2.md",
+      "reason": "single-audio enrollment interface and Apache-2.0 code pass, but no official pretrained checkpoint, release asset, weight license, immutable checkpoint revision or SHA256; bundled ASR route defaults to small.en and is not an official Chinese-ready offline route",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27r_DAE_TSE_keyword_cue",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/GnafiY/DAE-TSE",
+      "commit": "b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27r_dae_tse_source_gate_receipt_corrected_v2.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27r_dae_tse_source_gate_report_2026-08-12_corrected_v2.md",
+      "reason": "fixed implementation requires keyword/phoneme text cue via --test_text_enroll and kw_label, not a single wake-audio enrollment; official route is English LibriMix/g2p_en with no documented Chinese path; weights not downloaded after input-contract failure",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27s_TD_SpeakerBeam_PyTorch",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/HailongDing/td-speakerbeam-pytorch",
+      "commit": "8712a5b3af26eabb4d3032faebb37c6ae1833bf1",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27s_td_speakerbeam_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27s_td_speakerbeam_source_gate_report_2026-08-12.md",
+      "reason": "single-audio enrollment interface and Apache-2.0 code pass, but the pinned repository contains only training/recipe code; documented best_model.pth is a local training output with no official checkpoint asset, weight license, immutable revision or SHA256",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27o_DAVE_audio_only_backbone",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27O_DAVE_ANONYMOUS_STREAM_NO_AUDIO_TARGET_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/TaurenMountain/DAVE",
+      "commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27o_dave_source_gate_receipt_corrected_v2.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27o_dave_source_gate_report_2026-08-12_corrected_v2.md",
+      "reason": "DAVE audio separation outputs anonymous streams and requires face/video attribution; wake-audio enrollment cannot select the target speaker.",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27p_TSE_Pos_Neg_Enroll",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27P_POSNEG_ENROLL_INPUT_OR_WEIGHT_GATE_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/xu-shitong/TSE-through-Positive-Negative-Enroll",
+      "commit": "c8fb49bdd2a25f0753563b2884fd49c2a35ee8e6",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27p_posneg_enroll_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27p_posneg_enroll_source_gate_report_2026-08-12.md",
+      "reason": "The fixed route requires positive and negative enrollment waveforms, while the contest supplies one wake audio; license and immutable weight provenance are also incomplete.",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27t_3S_TSE_spatial_anchor",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27T_3S_TSE_SIX_MIC_OR_WEIGHT_GATE_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/hkafri/3s_tse",
+      "commit": "6d718684edb3d36c8c575b7594892680d3492d7f",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27t_3s_tse_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27t_3s_tse_source_gate_report_2026-08-12.md",
+      "reason": "The fixed route requires a six-microphone spatial mixture and has no explicit code license, official checkpoint, weight license, fixed weight revision, or SHA256.",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27u_OpenSpeakerBeam_SS",
+      "status": "NO_GO",
+      "decision": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/helloooideeeeea/OpenSpeakerBeam-SS",
+      "commit": "0afde1c5646afd05e36b1f36036b220aff3fc053",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27u_openspeakerbeam_ss_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md",
+      "reason": "Single-audio enrollment and single-channel mixture interfaces pass, but the fixed source declares license TBD, has no released checkpoint or SHA256, and offline Hugging Face/Resemblyzer provenance cannot be sealed.",
+      "a_access": "not_allowed"
+    },
+    {
+      "id": "V27v_DAGGER",
+      "status": "completed_no_go",
+      "decision": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+      "role": "single-audio enrollment-conditioned source gate",
+      "repository": "https://github.com/RohanBanerjee88/dagger",
+      "commit": "206cf3a3bc55ae676c4feb51017784a1e201d891",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27v_dagger_source_gate_receipt.json",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27v_dagger_source_gate_report_2026-08-12.md",
+      "reason": "Apache-2.0 code and pinned commit pass, but the fixed path requires oracle RTTM/solo-region enrollment, real diarization is untested, the evaluation route is 8 kHz 3-speaker LibriMix, and checkpoint revision/SHA256/offline runtime provenance are not frozen.",
+      "a_access": "not_allowed"
+    }
+  ],
+  "updated_at": "2026-08-12T14:37:12.056212+00:00"
+}

@@ -1,1 +1,74 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27j_av_mossformer2_tse_source_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27j-av-mossformer2-tse-source-gate-v1",
+  "artifact_type": "v27j_av_mossformer2_tse_source_gate",
+  "candidate_id": "V27j_av_mossformer2_tse",
+  "status": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+  "decision": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+  "created_at": "2026-08-10T14:02:34.986835+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27j_av_mossformer2_tse_source_gate.json",
+    "sha256": "39C6E4363E113E4DB2E45A40FFA2D2B44D7F25573C7FBBD7189D682ACB51A36C"
+  },
+  "official_code": {
+    "repository": "https://github.com/modelscope/ClearerVoice-Studio",
+    "commit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "license_spdx": null,
+    "evidence": {
+      "github_api.json": null,
+      "config_AV_MossFormer2_TSE_16K.yaml": null,
+      "model_av_mossformer2_tse.py": null,
+      "readme.md": null
+    }
+  },
+  "official_model": {
+    "repository": "https://www.modelscope.cn/models/iic/ClearerVoice-Studio",
+    "revision": "873142431e608e0249bea2c3adab330f8954c936",
+    "modelscope_license": "",
+    "readme_declared_package_license": null,
+    "checkpoint": {},
+    "pointer": {},
+    "evidence": {
+      "modelscope_files.json": null,
+      "modelscope_metadata.json": null
+    }
+  },
+  "compatibility": {
+    "has_lip_cue": false,
+    "has_video_input": false,
+    "has_visual_encoder": false,
+    "audio_only_enrollment": true
+  },
+  "gates": {
+    "code_license_explicit": false,
+    "audio_only_enrollment": true,
+    "weight_license_explicit": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "github_api.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "config_AV_MossFormer2_TSE_16K.yaml: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "model_av_mossformer2_tse.py: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "readme.md: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "modelscope_files.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "modelscope_metadata.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "official code license is not explicit/permissive: None",
+    "ModelScope metadata does not declare a weight-specific license; package README Apache text is not treated as checkpoint license evidence",
+    "checkpoint revision is missing or does not match the pinned ModelScope revision",
+    "checkpoint SHA256 is missing",
+    "fixed local checkpoint is absent; source gate refuses to download the 734 MB weight"
+  ],
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "notes": [
+    "AV_MossFormer2_TSE_16K is an audio-visual TSE route conditioned on lip/video features, not the audio-only wake-enrollment interface required here.",
+    "The large checkpoint was not downloaded because applicability/license gates failed before model access.",
+    "V5 remains the formal submission baseline."
+  ]
+}

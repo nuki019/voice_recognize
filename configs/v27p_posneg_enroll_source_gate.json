@@ -1,1 +1,39 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27p_posneg_enroll_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27p-positive-negative-enroll-source-gate-v1",
+  "candidate_id": "V27p_TSE_Pos_Neg_Enroll",
+  "purpose": "Audit a public positive/negative audio-enrollment TSE implementation before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/xu-shitong/TSE-through-Positive-Negative-Enroll",
+    "commit": "c8fb49bdd2a25f0753563b2884fd49c2a35ee8e6",
+    "license_spdx": null,
+    "license_file_present": false
+  },
+  "official_weights": {
+    "repository": "https://huggingface.co/ShitongXu/TSE-Pos-Neg-Enroll",
+    "model_path": "improved-monaural.pt",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "expected_gates": {
+    "single_audio_enrollment_compatible": true,
+    "positive_negative_enrollment_interface": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27P_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27P_POS_NEG_ENROLL_INPUT_OR_LICENSE_KEEP_V5",
+    "no_download_on_gate_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

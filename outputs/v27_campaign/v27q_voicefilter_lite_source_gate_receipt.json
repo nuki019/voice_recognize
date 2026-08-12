@@ -1,1 +1,148 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27q_voicefilter_lite_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27q-voicefilter-lite-source-gate-v1",
+  "artifact_type": "v27q_voicefilter_lite_source_gate",
+  "candidate_id": "V27q_voicefilter_lite_reproduction",
+  "status": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+  "decision": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+  "created_at": "2026-08-12T13:01:42.305506+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27q_voicefilter_lite_source_gate.json",
+    "sha256": "2336105C5BF6A97A298B4259FE412A47BD0DCFEE656F03C73B32FAF9227A691E"
+  },
+  "official_code": {
+    "repository": "https://github.com/DavidZago/voicefilter_lite_reproduction",
+    "commit": "c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "actual_tree_sha": "c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "license_spdx": "Apache-2.0",
+    "root_names": [
+      "LICENSE",
+      "environment.yml",
+      "environment_cpu.yml",
+      "project.pdf",
+      "readme.txt",
+      "requirements.txt",
+      "scripts",
+      "whisper_vf"
+    ],
+    "tree_sha": "c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "tree_truncated": false,
+    "blob_sha256": {
+      "readme_api_sha": "adbda2b2f07794d6f7b6163b070ec161b7a49886",
+      "speaker_api_sha": "f21875f41950d8cf04b3e2a523c93cd329b6cab2",
+      "model_api_sha": "f8cb498cd2eb799b94163a760a051e5ce582484b",
+      "asr_api_sha": "a9bc01fe5b53c4241c918d03d74bad5b06d43f35",
+      "license_api_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\repo.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction",
+        "bytes": 6176,
+        "sha256": "BAC9DD460CB104F0F456B8FD4CA96BD233D1398231F2D98FA04BF777D03AD3E4"
+      },
+      "root_contents.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\root_contents.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 8415,
+        "sha256": "24D793A147A8503A4888AF255F5A6CB59798FA7966110408079A64BC9802720D"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\tree.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/git/trees/c61e1b887437f39d393c5bca812a3ec9a98604aa?recursive=1",
+        "bytes": 5971,
+        "sha256": "D2B70509F9E98CED5F0612B44EFAF4D9C97A0788827E93236F19D0F5161A5A7E"
+      },
+      "readme.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\readme.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/readme.txt?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 16343,
+        "sha256": "52988DB846A9D69039FC647E2D4C95424556EBDD200A62DC80202B7208A6B895"
+      },
+      "speaker.py.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\speaker.py.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/speaker.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 8344,
+        "sha256": "4EFDC21279A65893670944A7BEBE4B2EDCFF94C217E1DAC18D563A3A35C949F5"
+      },
+      "model.py.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\model.py.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/model.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 7396,
+        "sha256": "59EE34C78D89232A608EED35997CC33D0FA2C0C0DEFC87BF85C7906C4C9C29CF"
+      },
+      "asr.py.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\asr.py.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/asr.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 3572,
+        "sha256": "1E29A1E85D84F8B3FBF283E2D28407BA287F33EA6171FBBFA4B19345103E2A25"
+      },
+      "license.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\license.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/LICENSE?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+        "bytes": 16732,
+        "sha256": "D02F0928730832C46AAABFEC4744F896B3ACEE347C7C9E9E813D976BF0580FDF"
+      },
+      "releases.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\releases.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/releases?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      },
+      "tags.json": {
+        "path": "D:\\XH-202615_V27q_voicefilter_lite_source_gate\\source_evidence\\tags.json",
+        "endpoint": "repos/DavidZago/voicefilter_lite_reproduction/tags?per_page=100",
+        "bytes": 2,
+        "sha256": "4F53CDA18C2BAA0C0354BB5F9A3ECBE5ED12AB4D8E11BA873C2F11161202B945"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "Pinned repository contains training and evaluation code only; no official pretrained VoiceFilter-Lite checkpoint or release asset was found.",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false,
+    "tree_weight_paths": [],
+    "release_assets": [],
+    "release_count": 0,
+    "tag_count": 0
+  },
+  "compatibility": {
+    "single_audio_enrollment_interface": false,
+    "readme_describes_training_only": true,
+    "bundled_asr_default_mentions_small_en": true,
+    "official_chinese_ready_route": false
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_interface": false,
+    "official_pretrained_checkpoint": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "local_checkpoint_present": false,
+    "offline_load": false,
+    "official_chinese_ready_route": false
+  },
+  "failure_reasons": [
+    "the pinned repository tree contains no .pt/.pth/.ckpt/.onnx/.safetensors/.bin checkpoint or weight path",
+    "the official GitHub release list contains no checkpoint asset",
+    "README documents LibriSpeech/Libri2Mix training and evaluation, not a released pretrained inference checkpoint",
+    "without an official fixed checkpoint, weight license, and SHA256, offline loading and deterministic external smoke cannot be sealed",
+    "the bundled ASR wrapper defaults to Whisper small.en; no official Chinese-ready pretrained route is supplied"
+  ],
+  "notes": [
+    "The source mechanism is relevant as a single-audio speaker-conditioned frontend, but source availability is not equivalent to a runnable pretrained model.",
+    "No checkpoint was downloaded, no external audio was read, and no Dataset A material was accessed.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

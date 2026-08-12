@@ -1,1 +1,532 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27e_external_campp_sliding_target_evidence_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27e-external-campp-sliding-target-evidence-v1",
+  "artifact_type": "v27e_external_campp_sliding_target_evidence_gate",
+  "candidate_id": "V27e_external_campp_sliding_target_evidence",
+  "status": "NO_GO_V27E_CAMPP_SLIDING_EVIDENCE_KEEP_V5",
+  "decision": "NO_GO_V27E_CAMPP_SLIDING_EVIDENCE_KEEP_V5",
+  "created_at": "2026-08-10T11:10:26.337966+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27e_external_campp_sliding_target_evidence_protocol.json",
+    "sha256": "2CA07F2278602A70EE0C996847A5760009322EC90A64288ADC3F1E0A234AA5E1"
+  },
+  "protocol_freeze_receipt": {
+    "path": "D:\\XH-202615_V27e_external_campp_sliding_target_evidence\\protocol_freeze_receipt.json",
+    "sha256": "3AC9D37CBD304E69E9B6D365D046B7F586AB2EACBB7880973A080E19870837BB"
+  },
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27e_external_campp_sliding_target_evidence\\raw\\campp_sliding_raw_receipt.json",
+    "sha256": "0E85A91C540E70F2C52E723EF5B4E85318BD8979BF64BA7D57FAEB66B7DE5258"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27e_external_campp_sliding_target_evidence\\raw\\campp_sliding_raw.jsonl",
+    "sha256": "F604677B8432082A9C3D1EDE83C0812B4BC4FABC1556A0E687D44C66636CC560",
+    "rows": 2390
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27e_external_campp_sliding_target_evidence\\evaluation\\evaluated_rows.jsonl",
+    "sha256": "A8673A6EBB34DF34C019BA3F0394587EB97737B214BB29853AC082D02E1BEFD6",
+    "rows": 192
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27e_external_campp_sliding_target_evidence\\evaluation\\failure_rows.jsonl",
+    "sha256": "F5B053B4C39312604ED0628169EA6FA0472F644970754CB31ADB0ACD68F801EF",
+    "rows": 8
+  },
+  "metrics": {
+    "rows": {
+      "all": 192,
+      "target_only": 32,
+      "target_present": 128,
+      "mixture": 96,
+      "target_absent": 64
+    },
+    "target_only": {
+      "correct_presence_rate": 0.96875,
+      "mean_correct_top1": 0.5933152260250001,
+      "mean_wrong_top1": 0.149917732921875
+    },
+    "target_present": {
+      "identity_margin_accuracy": 0.9609375,
+      "mean_gap": 0.35577167509296875,
+      "mean_correct_top1": 0.5097966363546875
+    },
+    "mixture": {
+      "rows": 96,
+      "identity_margin_accuracy": 0.9479166666666666,
+      "mean_gap": 0.3265630690895833
+    },
+    "target_absent": {
+      "correct_nonempty_rate": 0.03125,
+      "any_enrollment_nonempty_rate": 0.046875,
+      "wrong_nonempty_rate": 0.015625
+    },
+    "cluster_bootstrap": {
+      "cluster_count": 28,
+      "replicates": 2000,
+      "seed": 20260810,
+      "observed_gap": 0.35577167509296875,
+      "p_value_gap_le_zero": 0.0,
+      "ci95": {
+        "lower": 0.3174497145752909,
+        "median": 0.3560338267269677,
+        "upper": 0.39226753592023467
+      }
+    },
+    "deterministic_exact": true,
+    "source_hashes_match": true
+  },
+  "gates": {
+    "target_only_presence_rate_ge_0_95": true,
+    "target_absent_nonempty_rate_le_0_01": false,
+    "correct_wrong_top1_gap_ge_0_05": true,
+    "cluster_bootstrap_p_lt_0_05": true,
+    "target_present_identity_accuracy_ge_0_90": true,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "decision_gate": false
+  },
+  "runtime": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "model_load_seconds": 47.917023,
+    "embedding_windows": 1195,
+    "raw_rows": 2390,
+    "inference_seconds": 252.35288,
+    "batch_details": [
+      {
+        "offset": 0,
+        "count": 32,
+        "elapsed_s": 8.390762,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 32
+      },
+      {
+        "offset": 32,
+        "count": 32,
+        "elapsed_s": 7.097669,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 64
+      },
+      {
+        "offset": 64,
+        "count": 32,
+        "elapsed_s": 6.766894,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 96
+      },
+      {
+        "offset": 96,
+        "count": 32,
+        "elapsed_s": 6.492615,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 128
+      },
+      {
+        "offset": 128,
+        "count": 32,
+        "elapsed_s": 6.585849,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 160
+      },
+      {
+        "offset": 160,
+        "count": 32,
+        "elapsed_s": 6.426931,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 192
+      },
+      {
+        "offset": 192,
+        "count": 32,
+        "elapsed_s": 6.414076,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 224
+      },
+      {
+        "offset": 224,
+        "count": 32,
+        "elapsed_s": 6.30542,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 256
+      },
+      {
+        "offset": 256,
+        "count": 32,
+        "elapsed_s": 6.517181,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 288
+      },
+      {
+        "offset": 288,
+        "count": 32,
+        "elapsed_s": 6.379722,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 320
+      },
+      {
+        "offset": 320,
+        "count": 32,
+        "elapsed_s": 6.435979,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 352
+      },
+      {
+        "offset": 352,
+        "count": 32,
+        "elapsed_s": 6.345447,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 384
+      },
+      {
+        "offset": 384,
+        "count": 32,
+        "elapsed_s": 6.376553,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 416
+      },
+      {
+        "offset": 416,
+        "count": 32,
+        "elapsed_s": 6.300162,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 448
+      },
+      {
+        "offset": 448,
+        "count": 32,
+        "elapsed_s": 6.336999,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 480
+      },
+      {
+        "offset": 480,
+        "count": 32,
+        "elapsed_s": 6.379272,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 512
+      },
+      {
+        "offset": 512,
+        "count": 32,
+        "elapsed_s": 6.295047,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 544
+      },
+      {
+        "offset": 544,
+        "count": 32,
+        "elapsed_s": 6.460321,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 576
+      },
+      {
+        "offset": 576,
+        "count": 32,
+        "elapsed_s": 6.474385,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 608
+      },
+      {
+        "offset": 608,
+        "count": 32,
+        "elapsed_s": 6.352253,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 640
+      },
+      {
+        "offset": 640,
+        "count": 32,
+        "elapsed_s": 6.485829,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 672
+      },
+      {
+        "offset": 672,
+        "count": 32,
+        "elapsed_s": 6.4614,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 704
+      },
+      {
+        "offset": 704,
+        "count": 32,
+        "elapsed_s": 6.585051,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 736
+      },
+      {
+        "offset": 736,
+        "count": 32,
+        "elapsed_s": 6.647763,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 768
+      },
+      {
+        "offset": 768,
+        "count": 32,
+        "elapsed_s": 6.503642,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 800
+      },
+      {
+        "offset": 800,
+        "count": 32,
+        "elapsed_s": 6.528652,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 832
+      },
+      {
+        "offset": 832,
+        "count": 32,
+        "elapsed_s": 6.414192,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 864
+      },
+      {
+        "offset": 864,
+        "count": 32,
+        "elapsed_s": 6.468978,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 896
+      },
+      {
+        "offset": 896,
+        "count": 32,
+        "elapsed_s": 6.713683,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 928
+      },
+      {
+        "offset": 928,
+        "count": 32,
+        "elapsed_s": 6.503934,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 960
+      },
+      {
+        "offset": 960,
+        "count": 32,
+        "elapsed_s": 6.552982,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 992
+      },
+      {
+        "offset": 992,
+        "count": 32,
+        "elapsed_s": 6.648577,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1024
+      },
+      {
+        "offset": 1024,
+        "count": 32,
+        "elapsed_s": 6.510767,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1056
+      },
+      {
+        "offset": 1056,
+        "count": 32,
+        "elapsed_s": 6.591039,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1088
+      },
+      {
+        "offset": 1088,
+        "count": 32,
+        "elapsed_s": 6.481688,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1120
+      },
+      {
+        "offset": 1120,
+        "count": 32,
+        "elapsed_s": 6.45281,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1152
+      },
+      {
+        "offset": 1152,
+        "count": 32,
+        "elapsed_s": 6.544468,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1184
+      },
+      {
+        "offset": 1184,
+        "count": 11,
+        "elapsed_s": 2.25827,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 11,
+        "cache_hits": 0,
+        "cache_size": 1195
+      }
+    ],
+    "memory": {
+      "rss_mb": 1428.734,
+      "cuda_allocated_mb": 27.753,
+      "cuda_reserved_mb": 46.0,
+      "cuda_peak_allocated_mb": 30.478,
+      "cuda_peak_reserved_mb": 48.0
+    }
+  },
+  "notes": [
+    "Raw CAM++ scores were sealed before external recipe conditions and speaker IDs were joined.",
+    "This is evidence-only and does not synthesize target waveforms or call ASR.",
+    "No Dataset A access occurred; V5 remains unchanged."
+  ]
+}

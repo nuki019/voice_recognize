@@ -1,1 +1,552 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27f_external_camp_cohort_presence_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27f-external-campp-cohort-presence-gate-v1",
+  "artifact_type": "v27f_external_camp_cohort_presence_gate",
+  "candidate_id": "V27f_external_camp_cohort_presence_gate",
+  "status": "NO_GO_V27F_COHORT_PRESENCE_KEEP_V5",
+  "decision": "NO_GO_V27F_COHORT_PRESENCE_KEEP_V5",
+  "created_at": "2026-08-10T11:35:25.273958+00:00",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27f_external_camp_cohort_presence_gate_protocol.json",
+    "sha256": "E1BEF2D58C48FFDB0C44F7E435E436D041DCC4171769029751BB433DB1616B57"
+  },
+  "protocol_freeze_receipt": {
+    "path": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\protocol_freeze_receipt.json",
+    "sha256": "1FE68EEA0844007F580FE42E533A137F2391E105040C2C19784051EB7769DB6A"
+  },
+  "raw_receipt": {
+    "path": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\raw\\cohort_presence_raw_receipt.json",
+    "sha256": "33C4CBFA1F8C0ED19278DA8C09EAA9B8EF434628E1713EB46C329DB0CE581866"
+  },
+  "raw_jsonl": {
+    "path": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\raw\\cohort_presence_raw.jsonl",
+    "sha256": "14A42024AD266BBF117CA4D1809F5680DA8EABE2CB10EE938580CA411E90A55C",
+    "rows": 1195
+  },
+  "evaluated_rows": {
+    "path": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\evaluation\\evaluated_rows.jsonl",
+    "sha256": "38A0C55F5143D0746513144AC86F7EA63AAEAB8DBECD7980E9AF2E44FE43B0E9",
+    "rows": 192
+  },
+  "failure_rows": {
+    "path": "D:\\XH-202615_V27f_external_camp_cohort_presence_gate\\evaluation\\failure_rows.jsonl",
+    "sha256": "6DFB9540286DB562D0463917B9B9A687E68E29A2A923047ECD8E013C9235C202",
+    "rows": 16
+  },
+  "fixed_cohort": {
+    "selection": "after excluding every speaker appearing in test recipe target, enrollment, or wrong_enrollment roles, use the lexicographically first 16 train-only enrollment embeddings from the frozen external manifest",
+    "keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ],
+    "test_speaker_overlap_allowed": false
+  },
+  "metrics": {
+    "rows": {
+      "all": 192,
+      "target_only": 32,
+      "target_present": 128,
+      "mixture": 96,
+      "target_absent": 64
+    },
+    "target_only": {
+      "presence_rate": 0.96875,
+      "mean_correct_top1": 0.5933152260250001,
+      "mean_cohort_top1": 0.316165175753125
+    },
+    "target_present": {
+      "identity_margin_accuracy": 0.875,
+      "mean_cohort_gap": 0.21741658873984376,
+      "mean_correct_top1": 0.5097966363546875
+    },
+    "mixture": {
+      "rows": 96,
+      "identity_margin_accuracy": 0.84375,
+      "mean_cohort_gap": 0.1975054348958333
+    },
+    "target_absent": {
+      "nonempty_rate": 0.0
+    },
+    "cluster_bootstrap": {
+      "cluster_count": 28,
+      "replicates": 2000,
+      "seed": 20260810,
+      "observed_gap": 0.21741658873984376,
+      "p_value_gap_le_zero": 0.0,
+      "ci95": {
+        "lower": 0.18255022381564587,
+        "median": 0.21723271596076388,
+        "upper": 0.2516619361558292
+      }
+    },
+    "deterministic_exact": true,
+    "source_hashes_match": true
+  },
+  "gates": {
+    "target_only_presence_rate_ge_0_95": true,
+    "target_absent_nonempty_rate_le_0_01": true,
+    "target_present_cohort_gap_ge_0_05": true,
+    "cluster_bootstrap_p_lt_0_05": true,
+    "target_present_identity_accuracy_ge_0_90": false,
+    "deterministic_exact": true,
+    "source_hashes_match": true,
+    "decision_gate": false
+  },
+  "runtime": {
+    "python": "C:\\Users\\wfy\\.conda\\envs\\voice-recognize\\python.exe",
+    "model_load_seconds": 47.065238,
+    "embedding_windows": 1195,
+    "raw_rows": 1195,
+    "inference_seconds": 246.24724,
+    "batch_details": [
+      {
+        "offset": 0,
+        "count": 32,
+        "elapsed_s": 7.685498,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 32
+      },
+      {
+        "offset": 32,
+        "count": 32,
+        "elapsed_s": 6.230641,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 64
+      },
+      {
+        "offset": 64,
+        "count": 32,
+        "elapsed_s": 6.324344,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 96
+      },
+      {
+        "offset": 96,
+        "count": 32,
+        "elapsed_s": 6.327226,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 128
+      },
+      {
+        "offset": 128,
+        "count": 32,
+        "elapsed_s": 6.353632,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 160
+      },
+      {
+        "offset": 160,
+        "count": 32,
+        "elapsed_s": 6.48336,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 192
+      },
+      {
+        "offset": 192,
+        "count": 32,
+        "elapsed_s": 6.31424,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 224
+      },
+      {
+        "offset": 224,
+        "count": 32,
+        "elapsed_s": 6.299747,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 256
+      },
+      {
+        "offset": 256,
+        "count": 32,
+        "elapsed_s": 6.323602,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 288
+      },
+      {
+        "offset": 288,
+        "count": 32,
+        "elapsed_s": 6.25379,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 320
+      },
+      {
+        "offset": 320,
+        "count": 32,
+        "elapsed_s": 6.220176,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 352
+      },
+      {
+        "offset": 352,
+        "count": 32,
+        "elapsed_s": 6.224216,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 384
+      },
+      {
+        "offset": 384,
+        "count": 32,
+        "elapsed_s": 6.504889,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 416
+      },
+      {
+        "offset": 416,
+        "count": 32,
+        "elapsed_s": 6.309501,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 448
+      },
+      {
+        "offset": 448,
+        "count": 32,
+        "elapsed_s": 6.155631,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 480
+      },
+      {
+        "offset": 480,
+        "count": 32,
+        "elapsed_s": 6.380751,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 512
+      },
+      {
+        "offset": 512,
+        "count": 32,
+        "elapsed_s": 6.551629,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 544
+      },
+      {
+        "offset": 544,
+        "count": 32,
+        "elapsed_s": 6.495622,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 576
+      },
+      {
+        "offset": 576,
+        "count": 32,
+        "elapsed_s": 6.531486,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 608
+      },
+      {
+        "offset": 608,
+        "count": 32,
+        "elapsed_s": 6.581641,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 640
+      },
+      {
+        "offset": 640,
+        "count": 32,
+        "elapsed_s": 6.475357,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 672
+      },
+      {
+        "offset": 672,
+        "count": 32,
+        "elapsed_s": 6.417442,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 704
+      },
+      {
+        "offset": 704,
+        "count": 32,
+        "elapsed_s": 6.561926,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 736
+      },
+      {
+        "offset": 736,
+        "count": 32,
+        "elapsed_s": 6.885025,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 768
+      },
+      {
+        "offset": 768,
+        "count": 32,
+        "elapsed_s": 6.204758,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 800
+      },
+      {
+        "offset": 800,
+        "count": 32,
+        "elapsed_s": 6.39024,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 832
+      },
+      {
+        "offset": 832,
+        "count": 32,
+        "elapsed_s": 6.151451,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 864
+      },
+      {
+        "offset": 864,
+        "count": 32,
+        "elapsed_s": 6.365341,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 896
+      },
+      {
+        "offset": 896,
+        "count": 32,
+        "elapsed_s": 6.174793,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 928
+      },
+      {
+        "offset": 928,
+        "count": 32,
+        "elapsed_s": 5.997156,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 960
+      },
+      {
+        "offset": 960,
+        "count": 32,
+        "elapsed_s": 5.950691,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 992
+      },
+      {
+        "offset": 992,
+        "count": 32,
+        "elapsed_s": 6.306553,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1024
+      },
+      {
+        "offset": 1024,
+        "count": 32,
+        "elapsed_s": 6.838272,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1056
+      },
+      {
+        "offset": 1056,
+        "count": 32,
+        "elapsed_s": 6.501117,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1088
+      },
+      {
+        "offset": 1088,
+        "count": 32,
+        "elapsed_s": 6.211281,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1120
+      },
+      {
+        "offset": 1120,
+        "count": 32,
+        "elapsed_s": 6.424747,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1152
+      },
+      {
+        "offset": 1152,
+        "count": 32,
+        "elapsed_s": 6.341643,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 32,
+        "cache_hits": 0,
+        "cache_size": 1184
+      },
+      {
+        "offset": 1184,
+        "count": 11,
+        "elapsed_s": 2.238931,
+        "backend": "funasr_campp",
+        "batch_supported": true,
+        "batch_fallback": "none",
+        "unique_audio_count": 11,
+        "cache_hits": 0,
+        "cache_size": 1195
+      }
+    ],
+    "memory": {
+      "rss_mb": 1428.09,
+      "cuda_allocated_mb": 27.753,
+      "cuda_reserved_mb": 46.0,
+      "cuda_peak_allocated_mb": 30.478,
+      "cuda_peak_reserved_mb": 48.0
+    }
+  },
+  "notes": [
+    "Raw cohort scores were sealed before external recipe metadata was joined.",
+    "No Dataset A, ASR, waveform synthesis, or formal submission path was used.",
+    "V5 remains unchanged."
+  ]
+}

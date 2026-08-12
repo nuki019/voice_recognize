@@ -1,1 +1,123 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27r_dae_tse_source_gate_receipt_corrected_v2.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27r-DAE-TSE-source-gate-v1",
+  "artifact_type": "v27r_dae_tse_source_gate",
+  "candidate_id": "V27r_DAE_TSE_keyword_cue",
+  "status": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+  "decision": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+  "created_at": "2026-08-12T13:16:36.620417+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27r_dae_tse_source_gate.json",
+    "sha256": "C4E1DC79735628BCE2C7129AE1132D183B1F6C03825413B93C8F0DC7E9DF04D6"
+  },
+  "official_code": {
+    "repository": "https://github.com/GnafiY/DAE-TSE",
+    "commit": "b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "actual_tree_sha": "b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "license_spdx": "Apache-2.0",
+    "tree_paths_count": 65,
+    "tree_sha": "b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "tree_truncated": false,
+    "blob_sha": {
+      "readme": "de01888442eb5c126048b5a7a05429e2045b8b19",
+      "infer": "cfe840b8ab9bed80a7fa6f724af1b644ecd8d8ba",
+      "dataset": "ee9d1321d8f83f42c555fdb8c74c6f4958b067fa",
+      "processor": "713c87a755b92c12ecac4a8fe82f7e764367cf79",
+      "kce": "b0ea88b67d98eb9dbb81e513b428156993a286d5",
+      "license": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\repo.json",
+        "endpoint": "repos/GnafiY/DAE-TSE",
+        "bytes": 5212,
+        "sha256": "7EF9BB4DCFA3411BE06B5008F1C1A4470285B58E8438A73E186B4DD680FCCE86"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\tree.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/git/trees/b306b2ac70e33a95047f9366cc9bb5fde29c0de6?recursive=1",
+        "bytes": 15006,
+        "sha256": "20A7B56308A615E7BE693FF12BFD879EF5A571EF2869C90215EED3018E617501"
+      },
+      "README.md.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\README.md.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/README.md?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 9246,
+        "sha256": "CBD8F775E3BAD83261A028D94641F9DC568A1CA12ABD46FF4B18821C1E77831B"
+      },
+      "infer.py.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\infer.py.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/bin/infer.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 13023,
+        "sha256": "0426660D3FDA2C4576DB933B297E15B8BB4D741C559FAC43A754997BBF8C5B6F"
+      },
+      "dataset.py.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\dataset.py.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/dataset/dataset.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 8647,
+        "sha256": "B119E6BAE858795E16679C108DF6BA26DC9D05F51C544D315A50511FF0CB60CC"
+      },
+      "processor.py.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\processor.py.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/dataset/processor.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 8309,
+        "sha256": "A229F1AFBA127322B387E80CF9DFF736E9DD7810EE2D2AEBDB0CA5BF28E6EB29"
+      },
+      "AEDKWSASRPhone.py.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\AEDKWSASRPhone.py.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/kce/src/kce/model/AEDKWSASRPhone.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 13378,
+        "sha256": "533F1F50F290BBAA1C68E41EA6C3C05A9BDEC92309FAB149152B886D8C3029D7"
+      },
+      "LICENSE.json": {
+        "path": "D:\\XH-202615_V27r_dae_tse_source_gate_corrected_v2\\source_evidence\\LICENSE.json",
+        "endpoint": "repos/GnafiY/DAE-TSE/contents/LICENSE?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+        "bytes": 16557,
+        "sha256": "2B4A46754E33B9659369A8D820622FE1FD5A40606C514824ADBC25446CDD8883"
+      }
+    }
+  },
+  "official_weights": {
+    "repository": "https://huggingface.co/GnafiY/DAE-TSE",
+    "source_description": "README links to official Hugging Face backbone and KCE checkpoints; weight provenance is not evaluated after the input-contract gate fails.",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false,
+    "provenance_status": "not_evaluated_after_input_contract_failure"
+  },
+  "compatibility": {
+    "single_audio_enrollment_input": false,
+    "keyword_text_cue_input": true,
+    "librimix_english_route": true,
+    "official_chinese_ready_route": false
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_input": false,
+    "keyword_text_cue_input": true,
+    "official_chinese_ready_route": false,
+    "official_checkpoint_and_sha256": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "the official README defines the method as keyword-guided extraction and explicitly says no clean enrollment utterance is required",
+    "the fixed inference entry point requires --test_text_enroll and constructs a TC-ASR keyword cue; it does not accept a wake-audio enrollment path",
+    "the KCE model consumes phoneme/keyword labels (kw_label) and uses mixture-keyword cross-attention, so a Dataset A wake WAV cannot be passed as the required cue without changing the method",
+    "the official example is LibriMix with g2p_en and ships English phoneme resources; no Chinese-ready official route is documented",
+    "checkpoint provenance was not evaluated or downloaded after the input-contract gate failed"
+  ],
+  "notes": [
+    "DAE-TSE is a relevant research mechanism for keyword-guided target extraction, but its keyword cue is not interchangeable with the contest wake-audio enrollment input.",
+    "No checkpoint was downloaded; no external audio, Dataset A audio, labels, or evaluation key were accessed.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

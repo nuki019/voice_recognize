@@ -1,1 +1,49 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27q_voicefilter_lite_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27q-voicefilter-lite-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27q_voicefilter_lite_reproduction",
+  "purpose": "Audit a single-audio enrollment VoiceFilter-Lite reproduction before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/DavidZago/voicefilter_lite_reproduction",
+    "commit": "c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "license_endpoint": "repos/DavidZago/voicefilter_lite_reproduction",
+    "root_contents_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "tree_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/git/trees/c61e1b887437f39d393c5bca812a3ec9a98604aa?recursive=1",
+    "readme_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/readme.txt?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "speaker_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/speaker.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "model_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/model.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "asr_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/whisper_vf/asr.py?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "license_file_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/contents/LICENSE?ref=c61e1b887437f39d393c5bca812a3ec9a98604aa",
+    "releases_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/releases?per_page=100",
+    "tags_endpoint": "repos/DavidZago/voicefilter_lite_reproduction/tags?per_page=100"
+  },
+  "official_weights": {
+    "source_description": "Pinned repository contains training and evaluation code only; no official pretrained VoiceFilter-Lite checkpoint or release asset was found.",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "expected_gates": {
+    "single_audio_enrollment_interface": true,
+    "explicit_code_license": true,
+    "fixed_code_revision": true,
+    "official_pretrained_checkpoint": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true,
+    "official_chinese_ready_route": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27Q_EXTERNAL_SPEAKER_DISJOINT_SMOKE",
+    "no_go": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+    "no_download_on_weight_gate_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

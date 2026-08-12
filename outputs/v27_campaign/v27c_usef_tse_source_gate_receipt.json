@@ -1,1 +1,49 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27c_usef_tse_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27c-USEF-TSE-source-gate",
+  "created_at": "2026-08-10T08:30:00+00:00",
+  "candidate": "USEF-TSE",
+  "status": "NO_GO_SOURCE_LICENSE_KEEP_V5",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "inference_rerun": false,
+  "official_source": {
+    "repository": "https://github.com/ZBang/USEF-TSE",
+    "fixed_commit": "bdaeb3609735b3a9dbedd1b0625343826f2cb5fe",
+    "commit_message": "Update README.md",
+    "commit_date": "2025-07-05T13:12:31Z",
+    "paper": "https://arxiv.org/abs/2409.02615",
+    "checkpoint_source": "https://huggingface.co/ZBang/USEF-TSE",
+    "readme_claim": "official implementation; enrollment-conditioned cross-attention target speaker extraction"
+  },
+  "license": {
+    "code_and_repository_declared": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "readme_url": "https://raw.githubusercontent.com/ZBang/USEF-TSE/bdaeb3609735b3a9dbedd1b0625343826f2cb5fe/README.md",
+    "license_url_at_fixed_commit": "https://raw.githubusercontent.com/ZBang/USEF-TSE/bdaeb3609735b3a9dbedd1b0625343826f2cb5fe/LICENSE",
+    "submission_compatible": false,
+    "reason": "NonCommercial restriction is not cleared for a competition submission or redistribution of model weights."
+  },
+  "offline_load": {
+    "fixed_local_checkpoint": false,
+    "checkpoint_sha256": null,
+    "offline_smoke": false,
+    "reason": "The official README points to Hugging Face weights, but no fixed local checkpoint and weight receipt is present."
+  },
+  "gates": {
+    "official_source": true,
+    "enrollment_conditioned_mechanism": true,
+    "license_clear_for_submission": false,
+    "fixed_offline_weight": false,
+    "target_only_preservation": "NOT_RUN",
+    "target_absent_rate": "NOT_RUN",
+    "external_asr_gate": "NOT_RUN"
+  },
+  "decision_reasons": [
+    "The mechanism is relevant, but the repository explicitly declares CC BY-NC 4.0.",
+    "No fixed offline weight hash is available in the local campaign, so reproducible deployment cannot be sealed.",
+    "No Dataset A access or model inference was performed."
+  ],
+  "next_route": "V27c_self_trained_external_enrollment_conditioned_pse",
+  "default_submission_unchanged": "run_final.ps1 -Profile v5_post_block"
+}

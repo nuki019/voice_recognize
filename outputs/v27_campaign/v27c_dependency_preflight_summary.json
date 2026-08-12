@@ -1,1 +1,66 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27c_dependency_preflight_summary.json
+{
+  "schema_version": 1,
+  "profile": "v8_tse_preflight",
+  "status": "offline_research_not_default",
+  "default_recommended": false,
+  "python": {
+    "executable": "D:\\msys64\\mingw64\\bin\\python.exe",
+    "version": "3.12.12 (main, Oct 10 2025, 15:08:20)  [GCC 15.2.0 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "modules": {
+    "torch": false,
+    "torchaudio": false,
+    "speechbrain": false,
+    "asteroid": false,
+    "demucs": false,
+    "soundfile": false,
+    "librosa": false,
+    "funasr": false
+  },
+  "torch": {
+    "available": false
+  },
+  "candidate_backends": [
+    {
+      "name": "speechbrain_sepformer",
+      "dependency_ready": false,
+      "enrollment_conditioned": false,
+      "status": "generic_separation_only",
+      "notes": "SpeechBrain SepFormer separates sources but does not select the enrollment speaker by itself."
+    },
+    {
+      "name": "speakerbeam_or_voicefilter",
+      "dependency_ready": false,
+      "enrollment_conditioned": true,
+      "status": "no_local_pretrained_backend",
+      "notes": "Requires a dedicated target-speaker extraction model and fixed local weights before any submission use."
+    },
+    {
+      "name": "demucs_style_enhancement",
+      "dependency_ready": false,
+      "enrollment_conditioned": false,
+      "status": "not_target_speaker_extraction",
+      "notes": "General enhancement/separation is not enough to resolve target-speaker identity."
+    },
+    {
+      "name": "existing_soft_segment_gate",
+      "dependency_ready": true,
+      "enrollment_conditioned": true,
+      "status": "already_evaluated_weak_probe",
+      "notes": "Existing soft-gate is a lightweight proxy and has already shown weak benefit; keep it out of default."
+    }
+  ],
+  "can_run_enrollment_conditioned_tse_now": false,
+  "hard_stop_reasons": [
+    "No local ready enrollment-conditioned TSE backend with fixed weights was detected.",
+    "SpeechBrain SepFormer-style generic separation has output-speaker permutation ambiguity and is not target-speaker extraction by itself.",
+    "Prior soft-gate probes in this repository showed weak benefit and should not be promoted to default."
+  ],
+  "safe_next_steps": [
+    "Keep run_final.ps1 default at v5_post_block.",
+    "If V8 continues, first install and pin a real enrollment-conditioned TSE backend in a separate research environment.",
+    "Run only gray-zone triggers with trigger rate <=10% before any full evaluation.",
+    "Compare against V5 on Full A and locked stress with runtime and memory reports."
+  ]
+}

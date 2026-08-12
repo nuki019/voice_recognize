@@ -1,1 +1,96 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27m_real_tse_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27m-real-tse-source-gate-v1",
+  "artifact_type": "v27m_real_tse_source_gate",
+  "candidate_id": "V27m_real_tse_wesep_baseline",
+  "status": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "decision": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "created_at": "2026-08-10T14:48:43.281784+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27m_real_tse_source_gate.json",
+    "sha256": "3B899AC4236918F9E6A96C6906C57B0F1A3498C960C2508BC12AA4DBFAA5953C"
+  },
+  "official_code": {
+    "repository": "https://github.com/REAL-TSE/wesep-real-tse",
+    "commit": "2a540977a348fbaa92e623210505430e2cec608d",
+    "license_spdx": null,
+    "root_license_file_present": false,
+    "evidence": {
+      "github_api.json": {
+        "path": "D:\\XH-202615_V27m_real_tse_source_gate\\source_evidence\\github_api.json",
+        "url": "https://api.github.com/repos/REAL-TSE/wesep-real-tse",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 5233,
+        "sha256": "57F67BBC0F6570F8A0F5B9EDCC9A67348F08EB607ACC0DA80DB6D80B4A86DE94"
+      },
+      "github_root_contents.json": {
+        "path": "D:\\XH-202615_V27m_real_tse_source_gate\\source_evidence\\github_root_contents.json",
+        "url": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents?ref=2a540977a348fbaa92e623210505430e2cec608d",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 12881,
+        "sha256": "E28945B072D042BDB040CAA15A834E88BD41F658B119F912661877E165BEFE7E"
+      },
+      "readme.json": {
+        "path": "D:\\XH-202615_V27m_real_tse_source_gate\\source_evidence\\readme.json",
+        "url": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/README.md?ref=2a540977a348fbaa92e623210505430e2cec608d",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 6837,
+        "sha256": "C8C133FAA5873047A0833BB42DF27236CDC0234054A4E5203FDFBA355DE5E2A3"
+      },
+      "evaluate.py.json": {
+        "path": "D:\\XH-202615_V27m_real_tse_source_gate\\source_evidence\\evaluate.py.json",
+        "url": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/evaluate.py?ref=2a540977a348fbaa92e623210505430e2cec608d",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 4165,
+        "sha256": "A2E7EC4C350A7F40A4381C5F1977E7149D7AC1AF8F854BF81E3D6D043750C567"
+      },
+      "extractor.py.json": {
+        "path": "D:\\XH-202615_V27m_real_tse_source_gate\\source_evidence\\extractor.py.json",
+        "url": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/wesep/cli/extractor.py?ref=2a540977a348fbaa92e623210505430e2cec608d",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 10580,
+        "sha256": "8AB852E87F0F3E480C5CA03616625BC5BA586C7F17E04EEFF3B6749C694B3207"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "REAL-TSE README Google Drive pretrained-model archive",
+    "source_url": "https://drive.google.com/uc?export=download&id=1M4UqK2A2EeHmQ0pCevYqBgaYn3RvklgC",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null
+  },
+  "compatibility": {
+    "audio_only_enrollment": true,
+    "pretrained_route_documented": true,
+    "extractor_source_present": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "audio_only_enrollment": true,
+    "explicit_code_license": false,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "pretrained_route_documented": true,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "pinned REAL-TSE WeSep repository has no explicit permissive license: None; root LICENSE present=False",
+    "Google Drive checkpoint release provides no explicit weight license",
+    "Google Drive folder is not an immutable checkpoint revision",
+    "official README/config provide no checkpoint SHA256",
+    "source provenance gate failed before checkpoint download; no audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "REAL-TSE is the most scenario-relevant external source found in this pass: its baseline accepts mixture and enrollment audio and targets real conversational Mandarin/overlap conditions.",
+    "The code repository and Google Drive checkpoint do not provide enough license/provenance evidence for a reproducible offline candidate.",
+    "No checkpoint was downloaded and no inference was run; V5 remains the formal submission baseline."
+  ]
+}

@@ -1,1 +1,276 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27_closure_receipt_2026-08-12.json
+{
+  "schema_version": 1,
+  "artifact_type": "v27_campaign_closure",
+  "protocol_id": "XH-202615-V27-campaign-closure-v1",
+  "created_at": "2026-08-12T14:37:12.053221+00:00",
+  "status": "NO_GO_V27_PUBLIC_CANDIDATE_SEARCH_EXHAUSTED_KEEP_V5",
+  "decision": "NO_GO_V27_PUBLIC_CANDIDATE_SEARCH_EXHAUSTED_KEEP_V5",
+  "concrete_candidate_count": 23,
+  "concrete_candidate_evidence": [
+    {
+      "id": "V27a_FireRedASR2_AED",
+      "decision": "NO_GO_FIREREDASR2_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27a_firered_evaluation\\v27a_firered_completion_receipt.json",
+      "receipt_sha256": "64F1BBF9E62ADE1F36E70027E0B6667D1213B008DC63FC1629211156F016962D",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27a_firered_aed_final_report_2026-08-10.md",
+      "report_sha256": "82A3303EC286F5938244FCEE4076B8F97F5C0242503DB61936C518C19D6AD578",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27b_MossFormer2_SS_16K_CAMPP_separate_select",
+      "decision": "NO_GO_V27B_MOSSFORMER2_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27b_external_gate_receipt.json",
+      "receipt_sha256": "EDD6492D5F958DFD833A2DAD0089E3A40710ADE20C48097BCA6FAE0F9D453500",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27b_external_gate_report_2026-08-10.md",
+      "report_sha256": "1F4816FA542E2F40684ADC140F505119882239633CCD0162D11388AB4D981D53",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27c_USEF_TSE_official",
+      "decision": "NO_GO_SOURCE_LICENSE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_usef_tse_source_gate_receipt.json",
+      "receipt_sha256": "57073CD3B5792EF03460B8809A5CE93262C41457A32C8107ADED2A83925164B1",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27c_usef_tse_source_gate_2026-08-10.md",
+      "report_sha256": "3476B3FDE7A36E6B52B1A63BA726527DA3243F2FB51170EB1AB97C0146770446",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27c_self_trained_external_enrollment_conditioned_pse",
+      "decision": "NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27c_external_pse_gate_receipt_corrected.json",
+      "receipt_sha256": "7D17F4978E26105F9491231373911A0C7E5B5452B7326E5E157326E6B90F101F",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27c_external_pse_gate_report_2026-08-10.md",
+      "report_sha256": "8FB36A4B5A2866B91ED45480E9D9394A4489AEDDF6A5BF336C56B7650DE15BC6",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27d_phase_consistent_pse",
+      "decision": "NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27d_phase_consistent_pse_gate_receipt.json",
+      "receipt_sha256": "EF34970858D72DE2D4830C250513C2FCC58A1528F971FD1018A42B76874226DE",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27d_phase_consistent_pse_gate_report_2026-08-10.md",
+      "report_sha256": "A8FCA74464CC99B3318E6510F9F9286F4FE10AE67A5C4A03BD4276318936E715",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27e_CAMPP_sliding_target_evidence",
+      "decision": "NO_GO_V27E_CAMPP_SLIDING_EVIDENCE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27e_external_campp_sliding_target_evidence_gate_receipt.json",
+      "receipt_sha256": "8A2E20F532A80421B151C0B51FC36C2657FBD4FBB3D727AE3002F27C23BE6873",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27e_external_campp_sliding_target_evidence_gate_report_2026-08-10.md",
+      "report_sha256": "3A6CFE57AEBB480DCFE3C4ED04F90866B0522BC29E68E64234B1888B6D182937",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27f_CAMPP_cohort_presence",
+      "decision": "NO_GO_V27F_COHORT_PRESENCE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27f_external_camp_cohort_presence_gate_receipt.json",
+      "receipt_sha256": "ED76EDCE98C52A65839100C775CD00E7EC7B926B052155B2A28F8DF3C450F133",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27f_external_camp_cohort_presence_gate_report_2026-08-10.md",
+      "report_sha256": "36251356D790757F6D56D30D6F7E51E806EF3A2A559BA451F48B6A71DD98D041",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27g_CAMPP_ASNorm",
+      "decision": "NO_GO_V27G_ASNORM_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27g_external_campp_asnorm_receipt.json",
+      "receipt_sha256": "3F19F2C076F90A180955E6081F88C9D1711544FCEF548973CD852389B02FC209",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27g_external_campp_asnorm_report_2026-08-10.md",
+      "report_sha256": "183AA81F2BC3391848480E6B3C4F1155158C737128DF8603F458271C1CC9CFB7",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27h_FPR_calibrated_ASNorm",
+      "decision": "NO_GO_V27H_FPR_CALIBRATED_ASNORM_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27h_external_fpr_calibrated_asnorm_receipt.json",
+      "receipt_sha256": "B7F9253346B942109D6C5B402C7CDAC29A14880DB75E2D390036A5498E362258",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27h_external_fpr_calibrated_asnorm_report_2026-08-10.md",
+      "report_sha256": "C502E90DF05F1F74E36903F5BEF31D6B6A425926D3A0C2AC73982BE348DB97CF",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27i_HMM_target_mask",
+      "decision": "NO_GO_V27I_HMM_TARGET_MASK_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27i_conditional_hmm_target_mask_receipt.json",
+      "receipt_sha256": "C17D1D4897991E1E1E64FFA0492EC20D139CF3B8BFD11A751E5EDEC450702F6E",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27i_conditional_hmm_target_mask_report_2026-08-10.md",
+      "report_sha256": "F1CAAB6C6620692CAB281CA01A9F69FDE08049594CFB8148303F4ACFAA575C81",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27j_AV_MossFormer2_TSE",
+      "decision": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27j_av_mossformer2_tse_source_receipt_corrected.json",
+      "receipt_sha256": "EE61B938B161F6EC13B426222C28014F214ACA5FFA43F19B1DD11530796625D9",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27j_av_mossformer2_tse_source_gate_report_2026-08-10_corrected.md",
+      "report_sha256": "666BF86A6F6A07CC227D30ED02620809C1348A2EB6566D93E691C5B55D915443",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27k_WeSep",
+      "decision": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27k_wesep_source_gate_receipt_corrected.json",
+      "receipt_sha256": "A8F977BE64576E3768448CC66DC69BFBB84734D00284E6AE899B26A503FD5E25",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27k_wesep_source_gate_report_2026-08-10_corrected.md",
+      "report_sha256": "1FC3ECE5480DE8F091136986269441FA04DE12CFDD29F54F4D18494DF959CEA9",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27l_AD_FlowTSE",
+      "decision": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27l_ad_flowtse_source_gate_receipt.json",
+      "receipt_sha256": "C6630F00B7C2AFE597D4270AF18745F172D6F4A8F8792FDB7BB780DC4C90168A",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27l_ad_flowtse_source_gate_report_2026-08-10.md",
+      "report_sha256": "F37E6DCE17F7ADCDAA193EB6FEF292407D2059281CC78493CC6C3E535637ABDB",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27m_REAL_TSE",
+      "decision": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27m_real_tse_source_gate_receipt.json",
+      "receipt_sha256": "ACB39D3AF0F3DB69F892F6C1DCC6C0B029492C0437D37945D548268500D59902",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27m_real_tse_source_gate_report_2026-08-10.md",
+      "report_sha256": "83928DFFFD718FAF16D09744F713DA168DAF825A07D740C712094202834760F9",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27n_Target_Conversation_Extraction",
+      "decision": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27n_target_conversation_extraction_source_gate_receipt.json",
+      "receipt_sha256": "E4C5482667D29D037FC73938ED04430DFA14E4526B7F8AE2EB4DC0165A5093AE",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27n_target_conversation_extraction_source_gate_report_2026-08-10.md",
+      "report_sha256": "8F17CC0205CFB90116ED432DA272E3F5ABC59DE3205940A5BA5A2AB25858D38F",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27o_DAVE",
+      "decision": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27o_dave_source_gate_receipt_corrected_v2.json",
+      "receipt_sha256": "7E7F8E6A90FAFA78296131CAA304D507BBF78671E9612C9F7A87CD1834F6D140",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27o_dave_source_gate_report_2026-08-12_corrected_v2.md",
+      "report_sha256": "F68F420D1D939FC3FBB305B245F9A05E7ECE09A61DA761B73D1C262534AC5A63",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27p_Pos_Neg_Enrollment_TSE",
+      "decision": "NO_GO_V27P_POS_NEG_ENROLL_INPUT_OR_LICENSE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27p_posneg_enroll_source_gate_receipt.json",
+      "receipt_sha256": "4CEB4DE2797FF1D55080082A0CE55F2827EDADAEF0A397BAAE3444DF1FD7A483",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27p_posneg_enroll_source_gate_report_2026-08-12.md",
+      "report_sha256": "7B66041C89E2E3311C56DC73FFDD5CAD20BC548BC08B5370AEB5152273742601",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27q_VoiceFilter_Lite",
+      "decision": "NO_GO_V27Q_VOICEFILTER_LITE_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27q_voicefilter_lite_source_gate_receipt_corrected_v2.json",
+      "receipt_sha256": "576BFF29AAF1D3B5ED77F498979DD242100ADA6667A929D996851DA611E39F83",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27q_voicefilter_lite_source_gate_report_2026-08-12_corrected_v2.md",
+      "report_sha256": "81403E8E0A39FD91B2CA0D7B00CB2AEB1F2082C7E30B132808063B4E003A2559",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27r_DAE_TSE_keyword_cue",
+      "decision": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27r_dae_tse_source_gate_receipt_corrected_v2.json",
+      "receipt_sha256": "33CF89F8A78E82BA2EC99C9721C2DF45D1F2F004EE1E2E710C586F18B24EC84F",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27r_dae_tse_source_gate_report_2026-08-12_corrected_v2.md",
+      "report_sha256": "353C17B868503DFA70D62FA3862472D6A7F7A15E68226FA6EBB5957044198544",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27s_TD_SpeakerBeam",
+      "decision": "NO_GO_V27S_TD_SPEAKERBEAM_NO_OFFICIAL_WEIGHT_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27s_td_speakerbeam_source_gate_receipt.json",
+      "receipt_sha256": "06AD9BAAAC687F04B2606663F591F5330597041258F9E68792C14BE8FA0A9602",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27s_td_speakerbeam_source_gate_report_2026-08-12.md",
+      "report_sha256": "60F5069AE913F0DE81FA00C84E9AA1DA638ACF5C0430DA9EBBC6DFF6E4DFA379",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27t_3S_TSE",
+      "decision": "NO_GO_V27T_3S_TSE_SIX_MIC_OR_WEIGHT_GATE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27t_3s_tse_source_gate_receipt.json",
+      "receipt_sha256": "87462AAB2C13A633E1A56A981E8F0992F61D94C2D3381BD53AB83195F640D5A8",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27t_3s_tse_source_gate_report_2026-08-12.md",
+      "report_sha256": "3C86DC0205807A23AEE72C2DE4696AD51F3AFB79F3DC0A23C48E2BF4FFB5E2FA",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27u_OpenSpeakerBeam_SS",
+      "decision": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27u_openspeakerbeam_ss_source_gate_receipt.json",
+      "receipt_sha256": "9A9D394ABB435FFB9E6FF35FF886CB947A11257DBF207CF6F6A98D8B1A8D8D68",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md",
+      "report_sha256": "C9E34021E55FF3201FCD7E707149132F50B496C40AC3EB8FE77BBF88917DE657",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    },
+    {
+      "id": "V27v_DAGGER",
+      "decision": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+      "receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27v_dagger_source_gate_receipt.json",
+      "receipt_sha256": "120D1EE4AEF6E334FB8C83A938698781D3426E7BEDE8B4A61D347A95F48C00A4",
+      "report": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\v27v_dagger_source_gate_report_2026-08-12.md",
+      "report_sha256": "C96B8B169E941A3B030B2024CB1AFCA7657739922157405D2071ED8627480D54",
+      "dataset_a_accessed": false,
+      "formal_submission_modified": false
+    }
+  ],
+  "research_parent_routes": {
+    "V27c_conditional_TSE_or_SE_DiCoW": {
+      "status": "CLOSED_NO_GO_WAIT_NEW_SOURCE",
+      "decision": "NO_GO_V27C_RESEARCH_ROUTES_EXHAUSTED_KEEP_V5",
+      "reason": "USEF source/license, self-trained PSE, phase-consistent reconstruction, CAM++ target evidence, cohort/AS-Norm/HMM gates, and subsequent V27k-V27v public source gates all have frozen No-Go evidence."
+    },
+    "V27k_licensed_audio_only_tse_source_gate": {
+      "status": "CLOSED_NO_GO_WAIT_NEW_SOURCE",
+      "decision": "NO_GO_V27K_PUBLIC_SOURCE_SEARCH_EXHAUSTED_KEEP_V5",
+      "reason": "The evaluated WeSep source gate is No-Go on code-license clarity; no unexamined public candidate remains authorized without a new source satisfying the full gate."
+    }
+  },
+  "default_submission": {
+    "script": "run_final.ps1",
+    "profile": "v5_post_block",
+    "cer": 0.3940285954583684,
+    "rr": 0.930379746835443
+  },
+  "invariants": {
+    "dataset_a_accessed_by_closure": false,
+    "new_audio_inference": false,
+    "formal_submission_modified": false,
+    "historical_receipts_overwritten": false,
+    "next_route": "conditional_enrollment_conditioned_tse_pse_source_gate_only",
+    "next_route_constraints": [
+      "audio-only single-channel input",
+      "single wake-audio enrollment",
+      "explicit permissive code and weight licenses",
+      "fixed revision and checkpoint SHA256",
+      "offline load and batch=1 determinism",
+      "external target identity and target-absent gates before any Dataset A access"
+    ]
+  },
+  "registry_before_sha256": "C081DB2CDDD64E19C109824ECD09D2132BC3C76CF7A34382589E4995DE8DCB2C",
+  "registry_after_sha256": "1C8A25D3001FF171ACD47F78EE52CD173D8E386D2B41148B865869DD26FF480E"
+}

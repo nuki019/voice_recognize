@@ -1,1 +1,133 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27k_wesep_source_gate_receipt_corrected.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27k-wesep-source-gate-v1",
+  "artifact_type": "v27k_wesep_audio_only_tse_source_gate",
+  "candidate_id": "V27k_wesep_bsrnn_ecapa_vox1",
+  "status": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+  "decision": "NO_GO_V27K_WESEP_CODE_LICENSE_UNCLEAR_KEEP_V5",
+  "created_at": "2026-08-10T14:30:35.037493+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27k_wesep_source_gate.json",
+    "sha256": "8F30AB1637667EF9AE49464DFDA481784A533B44CCFA24706674EB41004E15F3"
+  },
+  "official_code": {
+    "repository": "https://github.com/wenet-e2e/wesep",
+    "commit": "99eca54b60300d39b9353d93cf285a14bba37854",
+    "repository_license_spdx": null,
+    "root_license_file_present": false,
+    "source_header_license_present_in_hub": true,
+    "evidence": {
+      "github_api.json": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\github_api.json",
+        "url": "https://api.github.com/repos/wenet-e2e/wesep",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 5964,
+        "sha256": "A5CCE7C151EE8DCBF58ED91FCCAFA080ACFFEFBC6E77BB52E858BAE94B6AB1CD"
+      },
+      "github_root_contents.json": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\github_root_contents.json",
+        "url": "https://api.github.com/repos/wenet-e2e/wesep/contents?ref=99eca54b60300d39b9353d93cf285a14bba37854",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 12009,
+        "sha256": "38ECF0E99EE76C0A72EF91C9DC54E9F63E6A6F2A86A179696F26DC2E252B4B01"
+      },
+      "github_readme.json": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\github_readme.json",
+        "url": "https://api.github.com/repos/wenet-e2e/wesep/contents/README.md?ref=99eca54b60300d39b9353d93cf285a14bba37854",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 5123,
+        "sha256": "28A3C810AE21FA94F0353CB9C99340497E6D40150D7C4ECEC948AEF913A6D7F2"
+      },
+      "extractor.py": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\extractor.py",
+        "url": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/cli/extractor.py",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 7098,
+        "sha256": "B539C2FB5D015C5890B3AD414B85A23DBF77B9614CCADBD91072DC096E0E24E8"
+      },
+      "hub.py": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\hub.py",
+        "url": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/cli/hub.py",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 4151,
+        "sha256": "204BF0E492D6216869B561DB58208013E31288C124F7270915099697BDE0B048"
+      },
+      "convtasnet.py": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\convtasnet.py",
+        "url": "https://raw.githubusercontent.com/wenet-e2e/wesep/99eca54b60300d39b9353d93cf285a14bba37854/wesep/models/convtasnet.py",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 8456,
+        "sha256": "745D4E326D16E23EE67243ABA39E475DE27DADAF41F4806EF35D5504C0817B15"
+      }
+    }
+  },
+  "official_weights": {
+    "repository": "https://www.modelscope.cn/datasets/wenet/wesep_pretrained_models",
+    "dataset_id": "44521",
+    "revision": "b77ec86561b647a08717d4c27c9e0c971d694252",
+    "dataset_license": "Apache License 2.0",
+    "checkpoint": {
+      "Id": null,
+      "Name": "bsrnn_ecapa_vox1.tar.gz",
+      "Type": "blob",
+      "Path": "bsrnn_ecapa_vox1.tar.gz",
+      "Mode": "33188",
+      "CommitId": null,
+      "CommitMessage": "add the model of bsrnn_ecapa_vo1",
+      "CommitterName": "KyleZhang1118",
+      "CommittedDate": 1728648300,
+      "Revision": "b77ec86561b647a08717d4c27c9e0c971d694252",
+      "IsLFS": true,
+      "Size": 261570027,
+      "InCheck": false,
+      "Sha256": "a129b8247e47a2a2fe7407768c69a55c0f97433ba1016c943e9afa1ad2414ffb"
+    },
+    "evidence": {
+      "modelscope_metadata.json": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\modelscope_metadata.json",
+        "url": "https://www.modelscope.cn/api/v1/datasets/wenet/wesep_pretrained_models?Revision=master",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 1670,
+        "sha256": "1489C0CA17DB56578E529CB321F5F70A38295F626E422AD5FF0A622C56F3D4DC"
+      },
+      "modelscope_tree.json": {
+        "path": "D:\\XH-202615_V27k_wesep_source_gate_corrected\\source_evidence\\modelscope_tree.json",
+        "url": "https://www.modelscope.cn/api/v1/datasets/44521/repo/tree?Revision=master&Root=%2F&Recursive=True&PageNumber=1&PageSize=100",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 1685,
+        "sha256": "E4886CB94AA7DA85345E477AC9B86AFF8AB97929ADA592F19684E08D7C3DC675"
+      }
+    }
+  },
+  "compatibility": {
+    "audio_only_enrollment": true,
+    "extractor_has_mix_and_enrollment_arguments": true,
+    "visual_or_lip_dependency_found": false,
+    "pretrained_route_documented": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "audio_only_enrollment": true,
+    "explicit_code_license": false,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "pretrained_route_documented": true,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "GitHub repository API reports no SPDX license, root tree has no LICENSE/COPYING/NOTICE, and the required extractor/model files lack a file-level license header",
+    "source/license gate failed before weight download; no audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "The official WeSep extractor is structurally audio-only and the official ModelScope dataset exposes a fixed BSRNN+ECAPA archive with Apache License 2.0 metadata.",
+    "The candidate is still rejected because the pinned GitHub repository does not provide a repository license or license headers for the required extractor/model files.",
+    "No weight was downloaded and no inference was run after the code-license gate failed; V5 remains the only formal submission route."
+  ]
+}

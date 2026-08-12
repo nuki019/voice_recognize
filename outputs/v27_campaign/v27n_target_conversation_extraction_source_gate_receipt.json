@@ -1,1 +1,90 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27n_target_conversation_extraction_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27n-target-conversation-extraction-source-gate-v1",
+  "artifact_type": "v27n_target_conversation_extraction_source_gate",
+  "candidate_id": "V27n_target_conversation_extraction",
+  "status": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "decision": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+  "created_at": "2026-08-10T14:52:46.350249+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27n_target_conversation_extraction_source_gate.json",
+    "sha256": "E42C328E94FC2076269AAC0C859FF2F9505752600A5162B7515D32B184130878"
+  },
+  "official_code": {
+    "repository": "https://github.com/chentuochao/Target-Conversation-Extraction",
+    "commit": "5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+    "license_spdx": "MIT",
+    "root_license_file_present": true,
+    "evidence": {
+      "github_api.json": {
+        "path": "D:\\XH-202615_V27n_target_conversation_extraction_source_gate\\source_evidence\\github_api.json",
+        "url": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 6392,
+        "sha256": "8EB6FCFC4DC90227A26B738DDF92DCA6BDAABF447071DFBC52E299F7D78377E7"
+      },
+      "github_root_contents.json": {
+        "path": "D:\\XH-202615_V27n_target_conversation_extraction_source_gate\\source_evidence\\github_root_contents.json",
+        "url": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 12586,
+        "sha256": "738130DA2FC19786A90760100F3A551207D193F7C6F3013F6EEE60A00F69BBBB"
+      },
+      "readme.json": {
+        "path": "D:\\XH-202615_V27n_target_conversation_extraction_source_gate\\source_evidence\\readme.json",
+        "url": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents/README.md?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 7676,
+        "sha256": "BBAFF651DCEA9F2AB106EEFE32A81A9131FC918126B219D77CA18B091B8DABC0"
+      },
+      "eval_conversation.py.json": {
+        "path": "D:\\XH-202615_V27n_target_conversation_extraction_source_gate\\source_evidence\\eval_conversation.py.json",
+        "url": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents/eval_conversation.py?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+        "content_type": "application/octet-stream;curl-fallback",
+        "bytes": 21708,
+        "sha256": "11F2BF832774B73B4274073CD3D74FD05889F1D31C44C1112D78ABAB8F384EA0"
+      }
+    }
+  },
+  "official_weights": {
+    "source_description": "README Google Drive pretrain and Mandarin ASR-RAMC fine-tune folders",
+    "pretrain_url": "https://drive.google.com/drive/folders/1Zyi-mYQO7yH-Di8vtkoRAjX0MGjSTKI-",
+    "mandarin_finetune_url": "https://drive.google.com/drive/folders/1Zyi-mYQO7yH-Di8vtkoRAjX0MGjSTKI-",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null
+  },
+  "compatibility": {
+    "audio_only_enrollment": true,
+    "mandarin_or_domain_relevance": true,
+    "pretrained_route_documented": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "audio_only_enrollment": true,
+    "mandarin_or_domain_relevance": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": false,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "pretrained_route_documented": true,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "Google Drive pretrain/Mandarin checkpoint folders provide no explicit weight license",
+    "Google Drive folder links are not immutable checkpoint revisions",
+    "official README/config provide no checkpoint SHA256",
+    "source provenance gate failed before checkpoint download; no audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "The repository is directly relevant to Chinese target-conversation extraction and documents clean enrollment/embedding input plus Mandarin ASR-RAMC data.",
+    "The released checkpoint folders do not expose weight license, immutable revision, or SHA256 evidence; the candidate is not reproducible/compliant for this campaign.",
+    "No checkpoint was downloaded and no inference was run; V5 remains the formal submission baseline."
+  ]
+}

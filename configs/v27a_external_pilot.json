@@ -1,1 +1,99 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27a_external_pilot.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27a-external-pilot",
+  "dataset": "AISHELL-3 test speaker split only",
+  "sample_rate_hz": 16000,
+  "count_per_condition": 64,
+  "seed": "XH-202615-V27a-AISHELL3-test-20260810",
+  "conditions": [
+    {
+      "name": "clean_target_only",
+      "target_present": true,
+      "noise": false,
+      "rir": false,
+      "overlap_percent": 0,
+      "snr_db": null,
+      "sir_db": null,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "low_volume_target_only",
+      "target_present": true,
+      "noise": false,
+      "rir": false,
+      "overlap_percent": 0,
+      "snr_db": null,
+      "sir_db": null,
+      "target_gain_db": -12.0
+    },
+    {
+      "name": "musan_snr_5db",
+      "target_present": true,
+      "noise": true,
+      "rir": false,
+      "overlap_percent": 0,
+      "snr_db": 5.0,
+      "sir_db": null,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "musan_snr_0db",
+      "target_present": true,
+      "noise": true,
+      "rir": false,
+      "overlap_percent": 0,
+      "snr_db": 0.0,
+      "sir_db": null,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "musan_snr_minus5db",
+      "target_present": true,
+      "noise": true,
+      "rir": false,
+      "overlap_percent": 0,
+      "snr_db": -5.0,
+      "sir_db": null,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "rir_target_only",
+      "target_present": true,
+      "noise": false,
+      "rir": true,
+      "overlap_percent": 0,
+      "snr_db": null,
+      "sir_db": null,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "overlap_sir_0db_50pct",
+      "target_present": true,
+      "noise": false,
+      "rir": false,
+      "overlap_percent": 50,
+      "snr_db": null,
+      "sir_db": 0.0,
+      "target_gain_db": 0.0
+    },
+    {
+      "name": "overlap_sir_0db_100pct",
+      "target_present": true,
+      "noise": false,
+      "rir": false,
+      "overlap_percent": 100,
+      "snr_db": null,
+      "sir_db": 0.0,
+      "target_gain_db": 0.0
+    }
+  ],
+  "source_policy": {
+    "target_and_enrollment": "same AISHELL-3 test speaker, different utterance",
+    "interferer": "different AISHELL-3 test speaker",
+    "noise": "MUSAN noise subtree only",
+    "rir": "RIRS_NOISES simulated_rirs subtree",
+    "dataset_a_accessed": false,
+    "training": false,
+    "a_label_oracle": false
+  }
+}

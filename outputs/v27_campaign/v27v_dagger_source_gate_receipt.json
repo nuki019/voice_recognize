@@ -1,1 +1,206 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27v_dagger_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27v-DAGGER-source-gate-v1",
+  "artifact_type": "v27v_dagger_source_gate",
+  "candidate_id": "V27v_DAGGER",
+  "status": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+  "decision": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+  "created_at": "2026-08-12T14:14:26.458799+00:00",
+  "dataset_a_accessed": false,
+  "external_audio_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27v_dagger_source_gate.json",
+    "sha256": "8B3B9AF2A2421352F4D4DE6B6C02D6F84C667081A33A6E34A80E3538F39CB790"
+  },
+  "official_code": {
+    "repository": "https://github.com/RohanBanerjee88/dagger",
+    "commit_expected": "206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "commit_actual": "206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "tree_sha_expected": "0b724af2e07e25152750f895945514f2cb94704d",
+    "tree_sha_actual": "0b724af2e07e25152750f895945514f2cb94704d",
+    "license_spdx": "Apache-2.0",
+    "tree_paths_count": 219,
+    "checkpoint_paths": [],
+    "blob_sha": {
+      "readme": "0a47365d5e1e2e77696430f69086f52baab4f746",
+      "pyproject": "0dc6f098d005f0893ea7ce149ae7a5cee63b811f",
+      "license": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "notice": "bccfe7807fd9f8d4f66d9f94cfeb46656b5c2f14",
+      "eval_config": "72c88921719cb6829544d2fe00e1e51b4c4a4df6"
+    },
+    "evidence": {
+      "repo.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\repo.json",
+        "endpoint": "repos/RohanBanerjee88/dagger",
+        "bytes": 5544,
+        "sha256": "B63FC98AB59B230C5A85359F6BED7CE347363807F0016467CD1BAD6FC1F3B09A"
+      },
+      "commit.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\commit.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/commits/206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 99615,
+        "sha256": "C5CBE6BD1B348E4FCB97731C6DD0CEC59980589AB7BB63EFF2FB4183FD7BD1EC"
+      },
+      "root_contents.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\root_contents.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 13509,
+        "sha256": "30571D0D18399A2AC3839AF9EF38243356813DAC52F301E7F440F5FDAB0BEBFD"
+      },
+      "tree.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\tree.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/git/trees/0b724af2e07e25152750f895945514f2cb94704d?recursive=1",
+        "bytes": 55519,
+        "sha256": "60E3F18B8D49DBF4A9CDFC52B183E0D3106ECE9AB17048778A64B37BF2E7648A"
+      },
+      "README.md.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\README.md.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/README.md?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 15279,
+        "sha256": "081DFFA44307A54A7FCD8E533DCFEA6FF9F5D1D46B82700749B20EA7F086F065"
+      },
+      "pyproject.toml.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\pyproject.toml.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/pyproject.toml?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 3483,
+        "sha256": "5E9F5D6AF260DFDD9B948F0CB579DB5BF64D7479D8FFFF85CD268969ECEFDD9A"
+      },
+      "LICENSE.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\LICENSE.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/LICENSE?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 16613,
+        "sha256": "9F2CCCEB4AF7B0F79C681C045A1169645E292F32A9BF6B0DE3732ED2517F09E4"
+      },
+      "NOTICE.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\NOTICE.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/NOTICE?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 2535,
+        "sha256": "C25C2C7678BB691D75CB080E29AB5E0A4A28153A66EE3D0EE98BA910BB71C7EB"
+      },
+      "oracle.py.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\oracle.py.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/diarize/oracle.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 8052,
+        "sha256": "4D8290D86DF6ADC98B31127C7C54186116922573E60FB5D81C20E31FE3DF7116"
+      },
+      "enroll_encoder.py.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\enroll_encoder.py.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/enroll/encoder.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 9359,
+        "sha256": "A849B065890F9C3DEC75E0FCDAB5853A60DF0C1F1654C88F66BEF341389BF728"
+      },
+      "enroll_topk.py.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\enroll_topk.py.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/enroll/topk.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 10950,
+        "sha256": "47F17441A8A34D8E0D5ED7475B5BC1E61A0AF947909AE815CF56A3C3E7F164C2"
+      },
+      "run_phase1.py.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\run_phase1.py.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/scripts/run_phase1.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 14933,
+        "sha256": "91DFE97DEB4B84A57EB7DE18B96AD3FDB99492AE7A82A0A29DDCC391145DB99E"
+      },
+      "eval_config.yaml.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\eval_config.yaml.json",
+        "endpoint": "repos/RohanBanerjee88/dagger/contents/configs/phase1/dod/phase1_librimix_3spk_eval.yaml?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+        "bytes": 2254,
+        "sha256": "82486E6C34EE4A529008A388AA9475D5A9F7C1B1E3D27ACD4D717AD0AFFB17B8"
+      },
+      "huggingface_metadata_receipt.json": {
+        "path": "D:\\XH-202615_V27v_dagger_source_gate\\source_evidence\\huggingface_metadata_receipt.json",
+        "endpoint": "metadata-only requests; no checkpoint GET",
+        "bytes": 1195,
+        "sha256": "0FCB8704D3E48AF79934871FCA9035CCB9D147F665858D5CB74361E540E4337C"
+      }
+    }
+  },
+  "official_weights": {
+    "phase1_repository": "https://huggingface.co/AdityaAA2004/dagger-phase1-proposed-librimix-3spk",
+    "phase1_api": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase1-proposed-librimix-3spk?full=true",
+    "phase2_repository": "https://huggingface.co/AdityaAA2004/dagger-phase2-proposed-librimix-3spk-finetuned",
+    "phase2_api": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase2-proposed-librimix-3spk-finetuned?full=true",
+    "titanet_repository": "https://huggingface.co/nvidia/speakerverification_en_titanet_large",
+    "titanet_api": "https://huggingface.co/api/models/nvidia/speakerverification_en_titanet_large?full=true",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": "Apache-2.0 claimed in README for DAGGER checkpoints; TitaNet-Large is CC-BY-4.0 per NOTICE",
+    "downloaded": false,
+    "metadata": {
+      "phase1": {
+        "url": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase1-proposed-librimix-3spk?full=true",
+        "method": "GET_METADATA_ONLY",
+        "returncode": 28,
+        "http_status": null,
+        "elapsed_s": 21.045314599992707,
+        "headers": "",
+        "stderr": "curl: (28) Connection timed out after 10006 milliseconds\r\ncurl: (28) Connection timed out after 10004 milliseconds\r\n",
+        "body_downloaded": false
+      },
+      "phase2": {
+        "url": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase2-proposed-librimix-3spk-finetuned?full=true",
+        "method": "GET_METADATA_ONLY",
+        "returncode": 35,
+        "http_status": null,
+        "elapsed_s": 0.47332280001137406,
+        "headers": "",
+        "stderr": "curl: (35) Recv failure: Connection was reset\r\n",
+        "body_downloaded": false
+      },
+      "titanet": {
+        "url": "https://huggingface.co/api/models/nvidia/speakerverification_en_titanet_large?full=true",
+        "method": "GET_METADATA_ONLY",
+        "returncode": 35,
+        "http_status": null,
+        "elapsed_s": 0.2376269999658689,
+        "headers": "",
+        "stderr": "curl: (35) Recv failure: Connection was reset\r\n",
+        "body_downloaded": false
+      }
+    },
+    "metadata_all_ok": false,
+    "checkpoint_claimed": true,
+    "checkpoint_paths_in_source_tree": []
+  },
+  "compatibility": {
+    "direct_single_audio_enrollment": false,
+    "oracle_rttm_required_in_pinned_path": true,
+    "real_diarization_present": false,
+    "one_or_two_speaker_config_compatible": false,
+    "sample_rate_config_compatible": false,
+    "titanet_license_attribution_present": true
+  },
+  "gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "direct_single_audio_enrollment": false,
+    "real_diarization_without_oracle_rttm": false,
+    "one_or_two_speaker_compatibility": false,
+    "sample_rate_compatible": false,
+    "official_pretrained_checkpoint": false,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": false,
+    "checkpoint_sha256_present": false,
+    "all_runtime_weights_provenance_fixed": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "DAGGER Phase 0/1 source uses ground-truth RTTM oracle diarization; README states real non-oracle diarization is untested.",
+    "Enrollment is constructed from top-K solo clips selected from oracle activity, not directly from one contest wake WAV.",
+    "The pinned evaluation config is 8 kHz LibriMix with n_src=3 and an oracle-evaluation checkpoint, unlike the contest single-channel 16 kHz and up-to-two-speaker contract.",
+    "Hugging Face metadata-only requests did not provide a verifiable 200 response in this audit; no checkpoint bytes were downloaded.",
+    "README names model repositories but does not pin a checkpoint revision or publish a checkpoint SHA256 receipt.",
+    "TitaNet-Large is a separate runtime dependency; its CC-BY-4.0 attribution is present, but its actual local weight provenance and offline cache are not frozen."
+  ],
+  "notes": [
+    "Only pinned GitHub source and metadata-only HF requests were read.",
+    "No checkpoint, external audio, Dataset A material, src.infer, or formal submission file was accessed or modified.",
+    "Because source and offline identity gates failed, no external speaker-disjoint smoke is authorized.",
+    "V5 remains the formal submission baseline: run_final.ps1 -Profile v5_post_block."
+  ]
+}

@@ -1,1 +1,71 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27o_dave_source_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27o-DAVE-source-gate-v1",
+  "artifact_type": "v27o_dave_source_gate",
+  "candidate_id": "V27o_DAVE_audio_only_backbone",
+  "status": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+  "decision": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+  "created_at": "2026-08-12T12:18:12.011026+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27o_dave_source_gate.json",
+    "sha256": "0001BC5BD906FF0205A976F578C865CFDF6C39F3C59B226184246F70266807AC"
+  },
+  "official_code": {
+    "repository": "https://github.com/TaurenMountain/DAVE",
+    "commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "license_spdx": null,
+    "root_license_file_present": false,
+    "evidence": {}
+  },
+  "official_weights": {
+    "repository_path": "model/real_avse_tiger_m.ckpt",
+    "fixed_commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "git_blob_sha": "0b4d567841d7ab2e5222b73101d0821ccd099d26",
+    "downloaded": false,
+    "sha256": null,
+    "weight_license": "Apache-2.0 as repository-distributed work; no separate weight license file needed for this source gate"
+  },
+  "compatibility": {
+    "audio_only_backbone": false,
+    "mixture_only_entrypoint": false,
+    "anonymous_stream_output": false,
+    "video_or_face_attribution_required": false,
+    "audio_only_enrollment_conditioning": false
+  },
+  "gates": {
+    "source_evidence_complete": false,
+    "explicit_code_license": false,
+    "fixed_code_revision": true,
+    "audio_only_backbone": false,
+    "mixture_only_entrypoint": false,
+    "anonymous_stream_output": false,
+    "video_or_face_attribution_required": false,
+    "audio_only_enrollment_conditioning": false,
+    "target_identity_from_audio_enrollment": false,
+    "explicit_weight_provenance": true,
+    "checkpoint_sha256_sealed": false,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "github_api.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "github_contents.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "readme.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "inference.py.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "reference_readme.json: SSLError: [ASN1: NOT_ENOUGH_DATA] not enough data (_ssl.c:4040)",
+    "official inference.py accepts a mixture path and emits s1/s2 anonymous streams; no audio enrollment/reference argument exists",
+    "official README separates audio-only TIGER-M reconstruction from speaker attribution using face/video cues",
+    "DAVE therefore cannot select the wake-enrolled target speaker without importing a video attribution stage",
+    "mechanism gate failed before checkpoint download; no external audio smoke or Dataset A shadow is permitted"
+  ],
+  "notes": [
+    "DAVE is a relevant Chinese real-world meeting separation reference, but relevance is not equivalent to target-speaker enrollment conditioning.",
+    "The bundled checkpoint was intentionally not downloaded because the mechanism gate failed first.",
+    "V5 remains the formal submission baseline and no protected submission file was modified."
+  ]
+}

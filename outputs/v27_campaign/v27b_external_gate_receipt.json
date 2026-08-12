@@ -1,1 +1,154 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27b_external_gate_receipt.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27b-external-gate-verification",
+  "created_at": "2026-08-10T08:20:49.313741+00:00",
+  "decision": "NO_GO_V27B_MOSSFORMER2_KEEP_V5",
+  "candidate": "V27b_MossFormer2_SS_16K_CAMPP_separate_select",
+  "external_only": true,
+  "dataset_a_accessed": false,
+  "inference_rerun": false,
+  "formal_submission_modified": false,
+  "git_commit": "52ea9c09a8a2924bdff81712427bf01df4642a9b",
+  "inputs": {
+    "identity_receipt": "D:\\XH-202615_V27b_external_identity_stress_32\\v27b_external_identity_smoke_receipt.json",
+    "identity_receipt_sha256": "9B23EDAE036BC08B114065F14EE7946C761CACDAA2F8C044A12195A8D7AB711D",
+    "replay_receipt": "D:\\XH-202615_V27b_external_asr_sir_postprocess_stress_32\\v27b_external_asr_sir_postprocess_replay_receipt.json",
+    "replay_receipt_sha256": "BDA499593C99F035ECC642F86C4E7875D915D6973CDAEB2C6427735D64019C2A",
+    "evaluated_output": "D:\\XH-202615_V27b_external_asr_sir_postprocess_stress_32\\postprocessed_evaluated.jsonl",
+    "source_audit_receipt": "C:\\Users\\wfy\\Desktop\\voice_recognize\\outputs\\v27_campaign\\v27b_source_audit_receipt.json",
+    "source_audit_receipt_sha256": "9D03C7808038592C4871829971EE99D1883C91A7BDA2AB07C709812CE8F69B96"
+  },
+  "identity_verification": {
+    "case_count": 32,
+    "unique_case_ids": 32,
+    "source_manifest_count": 161,
+    "source_manifest_hashes_match": true,
+    "source_manifest_mismatches": [],
+    "correct_selection": {
+      "selected": 32,
+      "total": 32
+    },
+    "wrong_enrollment_selection": {
+      "selected_interferer": 31,
+      "total": 32
+    },
+    "track_mapping_consistent": true,
+    "track_mapping_errors": [],
+    "reported_mean_gap": 0.42300240229815245,
+    "reported_bootstrap_lower_95": 0.3686809773222194,
+    "reported_anomalies": [],
+    "dataset_a_accessed": false
+  },
+  "replay_verification": {
+    "raw_path": "D:\\XH-202615_V27b_external_asr_sir_stress_32\\sensevoice_external_raw.jsonl",
+    "raw_sha256": "48DBD4B44845ACE5682BCB028DCE4ADEC7400FA240726E2F93E04389596859D1",
+    "evaluated_path": "D:\\XH-202615_V27b_external_asr_sir_postprocess_stress_32\\postprocessed_evaluated.jsonl",
+    "evaluated_sha256": "096A087DA409F35C2F4EB3514C4DCA3E49E11C72D6AA2254EA51C0654987D782",
+    "raw_rows": 128,
+    "evaluated_rows": 128,
+    "case_count": 32,
+    "views_per_case": [
+      "mixture_0db",
+      "other_track",
+      "selected_track",
+      "target_only"
+    ],
+    "audio_missing": [],
+    "character_statistics_match": true,
+    "character_statistics_mismatches": [],
+    "replay_receipt_consistent": true,
+    "metrics": {
+      "target_only_mean_cer": 0.228125,
+      "mixture_0db_mean_cer": 1.0085858585858585,
+      "selected_track_mean_cer": 0.3553616522366522,
+      "selected_minus_target_only_mean_cer": 0.12723665223665223,
+      "relative_cer_reduction_mean_vs_mixture": 0.44290123456790126,
+      "target_only_corpus": {
+        "errors": 16,
+        "ref_chars": 181,
+        "cer": 0.08839779005524862
+      },
+      "mixture_0db_corpus": {
+        "errors": 127,
+        "ref_chars": 181,
+        "cer": 0.7016574585635359
+      },
+      "selected_track_corpus": {
+        "errors": 72,
+        "ref_chars": 181,
+        "cer": 0.39779005524861877
+      },
+      "helped_characters_vs_mixture": 58,
+      "harmed_characters_vs_mixture": 3,
+      "delta_errors_by_case_vs_mixture": {
+        "case_01": -3,
+        "case_02": -4,
+        "case_03": -4,
+        "case_04": 1,
+        "case_05": 0,
+        "case_06": 0,
+        "case_07": -2,
+        "case_08": 0,
+        "case_09": -2,
+        "case_10": 0,
+        "case_11": -2,
+        "case_12": -6,
+        "case_13": -1,
+        "case_14": -3,
+        "case_15": -4,
+        "case_16": 0,
+        "case_17": -1,
+        "case_18": -1,
+        "case_19": 0,
+        "case_20": 0,
+        "case_21": 0,
+        "case_22": 0,
+        "case_23": 0,
+        "case_24": -7,
+        "case_25": 0,
+        "case_26": -4,
+        "case_27": -4,
+        "case_28": -3,
+        "case_29": -2,
+        "case_30": 1,
+        "case_31": -5,
+        "case_32": 1
+      }
+    }
+  },
+  "gates": {
+    "source_gate_pass": true,
+    "identity_32_case_complete": true,
+    "identity_source_manifest_hashes_match": true,
+    "identity_correct_selection_32_of_32": true,
+    "identity_wrong_enrollment_interferer_31_of_32_or_more": true,
+    "identity_track_mapping_consistent": true,
+    "replay_structure_complete": true,
+    "replay_audio_files_present": true,
+    "replay_character_statistics_match": true,
+    "replay_receipt_consistent": true,
+    "target_only_degradation_lt_0_005": false,
+    "sir_0db_relative_reduction_ge_0_15": true,
+        "dataset_a_not_accessed": true,
+        "formal_submission_unchanged": true
+  },
+  "failed_gates": [
+    "target_only_degradation_lt_0_005"
+  ],
+  "decisive_no_go_reasons": [
+    "selected-track mean CER is worse than target-only by 0.127236652, exceeding the <0.005 target-preservation gate",
+    "generic separation introduces target-only artifacts; it is not safe as a gray-zone submission enhancement"
+  ],
+  "not_evaluated_or_not_used_for_promotion": [
+    "target-absent non-empty ASR rate was not used as a promotion claim in this receipt",
+    "runtime efficiency was not used to rescue the failed target-preservation gate",
+    "no Dataset A shadow was authorized or performed"
+  ],
+  "next_route": "V27c_conditional_enrollment_TSE_or_PSE_research_only",
+  "preservation": {
+    "historical_receipts_overwritten": false,
+    "default_submission_unchanged": "run_final.ps1 -Profile v5_post_block",
+    "src_infer_modified": false,
+    "run_final_modified": false
+  }
+}

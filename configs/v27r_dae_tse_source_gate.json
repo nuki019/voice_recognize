@@ -1,1 +1,46 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27r_dae_tse_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27r-DAE-TSE-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27r_DAE_TSE_keyword_cue",
+  "purpose": "Audit the official keyword-guided target speaker extraction route for compatibility with a single wake-audio enrollment input before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/GnafiY/DAE-TSE",
+    "commit": "b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "license_endpoint": "repos/GnafiY/DAE-TSE",
+    "tree_endpoint": "repos/GnafiY/DAE-TSE/git/trees/b306b2ac70e33a95047f9366cc9bb5fde29c0de6?recursive=1",
+    "readme_endpoint": "repos/GnafiY/DAE-TSE/contents/README.md?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "infer_endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/bin/infer.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "dataset_endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/dataset/dataset.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "processor_endpoint": "repos/GnafiY/DAE-TSE/contents/wesep/dataset/processor.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "kce_endpoint": "repos/GnafiY/DAE-TSE/contents/kce/src/kce/model/AEDKWSASRPhone.py?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6",
+    "license_file_endpoint": "repos/GnafiY/DAE-TSE/contents/LICENSE?ref=b306b2ac70e33a95047f9366cc9bb5fde29c0de6"
+  },
+  "official_weights": {
+    "repository": "https://huggingface.co/GnafiY/DAE-TSE",
+    "source_description": "README links to official Hugging Face backbone and KCE checkpoints; weight provenance is not evaluated after the input-contract gate fails.",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "expected_gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_input": true,
+    "keyword_text_cue_input": false,
+    "official_chinese_ready_route": true,
+    "official_checkpoint_and_sha256": true,
+    "offline_load": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27R_EXTERNAL_SPEAKER_DISJOINT_SMOKE",
+    "no_go": "NO_GO_V27R_DAE_TSE_KEYWORD_CUE_NOT_AUDIO_ENROLLMENT_KEEP_V5",
+    "no_weight_download_on_input_contract_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

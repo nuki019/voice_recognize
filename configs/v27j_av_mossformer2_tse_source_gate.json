@@ -1,1 +1,41 @@
-@C:\Users\wfy\Desktop\voice_recognize\configs\v27j_av_mossformer2_tse_source_gate.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27j-av-mossformer2-tse-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27j_av_mossformer2_tse",
+  "purpose": "Audit one official conditional TSE source for audio-only enrollment compatibility and reproducible offline provenance after V27i target-mask No-Go.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/modelscope/ClearerVoice-Studio",
+    "commit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "license_endpoint": "https://api.github.com/repos/modelscope/ClearerVoice-Studio",
+    "config_raw": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/config/inference/AV_MossFormer2_TSE_16K.yaml",
+    "model_raw": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/av_mossformer2_tse/av_mossformer2.py",
+    "readme_raw": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/README.md"
+  },
+  "official_model": {
+    "repository": "https://www.modelscope.cn/models/iic/ClearerVoice-Studio",
+    "revision": "873142431e608e0249bea2c3adab330f8954c936",
+    "files_endpoint": "https://www.modelscope.cn/api/v1/models/iic/ClearerVoice-Studio/repo/files?Revision=873142431e608e0249bea2c3adab330f8954c936&Recursive=true&PageNumber=1&PageSize=200",
+    "metadata_endpoint": "https://www.modelscope.cn/api/v1/models/iic/ClearerVoice-Studio?Revision=873142431e608e0249bea2c3adab330f8954c936",
+    "checkpoint_path": "AV_MossFormer2_TSE_16K/last_best_checkpoint.pt",
+    "checkpoint_pointer_path": "AV_MossFormer2_TSE_16K/last_best_checkpoint"
+  },
+  "gates": {
+    "code_license_explicit": true,
+    "audio_only_enrollment": true,
+    "weight_license_explicit": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision": {
+    "go": "GO_TO_V27J_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+    "no_download_on_source_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

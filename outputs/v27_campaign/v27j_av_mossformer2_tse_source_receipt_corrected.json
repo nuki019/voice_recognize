@@ -1,1 +1,128 @@
-@C:\Users\wfy\Desktop\voice_recognize\outputs\v27_campaign\v27j_av_mossformer2_tse_source_receipt_corrected.json
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27j-av-mossformer2-tse-source-gate-v1",
+  "artifact_type": "v27j_av_mossformer2_tse_source_gate",
+  "candidate_id": "V27j_av_mossformer2_tse",
+  "status": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+  "decision": "NO_GO_V27J_AV_MOSSFORMER2_TSE_NOT_AUDIO_ONLY_KEEP_V5",
+  "created_at": "2026-08-10T14:04:00.666487+00:00",
+  "dataset_a_accessed": false,
+  "src_infer_imported": false,
+  "formal_submission_modified": false,
+  "config": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\configs\\v27j_av_mossformer2_tse_source_gate.json",
+    "sha256": "39C6E4363E113E4DB2E45A40FFA2D2B44D7F25573C7FBBD7189D682ACB51A36C"
+  },
+  "official_code": {
+    "repository": "https://github.com/modelscope/ClearerVoice-Studio",
+    "commit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "license_spdx": "Apache-2.0",
+    "evidence": {
+      "github_api.json": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\github_api.json",
+        "sha256": "3EFF31655B2C2C74665F1E1073BFE96A6F5DD44C5F06E371F3C5071519FAF46E",
+        "bytes": 7087,
+        "url": "https://api.github.com/repos/modelscope/ClearerVoice-Studio",
+        "content_type": "application/octet-stream;curl-fallback"
+      },
+      "config_AV_MossFormer2_TSE_16K.yaml": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\config_AV_MossFormer2_TSE_16K.yaml",
+        "sha256": "D2E2C0CD503086556E304210E4BA06A638CCD7C7B5AC1F41FC2E0FD5D712E84A",
+        "bytes": 1122,
+        "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/config/inference/AV_MossFormer2_TSE_16K.yaml",
+        "content_type": "application/octet-stream;curl-fallback"
+      },
+      "model_av_mossformer2_tse.py": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\model_av_mossformer2_tse.py",
+        "sha256": "61A7F143EB321DBA8197CB5767B871B29BD102A3CCBDB7365D79A285362C244A",
+        "bytes": 7114,
+        "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/clearvoice/clearvoice/models/av_mossformer2_tse/av_mossformer2.py",
+        "content_type": "application/octet-stream;curl-fallback"
+      },
+      "readme.md": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\readme.md",
+        "sha256": "01EEB5527E1FF37D317E29A8BBCB4C23ABE17DD2EFB2ACFAB74E95B0A94C6083",
+        "bytes": 9796,
+        "url": "https://raw.githubusercontent.com/modelscope/ClearerVoice-Studio/6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61/README.md",
+        "content_type": "application/octet-stream;curl-fallback"
+      }
+    }
+  },
+  "official_model": {
+    "repository": "https://www.modelscope.cn/models/iic/ClearerVoice-Studio",
+    "revision": "873142431e608e0249bea2c3adab330f8954c936",
+    "modelscope_license": "",
+    "readme_declared_package_license": "Apache License 2.0",
+    "checkpoint": {
+      "CommitMessage": "add model",
+      "CommittedDate": 1735549033,
+      "CommitterName": "alibabasglab",
+      "InCheck": false,
+      "IsLFS": true,
+      "Mode": "33188",
+      "Name": "last_best_checkpoint.pt",
+      "Path": "AV_MossFormer2_TSE_16K/last_best_checkpoint.pt",
+      "Revision": "873142431e608e0249bea2c3adab330f8954c936",
+      "Sha256": "591a51cfea0a4038b006793308a42b74a661a58b5e0afac20f1def0700b44ae6",
+      "Size": 734561014,
+      "Type": "blob"
+    },
+    "pointer": {
+      "CommitMessage": "add model",
+      "CommittedDate": 1735549033,
+      "CommitterName": "alibabasglab",
+      "InCheck": false,
+      "IsLFS": false,
+      "Mode": "33188",
+      "Name": "last_best_checkpoint",
+      "Path": "AV_MossFormer2_TSE_16K/last_best_checkpoint",
+      "Revision": "873142431e608e0249bea2c3adab330f8954c936",
+      "Sha256": "315744c841441f8831cb2f896e06102b4d864776bf272febaa30c639c903e1c0",
+      "Size": 24,
+      "Type": "blob"
+    },
+    "evidence": {
+      "modelscope_files.json": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\modelscope_files.json",
+        "sha256": "DE95833F638DEE7E25368822F4F6C2D8A4E71F776D53B843D6ED72A33C06CBCC",
+        "bytes": 7313,
+        "url": "https://www.modelscope.cn/api/v1/models/iic/ClearerVoice-Studio/repo/files?Revision=873142431e608e0249bea2c3adab330f8954c936&Recursive=true&PageNumber=1&PageSize=200",
+        "content_type": "application/octet-stream;curl-fallback"
+      },
+      "modelscope_metadata.json": {
+        "path": "D:\\XH-202615_V27j_av_mossformer2_tse_source_gate_corrected\\source_evidence\\modelscope_metadata.json",
+        "sha256": "E46063929AEA8143D9CE90E468F840BB05393A4CDA957D8225B78B05A19884F6",
+        "bytes": 7523,
+        "url": "https://www.modelscope.cn/api/v1/models/iic/ClearerVoice-Studio?Revision=873142431e608e0249bea2c3adab330f8954c936",
+        "content_type": "application/octet-stream;curl-fallback"
+      }
+    }
+  },
+  "compatibility": {
+    "has_lip_cue": true,
+    "has_video_input": true,
+    "has_visual_encoder": true,
+    "audio_only_enrollment": false
+  },
+  "gates": {
+    "code_license_explicit": true,
+    "audio_only_enrollment": false,
+    "weight_license_explicit": false,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": false,
+    "offline_load": false
+  },
+  "failure_reasons": [
+    "AV_MossFormer2_TSE_16K requires visual/lip reference: config uses video_samples.scp and cue=lip; model forward accepts visual features",
+    "ModelScope metadata does not declare a weight-specific license; package README Apache text is not treated as checkpoint license evidence",
+    "fixed local checkpoint is absent; source gate refuses to download the 734 MB weight"
+  ],
+  "weight_downloaded": false,
+  "audio_inference_run": false,
+  "notes": [
+    "AV_MossFormer2_TSE_16K is an audio-visual TSE route conditioned on lip/video features, not the audio-only wake-enrollment interface required here.",
+    "The large checkpoint was not downloaded because applicability/license gates failed before model access.",
+    "V5 remains the formal submission baseline."
+  ]
+}
