@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\src\v27e_external_campp_sliding_target_evidence.py

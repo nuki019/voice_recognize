@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27f_external_camp_cohort_presence_gate_report_2026-08-10.md

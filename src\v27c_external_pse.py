@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\src\v27c_external_pse.py

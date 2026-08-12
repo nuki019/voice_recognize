@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27_campaign_closure_and_next_route_2026-08-10.md

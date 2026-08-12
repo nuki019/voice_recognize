@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\src\v27h_external_fpr_calibrated_asnorm.py

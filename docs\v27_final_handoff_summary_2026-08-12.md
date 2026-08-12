@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27_final_handoff_summary_2026-08-12.md

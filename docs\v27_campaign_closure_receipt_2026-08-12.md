@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27_campaign_closure_receipt_2026-08-12.md

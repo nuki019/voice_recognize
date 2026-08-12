@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\src\v27g_external_campp_asnorm.py

@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27v_dagger_source_gate_report_2026-08-12.md

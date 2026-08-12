@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27_sota_cer_breakthrough_plan_2026-08-10.md

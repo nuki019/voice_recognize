@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27h_external_fpr_calibrated_asnorm_report_2026-08-10.md

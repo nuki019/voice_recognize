@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27g_external_campp_asnorm_report_2026-08-10.md

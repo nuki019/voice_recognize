@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\docs\v27c_usef_tse_source_gate_2026-08-10.md

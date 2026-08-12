@@ -1,0 +1,1 @@
+@C:\Users\wfy\Desktop\voice_recognize\src\v27a_prepare_external_pilot.py
