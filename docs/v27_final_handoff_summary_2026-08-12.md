@@ -49,7 +49,7 @@ V27a 等候选报告中的 raw、accepted-only、target-only、source-gate smoke
 
 ## 3. V27 候选总表
 
-下表是 23 个具体候选的收束摘要。每个候选的 receipt、报告和固定决策均以 `outputs/v27_campaign/candidate_registry.json`、`outputs/v27_campaign/campaign_state.json` 以及对应报告为准。
+下表是 23 个具体候选的收束摘要。`candidate_registry.json` 保留了 14 个顶层父条目，其中部分后续候选以嵌套字段登记；23 个具体候选的完整计数和收束结论以 closure receipt 的 `concrete_candidate_evidence` 为准。每个候选的 receipt、报告和固定决策还可由 `outputs/v27_campaign/campaign_state.json` 的 completed items 与对应报告复核。
 
 | 候选 | 路线 | 结论 | 主要失败原因 |
 | --- | --- | --- | --- |
