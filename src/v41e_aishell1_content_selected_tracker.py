@@ -290,8 +290,12 @@ def materialize_source(protocol_path: Path) -> dict[str, Any]:
             "created_at": core.utc_now(),
             "license": source["license"],
             "official_page": source["official_page"],
-            "mirror_repo": source["mirror_repo"],
-            "mirror_repo_commit": source["mirror_repo_commit"],
+            "download_source": source["download_source"],
+            "download_source_revision": source["download_source_revision"],
+            "archive_url": source["archive_url"],
+            "resource_archive_url": source["resource_archive_url"],
+            "fallback_mirror_repo": source["fallback_mirror_repo"],
+            "fallback_mirror_repo_commit": source["fallback_mirror_repo_commit"],
             "archives": [
                 {"path": str(archive), "bytes": archive.stat().st_size, "sha256": sha256_file(archive)},
                 {
