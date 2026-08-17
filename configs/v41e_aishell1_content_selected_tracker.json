@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41e-AISHELL1-content-selected-only-tracker-v1",
+  "status": "PRE_REGISTERED_BEFORE_AISHELL1_MATERIALIZATION_AND_ANY_V41E_INFERENCE",
+  "created_date": "2026-08-18",
+  "purpose": "Replace contaminated raw-wake enrollment with the wake-text-selected separated track only, calibrate a small dual-backbone two-consecutive-window rule family on new AISHELL-1 dev speakers, and evaluate exactly once on speaker-disjoint untouched AISHELL-1 test speakers before any post-hoc Dataset A successor.",
+  "evidence_boundary": {
+    "source_schema_probe_before_freeze": "One S0002 speaker archive was downloaded only to verify archive layout; S0002 is forced into dev and is forbidden from untouched test.",
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "dataset_a_threshold_selection": false,
+    "test_role_key_join_count_max": 1,
+    "formal_default_modified": false,
+    "failure_fallback": "frozen V5 output"
+  },
+  "source": {
+    "dataset_id": "OpenSLR_SLR33_AISHELL-1",
+    "license": "Apache-2.0",
+    "official_page": "https://www.openslr.org/33/",
+    "mirror_repo": "JazerJu/aishell1-full-slr33",
+    "mirror_repo_commit": "81a49b23b81d4abf54b4251e85f3a458e4e83106",
+    "mirror_note": "Independent byte-preserving mirror of the complete OpenSLR SLR33 archive; archive SHA256 is pinned below.",
+    "archive_url": "https://hf-mirror.com/datasets/JazerJu/aishell1-full-slr33/resolve/81a49b23b81d4abf54b4251e85f3a458e4e83106/data_aishell.tgz?download=true",
+    "archive_path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/data_aishell.tgz",
+    "archive_bytes": 15582913665,
+    "archive_sha256": "A4A0313CDE0A933E0E01A451F77DE0A23D6C942F4694AF5BB7F40B9DC38143FE",
+    "resource_archive_url": "https://hf-mirror.com/datasets/JazerJu/aishell1-full-slr33/resolve/81a49b23b81d4abf54b4251e85f3a458e4e83106/resource_aishell.tgz?download=true",
+    "resource_archive_path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/resource_aishell.tgz",
+    "resource_archive_bytes": 1246920,
+    "resource_archive_sha256": "1A6749854456E9402BC7295767937367AFED1327799A5E1DF0ED64BAA5F77409",
+    "extract_root": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/extracted",
+    "transcript_relative_path": "data_aishell/transcript/aishell_transcript_v0.8.txt",
+    "speaker_info_relative_path": "resource_aishell/speaker.info",
+    "audio_relative_root": "data_aishell/wav/train",
+    "minimum_duration_seconds": 1.0,
+    "minimum_wake_duration_seconds": 3.0,
+    "maximum_duration_seconds": 8.0,
+    "minimum_cjk_characters": 6,
+    "minimum_eligible_files_per_speaker": 150
+  },
+  "speaker_split": {
+    "seed": 20260822,
+    "pool": "AISHELL-1 official train partition only",
+    "stratify_by": "official speaker.info gender",
+    "dev_speakers": 60,
+    "test_speakers": 48,
+    "dev_force_include": ["S0002"],
+    "selection": "Within each gender, sort by SHA256(seed, speaker_id); allocate equal-as-possible gender counts to dev and test. Force schema-probed S0002 into dev before allocation. No audio-derived statistic is used.",
+    "speaker_disjoint": true,
+    "file_disjoint": true
+  },
+  "splits": {
+    "calibration": {
+      "rows": 3600,
+      "conditions": {
+        "clean_target_present": 600,
+        "wake_contaminated_command_clean": 600,
+        "command_overlap": 600,
+        "wake_contaminated_command_overlap": 600,
+        "target_absent": 600,
+        "wrong_enrollment": 600
+      }
+    },
+    "virgin_test": {
+      "rows": 3600,
+      "conditions": {
+        "clean_target_present": 600,
+        "wake_contaminated_command_clean": 600,
+        "command_overlap": 600,
+        "wake_contaminated_command_overlap": 600,
+        "target_absent": 600,
+        "wrong_enrollment": 600
+      }
+    }
+  },
+  "materialization": {
+    "wake_files_per_speaker": 3,
+    "sir_db_cycle": [-5.0, 0.0, 5.0],
+    "overlap_fraction_cycle": [0.5, 1.0],
+    "source_file_reuse_max": 1
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "canonical_seconds": 4.5,
+    "chunk_seconds": 2.0,
+    "chunk_start_samples": [0, 20000, 40000],
+    "chunk_samples": 32000,
+    "overlap_samples": 12000,
+    "shard_rows": 64,
+    "peak_limit": 0.95,
+    "crossfade": "complementary_sine_squared_overlap"
+  },
+  "models": {
+    "clearvoice_runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "mossformer_checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "mossformer_checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "separation_batch_size": 32,
+    "eres_model": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "eres_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "eres_checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "eres_batch_size": 96,
+    "campp_model": "cam++",
+    "campp_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "campp_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "campp_batch_size": 128,
+    "firered_code_root": "D:/XH-202615_V27a_code/repo",
+    "firered_model_root": "D:/XH-202615_V27a_source_audit",
+    "firered_code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "firered_model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "firered_smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+    "firered_preferred_batch_size": 8,
+    "firered_fallback_batch_sizes": [4, 2, 1],
+    "firered_decode": {
+      "use_gpu": true,
+      "use_half": true,
+      "beam_size": 3,
+      "nbest": 1,
+      "decode_max_len": 0,
+      "softmax_smoothing": 1.25,
+      "aed_length_penalty": 0.6,
+      "eos_penalty": 1.0,
+      "return_timestamp": false,
+      "elm_dir": "",
+      "elm_weight": 0.0
+    }
+  },
+  "wake_track": {
+    "selector": "argmax(1-normalized_CER(official_wake_text, FireRed(separated_wake_track_text)))",
+    "raw_wake_embedding_allowed": false,
+    "dual_hypothesis_allowed": false,
+    "other_track_use": "diagnostic_negative_prototype_only",
+    "retain_two_hypotheses_if_margin_below": -1.0
+  },
+  "fixed_rule_family": {
+    "campp_selected_track_thresholds": [0.4, 0.425, 0.45],
+    "eres_selected_track_thresholds": [0.4, 0.425, 0.45],
+    "paired_thresholds_only": true,
+    "minimum_consecutive_windows": 2,
+    "same_command_track_required_within_window": true,
+    "raw_wake_score_forbidden": true,
+    "hgb_probability_forbidden": true,
+    "qwen_gate_forbidden": true,
+    "dev_selection": {
+      "primary_constraint": "combined target-absent Clopper-Pearson one-sided 95% upper bound <= 0.01",
+      "per_negative_condition_false_accepts_max": 3,
+      "objective": "maximum target-present recall; ties prefer higher threshold"
+    }
+  },
+  "test_reporting": {
+    "bootstrap_iterations": 2000,
+    "bootstrap_seed": 20260823,
+    "report_fpr_cp_upper": true,
+    "report_identity_and_track_switch": true,
+    "minimum_target_absent_rows": 1200,
+    "promotion_diagnostic": {
+      "target_recall_ge": 0.9,
+      "clean_recall_ge": 0.95,
+      "fpr_cp_upper_95_one_sided_le": 0.01,
+      "selected_target_identity_ge": 0.97
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "D:/XH-202615_V41e_aishell1_content_selected_tracker",
+    "calibration_manifest": "calibration_manifest.jsonl",
+    "calibration_wakes": "calibration_wakes.jsonl",
+    "virgin_neutral_manifest": "virgin_test_neutral_manifest.jsonl",
+    "virgin_wakes": "virgin_test_wakes.jsonl",
+    "virgin_role_key": "virgin_test_role_key.jsonl",
+    "prepare_receipt": "V41E_PREPARE_RECEIPT.json",
+    "writer_lock": "WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}

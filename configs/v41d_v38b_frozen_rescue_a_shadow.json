@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41d-V38b-frozen-rescue-A-shadow-v1",
+  "status": "PRE_REGISTERED_SINGLE_CANDIDATE_USING_PRE_A_FROZEN_V38B_RULE",
+  "created_date": "2026-08-18",
+  "purpose": "Apply the pre-Dataset-A frozen V38b risk-budgeted dual-backbone temporal gate to the 753 frozen V5-rejected Dataset A rows, preserve every V5-accepted output byte-for-byte, and use guarded FireRed only for gated rescues.",
+  "evidence_boundary": {
+    "v41c_dataset_a_labels_were_already_unsealed_before_this_protocol": true,
+    "candidate_rule_was_frozen_before_v41c_dataset_a_evaluation": true,
+    "candidate_rule_or_threshold_changed_after_dataset_a_unseal": false,
+    "dataset_a_labels_read_before_prediction_seal_by_this_runner": false,
+    "eligible_as_virgin_dataset_a_claim": false,
+    "interpretation": "Mechanism successor using an independently frozen pre-A rule; report separately from the virgin V41c shadow."
+  },
+  "candidate": {
+    "name": "v41d_v38b_frozen_rescue_guarded",
+    "count": 1,
+    "accepted_v5_branch": "byte-identical frozen V5 text",
+    "rejected_v5_branch": "guarded FireRed raw only when the immutable V38b rule accepts; otherwise empty",
+    "row_failure_fallback": "frozen V5 decision",
+    "global_failure_fallback": "v5_post_block",
+    "threshold_mutable": false,
+    "dataset_a_model_selection": false
+  },
+  "frozen_v38b": {
+    "protocol": "configs/v38b_v5_reject_risk_budgeted_rescue.json",
+    "protocol_sha256": "7015F5BA9579BA1B8EAF8E5E88FF8BFE9C09C10BA64B9026E82A8C387FDEAC2C",
+    "runner": "src/v38_v5_reject_dual_temporal_rescue.py",
+    "runner_sha256": "7D23F818BAC94B159DF2AED1A7A38EB7FD0DAB01D0BED7D35B7BE88CC19F9EA2",
+    "freeze_receipt": "D:/XH-202615_V38b_risk_budgeted_rescue/V38_PROTOCOL_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "0DAFC33591D66F8E46A7DA3187962B6F7E420335EFA2942704CA2E2F7570C8C7",
+    "external_test_receipt": "D:/XH-202615_V38b_risk_budgeted_rescue/V38_EXTERNAL_TEST_RECEIPT.json",
+    "external_test_receipt_sha256": "381E9814281CCBD695E133E05779831906E77DFDE14FC0FE08603E01A053DD53",
+    "external_status": "V38B_EXTERNAL_TEST_PASS",
+    "external_decision": "GO_PRE_REGISTER_UNLABELED_A_SEAL",
+    "external_target_recall": 0.17666666666666667,
+    "external_fpr": 0.004166666666666667,
+    "external_fpr_cp_upper_95_one_sided": 0.008740750234821112,
+    "rule": {
+      "campp_raw_threshold": 0.45,
+      "campp_asnorm_threshold": 3.0,
+      "eres_raw_threshold": 0.45,
+      "minimum_consecutive_windows": 2,
+      "maximum_peak_index_distance": 1,
+      "minimum_active_window_rms": 0.003,
+      "qwen_log_odds_threshold": 2.1250000000000004
+    }
+  },
+  "inputs": {
+    "v41c_prepare_receipt": "D:/XH-202615_V41c_frozen_tracker_A_shadow/V41C_PREPARE_RECEIPT.json",
+    "v41c_prepare_receipt_sha256": "7C7A2E11D9C641D7985BFC2156E98654A6A7B390161DF8981D118DE74E6658D0",
+    "rejected_neutral_manifest": "D:/XH-202615_V41c_frozen_tracker_A_shadow/a_rejected_neutral_manifest.jsonl",
+    "rejected_neutral_manifest_sha256": "0C44E9E999E177D7046A48FD8C4C169DABB0BAB6C1C93E634821A97B02315A48",
+    "full_neutral_candidates": "D:/XH-202615_V41c_frozen_tracker_A_shadow/a_full_neutral_candidates.jsonl",
+    "full_neutral_candidates_sha256": "0D6B2A52823251C2DA4C4449FC2C38FD2A619B69651452104593EA0BC75DBD85",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "expected_rows": 1838,
+    "expected_v5_rejected_rows": 753
+  },
+  "windowing": {
+    "sample_rate_hz": 16000,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "shard_rows": 64
+  },
+  "models": {
+    "campp": {
+      "id": "cam++",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+      "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+      "batch_size": 128
+    },
+    "eres2netv2": {
+      "id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+      "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+      "batch_size": 96
+    },
+    "campp_cohort": {
+      "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+      "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+      "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+      "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+      "std_floor": 0.01
+    },
+    "qwen": {
+      "id": "Qwen/Qwen3.5-2B",
+      "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "weight_file": "model.safetensors-00001-of-00001.safetensors",
+      "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "calibration_examples": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact/frozen_dev_examples.json",
+      "calibration_examples_sha256": "9DCBCC4A4FB1C0B7E6CD9834DC493842918646821FB29906CEAB757F68A4503F",
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "batch_size": 16,
+      "assistant_prefix": "{\"presence\":",
+      "zero_token_id": 15,
+      "one_token_id": 16,
+      "max_input_tokens": 2048
+    }
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260821,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "D:/XH-202615_V41d_v38b_frozen_rescue_A_shadow",
+    "experiment_matrix": "experiment_matrix.csv",
+    "writer_lock": "WRITER.lock"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41c-Frozen-tracker-A-shadow-v1",
+  "status": "PRE_REGISTERED_SINGLE_CANDIDATE_BEFORE_DATASET_A_FEATURE_INFERENCE",
+  "created_date": "2026-08-18",
+  "purpose": "Apply the externally frozen V41b presence head only to the 753 V5-rejected Dataset A rows, preserve the V5 decision on all other rows, and select guarded FireRed raw text without any Dataset A label access before prediction sealing.",
+  "candidate": {
+    "name": "v41c_frozen_tracker_rescue_guarded",
+    "count": 1,
+    "accepted_v5_branch": "guarded FireRed raw; fall back to V5 text on intrinsic guard failure",
+    "rejected_v5_branch": "guarded FireRed raw only when the frozen V41b presence head accepts; otherwise empty",
+    "failure_fallback": "frozen V5 output",
+    "threshold_mutable": false,
+    "dataset_a_model_selection": false
+  },
+  "frozen_v41b": {
+    "protocol": "configs/v41b_chinese_enrollment_tracker_protocol.json",
+    "protocol_sha256": "D8F293131CD4B5F38564CBC0E283072A3B7E00C5D07916EB8D8C82913076DE93",
+    "head_freeze_receipt": "D:/XH-202615_V41b_chinese_enrollment_tracker/models/V41B_PRESENCE_HEAD_FREEZE_RECEIPT.json",
+    "head_freeze_receipt_sha256": "C2455F4FF0A014B6F480D3896A7EC3958E7D365E8692E5B062A79DD697392DEA",
+    "head": "D:/XH-202615_V41b_chinese_enrollment_tracker/models/v41b_presence_head.pkl",
+    "head_sha256": "92E39900F7F979856AC6194ACD7B89592197C26B9D020D305C0E50DAFE5A55F4",
+    "virgin_evaluation_receipt": "D:/XH-202615_V41b_chinese_enrollment_tracker/virgin_test/V41B_VIRGIN_TEST_EVALUATION_RECEIPT.json",
+    "virgin_evaluation_receipt_sha256": "C32B7F4FEF0AFF3D481D7F7CA330B9E7A276B92EC5ACB1C5483CCDAF97D1DE13",
+    "threshold": 0.49544126254353,
+    "virgin_target_recall": 0.9958333333333333,
+    "virgin_fpr": 0.0025,
+    "virgin_fpr_cp_upper_95_one_sided": 0.006448592460510284,
+    "virgin_identity_precision": 0.9963010614345449
+  },
+  "inputs": {
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "paired_manifest_sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+    "paired_audio_root": "work/v28_blind",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "neutral_input_manifest": "outputs/v23_blind_manifest.jsonl",
+    "neutral_input_manifest_sha256": "F1E8C5C26EBB98EB84EE522007905AACDDEA62DB47D26560D2DA5512E10941D1",
+    "neutral_input_audio_root": "work/v23_blind",
+    "firered_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "firered_raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+    "firered_receipt": "outputs/v27a_firered_shadow/receipt.json",
+    "firered_receipt_sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491",
+    "v30_command_separation_protocol": "configs/v30_waketrack_p0k2_risk_budgeted_rescue.json",
+    "v30_command_separation_protocol_sha256": "4C8F6F00E4FCC587F87D3B095C5D7E948C79824928AAB61F624D96484BC26AA3",
+    "v30_command_separation_receipt": "D:/XH-202615_V30_p0b_waketrack/risk_budgeted_rescue_p0k2_v1/a/SEPARATION_RECEIPT.json",
+    "v30_command_separation_receipt_sha256": "536E31587601EDAB258676400D4647D2946ECF20C9BA80F1CF6ECF68E679863C",
+    "v30_command_separation_root": "D:/XH-202615_V30_p0b_waketrack/risk_budgeted_rescue_p0k2_v1/a/separation_shards",
+    "expected_rows": 1838,
+    "expected_v5_rejected_rows": 753
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "canonical_seconds": 4.5,
+    "chunk_start_samples": [0, 20000, 40000],
+    "chunk_samples": 32000,
+    "shard_rows": 64,
+    "peak_limit": 0.95
+  },
+  "models": {
+    "clearvoice_runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "mossformer_checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "mossformer_checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "separation_batch_size": 32,
+    "eres_model": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "eres_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "eres_checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "eres_batch_size": 96,
+    "campp_model": "cam++",
+    "campp_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "campp_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "campp_batch_size": 128,
+    "firered_code_root": "D:/XH-202615_V27a_code/repo",
+    "firered_model_root": "D:/XH-202615_V27a_source_audit",
+    "firered_code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "firered_model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "firered_smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+    "firered_preferred_batch_size": 8,
+    "firered_fallback_batch_sizes": [4, 2, 1],
+    "firered_decode": {
+      "use_gpu": true,
+      "use_half": true,
+      "beam_size": 3,
+      "nbest": 1,
+      "decode_max_len": 0,
+      "softmax_smoothing": 1.25,
+      "aed_length_penalty": 0.6,
+      "eos_penalty": 1.0,
+      "return_timestamp": false,
+      "elm_dir": "",
+      "elm_weight": 0.0
+    }
+  },
+  "wake_track": {
+    "retain_two_hypotheses_if_margin_below": 0.12
+  },
+  "tracker": {
+    "eres_weight": 0.60,
+    "campp_weight": 0.40,
+    "negative_prototype_penalty": 0.25,
+    "overlap_continuity_weight": 0.30,
+    "target_to_off_penalty": 0.10,
+    "off_to_target_penalty": 0.15,
+    "unknown_transition_penalty": 0.05,
+    "beam_width": 16,
+    "top2_margin_abstain_below": 0.03
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260820,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "D:/XH-202615_V41c_frozen_tracker_A_shadow",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}
