@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import copy
+import io
+import tarfile
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -73,3 +76,17 @@ def test_core_context_restores_v41b_globals() -> None:
         assert v41e.core.load_protocol is v41e.load_protocol
     assert v41e.core.PROTOCOL_ID == old_id
     assert v41e.core.load_protocol is old_loader
+
+
+def test_nested_speaker_archive_partition_is_read_from_member_root() -> None:
+    with tempfile.TemporaryDirectory() as temporary_name:
+        archive = Path(temporary_name) / "S1234.tar.gz"
+        data = b"RIFFsynthetic"
+        with tarfile.open(archive, "w:gz") as handle:
+            member = tarfile.TarInfo("train/S1234/BAC009S1234W0001.wav")
+            member.size = len(data)
+            handle.addfile(member, io.BytesIO(data))
+        value = v41e._speaker_archive_metadata(archive)
+    assert value["speaker_id"] == "S1234"
+    assert value["partition"] == "train"
+    assert value["wav_members"] == 1

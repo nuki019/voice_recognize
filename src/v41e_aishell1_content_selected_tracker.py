@@ -18,6 +18,8 @@ import random
 import re
 import shutil
 import subprocess
+import tarfile
+import tempfile
 import time
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -249,6 +251,103 @@ def _download(url: str, destination: Path, expected_bytes: int, expected_hash: s
     shutil.rmtree(resolved_parts)
 
 
+def _speaker_archive_metadata(path: Path) -> dict[str, Any]:
+    speaker = path.name.split(".", 1)[0]
+    with tarfile.open(path, "r:gz") as handle:
+        members = handle.getmembers()
+    if not members:
+        raise V41eFailure(f"empty nested AISHELL-1 speaker archive: {path}")
+    roots: set[tuple[str, str]] = set()
+    for member in members:
+        normalized = member.name.replace("\\", "/").strip("/")
+        parts = normalized.split("/")
+        if len(parts) < 2 or parts[0] not in {"train", "dev", "test"} or parts[1] != speaker:
+            raise V41eFailure(f"unexpected nested AISHELL-1 member path: {path}: {member.name}")
+        if any(part in {"", ".", ".."} for part in parts) or member.issym() or member.islnk():
+            raise V41eFailure(f"unsafe nested AISHELL-1 member: {path}: {member.name}")
+        roots.add((parts[0], parts[1]))
+    if len(roots) != 1:
+        raise V41eFailure(f"nested AISHELL-1 archive spans multiple roots: {path}: {sorted(roots)}")
+    partition, archive_speaker = next(iter(roots))
+    wav_members = sum(member.isfile() and member.name.lower().endswith(".wav") for member in members)
+    return {
+        "speaker_id": archive_speaker,
+        "partition": partition,
+        "archive_name": path.name,
+        "archive_bytes": path.stat().st_size,
+        "wav_members": int(wav_members),
+    }
+
+
+def _extract_official_train_speaker_archives(extract_root: Path) -> dict[str, Any]:
+    wav_root = extract_root / "data_aishell" / "wav"
+    archives = sorted(wav_root.glob("S[0-9][0-9][0-9][0-9].tar.gz"))
+    if not archives:
+        raise V41eFailure(f"AISHELL-1 nested speaker archives missing under {wav_root}")
+    metadata = [_speaker_archive_metadata(path) for path in archives]
+    partition_counts = dict(Counter(str(row["partition"]) for row in metadata))
+    train_items = [(path, row) for path, row in zip(archives, metadata, strict=True) if row["partition"] == "train"]
+    if len(train_items) < 120:
+        raise V41eFailure(f"AISHELL-1 has only {len(train_items)} official train speaker archives")
+    train_root = wav_root / "train"
+    train_root.mkdir(parents=True, exist_ok=True)
+    staging_root = wav_root / ".v41e_nested_extract"
+    staging_root.mkdir(parents=True, exist_ok=True)
+
+    def extract_one(item: tuple[Path, dict[str, Any]]) -> tuple[str, int]:
+        archive, row = item
+        speaker = str(row["speaker_id"])
+        destination = train_root / speaker
+        if destination.is_dir():
+            count = sum(1 for _ in destination.glob("*.wav"))
+            if count != int(row["wav_members"]):
+                raise V41eFailure(f"existing extracted speaker count drift: {speaker}: {count} != {row['wav_members']}")
+            return speaker, count
+        with tempfile.TemporaryDirectory(prefix=f"{speaker}_", dir=staging_root) as temporary_name:
+            temporary = Path(temporary_name)
+            with tarfile.open(archive, "r:gz") as handle:
+                members = handle.getmembers()
+                temporary_resolved = temporary.resolve()
+                for member in members:
+                    target = (temporary / member.name).resolve()
+                    if target != temporary_resolved and temporary_resolved not in target.parents:
+                        raise V41eFailure(f"nested archive path escapes staging root: {archive}: {member.name}")
+                handle.extractall(temporary, members=members)
+            extracted = temporary / "train" / speaker
+            count = sum(1 for _ in extracted.glob("*.wav"))
+            if not extracted.is_dir() or count != int(row["wav_members"]):
+                raise V41eFailure(f"nested speaker extraction incomplete: {speaker}: {count} != {row['wav_members']}")
+            os.replace(extracted, destination)
+        return speaker, count
+
+    completed = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(extract_one, item) for item in train_items]
+        for future in concurrent.futures.as_completed(futures):
+            speaker, _ = future.result()
+            completed += 1
+            if completed % 20 == 0 or completed == len(train_items):
+                print(f"V41e nested train speakers {completed}/{len(train_items)} ({speaker})", flush=True)
+    manifest = {
+        "schema_version": 1,
+        "artifact_type": "V41E_AISHELL1_NESTED_SPEAKER_ARCHIVE_MANIFEST",
+        "official_partition_counts": partition_counts,
+        "archives": metadata,
+    }
+    manifest_path = extract_root / "V41E_NESTED_SPEAKER_ARCHIVE_MANIFEST.json"
+    if manifest_path.is_file():
+        if read_json(manifest_path) != manifest:
+            raise V41eFailure("AISHELL-1 nested archive manifest drift")
+    else:
+        core.atomic_json_new(manifest_path, manifest)
+    return {
+        "path": str(manifest_path),
+        "sha256": sha256_file(manifest_path),
+        "official_partition_counts": partition_counts,
+        "train_speaker_archives": len(train_items),
+    }
+
+
 def materialize_source(protocol_path: Path) -> dict[str, Any]:
     cfg = load_protocol(protocol_path)
     root = output_root(cfg)
@@ -279,6 +378,7 @@ def materialize_source(protocol_path: Path) -> dict[str, Any]:
         if not transcript.is_file() or not speaker_info.is_file():
             raise V41eFailure("AISHELL-1 transcript or speaker.info missing after extraction")
         train_root = extract_root / source["audio_relative_root"]
+        nested_manifest = _extract_official_train_speaker_archives(extract_root)
         speakers = sorted(path.name for path in train_root.glob("S[0-9][0-9][0-9][0-9]") if path.is_dir())
         if len(speakers) < 120:
             raise V41eFailure(f"AISHELL-1 train has only {len(speakers)} speaker directories")
@@ -306,6 +406,7 @@ def materialize_source(protocol_path: Path) -> dict[str, Any]:
             ],
             "transcript": {"path": str(transcript), "sha256": sha256_file(transcript)},
             "speaker_info": {"path": str(speaker_info), "sha256": sha256_file(speaker_info)},
+            "nested_speaker_archives": nested_manifest,
             "train_speaker_directories": len(speakers),
             "train_speaker_ids_sha256": hashlib.sha256("\n".join(speakers).encode()).hexdigest().upper(),
             "dataset_a_audio_access": 0,
