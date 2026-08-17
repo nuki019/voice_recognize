@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41g-external-linear-acoustic-head-v1",
+  "status": "PRE_REGISTERED_BEFORE_V41G_FRESH_TEST_MATERIALIZATION_OR_ROLE_KEY_JOIN",
+  "created_date": "2026-08-18",
+  "purpose": "Replace the brittle V41e paired hard threshold with a frozen lightweight linear head over content-selected CAM++ and ERes2NetV2 multi-window statistics. Fit and threshold selection use only the already exposed V41e external calibration speakers. Three pre-registered operating points are sealed together on 48 entirely new AISHELL-1 speakers before the role key is joined.",
+  "evidence_boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "dataset_a_threshold_selection": false,
+    "old_v41e_test_used_for_selection": false,
+    "fresh_test_role_key_join_count_max": 1,
+    "formal_default_modified": false,
+    "failure_fallback": "frozen V5 output"
+  },
+  "base_v41e": {
+    "protocol_path": "configs/v41e_aishell1_content_selected_tracker.json",
+    "protocol_sha256": "02E0162C12A906EABDE8B65D8B667C257EBD47281D35848F19EF7AA38B117216",
+    "output_root": "D:/XH-202615_V41e_aishell1_content_selected_tracker",
+    "source_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SOURCE_RECEIPT.json",
+    "source_receipt_sha256": "CD1AED8F13693671D53C818AD625ECCE121FBBC837ADED80D290F40F90585CA7",
+    "speaker_split": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SPEAKER_SPLIT.json",
+    "speaker_split_sha256": "9C1F9859AE31185B7257BE3A3950C02B2C5FF58BE2CF5BC5C2D50F51195F4DC8",
+    "prepare_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/V41E_PREPARE_RECEIPT.json",
+    "prepare_receipt_sha256": "6EE7FF84049593A6CB8D400BF89DB0DEF172F3D589E0C1AF21347DAB601D03EF",
+    "calibration_manifest": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration_manifest.jsonl",
+    "calibration_manifest_sha256": "A175859429B6BBB953A5F227C64F85D4DF29BED5EFF76783523DEAD6DB23A2DC",
+    "eres_score_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/command/ERES_COMMAND_SCORE_RECEIPT.json",
+    "eres_score_receipt_sha256": "CD3CCA4C2248D2580247F8620D0681EC8856737AC43CF77112FC08B073C1E944",
+    "campp_score_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/command/CAMPP_COMMAND_SCORE_RECEIPT.json",
+    "campp_score_receipt_sha256": "B5BD0AA66C7536926821605F9A0A2FC37AEBB5FD1471916E78FDAAEB46D14FD4",
+    "expected_calibration_rows": 3600,
+    "expected_calibration_speakers": 60
+  },
+  "linear_head": {
+    "feature_version": "v41g_content_selected_dual_backbone_71d_v1",
+    "feature_count": 71,
+    "input_backbones": ["ERes2NetV2", "CAM++"],
+    "selected_enrollment": "wake-text-selected separated wake track only",
+    "score_families": ["eres_selected", "campp_selected", "elementwise_min"],
+    "summary_statistics": ["flat_max", "flat_top2_mean", "flat_top3_mean", "flat_mean", "flat_min", "window_max_sorted_3", "window_min_sorted_3", "threshold_hit_fraction_and_consecutive_pair"],
+    "fixed_score_thresholds": [0.3, 0.35, 0.4, 0.45, 0.5],
+    "wake_selection_statistics": ["selected_similarity", "other_similarity", "margin", "reported_margin"],
+    "raw_wake_scores_forbidden": true,
+    "qwen_features_forbidden": true,
+    "reference_text_features_forbidden": true,
+    "estimator": {
+      "scaler": "StandardScaler",
+      "classifier": "LogisticRegression",
+      "C": 1.0,
+      "class_weight": "balanced",
+      "max_iter": 3000,
+      "random_state": 20260825
+    },
+    "cross_validation": {
+      "method": "GroupKFold",
+      "folds": 5,
+      "group": "enrollment_speaker_id",
+      "threshold_source": "out-of-fold probabilities only"
+    },
+    "operating_points": [
+      {
+        "name": "primary_knee_5fa",
+        "false_accept_budget_of_1200": 5,
+        "per_negative_condition_false_accepts_max": 3,
+        "selection": "maximize target-present recall; ties choose the lower threshold",
+        "primary": true
+      },
+      {
+        "name": "balanced_8fa",
+        "false_accept_budget_of_1200": 8,
+        "per_negative_condition_false_accepts_max": 5,
+        "selection": "maximize target-present recall; ties choose the lower threshold",
+        "primary": false
+      },
+      {
+        "name": "wide_10fa",
+        "false_accept_budget_of_1200": 10,
+        "per_negative_condition_false_accepts_max": 7,
+        "selection": "maximize target-present recall; ties choose the lower threshold",
+        "primary": false
+      }
+    ]
+  },
+  "fresh_test": {
+    "output_root": "D:/XH-202615_V41g_external_linear_acoustic_head",
+    "selection_seed": 20260826,
+    "materialization_seed": 20260827,
+    "speakers": 48,
+    "gender_balance": {"M": 24, "F": 24},
+    "pool": "AISHELL-1 official train speakers excluding all 60 V41e dev and 48 V41e old-test speakers",
+    "selection": "Within gender, sort remaining eligible speakers by SHA256(selection_seed, gender, speaker_id); select the first quota. No audio-derived score or label is used.",
+    "rows": 3600,
+    "conditions": {
+      "clean_target_present": 600,
+      "wake_contaminated_command_clean": 600,
+      "command_overlap": 600,
+      "wake_contaminated_command_overlap": 600,
+      "target_absent": 600,
+      "wrong_enrollment": 600
+    },
+    "speaker_split_file": "source/V41G_FRESH_SPEAKER_SPLIT.json",
+    "neutral_manifest": "fresh_test_neutral_manifest.jsonl",
+    "wake_manifest": "fresh_test_wakes.jsonl",
+    "role_key": "fresh_test_role_key.jsonl",
+    "prepare_receipt": "V41G_PREPARE_RECEIPT.json",
+    "writer_lock": "V41G_WRITER.lock",
+    "prediction_file": "fresh_test/v41g_all_operating_points_sealed.jsonl",
+    "seal_receipt": "fresh_test/V41G_FRESH_TEST_PREDICTION_SEAL_RECEIPT.json",
+    "evaluation_receipt": "fresh_test/V41G_FRESH_TEST_EVALUATION_RECEIPT.json",
+    "model_file": "models/v41g_linear_head.npz",
+    "freeze_receipt": "models/V41G_LINEAR_HEAD_FREEZE_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "reporting": {
+    "bootstrap_iterations": 2000,
+    "bootstrap_seed": 20260828,
+    "report_every_operating_point": true,
+    "report_fpr_cp_upper": true,
+    "report_identity": true,
+    "primary_diagnostic": {
+      "target_recall_ge": 0.985,
+      "clean_recall_ge": 0.985,
+      "empirical_fpr_le": 0.01,
+      "selected_target_identity_ge": 0.97
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}
