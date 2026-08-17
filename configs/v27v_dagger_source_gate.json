@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27v-DAGGER-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27v_DAGGER",
+  "purpose": "Audit the pinned DAGGER implementation for direct single-audio enrollment, real-diarization compatibility, fixed licensed checkpoints, and offline reproducibility before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "external_audio_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/RohanBanerjee88/dagger",
+    "commit": "206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "tree_sha": "0b724af2e07e25152750f895945514f2cb94704d",
+    "repo_endpoint": "repos/RohanBanerjee88/dagger",
+    "commit_endpoint": "repos/RohanBanerjee88/dagger/commits/206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "root_contents_endpoint": "repos/RohanBanerjee88/dagger/contents?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "tree_endpoint": "repos/RohanBanerjee88/dagger/git/trees/0b724af2e07e25152750f895945514f2cb94704d?recursive=1",
+    "readme_endpoint": "repos/RohanBanerjee88/dagger/contents/README.md?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "pyproject_endpoint": "repos/RohanBanerjee88/dagger/contents/pyproject.toml?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "license_endpoint": "repos/RohanBanerjee88/dagger/contents/LICENSE?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "notice_endpoint": "repos/RohanBanerjee88/dagger/contents/NOTICE?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "oracle_endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/diarize/oracle.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "enroll_encoder_endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/enroll/encoder.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "enroll_topk_endpoint": "repos/RohanBanerjee88/dagger/contents/dagger/enroll/topk.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "run_phase1_endpoint": "repos/RohanBanerjee88/dagger/contents/scripts/run_phase1.py?ref=206cf3a3bc55ae676c4feb51017784a1e201d891",
+    "eval_config_endpoint": "repos/RohanBanerjee88/dagger/contents/configs/phase1/dod/phase1_librimix_3spk_eval.yaml?ref=206cf3a3bc55ae676c4feb51017784a1e201d891"
+  },
+  "official_weights": {
+    "phase1_repository": "https://huggingface.co/AdityaAA2004/dagger-phase1-proposed-librimix-3spk",
+    "phase1_api": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase1-proposed-librimix-3spk?full=true",
+    "phase2_repository": "https://huggingface.co/AdityaAA2004/dagger-phase2-proposed-librimix-3spk-finetuned",
+    "phase2_api": "https://huggingface.co/api/models/AdityaAA2004/dagger-phase2-proposed-librimix-3spk-finetuned?full=true",
+    "titanet_repository": "https://huggingface.co/nvidia/speakerverification_en_titanet_large",
+    "titanet_api": "https://huggingface.co/api/models/nvidia/speakerverification_en_titanet_large?full=true",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": "Apache-2.0 claimed in README for DAGGER checkpoints; TitaNet-Large is CC-BY-4.0 per NOTICE",
+    "downloaded": false
+  },
+  "input_contract": {
+    "contest_enrollment": "one wake WAV",
+    "contest_mixture": "one single-channel command WAV",
+    "required_compatibility": [
+      "direct one-audio enrollment",
+      "single-channel mixture",
+      "no oracle RTTM",
+      "one or two speakers",
+      "16 kHz or explicit resampling path",
+      "offline fixed weights"
+    ]
+  },
+  "expected_gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "direct_single_audio_enrollment": true,
+    "real_diarization_without_oracle_rttm": true,
+    "one_or_two_speaker_compatibility": true,
+    "sample_rate_compatible": true,
+    "official_pretrained_checkpoint": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "all_runtime_weights_provenance_fixed": true,
+    "offline_load": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27V_EXTERNAL_SPEAKER_DISJOINT_SMOKE",
+    "no_go": "NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5",
+    "no_download_on_source_gate_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

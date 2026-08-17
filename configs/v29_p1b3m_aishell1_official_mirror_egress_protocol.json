@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b3m-AISHELL1-official-mirror-egress-gate-v1",
+  "purpose": "Select at most one OpenSLR page-listed AISHELL-1 mirror for a future successor materialization attempt using bounded, content-discarding HTTP Range probes only.",
+  "lineage": {
+    "parent_source_protocol": "XH-202615-V29-P1b3-AISHELL1-source-gate-v1",
+    "parent_interruption_receipt": "outputs/v29_p1b3i_aishell1_interruption_freeze/P1B3I_AISHELL1_DOWNLOAD_INTERRUPTED_RECEIPT.json",
+    "redundant_recovery_receipt": "outputs/v29_p1b3ii_aishell1_interruption_recovery/P1B3II_INTERRUPTION_RECOVERY_INFRASTRUCTURE_MISMATCH_RECEIPT.json"
+  },
+  "parent_receipts": [
+    {
+      "path": "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_SOURCE_GATE_INITIAL_RECEIPT.json",
+      "bytes": 11019,
+      "sha256": "5D9D0AD4C5FDA4B5B0A7DB9C94EF74BB400ABB29CB904999B7FCA83C72740387"
+    },
+    {
+      "path": "outputs/v29_p1b3i_aishell1_interruption_freeze/P1B3I_AISHELL1_DOWNLOAD_INTERRUPTED_RECEIPT.json",
+      "bytes": 14136,
+      "sha256": "77069BB001A758C3DB5AAAB76F18CBBF51470ED7F613627BA579AA48C2287004"
+    },
+    {
+      "path": "outputs/v29_p1b3i_aishell1_interruption_freeze/WRITER_FINAL_STATE.json",
+      "bytes": 687,
+      "sha256": "A3BCF00D963C311E806D7EB084E1822AE31A4ACF81B9CE8BFF85F4B8797651CB"
+    },
+    {
+      "path": "outputs/v29_p1b3ii_aishell1_interruption_recovery/P1B3II_INTERRUPTION_RECOVERY_INFRASTRUCTURE_MISMATCH_RECEIPT.json",
+      "bytes": 10868,
+      "sha256": "4A99C963329E5661086EFAB5CBC3E449AD3D77CDA97E22C9FC97DEE35978587C"
+    },
+    {
+      "path": "outputs/v29_p1b3ii_aishell1_interruption_recovery/WRITER_FINAL_STATE.json",
+      "bytes": 705,
+      "sha256": "41D2ABAA77E7C740AE2AC752DE2B42745AE5EFE2B33313996D22D2C1DD063C6C"
+    }
+  ],
+  "old_partial_archive": {
+    "path": "D:/XH-202615_V29_P1b3_aishell1_source_data/archives/data_aishell.tgz",
+    "bytes": 503808,
+    "sha256": "32BF971B253B7641E1AE61CFEC9DA2734DE616F0A8336AEFAE04AF976E5F81D0",
+    "expected_full_bytes": 15582913665,
+    "must_remain_unmodified": true,
+    "must_not_be_resumed": true
+  },
+  "official_page": {
+    "url": "https://www.openslr.org/33/",
+    "discovery_page_sha256": "25B54B04FEFF968173BE7F51DD618CB788B6B481D052DEF7A11148A745DD516E",
+    "required_text": ["Mandarin data", "Apache License v.2.0", "400 people"],
+    "required_archive_urls": [
+      "https://openslr.elda.org/resources/33/data_aishell.tgz",
+      "https://openslr.magicdatatech.com/resources/33/data_aishell.tgz",
+      "https://openslr.trmal.net/resources/33/data_aishell.tgz"
+    ]
+  },
+  "probe": {
+    "range_bytes": 524288,
+    "rounds_per_mirror": 3,
+    "range_starts": [0, 524288, 1048576],
+    "connect_timeout_seconds": 8,
+    "max_time_seconds": 20,
+    "process_timeout_seconds": 25,
+    "minimum_median_speed_bytes_per_second": 1048576,
+    "requires_http_206": true,
+    "requires_exact_content_range": true,
+    "discard_response_content_to": "NUL",
+    "no_retry": true,
+    "no_download_cache": true
+  },
+  "selection_rule": {
+    "eligible": "all three probes must have curl exit_code=0, HTTP 206, exact 524288-byte payload, and exact Content-Range; the mirror median speed must be at least 1048576 bytes/s",
+    "selection": "choose eligible mirror with highest median speed; ties break by ascending literal URL",
+    "failure": "if no mirror is eligible, write OFFICIAL_MIRROR_EGRESS_NO_GO and do not materialize or evaluate"
+  },
+  "prohibitions": [
+    "Dataset A",
+    "datasetA labels",
+    "commands_from_dev.txt",
+    "neg.jsonl",
+    "manual listening labels",
+    "writing response content to disk",
+    "resuming or modifying the P1b3 partial archive",
+    "extracting AISHELL-1",
+    "timestamp, embedding, dev, test, CER, RR, or target-speaker evaluation",
+    "modifying src/infer.py, run_final.ps1, speaker_aware_v5_post_block.yaml, or submission"
+  ],
+  "output": {
+    "root": "outputs/v29_p1b3m_aishell1_official_mirror_egress_gate",
+    "lock": "WRITER.lock",
+    "initial_receipt": "P1B3M_AISHELL1_OFFICIAL_MIRROR_EGRESS_INITIAL_RECEIPT.json",
+    "terminal_receipt": "P1B3M_AISHELL1_OFFICIAL_MIRROR_EGRESS_GATE_RECEIPT.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "decision_policy": {
+    "pass_status": "P1B3M_OFFICIAL_MIRROR_EGRESS_PASS_TO_NEW_SOURCE_GATE",
+    "no_go_status": "P1B3M_OFFICIAL_MIRROR_EGRESS_NO_GO",
+    "infrastructure_failure_status": "P1B3M_OFFICIAL_MIRROR_EGRESS_INFRASTRUCTURE_FAILURE",
+    "a_access_count": 0,
+    "next_on_pass": "Register a new source-materialization protocol using only selected_official_mirror; do not resume P1b3 and do not evaluate yet.",
+    "next_on_no_go": "Stop AISHELL-1 materialization attempts in this route; seek a newly licensed, protocol-registered source without accessing Dataset A."
+  }
+}

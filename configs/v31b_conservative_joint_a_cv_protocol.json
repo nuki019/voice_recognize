@@ -1,0 +1,56 @@
+{
+  "protocol_id": "XH-202615-V31b-conservative-V5-FireRed-joint-A-development-CV",
+  "artifact_prefix": "V31B",
+  "created_at_local": "2026-08-16",
+  "successor_of": "XH-202615-V31a-V5-FireRed-joint-A-development-CV",
+  "evidence_scope": "Dataset A development successor with repeated nested cross-validation; not an independent confirmation and no Dataset B claim",
+  "dataset_policy": {
+    "dataset_a_role": "local labeled development and nested cross-validation",
+    "dataset_b_role": "competition-side hidden final evaluation only",
+    "legacy_receipts_unchanged": true,
+    "manual_annotations_are_model_features": false
+  },
+  "inputs": {
+    "v5_feature_csv": "outputs/audit_rows_v5_post_block.csv",
+    "joint_rows_csv": "outputs/v27a_firered_evaluation/v27a_firered_vs_v5_rows.csv",
+    "firered_raw_jsonl": "outputs/v27a_firered_shadow/raw.jsonl",
+    "annotations_json": "C:/Users/wfy/Downloads/xh202615_cross_version_listening_annotations.json"
+  },
+  "policy": {
+    "accepted_rows": "keep frozen V5 decision and text",
+    "rejected_rows": "rescue only when fixed HGB-7 target-presence score exceeds a threshold selected with zero inner-OOF added false accepts and the FireRed output guard passes",
+    "rescued_text": "FireRed raw text after control-token and whitespace cleanup only",
+    "forbidden_online_features": [
+      "split",
+      "reference_text",
+      "CER",
+      "manual_annotation",
+      "directory class",
+      "commands_from_dev.txt"
+    ]
+  },
+  "validation": {
+    "outer_folds": 5,
+    "outer_seeds": [20260819, 20260820, 20260821, 20260822, 20260823],
+    "inner_folds": 4,
+    "group_field": "frozen wake-embedding cluster_id",
+    "model_families": [
+      "hist_gradient_boosting_leaf7"
+    ],
+    "threshold_selection": "maximize saved positive error characters with exactly zero added false accepts on inner OOF",
+    "maximum_added_false_accept_rate": 0.0090702948,
+    "maximum_added_false_accepts_inner_oof": 0,
+    "false_accept_cost_chars": 40.14
+  },
+  "promotion_gate": {
+    "all_repeats_quality_score_above_v5": true,
+    "mean_absolute_cer_improvement_min": 0.01,
+    "aggregate_rr_min": 0.92,
+    "mean_added_false_accepts_max": 4,
+    "paired_bootstrap_quality_ci_low_gt_zero": true,
+    "production_files_must_remain_unchanged": [
+      "src/infer.py",
+      "run_final.ps1"
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-capacity-v1",
+  "status": "PRE_REGISTERED_BEFORE_ARCHIVE_METADATA_SCAN",
+  "created_date": "2026-08-16",
+  "purpose": "Freeze a new speaker-disjoint LibriSpeech train/dev/evaluation allocation for mixture-conditioned speaker tracking and explicit no-target modeling. This stage does not train or evaluate a model.",
+  "scientific_scope": {
+    "allowed_claim": "English external evidence for speaker tracking, attribution, activity, and open-set presence only",
+    "forbidden_claims": [
+      "Chinese ASR CER evidence",
+      "Dataset B generalization proof",
+      "V30 model success",
+      "submission authorization"
+    ]
+  },
+  "parent": {
+    "p0_no_go": "outputs/v30_waketrack_p0_trackability/V30_P0_TRACKABILITY_NO_GO.json",
+    "p0_no_go_sha256": "B884CB9CE009459BBB09A141F2F1B852C01006D80156D3958507EFC05A44E911",
+    "binding_conclusion": "retain relative track identity; replace scalar CAM++ presence with a mixture-conditioned learned no-target head"
+  },
+  "source": {
+    "dataset_id": "librispeech_slr12_train_clean_100",
+    "archive": "D:/XH-202615_V25b_successor_holdout/archives/train-clean-100.tar.gz",
+    "archive_bytes": 6387309499,
+    "archive_sha256": "D4DDD1D5A6AB303066F14971D768EE43278A5F2A0AA43DC716B0E64ECBBBF6E2",
+    "license_id": "CC-BY-4.0",
+    "license_path": "D:/XH-202615_V25b_successor_holdout/licenses/CC-BY-4.0-legalcode.txt",
+    "license_sha256": "9BA9550AD48438D0836DDAB3DA480B3B69FFA0AAC7B7878B5A0039E7AB429411"
+  },
+  "historical_exclusion": {
+    "v25b_used_holdout_receipt": "D:/XH-202615_V25b_successor_holdout/successor_holdout_receipt.json",
+    "v25b_used_holdout_status_at_creation": "FROZEN_UNUSED_SUCCESSOR_HOLDOUT",
+    "binding_runtime_fact": "the selected 32 speakers were later evaluated once by V25b Phase2 and are excluded",
+    "phase0_speaker_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+    "global_history_ledger": "outputs/v29_p1b4_wake_text_aligned_enrollment/P1B4_GLOBAL_HISTORY_EXCLUSION_LEDGER.json",
+    "policy": "exclude the union of every exact LibriSpeech reader id in these artifacts before allocation"
+  },
+  "allocation": {
+    "seed": "XH-202615-V30-WakeTrack-P0b-LibriSpeech-20260816",
+    "ranking": "ascending sha256(seed + ':' + speaker_id)",
+    "order": ["evaluation", "dev", "train"],
+    "speaker_counts": {
+      "evaluation": 60,
+      "dev": 60,
+      "train": 99
+    },
+    "minimum_audio_members_per_speaker": 10,
+    "speaker_disjoint": true,
+    "file_disjoint": true,
+    "evaluation_priority_reason": "freeze the confirmation speakers before allocating development capacity"
+  },
+  "future_mixture_cells_per_split": {
+    "clean_target_present": 600,
+    "sequential_two_speaker": 600,
+    "partial_overlap": 600,
+    "strong_overlap": 600,
+    "target_absent": 600,
+    "wrong_enrollment": 600
+  },
+  "raw_boundary": {
+    "dataset_a_access": "forbidden",
+    "audio_extraction": "forbidden in capacity stage",
+    "audio_decode": "forbidden in capacity stage",
+    "model_load": "forbidden in capacity stage",
+    "label_or_cer_join": "forbidden",
+    "archive_metadata_scan_only": true
+  },
+  "output": {
+    "root": "outputs/v30_waketrack_p0b_capacity",
+    "split_manifest": "V30_P0B_SPEAKER_SPLIT_MANIFEST.json",
+    "pass_receipt": "V30_P0B_CAPACITY_PASS_RECEIPT.json",
+    "blocked_receipt": "V30_P0B_CAPACITY_BLOCKED_RECEIPT.json"
+  },
+  "authorization_if_pass": "P0b external mixture materialization and integrity tests only; no Dataset A, ASR token head, submission change, or formal V5 modification",
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

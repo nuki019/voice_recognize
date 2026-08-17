@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-source-materialization-v1",
+  "status": "PRE_REGISTERED_BEFORE_AUDIO_EXTRACTION",
+  "created_date": "2026-08-16",
+  "archive": {
+    "path": "D:/XH-202615_V25b_successor_holdout/archives/train-clean-100.tar.gz",
+    "bytes": 6387309499,
+    "sha256": "D4DDD1D5A6AB303066F14971D768EE43278A5F2A0AA43DC716B0E64ECBBBF6E2"
+  },
+  "parents": {
+    "recipe_receipt": "outputs/v30_waketrack_p0b_recipes/V30_P0B_RECIPE_FREEZE_RECEIPT.json",
+    "recipe_receipt_sha256": "50B2CBDC1912B269313F92D083C45A5DFFE82C9B32C88E1286439E8C79B6D440",
+    "recipes": "outputs/v30_waketrack_p0b_recipes/V30_P0B_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "7B0EFF83E3E88A3F6E7D73148FBD2BF3B11C995ADA84BFA2A4CF9B9180F0B713",
+    "speaker_split_manifest": "outputs/v30_waketrack_p0b_capacity/V30_P0B_SPEAKER_SPLIT_MANIFEST.json",
+    "speaker_split_manifest_sha256": "BA50C22248E0F2B649486A99F02551EAD3EA41851B6B88797524314857B9703A"
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack",
+    "source_audio": "source_audio",
+    "partial_manifest": "source_file_manifest.partial.jsonl",
+    "final_manifest": "source_file_manifest.jsonl",
+    "state": "materialization_state.json",
+    "receipt": "V30_P0B_SOURCE_MATERIALIZATION_RECEIPT.json",
+    "writer_lock": "WRITER.lock"
+  },
+  "integrity": {
+    "required_sample_rate_hz": 16000,
+    "minimum_duration_seconds": 0.25,
+    "compute_each_file_sha256": true,
+    "decode_header_with_soundfile": true,
+    "speaker_and_file_disjoint_from_frozen_split": true
+  },
+  "boundary": {
+    "extract_only_recipe_referenced_flac": true,
+    "mixture_waveforms_written": false,
+    "model_load": false,
+    "dataset_a_access": "forbidden",
+    "formal_submission_change": false
+  },
+  "authorization_if_pass": "build deterministic lazy mixtures and train P0b tracking/no-target heads; evaluation split remains sealed"
+}

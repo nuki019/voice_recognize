@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b5-role-aware-dev-only-A2-v1",
+  "status": "PRE_REGISTERED_BEFORE_P1B5_DEV_MATERIALIZATION",
+  "capacity_only_amendment": {
+    "revision": 2,
+    "prior_protocol_sha256": "D480545DAA4AF7015220659A9BF7E0CBEAF6A97A3D2A5CDE1DAB7C8632674B64",
+    "receipt": "outputs/v29_p1b5_role_aware_dev/P1B5_PREPARE_CAPACITY_RECOVERY_RECEIPT.json",
+    "boundary": "made after a CPU-only pool exhaustion and before any completed materialization, model inference, labels, or metrics",
+    "change": "reserve four dev-only speakers are auxiliary non-target command/interferer sources; the 60 enrollment clusters are unchanged"
+  },
+  "purpose": "Repair the P1b4 data-capacity design without rewriting P1b4: reuse only historically dev-exposed AISHELL-3 speaker identities, materialize new file-disjoint audio, compare A0/A1/A2 on external dev, and freeze A2 as the only promotable mechanism. This protocol makes no untouched-external-test claim.",
+  "evidence_tier": "external_dev_only_mechanism_diagnosis_then_optional_single_frozen_Dataset_A_shadow",
+  "parents": {
+    "p1b4_no_go": "outputs/v29_p1b4_wake_text_aligned_enrollment/P1B4_DATA_INDEPENDENCE_BLOCKED_RECEIPT.json",
+    "p1b4_no_go_sha256": "2C011F28E634846DF037282CC33C90406D96C017A7E263ECD223376696AFC040",
+    "p1b4_stage_a": "outputs/v29_p1b4_wake_text_aligned_enrollment/P1B4_STAGE_A_TIMESTAMP_AND_PRIMITIVE_PASS_RECEIPT.json",
+    "p1b4_stage_a_sha256": "AEE3D25F48000DA4B59AA1A9F99BFD9E42C6388D88A29ADCF0C9A5D3B4D84C31",
+    "p1b4_history_ledger": "outputs/v29_p1b4_wake_text_aligned_enrollment/P1B4_GLOBAL_HISTORY_EXCLUSION_LEDGER.json",
+    "p1b4_history_ledger_sha256": "00B6342A602718E0FF1B500A95FF41998E13A18668EF000F80FA89BC8C728808",
+    "v28r_freeze": "D:/XH-202615_V28r_external_rule_family/protocol_freeze_receipt.json"
+  },
+  "role_policy": {
+    "priority": "test_or_holdout_overrides_dev",
+    "dev_reuse": "speaker identity may be reused only when historically dev-exposed and never historically test/holdout-exposed; every audio basename and SHA256 must be new relative to the P1b4 ledger",
+    "test_claim": "none; the remaining 48 historically virgin AISHELL-3 speakers are insufficient for a 60-speaker untouched test",
+    "history_counts": {
+      "aishell3_total_speakers": 218,
+      "historical_dev": 104,
+      "historical_test_or_holdout": 92,
+      "dev_test_overlap": 26,
+      "dev_only": 78,
+      "historically_virgin": 48
+    },
+    "selected_dev_speakers": [
+      "SSB0267", "SSB0287", "SSB0309", "SSB0338", "SSB0379", "SSB0415", "SSB0426", "SSB0435", "SSB0470", "SSB0482",
+      "SSB0539", "SSB0565", "SSB0578", "SSB0588", "SSB0594", "SSB0606", "SSB0623", "SSB0686", "SSB0693", "SSB0716",
+      "SSB0736", "SSB0737", "SSB0746", "SSB0780", "SSB0784", "SSB0786", "SSB0871", "SSB0913", "SSB0997", "SSB1000",
+      "SSB1024", "SSB1055", "SSB1064", "SSB1131", "SSB1176", "SSB1203", "SSB1204", "SSB1215", "SSB1221", "SSB1302",
+      "SSB1377", "SSB1382", "SSB1399", "SSB1402", "SSB1431", "SSB1448", "SSB1563", "SSB1575", "SSB1585", "SSB1593",
+      "SSB1630", "SSB1670", "SSB1684", "SSB1699", "SSB1711", "SSB1739", "SSB1745", "SSB1781", "SSB1810", "SSB1846"
+    ],
+    "reserve_dev_speakers": ["SSB1872", "SSB1878", "SSB1935", "SSB1956"],
+    "reserve_use": "auxiliary non-target command and interferer sources only; never enrollment clusters",
+    "protected_test_speakers": [
+      "SSB0005", "SSB0033", "SSB0043", "SSB0057", "SSB0073", "SSB0193", "SSB0200", "SSB0241", "SSB0273", "SSB0307",
+      "SSB0316", "SSB0341", "SSB0342", "SSB0354", "SSB0366", "SSB0375", "SSB0380", "SSB0382", "SSB0385", "SSB0394",
+      "SSB0427", "SSB0434", "SSB0534", "SSB0544", "SSB0590", "SSB0601", "SSB0603", "SSB0607", "SSB0629", "SSB0666",
+      "SSB0668", "SSB0671", "SSB0700", "SSB0710", "SSB0717", "SSB0720", "SSB0723", "SSB0748", "SSB0749", "SSB0751",
+      "SSB0758", "SSB0794", "SSB0809", "SSB0817", "SSB0822", "SSB0851", "SSB0863", "SSB0887", "SSB0915", "SSB0919",
+      "SSB0935", "SSB0966", "SSB0987", "SSB1008", "SSB1050", "SSB1056", "SSB1096", "SSB1100", "SSB1108", "SSB1110",
+      "SSB1125", "SSB1135", "SSB1136", "SSB1138", "SSB1187", "SSB1197", "SSB1216", "SSB1239", "SSB1253", "SSB1274",
+      "SSB1322", "SSB1328", "SSB1340", "SSB1341", "SSB1365", "SSB1366", "SSB1385", "SSB1392", "SSB1393", "SSB1555",
+      "SSB1567", "SSB1607", "SSB1625", "SSB1686", "SSB1806", "SSB1831", "SSB1832", "SSB1837", "SSB1863", "SSB1891",
+      "SSB1902", "SSB1918"
+    ]
+  },
+  "source": {
+    "dataset_id": "AISHELL-3_SLR93",
+    "license": "Apache-2.0",
+    "root": "D:/XH-202615_V25b_external_data/phase1/source_audio/aishell3_slr93",
+    "partitions": ["train", "test"],
+    "transcripts": ["train/content.txt", "test/content.txt"],
+    "minimum_wake_duration_seconds": 3.0,
+    "minimum_command_duration_seconds": 1.0,
+    "maximum_source_duration_seconds": 8.0,
+    "minimum_cjk_characters": 6,
+    "new_audio_key_policy": ["basename_not_in_P1b4_ledger", "sha256_not_in_P1b4_ledger"]
+  },
+  "dev": {
+    "speakers": 60,
+    "wake_files_per_speaker": 3,
+    "rows": 3600,
+    "conditions": {
+      "clean_target_present": 600,
+      "wake_non_target_louder_command_clean": 600,
+      "command_target_non_target_overlap": 600,
+      "wake_contamination_command_overlap": 600,
+      "target_absent": 600,
+      "wrong_enrollment": 600
+    },
+    "speech_sir_db_cycle": [-5.0, 0.0, 5.0],
+    "overlap_fraction_cycle": [0.5, 1.0],
+    "command_source_unique": true,
+    "interferer_source_max_reuse": 2,
+    "wake_source_reuse": "exactly three registered wakes per speaker; each recipe records the wake key",
+    "command_window_seconds": 1.5,
+    "command_window_hop_seconds": 0.75,
+    "seed": 20260816
+  },
+  "alignment": {
+    "method": "FireRed CTC forced alignment with length-normalized encoder-lattice projection",
+    "scientific_scope": "Approximate speech-region localization for prototype extraction, not an exact acoustic-frame timestamp claim.",
+    "known_uncertainty": "FireRed uses 25 ms/10 ms fbank plus two stride-2 valid convolutions and six frames of right padding. P1b4's proportionality check was an identity and is not reused as proof of exact boundaries.",
+    "minimum_token_subsegment_seconds": 0.45,
+    "blank_id": 0,
+    "invalid_alignment_policy": "A1/A2 enrollment is invalid and the corresponding rows are rejected; never synthesize equal-duration token spans or silently clip."
+  },
+  "profiles": {
+    "A0": "whole wake embedding; attribution only",
+    "A1": "aligned full wake-text span embedding; attribution only",
+    "A2": "aligned full, left-token and right-token prototypes; only promotable mechanism"
+  },
+  "dev_selection": {
+    "prototype_aggregation": ["centroid", "max", "top2_mean"],
+    "window_evidence": ["max", "top2_mean", "adjacent_min", "length_corrected_max"],
+    "length_correction_coefficient": 0.05,
+    "threshold_rule": "lowest observed dev evidence threshold satisfying both target-absent and wrong-enrollment one-sided CP95 upper bounds",
+    "A0_A1_are_attribution_only": true,
+    "A2_is_only_candidate": true
+  },
+  "dev_gate": {
+    "target_absent_fpr_cp_upper_95_le": 0.01,
+    "wrong_enrollment_error_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "target_identity_accuracy_ge": 0.99,
+    "speaker_cluster_bootstrap_replicates": 2000,
+    "paired_A2_vs_A0_and_A1_ci_direction_must_not_be_negative": true,
+    "downstream_cer": "run only if all presence/identity gates pass; otherwise not applicable after prior hard-gate failure"
+  },
+  "dataset_a": {
+    "development_access": "forbidden",
+    "shadow_authorized_only_after_A2_dev_pass": true,
+    "candidate_count": 1,
+    "description_if_run": "one frozen-candidate diagnostic shadow, not an untouched test; hidden Dataset B remains organizer-only",
+    "required_order": ["neutral_manifest", "unlabeled_raw", "prediction_seal", "LABEL_ACCESS_STARTED", "single_label_join", "LABEL_ACCESS_COMPLETE"],
+    "a_audio_inference_pass_count_max": 1,
+    "a_label_join_count_max": 1,
+    "forbidden_fallback": "existing V5/A-derived commands_from_dev lexicon outputs"
+  },
+  "models": {
+    "firered_code_root": "D:/XH-202615_V27a_code/repo",
+    "firered_model_root": "D:/XH-202615_V27a_source_audit",
+    "campplus_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "campplus_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "offline_only": true
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "forbidden_inputs": ["datasetA", "commands_from_dev.txt", "neg.jsonl", "manual listening annotations", "reference-derived guard", "directory class prior"],
+  "output": {
+    "root": "outputs/v29_p1b5_role_aware_dev",
+    "writer_lock": "WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv",
+    "role_receipt": "P1B5_ROLE_AND_CAPACITY_RECEIPT.json",
+    "materialize_receipt": "P1B5_DEV_MATERIALIZE_RECEIPT.json",
+    "alignment_receipt": "P1B5_ALIGNMENT_RECEIPT.json",
+    "embedding_receipt": "P1B5_EMBEDDING_RECEIPT.json",
+    "dev_receipt": "P1B5_DEV_GATE_RECEIPT.json",
+    "dev_no_go": "P1B5_DEV_NO_GO.json",
+    "candidate_freeze": "P1B5_A2_CANDIDATE_FREEZE.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "failure_policy": {
+    "append_only": true,
+    "resume_from_completed_stage_receipt": true,
+    "no_threshold_retune_after_dev_receipt": true,
+    "no_external_test_claim": true,
+    "no_Dataset_A_access_on_dev_failure": true,
+    "formal_default_remains": "run_final.ps1 -Profile v5_post_block"
+  }
+}

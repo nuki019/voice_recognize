@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-P0n-external-three-way-selector-v1",
+  "status": "PRE_REGISTERED_BEFORE_P0N_FEATURE_EXPORT_OR_SELECTOR_FIT",
+  "created_date": "2026-08-16",
+  "purpose": "Learn, without Dataset A labels, a presence gate and a three-way candidate-quality selector over competition-clean V5, FireRed raw, and enrollment-conditioned separated-track FireRed.",
+  "parents": {
+    "p0l_mechanism_receipt": "D:/XH-202615_V30_p0b_waketrack/separated_asr_p0l_v1/V30_P0L_FIRERED_RAW_SEAL_RECEIPT.json",
+    "p0l_mechanism_receipt_sha256": "F05466446440D6F6050037E8E1A5DA23527BD039DB3EE402F2062438B72D3662",
+    "p0m_oracle_receipt": "D:/XH-202615_V30_p0b_waketrack/three_way_oracle_p0m_v1/V30_P0M_THREE_WAY_ORACLE_RECEIPT.json",
+    "p0m_oracle_receipt_sha256": "53623C0B22D030E8AE0120AD34EE2FA9D3E7715D8004592EF80A5D8937705C25",
+    "p0m_role": "Dataset-A label oracle is hypothesis and ceiling evidence only. Its rows, labels, winner identities, CER values, and manual annotations are forbidden from P0n fitting, feature selection, thresholding, and test decisions.",
+    "global_history_ledger": "outputs/v29_p1b4_wake_text_aligned_enrollment/P1B4_GLOBAL_HISTORY_EXCLUSION_LEDGER.json",
+    "global_history_ledger_sha256": "00B6342A602718E0FF1B500A95FF41998E13A18668EF000F80FA89BC8C728808"
+  },
+  "data": {
+    "mandarin_source": {
+      "dataset_id": "AISHELL-3_SLR93",
+      "license": "Apache-2.0",
+      "root": "D:/XH-202615_V25b_external_data/phase1/source_audio/aishell3_slr93",
+      "archive_sha256": "BE2507D431AD59419EC871E60674CAEDB2B585F84FFA01FE359784686DB0E0CC",
+      "official_transcripts": ["train/content.txt", "test/content.txt"],
+      "speaker_metadata": "spk-info.txt"
+    },
+    "development_role": {
+      "allowed_speakers": "AISHELL-3 speakers already present in the frozen global external-history ledger",
+      "train_dev_speaker_disjoint": true,
+      "assignment": "sha256('P0n-dev-role:' + speaker_id + ':20260816') modulo 5; value 0 is dev and values 1-4 are train",
+      "claim": "external development only; no untouched-test or B-generalization claim"
+    },
+    "untouched_test_role": {
+      "status": "BLOCKED_PENDING_NEW_LICENSED_MANDARIN_SOURCE",
+      "reason": "The 48 AISHELL-3 speakers absent from the historical ledger were all consumed by P1b4 Stage A, so AISHELL-3 no longer contains a speaker-disjoint untouched selector test pool.",
+      "required_before_test": "new licensed Mandarin corpus with speaker/file/source-disjoint manifest and at least 600 target-absent plus sufficient target-present recipes"
+    },
+    "recipe_cells": [
+      "clean_target_present",
+      "sequential_two_speaker",
+      "partial_overlap",
+      "strong_overlap",
+      "target_absent",
+      "wrong_enrollment"
+    ],
+    "minimum_recipes": {"train_per_cell": 600, "dev_per_cell": 200},
+    "mixing": {
+      "sample_rate_hz": 16000,
+      "sir_db_choices": [-5.0, 0.0, 5.0],
+      "partial_overlap_fraction_range": [0.3, 0.6],
+      "strong_overlap_fraction_range": [0.8, 1.0],
+      "peak_limit": 0.98
+    }
+  },
+  "candidate_routes": {
+    "v5_clean": "SenseVoice raw text plus V5 input-derived speaker/domain/segment signals, with commands_from_dev.txt and every A-derived lexicon disabled",
+    "firered_raw": "FireRedASR2-AED on the original command mixture",
+    "separated_track": "FireRedASR2-AED on the enrollment-selected reconstructed target track"
+  },
+  "architecture": {
+    "stage_1_presence_gate": "Predict target presence independently of candidate text quality; it owns reject/accept and RR risk.",
+    "stage_2_quality_selector": "Conditional on accepted presence, predict pairwise preference or expected error characters for v5_clean, firered_raw, and separated_track.",
+    "fallback": "Use v5_clean whenever presence or selector confidence is below its externally frozen threshold.",
+    "utility": "expected_character_gain - 40.14 * incremental_false_accept_probability"
+  },
+  "online_feature_contract": {
+    "allowed_input_sources": [
+      "id/wake_audio/wake_text/command_audio",
+      "V5 prediction and input-derived middle values",
+      "FireRed decoder confidence and N-best outputs",
+      "CAM++/ERes2NetV2 enrollment-to-window scores",
+      "separation track margins, agreement and continuity",
+      "candidate-to-candidate text agreement",
+      "candidate text forced-alignment scores computed from FireRed CTC logits on original and selected-track audio"
+    ],
+    "prohibited_keys": [
+      "split",
+      "partition",
+      "reference",
+      "label",
+      "cer",
+      "wer",
+      "pos",
+      "neg",
+      "target_present",
+      "condition",
+      "speaker_id",
+      "manual_annotation",
+      "oracle_winner"
+    ],
+    "raw_and_feature_seal_before_label_join": true,
+    "label_sidecar_separate": true
+  },
+  "firered_feature_export": {
+    "code_root": "D:/XH-202615_V27a_code/repo",
+    "model_root": "D:/XH-202615_V27a_source_audit",
+    "beam_size": 3,
+    "nbest": 3,
+    "preferred_batch_size": 8,
+    "fallback_batch_sizes": [4, 2, 1],
+    "ctc_blank_id": 0,
+    "ctc_logits_dtype": "float32",
+    "ctc_score_normalization": ["per_frame_mean", "nonblank_token_mean", "minimum_path_probability", "coverage"]
+  },
+  "training": {
+    "selector_family": ["cost_sensitive_pairwise_logistic", "small_gradient_boosted_trees"],
+    "feature_ablation_order": ["text_agreement", "decoder_confidence", "speaker_track", "ctc_forced_alignment"],
+    "threshold_selection": "development speakers only",
+    "speaker_cluster_bootstrap_replicates": 2000,
+    "random_seeds": [20260816, 20260817]
+  },
+  "gates": {
+    "development_mechanism_gate": {
+      "oracle_gain_recovered_minimum": 0.30,
+      "quality_selector_better_than_best_single_route_ci95": true,
+      "presence_target_absent_cp_upper_95_maximum": 0.01,
+      "clean_target_recall_minimum": 0.97,
+      "complex_target_recall_minimum": 0.90
+    },
+    "promotion_gate": "No B candidate and no Dataset A replay until an untouched external Mandarin test passes the same frozen gates.",
+    "efficiency_after_quality": "Measure true batch=1 RTF, P50/P95, peak VRAM and RSS only after quality gates pass."
+  },
+  "forbidden": [
+    "Dataset A labels or P0m rows in training",
+    "50-case listening annotations",
+    "commands_from_dev.txt",
+    "A-derived thresholds or dictionaries",
+    "directory/file-name class inference",
+    "weakening the P1b4 60+60 contract retroactively",
+    "claiming AISHELL-3 development as untouched test",
+    "modifying src/infer.py, run_final.ps1, or the formal V5 profile before all gates pass"
+  ],
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/external_selector_p0n_v1",
+    "protocol_receipt": "P0N_PROTOCOL_AND_FEATURE_SCHEMA_RECEIPT.json",
+    "development_manifest": "development_online_manifest.jsonl",
+    "development_labels": "development_label_sidecar.jsonl",
+    "feature_raw": "features_online_raw.jsonl",
+    "feature_seal": "P0N_FEATURE_RAW_SEAL_RECEIPT.json",
+    "selector_receipt": "P0N_DEVELOPMENT_SELECTOR_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0-trackability-v1",
+  "status": "PRE_REGISTERED_BEFORE_V30_P0_RAW_SCORING",
+  "created_date": "2026-08-16",
+  "purpose": "Measure whether short-window speaker evidence can maintain target/interferer track identity and reject an unrelated enrollment before building a joint multi-speaker ASR model.",
+  "candidate_scope": "historical_trackability_diagnostic_only_not_a_waveform_separator_candidate",
+  "architecture_after_p0": {
+    "name": "WakeTrack-ASR",
+    "maximum_internal_speakers": 2,
+    "shared_acoustic_encoder": true,
+    "waveform_separation_required": false,
+    "heads": ["speaker_activity", "speaker_attractor", "track_0_tokens", "track_1_tokens", "open_set_no_target"],
+    "online_v5_output": false,
+    "online_firered_output": false
+  },
+  "parents": {
+    "v27b_identity_receipt": {
+      "path": "D:/XH-202615_V27b_external_identity_stress_32/v27b_external_identity_smoke_receipt.json",
+      "sha256": "9B23EDAE036BC08B114065F14EE7946C761CACDAA2F8C044A12195A8D7AB711D",
+      "allowed_use": "frozen diagnostic tracks and enrollment audio only"
+    },
+    "v27b_gate_receipt": {
+      "path": "outputs/v27_campaign/v27b_external_gate_receipt.json",
+      "sha256": "EDD6492D5F958DFD833A2DAD0089E3A40710ADE20C48097BCA6FAE0F9D453500",
+      "binding_conclusion": "ordinary MossFormer2 target-only CER regression prevents promotion"
+    },
+    "p1b6_no_go": {
+      "path": "outputs/v29_p1b6_v5_firered_joint/smoke48/P1B6_ACCEPTED_REPLACE_SMOKE_EXPANSION_NO_GO.json",
+      "sha256": "924F1F6BE82F7B7FCE46EA228CDFAA98F2401A554284ACF703191A16AD89ED43"
+    }
+  },
+  "data": {
+    "evidence_tier": "historical_external_exploratory_scaffold",
+    "case_count": 32,
+    "case_speakers_are_disjoint": true,
+    "calibration_case_ids": "case_01 through case_16",
+    "evaluation_case_ids": "case_17 through case_32",
+    "raw_manifest_enrollment_ids": ["e0", "e1", "e2"],
+    "raw_manifest_track_ids": ["t0", "t1"],
+    "role_key_is_separate": true,
+    "dataset_a_access": "forbidden"
+  },
+  "windowing": {
+    "sample_rate_hz": 16000,
+    "window_seconds": 1.0,
+    "hop_seconds": 0.5,
+    "minimum_tail_seconds": 0.5,
+    "aggregation": "top2_mean",
+    "window_vote_tie_policy": "lower_literal_track_id"
+  },
+  "speaker_model": {
+    "backend": "CAM++",
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "offline_only": true,
+    "batch_size_semantics": "research batching allowed for embeddings; final efficiency remains batch1"
+  },
+  "evaluation": {
+    "calibration_presence_threshold": "next floating-point value above the maximum e2 max-track aggregate among calibration cases",
+    "present_enrollments": ["e0", "e1"],
+    "absent_enrollment": "e2",
+    "key_mapping": {
+      "e0": "target speaker",
+      "e1": "interferer speaker",
+      "e2": "unrelated speaker",
+      "expected_track_for_e0": "external-reference target track",
+      "expected_track_for_e1": "the other track"
+    },
+    "report_cp_upper_95": true,
+    "confirmation_claim": false
+  },
+  "p0_continue_to_p1_gate": {
+    "evaluation_e0_track_accuracy_ge": 0.90,
+    "evaluation_e1_track_accuracy_ge": 0.90,
+    "median_expected_window_vote_consistency_ge": 0.75,
+    "evaluation_e2_empirical_false_accept_rate_le": 0.10,
+    "nan_empty_embedding_row_mismatch_eq": 0,
+    "authorization_if_pass": "P1 external mixture data and speaker-track-head development only"
+  },
+  "raw_boundary": {
+    "neutral_manifest_fields": ["case_id", "enrollments", "tracks", "audio_sha256"],
+    "forbidden_raw_fields": ["target", "interferer", "random", "correct", "wrong", "target_track", "split", "reference", "label", "cer", "pos", "neg"],
+    "evaluation_key_read_only_after_raw_seal": true
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "outputs/v30_waketrack_p0_trackability",
+    "neutral_manifest": "neutral_manifest.jsonl",
+    "role_key": "role_key.jsonl",
+    "raw_scores": "window_scores_raw.jsonl",
+    "evaluation_receipt": "V30_P0_TRACKABILITY_EVALUATION_RECEIPT.json",
+    "no_go_receipt": "V30_P0_TRACKABILITY_NO_GO.json",
+    "pass_receipt": "V30_P0_TRACKABILITY_PASS_TO_P1.json"
+  },
+  "failure_policy": {
+    "append_only_receipts": true,
+    "one_writer_per_stage": true,
+    "no_dataset_a_on_any_outcome": true,
+    "formal_default_remains": "run_final.ps1 -Profile v5_post_block"
+  }
+}

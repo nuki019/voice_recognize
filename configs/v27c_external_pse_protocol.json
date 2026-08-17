@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27c-self-trained-enrollment-conditioned-pse-v1",
+  "status": "FROZEN_EXTERNAL_ONLY_PRETRAINING_PROTOCOL",
+  "purpose": "Train and test one small enrollment-conditioned spectral-mask PSE on external speaker-disjoint Mandarin data before any Dataset A shadow.",
+  "dataset_boundary": {
+    "dataset_a_access_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "formal_submission_json_change_allowed": false,
+    "training_source": "AISHELL-3 SLR93 only",
+    "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+    "split_policy": "phase0 speaker_hash_v1 train/dev/test; no speaker overlap",
+    "test_access": "one raw PSE inference pass per frozen model seed; labels joined only after raw sealing"
+  },
+  "external_root": "D:/XH-202615_V27c_external_pse",
+  "source_root": "D:/XH-202615_V25b_external_data/phase1",
+  "source_dataset": "aishell3_slr93",
+  "recipe_protocol": {
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "train_per_condition": 256,
+    "dev_per_condition": 64,
+    "test_per_condition": 32,
+    "target_duration_s": [1.0, 2.0, 4.0],
+    "enrollment_duration_s": [1.0, 2.0, 3.0],
+    "overlap_percent": [0, 50, 100],
+    "snr_db": [-5, 0, 5, 10],
+    "sir_db": [-5, 0, 5, 10],
+    "rir_probability": [0.0, 0.5],
+    "seed_base": 20260810,
+    "speech_source_split": "the split field in the frozen speaker manifest, not the original archive directory name",
+    "noise_rir_source_split": "same split as the recipe; no Dataset A statistics"
+  },
+  "embedding_protocol": {
+    "backend": "FunASR CAM++",
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "dimension": 192,
+    "l2_normalized": true,
+    "batch_size": 32,
+    "one_embedding_per_frozen_enrollment_path": true
+  },
+  "model": {
+    "architecture_id": "conditioned_stft_irm_film_v0_1",
+    "sample_rate": 16000,
+    "n_fft": 512,
+    "win_length": 400,
+    "hop_length": 160,
+    "frequency_bins": 257,
+    "channels": 64,
+    "film_dim": 32,
+    "blocks": 4,
+    "kernel_size": 5,
+    "output": "sigmoid ideal-ratio spectral mask applied to mixture complex STFT",
+    "parameter_limit": 1500000
+  },
+  "training": {
+    "seeds": [20260810, 20260811],
+    "epochs": 4,
+    "batch_size": 8,
+    "num_workers": 0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "deterministic_algorithms": true,
+    "loss": "masked_smooth_l1_ideal_ratio",
+    "primary_seed_for_any_future_shadow": 20260810
+  },
+  "external_gates": {
+    "target_only_cer_degradation_max": 0.005,
+    "target_present_mixture_relative_cer_reduction_min": 0.15,
+    "target_absent_nonempty_rate_max": 0.01,
+    "paired_cluster_bootstrap_p_max": 0.05,
+    "deterministic_exact": true,
+    "seed_direction_consistent": true,
+    "all_test_source_hashes_match": true,
+    "resource_report_required": true
+  },
+  "promotion": {
+    "go": "GO_TO_V27C_A_BLIND_SHADOW",
+    "no_go": "NO_GO_V27C_SELF_TRAINED_PSE_KEEP_V5",
+    "on_no_go": "Do not add another generic ASR or generic separator; keep V5 and retain only a future conditional enrollment-conditioned TSE/PSE research route.",
+    "default_submission_change_allowed": false
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "outputs/final_submission_v5_post_block"
+  ]
+}

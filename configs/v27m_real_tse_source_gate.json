@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27m-real-tse-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27m_real_tse_wesep_baseline",
+  "purpose": "Audit the REAL-TSE official WeSep baseline and its audio-enrollment checkpoint provenance before external inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/REAL-TSE/wesep-real-tse",
+    "commit": "2a540977a348fbaa92e623210505430e2cec608d",
+    "license_endpoint": "https://api.github.com/repos/REAL-TSE/wesep-real-tse",
+    "root_contents_endpoint": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents?ref=2a540977a348fbaa92e623210505430e2cec608d",
+    "readme_api": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/README.md?ref=2a540977a348fbaa92e623210505430e2cec608d",
+    "evaluate_api": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/evaluate.py?ref=2a540977a348fbaa92e623210505430e2cec608d",
+    "extractor_api": "https://api.github.com/repos/REAL-TSE/wesep-real-tse/contents/wesep/cli/extractor.py?ref=2a540977a348fbaa92e623210505430e2cec608d"
+  },
+  "official_weights": {
+    "source_description": "REAL-TSE README Google Drive pretrained-model archive",
+    "source_url": "https://drive.google.com/uc?export=download&id=1M4UqK2A2EeHmQ0pCevYqBgaYn3RvklgC",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null
+  },
+  "expected_gates": {
+    "audio_only_enrollment": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision": {
+    "go": "GO_TO_V27M_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27M_REAL_TSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+    "no_download_on_provenance_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

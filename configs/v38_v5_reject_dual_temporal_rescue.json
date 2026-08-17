@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V38-V5-reject-dual-temporal-rescue-v1",
+  "status": "PRE_FREEZE_CAPACITY_AMENDMENT_AFTER_RECORDED_FAILURE",
+  "created_date": "2026-08-17",
+  "purpose": "Preserve every frozen V5 accepted decision and open the V5 rejected branch only when frozen Qwen acoustic likelihood and temporally aligned CAM++ plus ERes2NetV2 evidence all agree.",
+  "candidate": {
+    "id": "v38_v5_reject_dual_temporal_qwen_and",
+    "accepted_branch": "byte-identical frozen V5 text",
+    "rejected_branch": "guarded FireRed only when the frozen V38 external gate passes",
+    "row_failure_fallback": "frozen V5 decision and text",
+    "global_failure_fallback": "v5_post_block",
+    "single_candidate": true
+  },
+  "source": {
+    "root": "D:/XH-202615_V25b_external_data/phase1",
+    "completion_receipt": "D:/XH-202615_V25b_external_data/phase1/phase1_completion_receipt.json",
+    "completion_receipt_sha256": "AB6C2A30ECFB8BEEEF09AEFB15309CEF64E7E3A307004321D451892431287B36",
+    "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+    "speaker_split_manifest_sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+    "speech_dataset": "librispeech_slr12",
+    "speech_corpus": "LibriSpeech/dev-clean",
+    "external_split_seed": 2026081702,
+    "dev_speakers": 20,
+    "test_speakers": 20,
+    "speaker_policy": "deterministic SHA256 partition of all 40 dev-clean speakers; dev and test are speaker-disjoint",
+    "file_policy": "speech files cannot cross dev/test because speakers are disjoint; per-speaker reuse is balanced and reported",
+    "noise_policy": "phase0 dev noise for V38 dev and phase0 test noise for V38 test",
+    "rir_policy": "phase0 dev RIR for V38 dev and phase0 test RIR for V38 test"
+  },
+  "recipes": {
+    "conditions": [
+      "target_only",
+      "target_plus_non_target",
+      "non_target_only",
+      "wrong_enrollment"
+    ],
+    "count_per_condition_per_split": 600,
+    "target_duration_seconds": [1.0, 2.0, 4.0, 6.0],
+    "enrollment_duration_seconds": [1.0, 2.0, 3.0],
+    "overlap_percent": [0, 50, 100],
+    "sir_db": [-5.0, 0.0, 5.0, 10.0],
+    "background_noise_probability": 0.5,
+    "snr_db": [-5.0, 0.0, 5.0, 10.0],
+    "rir_probability": 0.5,
+    "minimum_unique_speech_files_per_split": 900,
+    "maximum_speech_file_reuse": 10
+  },
+  "pre_freeze_amendment": {
+    "reason": "The deterministic test half contains 1248 unique speech files and requires maximum balanced reuse 9 for 2400 four-condition recipes; the original cap 8 was infeasible before any label or score access.",
+    "failure_receipt": "D:/XH-202615_V38_dual_temporal_rescue/V38_FREEZE_CAPACITY_FAILURE_RECEIPT.json",
+    "failure_receipt_sha256": "3F38016E9176C76CA9144425B2F178D7228FC070FF8A6F13A6D217EED163B186",
+    "old_maximum_speech_file_reuse": 8,
+    "new_maximum_speech_file_reuse": 10,
+    "decision_rule_changed": false,
+    "dataset_a_access": 0
+  },
+  "windowing": {
+    "sample_rate_hz": 16000,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "shard_rows": 64
+  },
+  "models": {
+    "campp": {
+      "id": "cam++",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+      "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+      "batch_size": 128
+    },
+    "eres2netv2": {
+      "id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+      "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+      "batch_size": 96
+    },
+    "campp_cohort": {
+      "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+      "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+      "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+      "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+      "std_floor": 0.01
+    },
+    "qwen": {
+      "id": "Qwen/Qwen3.5-2B",
+      "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "weight_file": "model.safetensors-00001-of-00001.safetensors",
+      "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+      "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+      "calibration_examples": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact/frozen_dev_examples.json",
+      "calibration_examples_sha256": "9DCBCC4A4FB1C0B7E6CD9834DC493842918646821FB29906CEAB757F68A4503F",
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "batch_size": 16,
+      "assistant_prefix": "{\"presence\":",
+      "zero_token_id": 15,
+      "one_token_id": 16,
+      "max_input_tokens": 2048,
+      "frozen_log_odds_threshold": 2.1250000000000004
+    }
+  },
+  "rule_family": {
+    "combination": "qwen AND dual-backbone temporally aligned consecutive evidence",
+    "campp_raw_thresholds": [0.35, 0.4, 0.45, 0.5],
+    "campp_asnorm_thresholds": [1.5, 2.0, 2.5, 3.0],
+    "eres_raw_thresholds": [0.35, 0.4, 0.45, 0.5],
+    "minimum_consecutive_windows": [2, 3],
+    "maximum_peak_index_distance": [0, 1],
+    "minimum_active_window_rms": 0.003,
+    "selection_order": [
+      "zero false accepts in each dev negative condition",
+      "complex target-present recall descending",
+      "target-only recall descending",
+      "stricter thresholds and longer run preferred"
+    ]
+  },
+  "external_gates": {
+    "minimum_target_absent_rows": 1200,
+    "target_absent_cp_upper_95_max": 0.01,
+    "non_target_only_false_accepts_eq": 0,
+    "wrong_enrollment_false_accepts_eq": 0,
+    "target_only_recall_min": 0.1,
+    "complex_target_present_recall_min": 0.1,
+    "overall_target_present_recall_min": 0.15,
+    "cluster_bootstrap_replicates": 2000
+  },
+  "output": {
+    "root": "D:/XH-202615_V38_dual_temporal_rescue",
+    "experiment_matrix": "experiment_matrix.csv",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundaries": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "dataset_a_threshold_search": false,
+    "asr_run": false,
+    "formal_v5_modified": false,
+    "accepted_v5_text_replaced": false,
+    "commands_from_dev_used": false,
+    "default_submission_change_allowed": false
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "successor_authorization": "Only a complete untouched external test PASS may authorize one separately pre-registered unlabeled A prediction seal; this protocol itself never accesses Dataset A and never changes the formal default."
+}

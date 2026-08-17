@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-P0n-three-way-online-selector-A-nested-CV",
+  "artifact_prefix": "V30_P0N",
+  "created_date": "2026-08-16",
+  "evidence_scope": "Dataset A labeled development with repeated nested cross-validation; Dataset B is competition-side hidden evaluation and has not been accessed",
+  "purpose": "Learn an online-only selector over reject, FireRed raw, and enrollment-selected separated-track FireRed while keeping every V5-accepted output unchanged.",
+  "parents": {
+    "p0l_report": "docs/v30_p0l_separated_asr_result_2026-08-16.md",
+    "p0m_report": "docs/v30_p0m_three_way_oracle_result_2026-08-16.md",
+    "v31_report": "docs/v31_joint_a_development_results_2026-08-16.md"
+  },
+  "inputs": {
+    "v5_feature_csv": "outputs/audit_rows_v5_post_block.csv",
+    "joint_rows_csv": "outputs/v27a_firered_evaluation/v27a_firered_vs_v5_rows.csv",
+    "p0l_rows_csv": "D:/XH-202615_V30_p0b_waketrack/separated_asr_p0l_v1/p0l_a_evaluation_rows.csv",
+    "p0l_reconstruction_manifest": "D:/XH-202615_V30_p0b_waketrack/separated_asr_p0l_v1/reconstruction_manifest.jsonl",
+    "eres_score_dir": "D:/XH-202615_V30_p0b_waketrack/risk_budgeted_rescue_p0k2_v1/a/eres_score_shards",
+    "campp_score_dir": "D:/XH-202615_V30_p0b_waketrack/risk_budgeted_rescue_p0k2_v1/a/campp_score_shards"
+  },
+  "data_roles": {
+    "dataset_a": "training, threshold selection, nested cross-validation, and error analysis",
+    "dataset_b": "hidden competition evaluation only",
+    "manual_listening_annotations_used": false,
+    "accepted_rows": "keep frozen V5 decision and text",
+    "rejected_actions": ["reject", "firered_raw", "separated_track"]
+  },
+  "online_contract": {
+    "allowed_sources": [
+      "official wake_audio",
+      "official wake_text",
+      "official command_audio",
+      "V5 model intermediates before label join",
+      "FireRed predictions and prediction-derived text features",
+      "MossFormer2 separated tracks",
+      "CAM++ and ERes2NetV2 enrollment-relative scores",
+      "audio-only quality features"
+    ],
+    "forbidden_fields": [
+      "split",
+      "reference_text",
+      "label",
+      "CER",
+      "oracle_source",
+      "oracle_errors",
+      "manual_annotation",
+      "directory class",
+      "file-name class prefix",
+      "commands_from_dev.txt"
+    ],
+    "track_feature_rule": "All per-track score features must be invariant to a global swap of track 0 and track 1.",
+    "output_guard": "Non-empty, <=80 characters, allowed characters only, no obvious repetition loop."
+  },
+  "validation": {
+    "outer_folds": 5,
+    "inner_folds": 4,
+    "outer_seeds": [20260824, 20260825, 20260826, 20260827, 20260828],
+    "group_field": "frozen wake-embedding cluster_id",
+    "presence_model": "hist_gradient_boosting_leaf7",
+    "source_model": "hist_gradient_boosting_leaf7_multiclass_positive_only",
+    "candidate_policies": [
+      {
+        "id": "raw_strict0",
+        "source_policy": "firered_raw_only",
+        "maximum_inner_added_false_accepts": 0
+      },
+      {
+        "id": "three_way_strict0",
+        "source_policy": "learned_reject_raw_separated",
+        "maximum_inner_added_false_accepts": 0
+      },
+      {
+        "id": "three_way_budget1",
+        "source_policy": "learned_reject_raw_separated",
+        "maximum_inner_added_false_accepts": 1
+      }
+    ],
+    "false_accept_cost_chars": 40.14,
+    "threshold_grid_quantiles": 201,
+    "bootstrap_iterations": 5000,
+    "bootstrap_seed": 20260824
+  },
+  "promotion_gate": {
+    "all_repeats_quality_score_above_v5": true,
+    "mean_absolute_cer_improvement_min": 0.015,
+    "mean_rr_min": 0.92,
+    "mean_added_false_accepts_max": 4,
+    "paired_cluster_bootstrap_quality_ci_low_gt_zero": true,
+    "online_schema_has_no_forbidden_fields": true,
+    "protected_files_unchanged": [
+      "src/infer.py",
+      "run_final.ps1",
+      "configs/speaker_aware_v5_post_block.yaml"
+    ]
+  },
+  "known_limitations": [
+    "The frozen wake-embedding clustering is nearly sample-level and is not a verified speaker identity label.",
+    "Dataset A nested CV reduces but cannot eliminate development-set overfitting; Dataset B is the only independent final check.",
+    "The current separated waveform is reconstructed to 4.5 seconds and can truncate longer commands."
+  ],
+  "output": {
+    "root": "outputs/v30_p0n_three_way_selector_cv",
+    "receipt": "V30_P0N_NESTED_CV_RECEIPT.json",
+    "oof_rows": "nested_cv_oof_rows.csv",
+    "fold_rows": "nested_cv_folds.csv",
+    "repeat_metrics": "nested_cv_repeat_metrics.csv",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}

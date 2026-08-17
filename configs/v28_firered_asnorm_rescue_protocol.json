@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V28-FireRed-ASNorm-rescue-v1",
+  "status": "PRE_REGISTERED_ISOLATED_A_SHADOW",
+  "purpose": "Recover the FireRedASR2 raw CER gain without inheriting the frozen V5 rejection mask, using the externally frozen V27h CAM++ AS-Norm presence threshold.",
+  "dataset_boundary": {
+    "a_labels_allowed_during_prepare": true,
+    "a_labels_allowed_during_raw_or_seal": false,
+    "a_labels_allowed_during_evaluate": true,
+    "a_labels_forbidden_for_threshold_or_feature_tuning": true,
+    "negative_manifest": "datasetA/neg_new.jsonl",
+    "neutral_command_manifest": "work/v25a_blind/raw_manifest.jsonl",
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "paired_neutral_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "neutral_v5": "work/v28_blind/v5_neutral.jsonl"
+  },
+  "frozen_inputs": {
+    "firered_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "firered_raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+    "v5_replay_rows": "outputs/v25a2/verification_20260810_identity/v5_identity_replay_rows.csv",
+    "v5_replay_rows_sha256": "B1474E64F169562B256F5A57A222DB10FDA47A014F4E79126A3B7312A5138D00",
+    "v5_replay_summary": "outputs/v25a2/verification_20260810_identity/v5_identity_replay_summary.json",
+    "v5_replay_summary_sha256": "C3ACD2800ADEB73AECB9F345DA4CD8E4E4CC49FD7766D6D82EB1BCA923F8A6E7",
+    "v27h_threshold_receipt": "D:/XH-202615_V27h_external_fpr_calibrated_asnorm/calibration/threshold_receipt.json",
+    "v27h_gate_receipt": "outputs/v27_campaign/v27h_external_fpr_calibrated_asnorm_receipt.json",
+    "cohort_array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "cohort_manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json"
+  },
+  "speaker_gate": {
+    "backend": "funasr_campp",
+    "model": "cam++",
+    "device": "cuda",
+    "batch_size": 32,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "normalization": "symmetric_as_norm",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "presence_threshold": 2.48622275668442,
+    "threshold_source": "V27h external dev, locked before V27h external test and before V28 A scoring",
+    "fixed_cohort_keys": [
+      "aishell3_slr93::train/wav/SSB0009/SSB00090001.wav",
+      "aishell3_slr93::train/wav/SSB0011/SSB00110001.wav",
+      "aishell3_slr93::train/wav/SSB0012/SSB00120001.wav",
+      "aishell3_slr93::train/wav/SSB0016/SSB00160001.wav",
+      "aishell3_slr93::train/wav/SSB0018/SSB00180001.wav",
+      "aishell3_slr93::train/wav/SSB0038/SSB00380001.wav",
+      "aishell3_slr93::train/wav/SSB0080/SSB00800001.wav",
+      "aishell3_slr93::train/wav/SSB0112/SSB01120001.wav",
+      "aishell3_slr93::train/wav/SSB0122/SSB01220001.wav",
+      "aishell3_slr93::train/wav/SSB0133/SSB01330001.wav",
+      "aishell3_slr93::train/wav/SSB0139/SSB01390001.wav",
+      "aishell3_slr93::train/wav/SSB0145/SSB01450001.wav",
+      "aishell3_slr93::train/wav/SSB0149/SSB01490001.wav",
+      "aishell3_slr93::train/wav/SSB0197/SSB01970001.wav",
+      "aishell3_slr93::train/wav/SSB0246/SSB02460001.wav",
+      "aishell3_slr93::train/wav/SSB0261/SSB02610001.wav"
+    ]
+  },
+  "text_policy": {
+    "source": "FireRedASR2-AED raw output",
+    "a_derived_lexicon_allowed": false,
+    "domain_grammar_allowed": false,
+    "remove_control_tokens": true,
+    "fallback_to_v5_on_empty_repeated_or_invalid": true
+  },
+  "candidate_profiles": [
+    {
+      "id": "v28_accepted_guarded",
+      "policy": "Use guarded FireRed text only where V5 already accepted; retain the V5 rejection mask.",
+      "role": "output-guard control"
+    },
+    {
+      "id": "v28_rescue_guarded",
+      "policy": "Use guarded FireRed on V5 accepts and additionally rescue V5 rejects only when the frozen AS-Norm gate passes.",
+      "role": "conservative candidate"
+    },
+    {
+      "id": "v28_full_gate_guarded",
+      "policy": "Ignore the V5 decision mask; output guarded FireRed only when the frozen AS-Norm gate passes.",
+      "role": "high-upside candidate"
+    }
+  ],
+  "acceptance": {
+    "a_is_development_only": true,
+    "minimum_absolute_cer_improvement_vs_v5": 0.03,
+    "minimum_rr": 0.92,
+    "paired_cluster_bootstrap_replicates": 2000,
+    "paired_cluster_bootstrap_p_max": 0.05,
+    "promotion_requires_expanded_external_target_absent_validation": true,
+    "expanded_external_target_absent_min_rows": 600,
+    "expanded_external_fpr_clopper_pearson_upper_max": 0.01,
+    "default_submission_change_allowed": false
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "outputs/final_submission_v5_post_block"
+  ]
+}

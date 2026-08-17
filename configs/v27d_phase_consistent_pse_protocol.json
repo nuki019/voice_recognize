@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27d-phase-consistent-conditioned-pse-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_ONLY",
+  "purpose": "Isolate phase-consistent overlap-add synthesis from the frozen V27c conditioned mask checkpoint.",
+  "dataset_boundary": {
+    "dataset_a_access_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "formal_submission_json_change_allowed": false,
+    "test_recipe_source": "D:/XH-202615_V27c_external_pse/recipes/test.jsonl",
+    "test_recipe_sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "speaker_split": "reuse the frozen V27c external AISHELL-3 test split; no new A access"
+  },
+  "external_root": "D:/XH-202615_V27d_phase_consistent_pse",
+  "base_candidate": {
+    "id": "V27c_self_trained_external_enrollment_conditioned_pse",
+    "checkpoint_root": "D:/XH-202615_V27c_external_pse/training",
+    "checkpoint_sha256": {
+      "20260810": "C5CF2AC4E3F35BCD1D0907E9740DA5E42414435AA0CCAA6F6F159DFDAC023C57",
+      "20260811": "9B514CA888B3C51B78A9CA8D74D7B557CCD70CA9490A60602AC7C967344573C0"
+    },
+    "embedding_root": "D:/XH-202615_V27c_external_pse",
+    "raw_model_unchanged": true
+  },
+  "synthesis": {
+    "analysis_window": "Hann 400 samples",
+    "n_fft": 512,
+    "hop_length": 160,
+    "center": false,
+    "method": "analytic_irfft_overlap_add_with_analysis_window_squared_denominator",
+    "frame_offset": 56,
+    "mask_and_model_unchanged": true,
+    "no_threshold_search": true
+  },
+  "gates": {
+    "target_only_cer_degradation_max": 0.005,
+    "target_absent_nonempty_rate_max": 0.01,
+    "mixture_relative_cer_reduction_min": 0.15,
+    "paired_cluster_bootstrap_p_max": 0.05,
+    "source_hashes_match": true,
+    "deterministic_exact": true
+  },
+  "decision": {
+    "go": "GO_TO_V27D_CONDITIONAL_PSE_SHADOW_PREP",
+    "no_go": "NO_GO_V27D_PHASE_SYNTHESIS_KEEP_V5",
+    "default_submission_change_allowed": false
+  }
+}

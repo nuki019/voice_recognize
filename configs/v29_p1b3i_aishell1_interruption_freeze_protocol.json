@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b3i-AISHELL1-interruption-freeze-v1",
+  "purpose": "Freeze the interrupted P1b3 AISHELL-1 archive acquisition attempt without resuming, replacing, evaluating, or deleting any P1b3 artifact.",
+  "lineage": {
+    "parent_protocol": "XH-202615-V29-P1b3-AISHELL1-source-gate-v1",
+    "parent_output_root": "outputs/v29_p1b3_aishell1_source_gate",
+    "parent_initial_receipt": "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_SOURCE_GATE_INITIAL_RECEIPT.json",
+    "parent_writer_lock": "outputs/v29_p1b3_aishell1_source_gate/WRITER.lock"
+  },
+  "frozen_old_attempt": {
+    "expected_archive_path": "D:/XH-202615_V29_P1b3_aishell1_source_data/archives/data_aishell.tgz",
+    "expected_archive_bytes": 15582913665,
+    "expected_old_writer_pid": 55380,
+    "expected_initial_status": "AISHELL1_SOURCE_GATE_ACTIVE",
+    "required_absent_parent_terminal_artifacts": [
+      "P1B3_AISHELL1_DOWNLOAD_RECEIPT.json",
+      "P1B3_AISHELL1_SOURCE_GATE_PASS_RECEIPT.json",
+      "P1B3_AISHELL1_SOURCE_GATE_FAILURE_RECEIPT.json",
+      "WRITER_FINAL_STATE.json"
+    ],
+    "resumption_forbidden_under_parent_protocol": true,
+    "partial_archive_must_not_be_modified": true
+  },
+  "required_checks": [
+    "hash parent initial receipt, parent lock, parent protocol, parent runner, parent capacity protocol, and partial archive",
+    "verify the parent PID has no current tasklist entry",
+    "verify the partial archive is strictly smaller than the frozen expected size",
+    "verify no parent terminal receipt or extracted source tree exists"
+  ],
+  "prohibitions": [
+    "Dataset A",
+    "datasetA labels",
+    "commands_from_dev.txt",
+    "neg.jsonl",
+    "manual listening labels",
+    "resuming the P1b3 download",
+    "modifying or deleting parent output, parent lock, or partial archive",
+    "external model or target-speaker evaluation"
+  ],
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ],
+  "output": {
+    "root": "outputs/v29_p1b3i_aishell1_interruption_freeze",
+    "lock": "WRITER.lock",
+    "terminal_receipt": "P1B3I_AISHELL1_DOWNLOAD_INTERRUPTED_RECEIPT.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "decision_policy": {
+    "on_all_checks_pass": "P1B3_DOWNLOAD_INTERRUPTED_FROZEN_NO_EVALUATION",
+    "on_integrity_or_writer_state_mismatch": "P1B3_INTERRUPTION_FREEZE_INFRASTRUCTURE_MISMATCH",
+    "a_access_count": 0,
+    "next_route": "A new successor source-gate may perform bounded official-mirror Range probes before any new materialization attempt; it must not resume P1b3 or enter external evaluation."
+  }
+}

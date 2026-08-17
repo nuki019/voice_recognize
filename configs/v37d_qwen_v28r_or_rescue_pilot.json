@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V37d-Qwen-V28r-OR-rescue-retrospective-v1",
+  "status": "FROZEN_BEFORE_TEST_COMBINATION",
+  "purpose": "Keep the externally frozen V28r top2_mean presence decision and use only the externally frozen high-confidence Qwen likelihood decision as an OR rescue. Freeze the single combination from external dev, seal label-free historical test decisions, then join historical test labels once. Dataset A remains forbidden.",
+  "inputs": {
+    "qwen_dev_scores": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/likelihood_pilot_v1/dev_scores.jsonl",
+      "sha256": "54AE2D960C78C7CC3A64111D008105387130E6FCF402C3C740340EB5531CE943"
+    },
+    "qwen_dev_score_receipt": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/likelihood_pilot_v1/dev_score_receipt.json",
+      "sha256": "48DFB8373391D31F0E2AE0123D482CA9FCD503760373A93CEA2C081B7135F37C"
+    },
+    "v28r_dev_candidate_rows": {
+      "path": "D:/XH-202615_V28r_external_rule_family/rule_audit/dev_candidate_rows.jsonl",
+      "sha256": "8C463A06609BEB0ABD9FC8D450956252BC0DC8164D89C365DED313894BA03232"
+    },
+    "qwen_test_scores": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/likelihood_pilot_v1/test_scores.jsonl",
+      "sha256": "7E9CBCE79E9B277AB36E05F60F276DDF013BC3AA6788F6DC8873E3900DD7CB0F"
+    },
+    "qwen_test_score_receipt": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/likelihood_pilot_v1/test_score_receipt.json",
+      "sha256": "099B8D4BF86952740EBFB7A8F8749975AFAF1A4D4B1D40832E3F175D8D23C98C"
+    },
+    "v28r_test_raw_neutral": {
+      "path": "D:/XH-202615_V28r_external_rule_family/raw/test/campp_rule_family_raw.jsonl",
+      "sha256": "A3FB068D2A70C50F60DCE24A9B2D185A59DD6C1FF58AFD7416F54EDE97B80B12"
+    },
+    "test_recipes": {
+      "path": "D:/XH-202615_V28r_external_rule_family/recipes_test.jsonl",
+      "sha256": "15D140DD297772D7DBA5D013D4BA267BC2D917297073532B42D0E68B6FE49332"
+    },
+    "v28r_test_baseline": {
+      "path": "D:/XH-202615_V28r_external_rule_family/rule_audit/test_selected_rows.jsonl",
+      "sha256": "C3E0C0F01466072CA6BBD3749DA7F8C84CD299E7464B4D6857723A7CF022E8B3"
+    }
+  },
+  "decision_rule": {
+    "v28r_rule": "top2_mean",
+    "v28r_threshold": 3.2099435650999997,
+    "v28r_raw_floor": 0.34,
+    "qwen_log_odds_threshold": 2.1250000000000004,
+    "combination": "v28r_presence OR qwen_presence"
+  },
+  "dev_pre_registration": {
+    "maximum_false_accepts": 2,
+    "expected_v28r_false_accepts": 2,
+    "expected_combined_false_accepts": 2,
+    "expected_rescued_target_present": 25,
+    "expected_v28r_target_only_recall": 0.9125,
+    "expected_combined_target_only_recall": 0.921875,
+    "expected_v28r_complex_recall": 0.634375,
+    "expected_combined_complex_recall": 0.6572916666666667
+  },
+  "historical_test_gates": {
+    "fpr_max": 0.01,
+    "target_only_recall_strictly_above_v28r": true,
+    "complex_recall_strictly_above_v28r": true
+  },
+  "boundaries": {
+    "dataset_a_access_allowed": false,
+    "test_labels_read_before_combination_seal": false,
+    "historical_test_is_independent_gate": false,
+    "default_submission_change_allowed": false
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "D:/XH-202615_V37_qwen_acoustic_gate/v37d_or_rescue_v1"
+}

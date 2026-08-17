@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b3ii-AISHELL1-interruption-recovery-v1",
+  "purpose": "Recover the evidence chain after P1b3 and its first read-only interruption-freeze successor both stopped with active locks, without resuming, evaluating, deleting, or overwriting either attempt.",
+  "lineage": {
+    "source_gate_protocol": "XH-202615-V29-P1b3-AISHELL1-source-gate-v1",
+    "first_interruption_successor_protocol": "XH-202615-V29-P1b3i-AISHELL1-interruption-freeze-v1",
+    "source_gate_output": "outputs/v29_p1b3_aishell1_source_gate",
+    "first_interruption_output": "outputs/v29_p1b3i_aishell1_interruption_freeze"
+  },
+  "frozen_input_files": [
+    {
+      "path": "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_SOURCE_GATE_INITIAL_RECEIPT.json",
+      "bytes": 11019,
+      "sha256": "5D9D0AD4C5FDA4B5B0A7DB9C94EF74BB400ABB29CB904999B7FCA83C72740387"
+    },
+    {
+      "path": "outputs/v29_p1b3_aishell1_source_gate/WRITER.lock",
+      "bytes": 290,
+      "sha256": "2FBB8F210CB4890EC879638CA8B7DCB4DFC819B32F77368337D35735273FFDA4"
+    },
+    {
+      "path": "configs/v29_p1b3_aishell1_source_gate_protocol.json",
+      "bytes": 1773,
+      "sha256": "B91A9AFFD462C94355E00F7E322791A218E262081B6FBB2CC1195F342996D1F0"
+    },
+    {
+      "path": "src/v29_p1b3_aishell1_source_gate.py",
+      "bytes": 14176,
+      "sha256": "B9830D895CA623F8012E5623B8EFF97E18FE5E93F4D99DE4D8C36FA6C5374FD3"
+    },
+    {
+      "path": "configs/v29_p1b2_wake_text_aligned_enrollment_protocol.json",
+      "bytes": 4210,
+      "sha256": "A3E9B45F154BD43DCC032ECCD394028C0D18B0BE3A75D3838B91384C84DD7B08"
+    },
+    {
+      "path": "configs/v29_p1b3i_aishell1_interruption_freeze_protocol.json",
+      "bytes": 2665,
+      "sha256": "3BC06D6D0C328A1D416DC00D364B6EF3BDA0710D425EEE197246291199051EB2"
+    },
+    {
+      "path": "src/v29_p1b3i_aishell1_interruption_freeze.py",
+      "bytes": 12984,
+      "sha256": "453260F006C80319918C0A2602F424AFB18F8CCB8E8AE911CE38EC38DA643E29"
+    },
+    {
+      "path": "outputs/v29_p1b3i_aishell1_interruption_freeze/WRITER.lock",
+      "bytes": 677,
+      "sha256": "50F909181FBBE6668000A40404646A3C8039108066DF98604052C20C035A16C9"
+    },
+    {
+      "path": "D:/XH-202615_V29_P1b3_aishell1_source_data/archives/data_aishell.tgz",
+      "bytes": 503808,
+      "sha256": "32BF971B253B7641E1AE61CFEC9DA2734DE616F0A8336AEFAE04AF976E5F81D0"
+    }
+  ],
+  "old_attempt_state": {
+    "expected_archive_bytes": 15582913665,
+    "source_writer_pid": 55380,
+    "first_freeze_writer_pid": 16896,
+    "windows_process_absence_method": "kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION) returning ERROR_INVALID_PARAMETER (87)",
+    "required_absent_parent_artifacts": [
+      "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_DOWNLOAD_RECEIPT.json",
+      "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_SOURCE_GATE_PASS_RECEIPT.json",
+      "outputs/v29_p1b3_aishell1_source_gate/P1B3_AISHELL1_SOURCE_GATE_FAILURE_RECEIPT.json",
+      "outputs/v29_p1b3_aishell1_source_gate/WRITER_FINAL_STATE.json",
+      "outputs/v29_p1b3i_aishell1_interruption_freeze/P1B3I_AISHELL1_DOWNLOAD_INTERRUPTED_RECEIPT.json",
+      "outputs/v29_p1b3i_aishell1_interruption_freeze/P1B3I_INTERRUPTION_FREEZE_INFRASTRUCTURE_MISMATCH_RECEIPT.json",
+      "outputs/v29_p1b3i_aishell1_interruption_freeze/WRITER_FINAL_STATE.json"
+    ],
+    "required_absent_extraction_root": "D:/XH-202615_V29_P1b3_aishell1_source_data/source_audio",
+    "expected_first_freeze_output_files": ["WRITER.lock"],
+    "partial_archive_must_not_be_modified": true,
+    "resumption_forbidden_under_P1b3": true
+  },
+  "prohibitions": [
+    "Dataset A",
+    "datasetA labels",
+    "commands_from_dev.txt",
+    "neg.jsonl",
+    "manual listening labels",
+    "network download or Range probe",
+    "resuming or modifying data_aishell.tgz",
+    "modifying or deleting any P1b3 or P1b3i artifact",
+    "timestamp, embedding, dev, test, CER, RR, or target-speaker evaluation"
+  ],
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ],
+  "output": {
+    "root": "outputs/v29_p1b3ii_aishell1_interruption_recovery",
+    "lock": "WRITER.lock",
+    "terminal_receipt": "P1B3II_AISHELL1_DOWNLOAD_INTERRUPTED_RECOVERY_RECEIPT.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "decision_policy": {
+    "on_all_checks_pass": "P1B3_DOWNLOAD_INTERRUPTED_FROZEN_NO_EVALUATION",
+    "on_any_mismatch": "P1B3II_INTERRUPTION_RECOVERY_INFRASTRUCTURE_MISMATCH",
+    "a_access_count": 0,
+    "next_route": "Only a separately preregistered successor source-gate may perform bounded official-mirror Range probes; it must not resume the P1b3 partial archive or start evaluation."
+  }
+}

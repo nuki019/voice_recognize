@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V28-rule-family-external-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_DEV_TEST",
+  "purpose": "Freeze a finite target-speaker presence rule family on a new external dev and verify exactly once on a speaker/file-disjoint external test before any Dataset A shadow.",
+  "source_root": "D:/XH-202615_V25b_external_data/phase1",
+  "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+  "speaker_split_manifest_sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+  "external_root": "D:/XH-202615_V28_rule_family_external",
+  "source_policy": {
+    "speech_split": "train",
+    "noise_split": "train",
+    "rir_split": "train",
+    "speech_dataset": "aishell3_slr93",
+    "exclude_fixed_cohort_speakers": true,
+    "exclude_prior_v27h_v28_sources": true,
+    "no_speech_file_reuse_within_or_between_dev_test": true,
+    "noise_and_rir_file_reuse": false
+  },
+  "fixed_cohort": {
+    "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+    "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+    "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+    "speakers": [
+      "SSB0009", "SSB0011", "SSB0012", "SSB0016", "SSB0018", "SSB0038", "SSB0080", "SSB0112",
+      "SSB0122", "SSB0133", "SSB0139", "SSB0145", "SSB0149", "SSB0197", "SSB0246", "SSB0261"
+    ]
+  },
+  "recipe": {
+    "seed_base": 20260814,
+    "speaker_selection_seed": 20260814,
+    "dev_speaker_count": 64,
+    "test_speaker_count": 64,
+    "count_per_condition": 320,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "target_duration_s": [1.0, 2.0, 4.0],
+    "enrollment_duration_s": [1.0, 2.0, 3.0],
+    "overlap_percent": [0, 50, 100],
+    "snr_db": [-5, 0, 5, 10],
+    "sir_db": [-5, 0, 5, 10],
+    "rir_probability": [0.0, 0.5]
+  },
+  "speaker_gate": {
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "device": "cuda",
+    "batch_size": 32,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "normalization": "symmetric_as_norm",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "reference_threshold": 2.48622275668442,
+    "adjusted_max_coefficient": 0.05
+  },
+  "candidate_rules": [
+    "max_raw",
+    "top2_mean",
+    "top3_mean",
+    "two_adjacent",
+    "window_count_adjusted_max"
+  ],
+  "selection": {
+    "target_absent_fpr": 0.01,
+    "cp_upper_alpha": 0.05,
+    "selection_order": ["cp_upper_95_le_0.01", "complex_target_present_recall_desc", "target_only_recall_desc"],
+    "test_outcome_not_read_during_dev_selection": true
+  },
+  "gates": {
+    "minimum_target_absent_rows": 600,
+    "target_absent_cp_upper_max": 0.01,
+    "target_only_recall_min": 0.97,
+    "complex_target_present_recall_min": 0.90,
+    "cluster_bootstrap_replicates": 2000
+  },
+  "decision": {
+    "go": "GO_TO_V28_A_PROFILE_SHADOW_PREP",
+    "no_go": "NO_GO_V28_RULE_FAMILY_KEEP_V5_PIVOT_TO_CONDITIONAL_TSE_PREFLIGHT",
+    "default_submission_change_allowed": false
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ]
+}

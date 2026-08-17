@@ -64,6 +64,10 @@
 | V8 | 已完成 TSE / separation 预研审计 | 当前无可直接使用的 enrollment-conditioned TSE 后端和固定本地权重 | 不接入 |
 | V9 | 已完成 slot-level confidence 离线评估 | locked-B stress RR 提升，但 Full A CER 退化，不能替换 V5 | 不接入 |
 | V10 | 已完成 runtime audit 和提交证据链审计 | 只保留审计，不做 ONNX/TensorRT/FP16 或 segment-skip 这类会改数值路径的加速 | 不接入 |
+| V25b | 已完成 Phase 2 v0.2 四组训练和 successor 单次验证 | 两个 v0.2 seed 均未过身份条件硬门禁，结论为 `STOP_PVAD_AND_PIVOT_V25A` | 不接入 |
+| V25a | 已完成 SenseVoiceSmall/Paraformer-large 各一次 1838 条 command-only raw pass | Paraformer accepted CER 有局部改善但主/辅门禁均失败；保留逐条错误和试听证据，结论为 `NO_GO_V25A_AND_REVIEW_CONDITIONAL_TSE` | 不接入 |
+
+V25a 的执行协议已单独冻结在 [v25a_asr_shadow_test_protocol_2026-08-09.md](v25a_asr_shadow_test_protocol_2026-08-09.md)，完整结果见 [v25a_asr_shadow_test_final_report_2026-08-09.md](v25a_asr_shadow_test_final_report_2026-08-09.md)。V25a 只对 command audio 做盲推理，先封存 raw 文本，再由独立评估器关联 A 集标签；门禁失败后仍保持 `v5_post_block`，不把候选 ASR 或 pVAD 接入默认提交。
 
 版本推进原则：
 
@@ -643,3 +647,25 @@ outputs/<version>_paired_significance_vs_v5.json
 在当前本地证据下，V5 是条件就绪的 B-oriented 工程方案；但官方真实 B 集不在当前工作区，因此不能声称已在官方 B 上验证通过。后续真正有创新价值的方向不是继续手调阈值，而是把“拒识/保留”的规则升级为比赛损失感知的学习型 router，并逐步引入目标说话人帧级证据和灰区 TSE。
 
 短期不要动默认提交策略；当前实际状态是 V5.1 已封板，V6/V6.1/V7/V8/V9/V10 均已完成第一轮低风险验证或审计，但都没有足够证据进入最终默认。中长期继续推进时，应先引入新的独立验证集，再按 V6+V9 -> V7 -> V6.1 -> V8 -> V10 的顺序做第二轮研发。
+
+## 13. V27 外部候选搜索收束附录（2026-08-12）
+
+V27a 至 V27v 的外部候选来源和输入契约门禁已经完成。V27u `OpenSpeakerBeam-SS` 虽然暴露单路 enrollment 和单通道 mixture 接口，但固定来源的代码许可证为 TBD，权重没有固定 revision、权重许可证、SHA256 和离线 speaker encoder provenance。V27v `DAGGER` 的 Apache-2.0 代码和固定 commit 通过，但固定 Phase 0/1 路径依赖 oracle RTTM，从 oracle solo 区域构造 enrollment；真实 diarization 尚未验证，评测配置为 8 kHz 三说话人 LibriMix，权重及运行时依赖也没有形成完整的离线 receipt。
+
+V27v 的最终结论为：
+
+```text
+NO_GO_V27V_DAGGER_ORACLE_DIARIZATION_OR_WEIGHT_GATE_KEEP_V5
+```
+
+因此 V27 公开候选搜索在 V27v 收束，V5 仍是唯一正式提交方案：
+
+```text
+run_final.ps1 -Profile v5_post_block
+CER = 0.394028595
+RR  = 0.930379747
+```
+
+后续只有在出现同时满足“单通道输入、单路唤醒音频 enrollment、许可证清晰、固定权重 SHA256、断网加载、外部身份与拒识门禁通过”的 enrollment-conditioned TSE/PSE 时，才允许开启新的条件式预研；预研不得直接改变默认 profile，也不得访问 Dataset A 进行阈值或规则搜索。V27v 未通过 source gate，因此不授权外部 audio smoke 或 Dataset A shadow。
+
+详见 [v27_campaign_final_closure_2026-08-12.md](v27_campaign_final_closure_2026-08-12.md)、[v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md](v27u_openspeakerbeam_ss_source_gate_report_2026-08-12.md) 和 [v27v_dagger_source_gate_report_2026-08-12.md](v27v_dagger_source_gate_report_2026-08-12.md)。

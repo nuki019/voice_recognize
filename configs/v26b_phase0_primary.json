@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V26b-Phase0",
+  "candidate_id": "clearervoice_spex_plus",
+  "role": "primary_candidate_only",
+  "official_code": {
+    "repository": "https://github.com/modelscope/ClearerVoice-Studio",
+    "commit": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "license": "Apache-2.0",
+    "license_evidence": "GitHub repository license endpoint and LICENSE blob at the pinned commit"
+  },
+  "official_checkpoint": {
+    "repository": "https://huggingface.co/alibabasglab/log_wsj0-2mix_speech_SpEx-plus_2spk",
+    "source_reference": "train/target_speaker_extraction/README.md in the pinned official repository",
+    "revision": null,
+    "license": null,
+    "files_sha256": {},
+    "local_path": null
+  },
+  "official_modelscope_package": {
+    "repository": "https://modelscope.cn/models/iic/ClearerVoice-Studio",
+    "revision": "master",
+    "license": "Apache-2.0",
+    "audio_only_spex_plus_checkpoint_present": false,
+    "observed_target_models": ["AV_MossFormer2_TSE_16K", "MossFormer2_SS_16K"]
+  },
+  "conditioning": {
+    "required": "audio_enrollment",
+    "code_support": true,
+    "checkpoint_support_verified": false
+  },
+  "exclusions": {
+    "ordinary_unordered_sepformer": "not_a_primary",
+    "usef_tse": "research_upper_bound_only_if_cc_by_nc",
+    "wesep": "no_clear_spdx_license_or_pretrained_checkpoint"
+  },
+  "gate": {
+    "required_checkpoint_license": "Apache-2.0_or_other_explicit_permissive_license",
+    "required_revision": true,
+    "required_local_weights": true,
+    "required_file_sha256": true,
+    "offline_only": true
+  }
+}

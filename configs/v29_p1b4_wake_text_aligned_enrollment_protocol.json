@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b4-wake-text-aligned-enrollment-global-history-v1",
+  "parent_campaign": "XH-202615-V29-joint-target-speaker-asr",
+  "parent_closed_protocol": "XH-202615-V29-P1-wake-text-aligned-enrollment-v1",
+  "purpose": "Independent repair of the V29 P1 wake-text aligned enrollment primitive and global external Go/No-Go. This protocol is a successor only and never rewrites V29 P1/P1b/P1b2/P1b3 evidence.",
+  "status": "frozen_before_global_history_ledger",
+  "candidate": {
+    "count": 1,
+    "id": "p1b4_wake_text_aligned_A2_open_set",
+    "online_inputs_only": ["id", "wake_audio", "wake_text", "command_audio"],
+    "prohibited_online_fields": ["enrollment_speaker_id", "command_speaker_id", "target_present", "condition", "split", "reference", "label", "cer", "pos", "neg", "manual_environment_label"],
+    "prohibited_closed_set_behavior": "No command-speaker prototype bank may be built or consulted. A2 uses only the current row wake_audio/wake_text-derived prototypes."
+  },
+  "source": {
+    "dataset_id": "AISHELL-3_SLR93",
+    "license": "Apache-2.0",
+    "source_root": "D:/XH-202615_V25b_external_data/phase1/source_audio/aishell3_slr93",
+    "official_transcript_paths": ["train/content.txt", "test/content.txt"],
+    "allowed_partitions": ["train", "test"]
+  },
+  "global_history_exclusion": {
+    "scope": "Every registered historical external development, test, stress, pilot, and holdout artifact from V25b, V27, V28, and V29. Dataset A, A shadows, manual-listening files, training-only registries, source_audio, model caches, and source repositories are not ledger inputs.",
+    "keys": ["speaker_id", "audio_basename", "audio_sha256"],
+    "policy": "A new source candidate is excluded if any historical ledger key matches. The ledger records every input artifact SHA256 and never trusts cache-only claims.",
+    "forbidden_history_inputs": ["datasetA", "commands_from_dev.txt", "neg.jsonl", "top50_listening.csv", "source_audio", "generated_audio", "models", "cache", "repo"]
+  },
+  "stage_a": {
+    "name": "strict_timestamp_adapter_and_enrollment_primitives",
+    "wake_rows_minimum": 200,
+    "unique_speakers_minimum": 30,
+    "minimum_source_duration_seconds": 3.0,
+    "minimum_cjk_characters": 6,
+    "minimum_token_subsegment_seconds": 0.45,
+    "required_profiles": {
+      "A0": "whole original wake_audio embedding",
+      "A1": "correctly aligned full wake-text span embedding",
+      "A2": "correctly aligned full, left-token, and right-token prototype embeddings"
+    },
+    "repeat_alignment_runs": 2,
+    "repeat_segment_runs": 2,
+    "repeat_embedding_runs": 2,
+    "repeat_feature_runs": 2,
+    "strict_pass_conditions": [
+      "every token satisfies 0 <= start < end <= waveform_duration + 0.02",
+      "token order is monotonic",
+      "all token boundaries are direct encoder-frame projections with no end clipping",
+      "encoder frame count, observed subsampling ratio, and measured waveform duration pass proportionality checks",
+      "every registered wake emits a real aligned full span and two distinct token subsegments",
+      "all three segment boundaries and audio SHA256 values are distinct per wake",
+      "A0 A1 A2 structured embeddings, features, and enrollment-valid decisions repeat byte-exactly"
+    ]
+  },
+  "stage_b": {
+    "dev_speakers_minimum": 60,
+    "test_speakers_minimum": 60,
+    "wake_files_per_speaker_minimum": 3,
+    "dev_test_speaker_file_source_disjoint": true,
+    "stage_a_file_disjoint_from_dev_test": true,
+    "rows_per_split_minimum": 3600,
+    "conditions_per_split": {
+      "clean_target_present": 600,
+      "wake_non_target_louder_command_clean": 600,
+      "command_target_non_target_overlap": 600,
+      "wake_contamination_command_overlap": 600,
+      "target_absent": 600,
+      "wrong_enrollment": 600
+    },
+    "required_factors": ["female_male_cross", "interferer_outside_wake_text", "interferer_over_wake_text", "television_music_steady_noise", "reverberation", "low_volume", "clipping", "sir_snr_minus5_0_5", "partial_overlap", "full_overlap"],
+    "no_recipe_repetition_or_small_source_cycling": true
+  },
+  "timestamp_adapter": {
+    "method": "CTC_forced_alignment_token_runs_projected_by_verified_encoder_frame_count_to_measured_waveform_duration",
+    "forbidden_legacy_method": "fixed_10ms_times_subsampling_or_boundary_clipping",
+    "blank_id": 0,
+    "timestamp_tolerance_seconds": 0.02,
+    "logits_dtype": "float32",
+    "no_silent_clipping": true
+  },
+  "determinism": {
+    "seed": 20260816,
+    "torch_deterministic_algorithms": true,
+    "cudnn_benchmark": false,
+    "comparison": "Canonical structured rows, float32 bytes, and enrollment-valid decisions must be exact across two independently executed passes. Runtime fields are excluded."
+  },
+  "frozen_dev_gate": {
+    "target_absent_fpr_cp_upper_95_le": 0.01,
+    "wrong_enrollment_error_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "target_identity_accuracy_ge": 0.99,
+    "clean_target_only_downstream_cer_regression_le": 0.005,
+    "same_input_feature_decision_output_exact": true,
+    "speaker_enrollment_cluster_bootstrap_replicates_minimum": 2000
+  },
+  "models": {
+    "firered_code_root": "D:/XH-202615_V27a_code/repo",
+    "firered_model_root": "D:/XH-202615_V27a_source_audit",
+    "campplus_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "offline_only": true
+  },
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"],
+  "forbidden_inputs": ["Dataset A", "datasetA labels", "50条试听标注", "commands_from_dev.txt", "manual corrected text", "neg.jsonl", "A-derived dictionary", "reference transcript derived guard"],
+  "output": {
+    "root": "outputs/v29_p1b4_wake_text_aligned_enrollment",
+    "single_writer_lock": "WRITER.lock",
+    "initial_receipt": "P1B4_SUCCESSOR_INVALIDATION_RECEIPT.json",
+    "global_ledger": "P1B4_GLOBAL_HISTORY_EXCLUSION_LEDGER.json",
+    "environment_receipt": "P1B4_ENVIRONMENT_RECEIPT.json",
+    "stage_a_prepare": "P1B4_STAGE_A_PREPARE_RECEIPT.json",
+    "stage_a_pass": "P1B4_STAGE_A_TIMESTAMP_AND_PRIMITIVE_PASS_RECEIPT.json",
+    "implementation_no_go": "P1B4_IMPLEMENTATION_INVALID_NO_GO.json",
+    "data_independence_no_go": "P1B4_DATA_INDEPENDENCE_BLOCKED_RECEIPT.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "failure_policy": {
+    "implementation_failure": "Write IMPLEMENTATION_INVALID_NO_GO before any dev/test evaluation and stop.",
+    "stage_b_capacity_failure": "Write DATA_INDEPENDENCE_BLOCKED after stage A only; do not reduce 60+60 speakers, 3 wakes, 3600 recipes, or global history exclusion.",
+    "dev_gate_failure": "Write P1B4_DEV_NO_GO, do not run test, and do not retune.",
+    "test_gate_failure": "Write P1B4_TEST_NO_GO and stop.",
+    "dataset_a_access_count": 0,
+    "default_v5_must_remain": "run_final.ps1 -Profile v5_post_block"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0k2-risk-budgeted-rescue-v1",
+  "status": "PRE_REGISTERED_SUCCESSOR_AFTER_P0K_STRICT_NO_GO_BEFORE_DATASET_A_AUDIO",
+  "created_date": "2026-08-16",
+  "purpose": "Keep the frozen P0k rule unchanged, accept its measured 2/600 plus 2/600 external false-accept risk as an explicit rescue budget, and obtain one sealed Dataset-A CER/RR diagnostic.",
+  "successor": {
+    "base_protocol": "configs/v30_waketrack_p0k_conservative_rescue.json",
+    "base_protocol_sha256": "3CE8DAE94215B2A874987305A2361C20E6244A68D6C27018138B73B212D3594B",
+    "parent_external_receipt": "D:/XH-202615_V30_p0b_waketrack/conservative_rescue_p0k_v1/V30_P0K_EXTERNAL_EVALUATION_RECEIPT.json",
+    "parent_external_receipt_sha256": "0DE4D4E786990088570572459B62F2EEB423A48AA0F3860E13D1E765628D50BF",
+    "rule_or_threshold_changed": false,
+    "risk_gate": {
+      "target_absent_false_accepts_le": 2,
+      "wrong_enrollment_false_accepts_le": 2,
+      "selected_chunk_identity_ge": 0.99,
+      "target_present_row_coverage_ge": 0.50
+    },
+    "promotion_after_a": {
+      "rr_ge": 0.92,
+      "absolute_cer_improvement_ge": 0.01,
+      "quality_delta_gt": 0.0,
+      "bootstrap_ci_low_gt": 0.0
+    },
+    "evidence_label": "post-P0k risk-budgeted Dataset-A development diagnostic; Dataset B remains the only independent final test"
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/risk_budgeted_rescue_p0k2_v1",
+    "screen_receipt": "V30_P0K2_SUCCESSOR_AUTHORIZATION_RECEIPT.json",
+    "external_receipt": "V30_P0K2_RISK_BUDGET_AUTHORIZATION_RECEIPT.json",
+    "a_prediction": "a_shadow_predictions.jsonl",
+    "a_seal_receipt": "V30_P0K2_A_SHADOW_SEAL_RECEIPT.json",
+    "a_evaluation_receipt": "V30_P0K2_A_EVALUATION_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}

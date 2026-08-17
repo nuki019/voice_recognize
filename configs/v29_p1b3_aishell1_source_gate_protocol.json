@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b3-AISHELL1-source-gate-v1",
+  "parent_capacity_evidence": "P1b2 read-only preflight: local AISHELL-3 retains 103 non-historical-test speakers, below the frozen 120-speaker external dev/test requirement.",
+  "status": "frozen_before_source_materialization",
+  "source": {
+    "dataset_id": "openslr_slr33_aishell1",
+    "official_page": "https://www.openslr.org/33/",
+    "archive_url": "https://openslr.trmal.net/resources/33/data_aishell.tgz",
+    "license": "Apache License v.2.0",
+    "expected_content_length_bytes": 15582913665,
+    "expected_etag": "3a0d06481-55aad06529d07",
+    "expected_last_modified": "Tue, 03 Oct 2017 23:41:05 GMT",
+    "archive_sha256": "unknown_before_materialization_must_be_measured_after_download",
+    "materialization_root": "D:/XH-202615_V29_P1b3_aishell1_source_data",
+    "official_transcript_relative_path": "data_aishell/transcript/aishell_transcript_v0.8.txt"
+  },
+  "license_gate": {
+    "required_page_text": ["Mandarin data", "Apache License v.2.0", "400 people"],
+    "minimum_unique_speakers": 120,
+    "minimum_audio_files_per_selected_speaker": 3,
+    "offline_materialization_required": true,
+    "source_disjoint_from_historical_AISHELL3_tests": true
+  },
+  "forbidden_inputs": [
+    "Dataset A",
+    "datasetA labels",
+    "commands_from_dev.txt",
+    "neg.jsonl",
+    "manual listening labels",
+    "historical A artifacts"
+  ],
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ],
+  "failure_policy": {
+    "source_or_license_failure": "write_infrastructure_or_license_no_go_receipt_without_entering_external_evaluation",
+    "a_access_count": 0,
+    "no_automatic_data_substitution": true
+  }
+}

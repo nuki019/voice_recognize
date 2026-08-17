@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0f-MossFormer-gray-cascade-v1",
+  "status": "PRE_REGISTERED_AFTER_P0E_NO_GO_BEFORE_P0F_FEATURE_EXTRACTION",
+  "created_date": "2026-08-16",
+  "purpose": "Use MossFormer2 only inside the frozen P0e uncertainty band, select a separated track by enrollment-relative CAM++ evidence, and train a small presence head without Dataset A or external evaluation access.",
+  "parents": {
+    "feature_protocol": "configs/v30_waketrack_p0c_campp_temporal_protocol_truebatch512.json",
+    "feature_protocol_sha256": "278F188D832FBED70B1113986FFE0DCCB52F0CAF093A80B60BBA7E41DE51E473",
+    "feature_receipt": "D:/XH-202615_V30_p0b_waketrack/campp_temporal_v1c_truebatch512/V30_P0C_CAMPP_TEMPORAL_FEATURE_RECEIPT.json",
+    "feature_receipt_sha256": "9F6B8BCBF189DB7E778DD7B68A264771B4CFDB85B84C37A0C74E3CB73D1359A1",
+    "p0e_protocol": "configs/v30_waketrack_p0e_hard_negative_protocol.json",
+    "p0e_protocol_sha256": "574C38962EF94D6D2A627F74DDD153DB82C9820CFEFDD697D100006F69EB5A69",
+    "p0e_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/hard_negative_v1/V30_P0E_HARD_NEGATIVE_DEV_RECEIPT.json",
+    "p0e_no_go_receipt_sha256": "546590C15FC2D063BF0DC358B73DB77B18DE88506CE5B97518ACFAA817705E36",
+    "p0e_checkpoint": "D:/XH-202615_V30_p0b_waketrack/hard_negative_v1/best.pt",
+    "p0e_checkpoint_sha256": "709BDECDB4C305D8C9A30E85AB3589623EF48B7EC1850717DFF76A8BA72511FE",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+    "enrollment_npz": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/train_dev_campp.npz",
+    "enrollment_npz_sha256": "8DA4AEE08913C0DEE590D42DA5E5479BCC6242D8FE1189A63CDBE7F7F7B2B867"
+  },
+  "cascade": {
+    "low_probability": 0.001,
+    "high_probability": 0.9004673648446927,
+    "low_action": "reject_without_separation",
+    "high_action": "accept_original_without_separation",
+    "gray_action": "mossformer_two_track_then_p0f_head",
+    "expected_dev_trigger_rate_lt": 0.30,
+    "selection_score": "0.35*full_cosine + 0.25*window_max + 0.25*window_top2_mean + 0.15*best_adjacent_mean"
+  },
+  "mossformer": {
+    "distribution": "clearvoice==0.1.2",
+    "module_version": "0.1.0",
+    "model": "MossFormer2_SS_16K",
+    "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "checkpoint_size": 670353271,
+    "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "decode_batch_source": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode_batch.py",
+    "decode_batch_source_sha256": "C570CA41BD513B1B6D6D82D93878CD3094FA6B5DF3CB8AE91C16A10EDC367146",
+    "inference_mode": true,
+    "preferred_batch_size": 32,
+    "fallback_batch_sizes": [16, 8, 4, 2, 1],
+    "preferred_batch_preflight_peak_reserved_mb": 9390.0,
+    "local_gpu_total_mb": 12227,
+    "peak_reserved_fraction_limit": 0.80,
+    "waveform_normalization": "per-sample per-track RMS normalization after ClearVoice to cancel its cross-batch scalar RMS coupling",
+    "amp": false
+  },
+  "campp": {
+    "model_argument": "cam++",
+    "device": "cuda",
+    "embedding_dimension": 192,
+    "model_batch_size": 512,
+    "inference_subbatch": 512,
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8"
+  },
+  "data": {
+    "allowed_splits": ["train", "dev"],
+    "expected_rows_per_split": 3600,
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "window_seconds": 1.0,
+    "hop_seconds": 0.5,
+    "window_count": 8,
+    "feature_shard_rows": 128
+  },
+  "head": {
+    "hidden_dimension": 64,
+    "dropout": 0.10,
+    "epochs": 50,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "seed": 20260816,
+    "selection": "on the 30 dev calibration speakers, freeze the threshold strictly above both gray negative maxima and maximize min(clean,complex), then overall recall and gray attribution"
+  },
+  "dev_partition": {
+    "seed": 20260816,
+    "calibration_speakers": 30,
+    "holdout_speakers": 30
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "overall_present_recall_ge": 0.90,
+    "gray_selected_track_attribution_ge": 0.99,
+    "trigger_rate_le": 0.30,
+    "batch_equivalence_max_abs_le": 0.005,
+    "batch_equivalence_permutation_rate_ge": 1.0
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1",
+    "runtime_dir": "clearvoice_runtime",
+    "feature_dir": "feature_shards",
+    "feature_receipt": "V30_P0F_GRAY_FEATURE_RECEIPT.json",
+    "training_dir": "training",
+    "training_receipt": "V30_P0F_GRAY_DEV_RECEIPT.json",
+    "writer_lock": "WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false,
+    "formal_submission_modified": false
+  },
+  "successor_authorization": "Only a complete dev-holdout PASS authorizes a separately frozen one-time external evaluation. P0f does not authorize Dataset A or formal submission changes."
+}

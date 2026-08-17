@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0g-ERes2NetV2-dynamic-track-v1",
+  "status": "PRE_REGISTERED_AFTER_P0F_NO_GO_BEFORE_P0G_FEATURE_EXTRACTION",
+  "created_date": "2026-08-16",
+  "purpose": "Replace P0f fixed whole-track identity with permutation-invariant, per-window ERes2NetV2 identity evidence on the same frozen MossFormer gray band.",
+  "parents": {
+    "p0f_protocol": "configs/v30_waketrack_p0f_mossformer_gray_cascade.json",
+    "p0f_protocol_sha256": "37981E3972B021117C45A750077F07A66C5A0272C3A59B41D0E3CA5E7BCB0D52",
+    "p0f_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/V30_P0F_GRAY_FEATURE_RECEIPT.json",
+    "p0f_feature_receipt_sha256": "CD6DE4FF89B82C6AD58C6B7C441DCABF24CEB9F818886D4CA758343CBE316E3D",
+    "p0f_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/training/V30_P0F_GRAY_DEV_RECEIPT.json",
+    "p0f_no_go_receipt_sha256": "D86C642F50DE16A2DDD0EF8C303960A2E25C474093813817CC359E43F76921FD",
+    "feature_protocol": "configs/v30_waketrack_p0c_campp_temporal_protocol_truebatch512.json",
+    "feature_protocol_sha256": "278F188D832FBED70B1113986FFE0DCCB52F0CAF093A80B60BBA7E41DE51E473",
+    "p0e_checkpoint": "D:/XH-202615_V30_p0b_waketrack/hard_negative_v1/best.pt",
+    "p0e_checkpoint_sha256": "709BDECDB4C305D8C9A30E85AB3589623EF48B7EC1850717DFF76A8BA72511FE",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71"
+  },
+  "eres2net": {
+    "model_argument": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "model_root": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "configuration": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/configuration.json",
+    "configuration_sha256": "836A1A502AF67E729A7703433FA0B56ECF54EDEFE417C1C9D18593691EBA9197",
+    "embedding_dimension": 192,
+    "device": "cuda",
+    "true_batch_size": 96,
+    "batch96_preflight_peak_allocated_mb": 6997.2,
+    "batch96_preflight_peak_reserved_mb": 9000.0,
+    "batch128_rejected_peak_reserved_mb": 11962.0,
+    "amp": false
+  },
+  "cascade": {
+    "low_probability": 0.001,
+    "high_probability": 0.9004673648446927,
+    "gray_only": true,
+    "feature_rule": "sort the two separated-track cosine scores independently in every one-second window; retain winner changes instead of assigning one whole-file track number"
+  },
+  "data": {
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "window_seconds": 1.0,
+    "hop_seconds": 0.5,
+    "window_count": 8,
+    "feature_shard_rows": 64
+  },
+  "head": {
+    "hidden_dimension": 96,
+    "dropout": 0.15,
+    "epochs": 80,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.001,
+    "positive_weight": 1.5,
+    "seed": 20260816
+  },
+  "dev_partition": {
+    "seed": 20260816,
+    "calibration_speakers": 30,
+    "holdout_speakers": 30
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "overall_present_recall_ge": 0.90,
+    "dynamic_window_attribution_ge": 0.99,
+    "trigger_rate_le": 0.30
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/eres2net_dynamic_p0g_v1",
+    "feature_dir": "feature_shards",
+    "feature_receipt": "V30_P0G_ERES_DYNAMIC_FEATURE_RECEIPT.json",
+    "training_dir": "training",
+    "training_receipt": "V30_P0G_ERES_DYNAMIC_DEV_RECEIPT.json",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false,
+    "formal_submission_modified": false
+  },
+  "successor_authorization": "Only a complete dev-holdout PASS authorizes a separately frozen one-time external evaluation."
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0c-CAMPP-temporal-v1",
+  "status": "PRE_REGISTERED_BEFORE_FEATURE_EXTRACTION_AND_TRAINING",
+  "created_date": "2026-08-16",
+  "purpose": "Replace the failed STFT-FiLM identity path with frozen CAM++ mixture-window embeddings and an enrollment-relative temporal presence/activity head.",
+  "parents": {
+    "v1_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/track_head_v1/full/V30_P0B_TRACK_HEAD_DEV_RECEIPT.json",
+    "v1_no_go_receipt_sha256": "4C11164A6A56101F79798489D34620024AE6B12188F21A46B2FC0B825F443FD0",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+    "enrollment_npz": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/train_dev_campp.npz",
+    "enrollment_npz_sha256": "8DA4AEE08913C0DEE590D42DA5E5479BCC6242D8FE1189A63CDBE7F7F7B2B867",
+    "enrollment_receipt": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/V30_P0B_ENROLLMENT_EMBEDDING_V2_RECEIPT.json",
+    "enrollment_receipt_sha256": "73A93002E41AA2D441E6D4C103725EF80AE76B4A4A5663E33527ED73A386A6C5"
+  },
+  "data": {
+    "allowed_splits": ["train", "dev"],
+    "expected_rows_per_split": 3600,
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "window_seconds": 1.0,
+    "hop_seconds": 0.5,
+    "window_count": 8,
+    "activity_rms_threshold": 0.005,
+    "feature_shard_rows": 64
+  },
+  "speaker_model": {
+    "backend": "FunASR CAM++",
+    "model_argument": "cam++",
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "device": "cuda",
+    "embedding_dimension": 192,
+    "inference_subbatch": 64
+  },
+  "model": {
+    "name": "CAMPPEnrollmentRelativeBiGRU-v1",
+    "frame_dimension": 128,
+    "hidden_dimension": 96,
+    "recurrent_layers": 2,
+    "dropout": 0.1
+  },
+  "training": {
+    "seed": 20260816,
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "activity_loss_weight": 1.0,
+    "presence_loss_weight": 1.5,
+    "ranking_loss_weight": 0.25,
+    "ranking_margin": 0.35,
+    "counterfactual_loss_weight": 0.5,
+    "selection": "lowest speaker-disjoint dev-calibration weighted loss; final dev-holdout is evaluated once with the calibration-frozen threshold"
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "overall_present_recall_ge": 0.90,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "separable_window_attribution_ge": 0.90
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/campp_temporal_v1",
+    "feature_dir": "feature_shards",
+    "feature_receipt": "V30_P0C_CAMPP_TEMPORAL_FEATURE_RECEIPT.json",
+    "training_dir": "training",
+    "training_receipt": "V30_P0C_CAMPP_TEMPORAL_DEV_RECEIPT.json",
+    "writer_lock": "WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false,
+    "formal_submission_modified": false
+  },
+  "dev_partition": {
+    "method": "sort unique dev enrolled_speaker_id by sha256(seed:speaker_id), first 30 calibration, last 30 holdout",
+    "calibration_speakers": 30,
+    "holdout_speakers": 30
+  },
+  "successor_authorization": "Only a dev-holdout PASS authorizes a separately frozen, one-time evaluation feature/inference protocol; it does not authorize Dataset A."
+}

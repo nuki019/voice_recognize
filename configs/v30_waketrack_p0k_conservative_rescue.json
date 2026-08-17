@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0k-conservative-dual-rescue-v1",
+  "status": "PRE_REGISTERED_AFTER_P0J_NO_GO_BEFORE_EXTERNAL_EVALUATION",
+  "created_date": "2026-08-16",
+  "purpose": "Use a frozen high-confidence CAM++/ERes2NetV2 agreement rule only to rescue frozen V5 rejections; do not replace V5 accepted outputs.",
+  "scientific_note": "P0i/P0j dev holdout has already been observed and is development evidence only. The 60-speaker evaluation split is the untouched confirmation set.",
+  "parents": {
+    "p0i_protocol": "configs/v30_waketrack_p0i_dual_speaker_consensus_v3.json",
+    "p0i_dev_receipt": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v3/training/V30_P0I_DUAL_SPEAKER_DEV_RECEIPT.json",
+    "p0i_dev_receipt_sha256": "33C0741E97804489035006285013BB7FC1DB17F98D4F2CB20A78D2F40AD982F4",
+    "p0i_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v3/V30_P0I_DUAL_SPEAKER_FEATURE_RECEIPT.json",
+    "p0i_feature_receipt_sha256": "1C5542CAA84DF05F367A652EBCADF7A821511447BDD86FB92FB067A7CE3582ED",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71"
+  },
+  "models": {
+    "clearvoice_runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "mossformer_checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "mossformer_checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "separation_batch_size": 32,
+    "eres_model": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "eres_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "eres_checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "eres_batch_size": 96,
+    "campp_model": "cam++",
+    "campp_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "campp_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "campp_batch_size": 128
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "canonical_seconds": 4.5,
+    "chunk_seconds": 2.0,
+    "chunk_start_samples": [0, 20000, 40000],
+    "shard_rows": 64,
+    "a_long_audio_policy": "use_first_4.5_seconds_for_gate_only; FireRed text remains from the complete original command"
+  },
+  "frozen_rule": {
+    "selector": "ERes2NetV2 argmax",
+    "require_campp_same_argmax": true,
+    "eres_max_ge": 0.65,
+    "campp_max_ge": 0.30,
+    "eres_margin_ge": 0.05,
+    "campp_margin_ge": 0.0,
+    "minimum_good_chunks": 1,
+    "development_origin": "rounded conservative successor of the all-observed-dev zero-negative-accept rule; frozen before evaluation audio decode"
+  },
+  "external_gate": {
+    "target_absent_false_accepts_eq": 0,
+    "wrong_enrollment_false_accepts_eq": 0,
+    "selected_chunk_identity_ge": 0.98,
+    "target_present_row_coverage_ge": 0.20
+  },
+  "a_inputs": {
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "paired_manifest_sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "firered_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "firered_raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F"
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/conservative_rescue_p0k_v1",
+    "screen_receipt": "V30_P0K_DEV_SCREEN_RECEIPT.json",
+    "external_receipt": "V30_P0K_EXTERNAL_EVALUATION_RECEIPT.json",
+    "a_prediction": "a_shadow_predictions.jsonl",
+    "a_seal_receipt": "V30_P0K_A_SHADOW_SEAL_RECEIPT.json",
+    "a_evaluation_receipt": "V30_P0K_A_EVALUATION_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "boundary": {
+    "formal_v5_modified": false,
+    "accepted_v5_text_replaced": false,
+    "dataset_a_labels_before_prediction_seal": 0,
+    "dataset_a_threshold_search": false,
+    "dataset_a_manual_annotations_used": false,
+    "dataset_a_directory_class_used_online": false,
+    "failure_fallback": "frozen V5 output"
+  }
+}

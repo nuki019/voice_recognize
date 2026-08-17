@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-mixture-recipes-v1",
+  "status": "PRE_REGISTERED_BEFORE_RECIPE_FREEZE",
+  "created_date": "2026-08-16",
+  "parent": {
+    "capacity_receipt": "outputs/v30_waketrack_p0b_capacity/V30_P0B_CAPACITY_PASS_RECEIPT.json",
+    "capacity_receipt_sha256": "CF875148E0DC58C3D6CFC855066045E8F211240EA0444365FBB9CA08103727FC",
+    "speaker_split_manifest": "outputs/v30_waketrack_p0b_capacity/V30_P0B_SPEAKER_SPLIT_MANIFEST.json",
+    "speaker_split_manifest_sha256": "BA50C22248E0F2B649486A99F02551EAD3EA41851B6B88797524314857B9703A"
+  },
+  "seed": "XH-202615-V30-WakeTrack-P0b-mixtures-20260816",
+  "recipes_per_condition_per_split": 600,
+  "conditions": [
+    "clean_target_present",
+    "sequential_two_speaker",
+    "partial_overlap",
+    "strong_overlap",
+    "target_absent",
+    "wrong_enrollment"
+  ],
+  "mixing": {
+    "sample_rate_hz": 16000,
+    "sir_db_choices": [-5.0, 0.0, 5.0],
+    "partial_overlap_fraction_range": [0.3, 0.6],
+    "strong_overlap_fraction_range": [0.8, 1.0],
+    "sequential_gap_seconds_range": [0.1, 0.5],
+    "loudness_normalization": "active_rms_before_sir",
+    "peak_limit": 0.98
+  },
+  "role_semantics": {
+    "target_absent": "enrolled speaker is absent; command contains one different speaker",
+    "wrong_enrollment": "command contains the intended target plus an interferer, but enrollment is replaced by a third speaker absent from the command",
+    "presence_label": "whether enrolled_speaker_id occurs in command_speaker_ids"
+  },
+  "freeze_boundary": {
+    "archive_member_paths_only": true,
+    "audio_extraction": false,
+    "audio_decode": false,
+    "model_load": false,
+    "dataset_a_access": "forbidden",
+    "member_sha256_required_at_materialization": true
+  },
+  "output": {
+    "root": "outputs/v30_waketrack_p0b_recipes",
+    "recipes": "V30_P0B_MIXTURE_RECIPES.jsonl",
+    "receipt": "V30_P0B_RECIPE_FREEZE_RECEIPT.json"
+  },
+  "authorization_if_pass": "extract only referenced archive members, compute per-file SHA256/duration, and materialize mixtures; no model training or evaluation yet"
+}

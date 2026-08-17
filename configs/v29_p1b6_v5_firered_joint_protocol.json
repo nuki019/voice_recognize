@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b6-V5-FireRed-joint-v1",
+  "status": "PRE_REGISTERED_BEFORE_P1B6_RAW_INFERENCE",
+  "created_date": "2026-08-16",
+  "purpose": "Test whether FireRedASR2-AED can improve accepted text while preserving the frozen V5 accept/reject mask; only later external evidence may authorize a learned selector or enrollment-conditioned multitrack rescue.",
+  "evidence_tiers": {
+    "p1b5_calibration": "exploratory_engineering_only_already_unsealed",
+    "new_speaker_disjoint_source": "required_for_confirmatory_selection",
+    "dataset_a": "single_shadow_only_after_one_candidate_passes_confirmatory_external_gate",
+    "dataset_b": "organizer_only_final_generalization_evidence"
+  },
+  "parents": {
+    "p1b5_closure": {
+      "path": "outputs/v29_p1b5_role_aware_dev/P1B5_FINAL_CLOSURE_RECEIPT.json",
+      "sha256": "DDB1A8C60D1643FF99FE6A5BE65864E925582CAB809323F44B195BC59CA224FB",
+      "decision": "CLOSED_DEV_NO_GO_STOP_BEFORE_DATASET_A"
+    },
+    "p1b5_recipes": {
+      "path": "outputs/v29_p1b5_role_aware_dev/dev_recipes_split_sealed.jsonl",
+      "sha256": "21CE1432010EA3B312D2ADDFABF527FF1CA18BB4E6917ECEA9299175479B3A18"
+    },
+    "p1b5_wakes": {
+      "path": "outputs/v29_p1b5_role_aware_dev/wake_manifest_split_sealed.jsonl",
+      "sha256": "745A1CD506BFF9B0E50B7FD3D47191B9F47B8B6A4C459ED59002580056F4C716"
+    },
+    "firered_model_info": {
+      "path": "outputs/v27a_firered_shadow/model_info.json",
+      "sha256": "C082D92184F05A5787B8DDDECFAF47912515090C7F027D295E3E19DD06867FA4",
+      "model_manifest_sha256": "14EA0B381447B64605AB905C711B899E0AE8103572DE30E3AEA0900B35D60778"
+    },
+    "aishell1_egress_gate": {
+      "path": "outputs/v29_p1b3m_aishell1_official_mirror_egress_gate/P1B3M_AISHELL1_OFFICIAL_MIRROR_EGRESS_GATE_RECEIPT.json",
+      "status": "P1B3M_OFFICIAL_MIRROR_EGRESS_NO_GO",
+      "policy": "do_not_resume_or_modify_the_503808_byte_P1b3_partial_archive"
+    }
+  },
+  "route_order": [
+    {
+      "id": "accepted_replace",
+      "priority": 1,
+      "rule": "If V5 accepts, emit guarded FireRed text; if FireRed guard fails, emit V5 text; if V5 rejects, emit empty.",
+      "rr_invariance": "The V5 accept/reject mask is preserved exactly, so decisions and RR are invariant given identical V5 raw decisions."
+    },
+    {
+      "id": "learned_text_selector",
+      "priority": 2,
+      "rule": "Within V5-accepted rows only, select V5 or guarded FireRed with a small regularized model trained on new external calibration and tested on speaker-disjoint evaluation.",
+      "online_features_allowed": [
+        "prediction_lengths",
+        "prediction_repetition_and_character_validity",
+        "normalized_edit_distance_between_predictions",
+        "audio_duration_and_quality",
+        "overlap_features",
+        "speaker_evidence_and_margin"
+      ],
+      "not_authorized_in_initial_smoke": true
+    },
+    {
+      "id": "enrollment_conditioned_multitrack_rescue",
+      "priority": 3,
+      "rule": "Only after a new external gate proves target preservation may an enrollment-conditioned TSE or multitrack candidate rescue V5-rejected rows.",
+      "ordinary_unconditional_mossformer2": "historical_V27b_NO_GO_do_not_repeat"
+    }
+  ],
+  "firered_guard": {
+    "normalization": "remove whitespace and punctuation/control tokens while retaining CJK letters and digits",
+    "reject_if": [
+      "model_status_is_not_ok",
+      "normalized_text_is_empty",
+      "contains_control_character",
+      "contains_forbidden_model_token",
+      "single_character_run_is_at_least_6",
+      "periodic_suffix_repeats_at_least_4_times_and_covers_at_least_8_characters"
+    ],
+    "failure_action": "fallback_to_v5_text_on_that_row"
+  },
+  "exploratory_smoke": {
+    "source_split": "P1b5 calibration only",
+    "rows_per_condition": 8,
+    "conditions": [
+      "clean_target_present",
+      "wake_non_target_louder_command_clean",
+      "command_target_non_target_overlap",
+      "wake_contamination_command_overlap",
+      "target_absent",
+      "wrong_enrollment"
+    ],
+    "total_rows": 48,
+    "selection": "lexicographically first row_id within each condition",
+    "purpose": "schema, ordering, guard, fallback, CUDA and resource smoke only; not a model-selection result"
+  },
+  "confirmatory_gate": {
+    "source": "new licensed external corpus with speaker-disjoint calibration/evaluation and file-disjoint audio",
+    "accepted_rows_primary": "paired CER/error-character delta versus V5 core without A-derived lexicon",
+    "negative_rows": "accept/reject decisions must be byte-for-byte identical for accepted_replace",
+    "minimum_absolute_cer_improvement_for_A_shadow": 0.03,
+    "paired_speaker_cluster_bootstrap_replicates": 2000,
+    "confidence_interval": 0.95,
+    "quality_direction_must_be_consistent": true,
+    "batch_size_1_efficiency_required": true
+  },
+  "dataset_a": {
+    "development_use": "forbidden",
+    "current_authorization": "none",
+    "candidate_count_if_later_authorized": 1,
+    "required_order": [
+      "neutral_manifest",
+      "unlabeled_raw_inference",
+      "prediction_seal",
+      "LABEL_ACCESS_STARTED",
+      "single_label_join",
+      "LABEL_ACCESS_COMPLETE"
+    ]
+  },
+  "v5_core_no_a_lexicon": {
+    "description": "V5 algorithm and thresholds invoked directly through src.infer, but without commands_from_dev.txt; this is not asserted identical to formal V5 text postprocessing.",
+    "calibrated_model_config_sha256": "CEE473284DBADE58B06032974A65C90D42AC4B57E1E3264BE4137AA17C6DF425",
+    "domain_entities_sha256": "FB8A76EB51A1D16AF53763B62AC3C52EC9CA55C642B08CBD213955B52600580A",
+    "lexicon": "disabled"
+  },
+  "models": {
+    "firered_code_root": "D:/XH-202615_V27a_code/repo",
+    "firered_code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "firered_model_root": "D:/XH-202615_V27a_source_audit",
+    "firered_model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "offline_only": true,
+    "batch_size": 1
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "forbidden_inputs": [
+    "datasetA",
+    "commands_from_dev.txt",
+    "neg.jsonl",
+    "manual listening annotations",
+    "reference text or reference length as an online feature",
+    "CER as an online feature",
+    "directory or filename category prior"
+  ],
+  "failure_policy": {
+    "row_level_firered_exception_timeout_or_invalid_output": "fallback_to_v5_text",
+    "candidate_global_unavailable": "atomically_fallback_to_v5_core_no_a_lexicon",
+    "append_only_receipts": true,
+    "one_writer_per_stage": true,
+    "formal_default_remains": "run_final.ps1 -Profile v5_post_block"
+  },
+  "output": {
+    "root": "outputs/v29_p1b6_v5_firered_joint",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}

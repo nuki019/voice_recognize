@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0e-hard-negative-v1",
+  "status": "PRE_REGISTERED_AFTER_P0C_NO_GO_BEFORE_P0E_TRAINING",
+  "created_date": "2026-08-16",
+  "purpose": "Preserve P0c speaker attribution while lowering extreme wrong-enrollment scores and raising strong-overlap target scores.",
+  "parents": {
+    "feature_protocol": "configs/v30_waketrack_p0c_campp_temporal_protocol_truebatch512.json",
+    "feature_protocol_sha256": "278F188D832FBED70B1113986FFE0DCCB52F0CAF093A80B60BBA7E41DE51E473",
+    "feature_receipt": "D:/XH-202615_V30_p0b_waketrack/campp_temporal_v1c_truebatch512/V30_P0C_CAMPP_TEMPORAL_FEATURE_RECEIPT.json",
+    "feature_receipt_sha256": "9F6B8BCBF189DB7E778DD7B68A264771B4CFDB85B84C37A0C74E3CB73D1359A1",
+    "p0c_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/campp_temporal_v1c_truebatch512/training/full/V30_P0C_CAMPP_TEMPORAL_DEV_RECEIPT.json",
+    "p0c_no_go_receipt_sha256": "99D5B2E3D89EF01E7BA297A34CA0DF8D42238DC786D2DE315539CE41070338ED",
+    "posthoc_analysis": "outputs/v30_waketrack_p0c_campp_temporal/V30_P0D_DEV_SCORE_FAMILY_POSTHOC_ANALYSIS.json",
+    "posthoc_analysis_sha256": "7A86288DB15503327F78C8DB901138FE0401F737918A9491705AC0FB7AC3E8F2"
+  },
+  "model": {
+    "embedding_dimension": 192,
+    "frame_dimension": 128,
+    "hidden_dimension": 96,
+    "recurrent_layers": 2,
+    "dropout": 0.1
+  },
+  "training": {
+    "seed": 20260817,
+    "epochs": 30,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "ranking_margin": 0.5,
+    "presence_margin": 4.0,
+    "activity_margin": 2.0,
+    "loss_weights": {
+      "activity": 1.0,
+      "presence": 1.5,
+      "within_recipe_ranking": 0.25,
+      "hard_negative_bce": 1.0,
+      "hard_negative_presence_margin": 0.75,
+      "hard_negative_activity_margin": 0.5
+    },
+    "condition_weights": {
+      "clean_target_present": 1.0,
+      "sequential_two_speaker": 1.25,
+      "partial_overlap": 1.75,
+      "strong_overlap": 2.5,
+      "target_absent": 1.5,
+      "wrong_enrollment": 3.0
+    },
+    "hard_negative": "within each batch choose the highest-cosine enrollment from a different speaker; the same mixture must score lower by the frozen margins",
+    "selection": "on dev calibration speakers, threshold above both negative-class maxima; maximize min(clean recall, complex recall), then overall recall, then lower loss"
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "overall_present_recall_ge": 0.90,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "separable_window_attribution_ge": 0.90
+  },
+  "dev_partition": {
+    "seed": 20260816,
+    "calibration_speakers": 30,
+    "holdout_speakers": 30
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/hard_negative_v1",
+    "receipt": "V30_P0E_HARD_NEGATIVE_DEV_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false
+  }
+}

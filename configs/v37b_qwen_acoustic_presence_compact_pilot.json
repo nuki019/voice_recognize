@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V37-Qwen-acoustic-presence-retrospective-pilot-v2-compact",
+  "status": "FROZEN_BEFORE_QWEN_COMPACT_PILOT_RUN",
+  "purpose": "Compact successor to the interrupted V37 v1 pilot. Qwen3.5-2B receives six external-dev calibration examples and a compact summary of chronological CAM++ target-enrollment evidence. The reused V28r test is retrospective and cannot authorize Dataset A access.",
+  "data": {
+    "dev_raw": {
+      "path": "D:/XH-202615_V28r_external_rule_family/raw/dev/campp_rule_family_raw.jsonl",
+      "sha256": "8BE8738BCAA875205F5A50C01E4B3E067F1085DDD1585DABD9C86F15FC68FEE8"
+    },
+    "test_raw": {
+      "path": "D:/XH-202615_V28r_external_rule_family/raw/test/campp_rule_family_raw.jsonl",
+      "sha256": "A3FB068D2A70C50F60DCE24A9B2D185A59DD6C1FF58AFD7416F54EDE97B80B12"
+    },
+    "dev_recipes": {
+      "path": "D:/XH-202615_V28r_external_rule_family/recipes_dev.jsonl",
+      "sha256": "F4769D91EF941F1805D8036B06F194C9C4385DCD09E7DABC521D9A65E8FA66DC"
+    },
+    "test_recipes": {
+      "path": "D:/XH-202615_V28r_external_rule_family/recipes_test.jsonl",
+      "sha256": "15D140DD297772D7DBA5D013D4BA267BC2D917297073532B42D0E68B6FE49332"
+    },
+    "v28r_test_baseline": {
+      "path": "D:/XH-202615_V28r_external_rule_family/rule_audit/test_selected_rows.jsonl",
+      "sha256": "C3E0C0F01466072CA6BBD3749DA7F8C84CD299E7464B4D6857723A7CF022E8B3"
+    }
+  },
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "architecture": "image_text_to_text_text_only",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "weight_file": "model.safetensors-00001-of-00001.safetensors",
+    "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+    "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+    "device": "cuda:0",
+    "dtype": "bfloat16"
+  },
+  "prompt": {
+    "mode": "compact_summary_without_full_sequences",
+    "positive_examples": 3,
+    "negative_examples": 3,
+    "example_quantiles": [0.1, 0.5, 0.9],
+    "max_input_tokens": 2048,
+    "max_new_tokens": 12,
+    "soft_row_timeout_seconds": 20,
+    "checkpoint_every_rows": 20,
+    "fallback_presence": 0,
+    "do_sample": false,
+    "thinking": false
+  },
+  "pilot_gates": {
+    "target_absent_fpr_max": 0.01,
+    "complex_recall_strictly_above_v28r": true,
+    "target_only_recall_not_below_v28r": true
+  },
+  "boundaries": {
+    "dataset_a_access_allowed": false,
+    "test_labels_read_before_prediction_seal": false,
+    "wrong_enrollment_scores_used": false,
+    "condition_or_split_in_prompt": false,
+    "historical_test_is_independent_gate": false,
+    "next_step_if_promising": "Freeze and run a fresh speaker/file-disjoint external dev/test before any Dataset A shadow."
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact"
+}

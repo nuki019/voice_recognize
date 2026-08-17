@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V32b-cleanroom-BSRNN-TSE-capacity-recovery-v1",
+  "status": "PRE_REGISTERED_SUCCESSOR_BEFORE_V32B_TRAINING",
+  "created_date": "2026-08-16",
+  "purpose": "Recover target-extraction capacity after V32-v1 showed an undersized identity-mask solution and a scale-mismatched no-target waveform loss.",
+  "supersedes": {
+    "protocol_id": "XH-202615-V32-cleanroom-BSRNN-TSE-external-capacity-v1",
+    "no_go_receipt": "D:/XH-202615_V32_bsrnn_tse/capacity_probe_v1/V32_BSRNN_TSE_CAPACITY_PROBE_RECEIPT.json",
+    "no_go_receipt_sha256": "12A9FF53D571236D6A6AB54FA95BA635A6352D264B600CBB09BF5F0583B3C51B",
+    "binding_failures": {
+      "train_overlap_si_sdri_db": 0.0456523586,
+      "dev_overlap_si_sdri_db": -0.0000813200,
+      "dev_target_attribution_accuracy": 0.5416666667,
+      "dev_negative_attenuation_db": -2.1964575946
+    },
+    "old_artifacts_must_remain_unchanged": true
+  },
+  "scientific_scope": {
+    "allowed_claim": "External English speaker-disjoint capacity-recovery evidence only",
+    "forbidden_claims": ["new CER or RR", "Dataset B generalization", "submission readiness", "formal V5 replacement"]
+  },
+  "parents": {
+    "capacity_ledger_amendment": "outputs/v30_waketrack_p0b_capacity/V30_P0B_CAPACITY_LEDGER_AMENDMENT_RECEIPT.json",
+    "capacity_ledger_amendment_sha256": "C4CDC0C3C7312807687E5F79A52820DE4581839E6142D37D3EB9A9A520C4931B",
+    "recipe_receipt": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_RECIPE_FREEZE_RECEIPT.json",
+    "recipe_receipt_sha256": "5CEF5B706E26FD081A1F1CD821751C19C14871B1A4858A9C89AC35116F99DCB1",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+    "embedding_receipt": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/V30_P0B_ENROLLMENT_EMBEDDING_V2_RECEIPT.json",
+    "embedding_receipt_sha256": "73A93002E41AA2D441E6D4C103725EF80AE76B4A4A5663E33527ED73A386A6C5",
+    "embedding_npz": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/train_dev_campp.npz",
+    "embedding_npz_sha256": "8DA4AEE08913C0DEE590D42DA5E5479BCC6242D8FE1189A63CDBE7F7F7B2B867"
+  },
+  "data": {
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "conditions": ["clean_target_present", "sequential_two_speaker", "partial_overlap", "strong_overlap", "target_absent", "wrong_enrollment"],
+    "capacity_probe_train_per_condition": 24,
+    "capacity_probe_dev_per_condition": 12,
+    "selection_order": "ascending sha256(protocol_id + ':' + split + ':' + recipe_id)",
+    "cache_probe_waveforms_in_ram": true,
+    "evaluation_split_audio_read": "forbidden"
+  },
+  "model": {
+    "name": "CleanRoomBandSplitTSE-v1-large-gated",
+    "speaker_embedding_dimension": 192,
+    "n_fft": 256,
+    "win_length": 256,
+    "hop_length": 128,
+    "band_edges": [0, 8, 16, 32, 48, 64, 80, 96, 112, 129],
+    "feature_dimension": 256,
+    "rnn_hidden_dimension": 128,
+    "bsrnn_blocks": 4,
+    "dropout": 0.0,
+    "complex_mask_limit": 1.5,
+    "differentiable_presence_waveform_gate": true
+  },
+  "capacity_probe": {
+    "seed": 20260817,
+    "epochs": 20,
+    "batch_size": 8,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "amp_dtype": "bfloat16",
+    "loss_weights": {
+      "normalized_complex_mse": 1.0,
+      "normalized_waveform_mse": 0.5,
+      "negative_output_energy_ratio": 2.0,
+      "bounded_si_sdr": 0.2,
+      "presence_bce": 2.0,
+      "speaker_cosine": 0.05
+    },
+    "selection": "lowest normalized dev composite loss",
+    "capacity_gate": {
+      "probe_train_overlap_si_sdr_improvement_db_ge": 2.0,
+      "probe_train_overlap_target_attribution_accuracy_ge": 0.8,
+      "probe_dev_overlap_si_sdr_improvement_db_ge": 0.0,
+      "probe_dev_overlap_target_attribution_accuracy_ge": 0.65,
+      "probe_dev_negative_attenuation_db_ge": 6.0
+    }
+  },
+  "output": {
+    "root": "D:/XH-202615_V32_bsrnn_tse/capacity_recovery_v32b",
+    "writer_lock": "WRITER.lock",
+    "state": "training_state.json",
+    "receipt": "V32B_BSRNN_TSE_CAPACITY_RECOVERY_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "boundary": {
+    "dataset_a_audio_passes": 0,
+    "dataset_a_label_joins": 0,
+    "evaluation_audio_reads": 0,
+    "firered_calls": 0,
+    "single_writer": true,
+    "append_only_terminal_receipt": true
+  }
+}

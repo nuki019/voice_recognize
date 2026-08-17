@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V25b-Phase2-v0.2",
+  "phase1_protocol_id": "XH-202615-V25b-Phase1",
+  "phase1r_protocol_id": "XH-202615-V25b-Phase1R",
+  "status": "FROZEN_BEFORE_TRAINING",
+  "role": "external_only_v01c_v02_training_and_successor_holdout_once",
+  "dataset_boundary": {
+    "training_splits": ["train", "dev"],
+    "calibration_split": "dev",
+    "successor_split": "successor_holdout",
+    "phase1_test_recipe_allowed": false,
+    "old_external_test_allowed": false,
+    "dataset_a_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "mixture_waveform_output_allowed": false
+  },
+  "frozen_inputs": {
+    "phase1_root": "D:/XH-202615_V25b_external_data/phase1",
+    "phase1r_cache": "D:/XH-202615_V25b_external_data/phase1r/train_dev_examples.pt",
+    "train_recipe_sha256": "DB6921B1136D852BC067F34A650FFE7EE8CB4A049B7D8084E4ECE9F0EE2F4952",
+    "dev_recipe_sha256": "44411211AD7BEC65243D7F55EE0A96F1C173F5B6746FD6A19E0A3641965396C1",
+    "normalizer_sha256": "8747C4D893E6BD2838C1AD1A8039B12FC17F57697717608E4F135308AB323BAC",
+    "campp_embedding_manifest_sha256": "12E51FB54B147439F6D14522D1C638DDFDE62C26A1108A212BB3BD4C0DFCD650",
+    "phase1r_label_alignment_sha256": "61C91EAE101A818527BE1BB82A19FC63E29D6F86B88384CC6F3063DEA55D1D87",
+    "phase1r_completion_receipt_sha256": "DC008C5BD64D4F52A0B9FC4D42B39FB2152AFCB6785BE35C79676D350797F5EA",
+    "successor_holdout_root": "D:/XH-202615_V25b_successor_holdout",
+    "successor_holdout_archive_sha256": "D4DDD1D5A6AB303066F14971D768EE43278A5F2A0AA43DC716B0E64ECBBBF6E2"
+  },
+  "label_patch": {
+    "manifest": "configs/v25b_phase2_label_patch_manifest.json",
+    "source_field": "target_presence_mismatch",
+    "expected_count": 57,
+    "only_patch": "utterance target_present semantic label",
+    "frame_labels_unchanged": true,
+    "source_alignment_sha256": "61C91EAE101A818527BE1BB82A19FC63E29D6F86B88384CC6F3063DEA55D1D87"
+  },
+  "architecture": {
+    "architecture_id": "pvad_film_depthwise_tcn_v0_1",
+    "parameter_count": 67684,
+    "mel_dim": 80,
+    "wake_embedding_dim": 192,
+    "classes": ["target_speaker", "non_target_speaker", "non_speech"],
+    "backbone_and_speaker_encoder_frozen_protocol": false,
+    "speaker_encoder_trainable": false
+  },
+  "variants": {
+    "v0.1c": {
+      "description": "Corrected-label control with the Phase 1 mean utterance pooling.",
+      "pooling": {
+        "type": "mean_unmasked",
+        "top_k_ratio": null,
+        "temperature": null
+      },
+      "enrollment_swap": {
+        "enabled": false,
+        "margin": null,
+        "loss_weight": 0.0
+      }
+    },
+    "v0.2": {
+      "description": "Corrected-label model with the two predeclared changes only.",
+      "pooling": {
+        "type": "masked_topk_normalized_logsumexp",
+        "top_k_ratio": 0.25,
+        "temperature": 0.5,
+        "formula": "T*logsumexp(topk(z/T))-T*log(k)",
+        "k_rule": "max(1, ceil(valid_frame_count*top_k_ratio))"
+      },
+      "enrollment_swap": {
+        "enabled": true,
+        "margin": 0.2,
+        "loss_weight": 0.25,
+        "formula": "relu(margin-(z_correct-z_swapped))",
+        "condition": "target_present and swapped enrollment speaker differs from target speaker",
+        "swap_assignment_seed": "XH-202615-V25b-v02-swap-20260809"
+      }
+    }
+  },
+  "training": {
+    "epochs": 8,
+    "batch_size": 8,
+    "num_workers": 0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "feature_dropout": 0.0,
+    "adaptive_weight_decay": 0.001,
+    "adaptive_feature_dropout": 0.10,
+    "loss_gap_max": 0.1,
+    "early_stop_patience": 2,
+    "early_stop_min_delta": 0.0001,
+    "deterministic_algorithms": true,
+    "max_regularization_attempts": 2
+  },
+  "seeds": [20260808, 20260809],
+  "operating_points": ["strict", "balanced", "recall"],
+  "evaluation": {
+    "speaker_cluster_bootstrap_replicates": 1000,
+    "bootstrap_seed": 20260808,
+    "fpr_points": [0.001, 0.005, 0.01],
+    "batch1_latency_repeats": 3,
+    "successor_evaluation_passes_per_variant_seed": 1,
+    "dev_selection_only": true
+  },
+  "gates": {
+    "external_auroc_min": 0.95,
+    "external_recall_at_1pct_fpr_min": 0.70,
+    "external_sir_le_0db_recall_min": 0.50,
+    "external_target_only_recall_min": 0.95,
+    "correct_minus_wrong_median_gap_min": 0.02,
+    "bootstrap_ci_lower_strictly_positive": true,
+    "seed_direction_consistent": true,
+    "require_each_seed_individually": true
+  },
+  "successor_recipe_protocol": {
+    "count_per_condition": 256,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "speaker_source": "frozen_successor_holdout_only",
+    "noise_and_rir_source": "phase0_train_only_materialized_external_sources",
+    "recipe_seed_base": "XH-202615-V25b-successor-recipes-20260809",
+    "model_access_before_freeze": false
+  },
+  "promotion": {
+    "go": "GO_TO_V25B_A_SHADOW",
+    "no_go": "STOP_PVAD_AND_PIVOT_V25A",
+    "shadow_allowed_only_after_successor_gates": true,
+    "default_submission_change_allowed": false
+  }
+}

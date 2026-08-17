@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27e-external-campp-sliding-target-evidence-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_ONLY",
+  "purpose": "Measure whether a frozen CAM++ enrollment can identify target-speaker windows without waveform synthesis or ASR replacement.",
+  "dataset_boundary": {
+    "dataset_a_access_allowed": false,
+    "src_infer_import_allowed": false,
+    "run_final_change_allowed": false,
+    "formal_submission_json_change_allowed": false,
+    "source_recipe": "D:/XH-202615_V27d_phase_consistent_pse/recipes/test.jsonl",
+    "source_recipe_sha256": "F3DCE63999E4FC9F0C0658E0B2CAFA23AB5852B6A3B33E7E8141E24AEBDDBE70",
+    "source_manifest": "D:/XH-202615_V27d_phase_consistent_pse/test_source_manifest.jsonl",
+    "source_manifest_sha256": "831DA290D21BCD6D126C4604DFBCEDBC8ACB0D2F3BBF1AB51FF79B51F2E77780",
+    "speaker_split": "reuse frozen external AISHELL-3 test split; no Dataset A access"
+  },
+  "external_root": "D:/XH-202615_V27e_external_campp_sliding_target_evidence",
+  "base_embeddings": {
+    "root": "D:/XH-202615_V27c_external_pse",
+    "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+    "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+    "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "dimension": 192
+  },
+  "windowing": {
+    "sample_rate": 16000,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "include_all_windows": true,
+    "threshold_search": false
+  },
+  "scoring": {
+    "backend": "funasr_campp",
+    "batch_input": true,
+    "score": "cosine(campp_window_embedding, frozen_enrollment_embedding)",
+    "top_k": 3,
+    "presence_threshold": 0.34,
+    "identity_margin_threshold": 0.05,
+    "min_presence_windows": 1,
+    "fixed_before_inference": true
+  },
+  "gates": {
+    "target_only_presence_rate_min": 0.95,
+    "target_absent_nonempty_rate_max": 0.01,
+    "correct_wrong_top1_gap_min": 0.05,
+    "cluster_bootstrap_p_max": 0.05,
+    "target_present_identity_accuracy_min": 0.90,
+    "deterministic_exact": true,
+    "source_hashes_match": true
+  },
+  "decision": {
+    "go": "GO_TO_V27E_A_BLIND_SHADOW_PREP",
+    "no_go": "NO_GO_V27E_CAMPP_SLIDING_EVIDENCE_KEEP_V5",
+    "default_submission_change_allowed": false,
+    "no_generic_asr_expansion_after_failure": true
+  }
+}

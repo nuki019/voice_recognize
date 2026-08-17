@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27l-ad-flowtse-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27l_ad_flowtse",
+  "purpose": "Audit the official AD-FlowTSE audio-enrollment route and pretrained checkpoint provenance before external inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/aleXiehta/AD-FlowTSE",
+    "commit": "101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+    "license_endpoint": "https://api.github.com/repos/aleXiehta/AD-FlowTSE",
+    "root_contents_endpoint": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+    "readme_api": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/README.md?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+    "eval_api": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/eval.py?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee",
+    "config_api": "https://api.github.com/repos/aleXiehta/AD-FlowTSE/contents/config/config_FlowTSE_large.yaml?ref=101fbde9c0ed5ef16d6eead6cf04e9370912a8ee"
+  },
+  "official_weights": {
+    "source_description": "README SharePoint pretrained-checkpoint folder",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "source_url_in_readme": true
+  },
+  "expected_gates": {
+    "audio_only_enrollment": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision": {
+    "go": "GO_TO_V27L_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27L_AD_FLOWTSE_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+    "no_download_on_provenance_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

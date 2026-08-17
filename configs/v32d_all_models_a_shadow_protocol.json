@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V32d-all-frozen-models-A-shadow-v1",
+  "status": "PRE_REGISTERED_BEFORE_V32_A_AUDIO_INFERENCE",
+  "created_date": "2026-08-16",
+  "purpose": "Run one finite, frozen comparison of V5, FireRed(original), and four V32 TSE checkpoints on all 1838 Dataset A inputs, sealing all label-free predictions before one evaluation-key join.",
+  "evidence_label": "Dataset A development shadow; Dataset B remains the competition test",
+  "frozen_candidates": {
+    "v5": {"source": "frozen neutral V5 predictions"},
+    "firered_original": {"source": "frozen FireRed original-audio raw predictions"},
+    "v32_v1_best": {
+      "checkpoint": "D:/XH-202615_V32_bsrnn_tse/capacity_probe_v1/best.pt",
+      "checkpoint_sha256": "C942DFF3B0B75840540EC43D2A50976CC25672C806EBD9C71B96B64E89E361E0",
+      "model_class": "CleanRoomBandSplitTSE",
+      "raw_variants": ["direct", "presence_ge_0p5"]
+    },
+    "v32b_epoch20": {
+      "checkpoint": "D:/XH-202615_V32_bsrnn_tse/capacity_recovery_v32b/epoch_20.pt",
+      "checkpoint_sha256": "068030006F73DA5B65FA9608D60AFCA9E8DE57594BFDFC84CD581C2C9733F030",
+      "model_class": "GatedBandSplitTSE",
+      "raw_variants": ["direct", "presence_ge_0p5"]
+    },
+    "v32c_epoch07": {
+      "checkpoint": "D:/XH-202615_V32_bsrnn_tse/full_external_train_v32c/epoch_07.pt",
+      "checkpoint_sha256": "0E805B14F6004EA0E91A458505C02D01D77282FDABA469F4FF2C75566543737C",
+      "model_class": "GatedBandSplitTSE",
+      "raw_variants": ["direct", "presence_ge_0p5"]
+    },
+    "v32c_epoch08": {
+      "checkpoint": "D:/XH-202615_V32_bsrnn_tse/full_external_train_v32c/epoch_08.pt",
+      "checkpoint_sha256": "5EC1E8D6F658D8CD0B1844D675CBA8942F50311452865306D1F190413D9B50AB",
+      "model_class": "GatedBandSplitTSE",
+      "raw_variants": ["direct", "presence_ge_0p5"]
+    }
+  },
+  "a_neutral_inputs": {
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "paired_manifest_sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+    "prepare_receipt": "work/v28_blind/prepare_receipt.json",
+    "prepare_receipt_sha256": "601863D752397FAF0A8C23C3339711B1A6D037B86EE22CA11F18717EB288A94A",
+    "wake_embeddings": "outputs/v25a/evaluation/camp_wake_embeddings.npz",
+    "wake_embeddings_sha256": "DBAF96A6C405AB36AE9D5B84A1529257C7168A99F060D92D6909F279C915B200",
+    "wake_embedding_metadata": "outputs/v25a/evaluation/camp_wake_embeddings.json",
+    "wake_embedding_metadata_sha256": "BF3C99325A6E5FECAA513528A6B7B098D1F4EDD99484C0B565F6B9F74414C2B2",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "firered_original_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "firered_original_raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+    "firered_original_receipt": "outputs/v27a_firered_shadow/receipt.json",
+    "firered_original_receipt_sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491"
+  },
+  "a_labels_after_seal": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F"
+  },
+  "tse_inference": {
+    "sample_rate_hz": 16000,
+    "batch_size": 8,
+    "sort_by_command_duration": true,
+    "prepend_seconds": 0.5,
+    "subtract_mean": true,
+    "active_rms": 0.08,
+    "restore_original_rms": true,
+    "peak_limit": 0.98,
+    "amp_dtype": "bfloat16",
+    "pcm_subtype": "PCM_16",
+    "presence_threshold": 0.5
+  },
+  "firered": {
+    "code_root": "D:/XH-202615_V27a_code/repo",
+    "model_root": "D:/XH-202615_V27a_source_audit",
+    "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+    "preferred_batch_size": 8,
+    "fallback_batch_sizes": [4, 2, 1],
+    "decode": {"use_gpu": true, "use_half": true, "beam_size": 3, "nbest": 1, "decode_max_len": 0, "softmax_smoothing": 1.25, "aed_length_penalty": 0.6, "eos_penalty": 1.0, "return_timestamp": false, "elm_dir": "", "elm_weight": 0.0}
+  },
+  "evaluation": {
+    "positive_count": 1364,
+    "negative_count": 474,
+    "reference_characters": 9512,
+    "bootstrap_iterations": 2000,
+    "bootstrap_seed": 20260819,
+    "no_posthoc_candidate_addition": true,
+    "no_threshold_search": true
+  },
+  "output": {
+    "root": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1",
+    "prepare_receipt": "V32D_A_PREPARE_RECEIPT.json",
+    "prediction_seal": "v32d_all_models_predictions_sealed.jsonl",
+    "prediction_seal_receipt": "V32D_A_PREDICTION_SEAL_RECEIPT.json",
+    "evaluation_receipt": "V32D_A_EVALUATION_RECEIPT.json",
+    "evaluation_rows": "v32d_a_evaluation_rows.csv",
+    "writer_lock": "WRITER.lock"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "boundary": {
+    "raw_forbidden_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg"],
+    "label_join_only_after_prediction_seal": true,
+    "formal_v5_modified": false,
+    "failure_fallback": "frozen V5 remains formal default",
+    "append_only_receipts": true,
+    "single_writer": true
+  }
+}

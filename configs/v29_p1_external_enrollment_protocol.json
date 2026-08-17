@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1-wake-text-aligned-enrollment-v1",
+  "parent_protocol": "XH-202615-V29-P0-P5-v1",
+  "status": "frozen_before_dev_evaluation",
+  "source_dataset": "aishell3_slr93",
+  "alignment": {
+    "method": "FireRed_AED_CTC_forced_align_official_wake_text",
+    "logits_dtype_for_forced_align": "float32",
+    "equal_duration_fallback": false,
+    "minimum_aligned_span_seconds": 0.6,
+    "prototype_segments": "full_aligned_span_and_two_equal_token_subspans_when_each_is_at_least_0.6s"
+  },
+  "enrollment": {
+    "embedding_model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "embedding_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "prototype_normalization": "l2_normalize_each_then_arithmetic_mean_then_l2_normalize",
+    "identity_score": "cosine_to_aggregated_prototype",
+    "wrong_enrollment_score": "maximum_cosine_to_other_frozen_prototypes"
+  },
+  "command_windows": {
+    "window_seconds": 1.6,
+    "short_audio_rule": "one_full_window",
+    "long_audio_rule": "first_and_last_window",
+    "similarity_aggregation": "mean_of_window_scores",
+    "continuity_rule": "fraction_of_windows_at_or_above_similarity_threshold"
+  },
+  "dev_selection": {
+    "similarity_threshold_grid": [
+      -0.1,
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "margin_threshold_grid": [-0.1, 0.0, 0.02, 0.05, 0.1],
+    "minimum_continuity": 0.5,
+    "selection_order": [
+      "target_absent_fpr_cp_upper_95_le_0.01",
+      "wrong_enrollment_error_cp_upper_95_le_0.01",
+      "clean_target_recall_maximize",
+      "complex_target_recall_maximize",
+      "target_identity_accuracy_maximize",
+      "lower_similarity_threshold",
+      "lower_margin_threshold"
+    ],
+    "test_threshold_changes_allowed": false
+  },
+  "hard_gates": {
+    "target_absent_fpr_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "target_identity_accuracy_ge": 0.99,
+    "wrong_enrollment_error_cp_upper_95_le": 0.01,
+    "clean_target_only_downstream_cer_regression_le": 0.005,
+    "deterministic_feature_repeat": true
+  },
+  "statistics": {
+    "speaker_cluster_bootstrap_replicates": 2000,
+    "speaker_cluster_bootstrap_seed": 20260815
+  },
+  "failure_policy": "any_gate_failure_writes_V29_P1_NO_GO_and_stops_before_P2_or_Dataset_A"
+}

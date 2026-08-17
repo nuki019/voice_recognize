@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V38b-V5-reject-dual-temporal-A-shadow-v1",
+  "status": "PRE_REGISTERED_SINGLE_CANDIDATE_BEFORE_A_LABEL_JOIN",
+  "created_date": "2026-08-17",
+  "purpose": "Evaluate exactly one Dataset A shadow candidate after V38b passed untouched external test. Preserve every V5 accepted output; on V5 rejects output guarded FireRed only when the externally frozen V38b dual-backbone temporal rule passes.",
+  "candidate": {
+    "id": "v38b_v5_accept_preserved_plus_dual_temporal_firered_rescue",
+    "only_candidate": true,
+    "accepted_branch": "preserve frozen V5 text exactly",
+    "rejected_branch": "guarded FireRed iff the fixed V38b rule passes; otherwise empty",
+    "row_failure_fallback": "preserve the frozen V5 decision and text",
+    "formal_default_change_allowed": false
+  },
+  "external_authorization": {
+    "protocol": "configs/v38b_v5_reject_risk_budgeted_rescue.json",
+    "protocol_sha256": "7015F5BA9579BA1B8EAF8E5E88FF8BFE9C09C10BA64B9026E82A8C387FDEAC2C",
+    "receipt": "D:/XH-202615_V38b_risk_budgeted_rescue/V38_EXTERNAL_TEST_RECEIPT.json",
+    "receipt_sha256": "381E9814281CCBD695E133E05779831906E77DFDE14FC0FE08603E01A053DD53",
+    "required_status": "V38B_EXTERNAL_TEST_PASS",
+    "required_decision": "GO_PRE_REGISTER_UNLABELED_A_SEAL"
+  },
+  "fixed_rule": {
+    "campp_raw_threshold": 0.45,
+    "campp_asnorm_threshold": 3.0,
+    "eres_raw_threshold": 0.45,
+    "minimum_consecutive_windows": 2,
+    "maximum_peak_index_distance": 1,
+    "minimum_active_window_rms": 0.003,
+    "qwen_log_odds_threshold": 2.1250000000000004
+  },
+  "data_boundary": {
+    "expected_rows": 1838,
+    "expected_v5_rejected": 753,
+    "expected_windows": 5943,
+    "paired_manifest": {
+      "path": "work/v28_blind/paired_manifest.jsonl",
+      "sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069"
+    },
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD"
+    },
+    "firered_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5"
+    },
+    "rejected_case_map": {
+      "path": "outputs/v37f_v5_qwen_firered_rescue_shadow/rejected_case_map.jsonl",
+      "sha256": "F5C61833F93EDB3B54C9CEE968435632553D77B5F44C224B485A2268EAC3C9B9"
+    },
+    "window_manifest": {
+      "path": "outputs/v37f_v5_qwen_firered_rescue_shadow/window_manifest.jsonl",
+      "sha256": "8235BDA44FBD0267E49671A49740067AE60F54DFC6B935775B5C20AB9CB5E54D",
+      "receipt": "outputs/v37f_v5_qwen_firered_rescue_shadow/window_materialize_receipt.json",
+      "receipt_sha256": "1DD90B4467F31898C9663E251097999516180D4CA455574530C6E7AAB47B246C"
+    },
+    "campp_raw": {
+      "path": "outputs/v37f_v5_qwen_firered_rescue_shadow/acoustic_raw.jsonl",
+      "sha256": "C49B1FA4F3DF25D390CC1FB37A6F2B6F5B3C0AB9514BF777ED3DAB9717A762EA",
+      "receipt": "outputs/v37f_v5_qwen_firered_rescue_shadow/acoustic_raw_receipt.json",
+      "receipt_sha256": "B76A352254CAE72AAC4D22A5AEE6DDEFA7A70C414F36F29B0DD0C8645A1A4A30"
+    },
+    "qwen_scores": {
+      "path": "outputs/v37f_v5_qwen_firered_rescue_shadow/test_scores.jsonl",
+      "sha256": "09803E96EB12DEB013F70BCB107B16C0865F47D00CB0053D63BE89EE9AB623F5",
+      "receipt": "outputs/v37f_v5_qwen_firered_rescue_shadow/test_score_receipt.json",
+      "receipt_sha256": "51309D10C8527C54AF2F5DCD6A9F36AE8CD6FB8750FE02CCBC549C4252116C86"
+    }
+  },
+  "eres2netv2": {
+    "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "batch_size": 96,
+    "shard_cases": 64,
+    "device": "cuda"
+  },
+  "text_guard": {
+    "policy": "strip control tokens; reject empty, intrinsic repetition, or invalid characters; do not use references, reference length, CER, lexicons, manual correction, or Dataset A-derived text",
+    "failure_output_on_v5_reject": ""
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260817,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement_vs_v5": 0.03,
+    "minimum_rr": 0.92,
+    "quality_p_value_max_exclusive": 0.05,
+    "quality_ci_must_be_positive": true,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "a_access": {
+    "before_evaluate_once": {
+      "labels_read": false,
+      "evaluation_key_read": false,
+      "access_count": 0
+    },
+    "evaluate_once": {
+      "max_label_joins": 1
+    }
+  },
+  "forbidden_prediction_fields": [
+    "split",
+    "reference",
+    "reference_text",
+    "label",
+    "cer",
+    "pos",
+    "neg",
+    "original_id",
+    "v5_rejected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "outputs/v38b_v5_reject_dual_temporal_a_shadow"
+}

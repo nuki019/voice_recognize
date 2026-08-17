@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V37c-Qwen-acoustic-likelihood-retrospective-pilot-v1",
+  "status": "FROZEN_BEFORE_DEV_SCORE_RUN",
+  "purpose": "Use the relative Qwen3.5-2B next-token likelihood of presence=1 versus presence=0 as a continuous acoustic gate score. Select exactly one threshold on external dev with at most one false accept, then seal historical V28r test scores before opening test labels. Dataset A remains forbidden.",
+  "inputs": {
+    "dev_raw": {
+      "path": "D:/XH-202615_V28r_external_rule_family/raw/dev/campp_rule_family_raw.jsonl",
+      "sha256": "8BE8738BCAA875205F5A50C01E4B3E067F1085DDD1585DABD9C86F15FC68FEE8"
+    },
+    "dev_recipes": {
+      "path": "D:/XH-202615_V28r_external_rule_family/recipes_dev.jsonl",
+      "sha256": "F4769D91EF941F1805D8036B06F194C9C4385DCD09E7DABC521D9A65E8FA66DC"
+    },
+    "test_features_neutral": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact/test_features_neutral.jsonl",
+      "sha256": "43D5CFC8F80585206C146B88294ECC93E17A7ABA8E0413AA0B6C4CB70117F3D9"
+    },
+    "test_recipes": {
+      "path": "D:/XH-202615_V28r_external_rule_family/recipes_test.jsonl",
+      "sha256": "15D140DD297772D7DBA5D013D4BA267BC2D917297073532B42D0E68B6FE49332"
+    },
+    "calibration_examples": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact/frozen_dev_examples.json",
+      "sha256": "9DCBCC4A4FB1C0B7E6CD9834DC493842918646821FB29906CEAB757F68A4503F"
+    },
+    "v28r_test_baseline": {
+      "path": "D:/XH-202615_V28r_external_rule_family/rule_audit/test_selected_rows.jsonl",
+      "sha256": "C3E0C0F01466072CA6BBD3749DA7F8C84CD299E7464B4D6857723A7CF022E8B3"
+    }
+  },
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "weight_file": "model.safetensors-00001-of-00001.safetensors",
+    "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+    "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+    "device": "cuda:0",
+    "dtype": "bfloat16"
+  },
+  "scoring": {
+    "assistant_prefix": "{\"presence\":",
+    "zero_token_id": 15,
+    "one_token_id": 16,
+    "batch_size": 16,
+    "checkpoint_every_batches": 1,
+    "max_input_tokens": 2048
+  },
+  "calibration": {
+    "exclude_in_context_example_rows": true,
+    "maximum_dev_false_accepts": 1,
+    "threshold_selection": "lowest threshold yielding no more than the maximum dev false accepts"
+  },
+  "pilot_gates": {
+    "target_absent_fpr_max": 0.01,
+    "complex_recall_strictly_above_v28r": true,
+    "target_only_recall_not_below_v28r": true
+  },
+  "boundaries": {
+    "dataset_a_access_allowed": false,
+    "test_labels_read_before_test_score_seal": false,
+    "wrong_enrollment_scores_used": false,
+    "historical_test_is_independent_gate": false
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "D:/XH-202615_V37_qwen_acoustic_gate/likelihood_pilot_v1"
+}

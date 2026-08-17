@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27o-DAVE-source-gate-v1",
+  "candidate_id": "V27o_DAVE_audio_only_backbone",
+  "purpose": "Audit DAVE for audio-only enrollment-conditioned target speaker extraction before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/TaurenMountain/DAVE",
+    "commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "license_endpoint": "https://api.github.com/repos/TaurenMountain/DAVE",
+    "contents_endpoint": "https://api.github.com/repos/TaurenMountain/DAVE/contents?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+    "readme_endpoint": "https://api.github.com/repos/TaurenMountain/DAVE/contents/README.md?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+    "inference_endpoint": "https://api.github.com/repos/TaurenMountain/DAVE/contents/inference.py?ref=f0d8fca363d01205912f0c0e68f38821550f9161",
+    "reference_readme_endpoint": "https://api.github.com/repos/TaurenMountain/DAVE/contents/reference/README.md?ref=f0d8fca363d01205912f0c0e68f38821550f9161"
+  },
+  "official_weights": {
+    "repository_path": "model/real_avse_tiger_m.ckpt",
+    "fixed_commit": "f0d8fca363d01205912f0c0e68f38821550f9161",
+    "git_blob_sha": "0b4d567841d7ab2e5222b73101d0821ccd099d26",
+    "downloaded": false,
+    "sha256": null,
+    "weight_license": "Apache-2.0 as repository-distributed work; no separate weight license file needed for this source gate"
+  },
+  "expected_gates": {
+    "explicit_code_license": true,
+    "fixed_code_revision": true,
+    "audio_only_enrollment_conditioning": true,
+    "target_identity_from_audio_enrollment": true,
+    "explicit_weight_provenance": true,
+    "checkpoint_sha256_sealed": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27O_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27O_DAVE_NO_AUDIO_ENROLLMENT_KEEP_V5",
+    "no_download_on_mechanism_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

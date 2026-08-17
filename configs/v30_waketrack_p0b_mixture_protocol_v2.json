@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-mixture-recipes-v2-balanced",
+  "status": "PRE_REGISTERED_SUCCESSOR_BEFORE_RECIPE_FREEZE",
+  "created_date": "2026-08-16",
+  "supersedes": {
+    "protocol_id": "XH-202615-V30-WakeTrack-P0b-mixture-recipes-v1",
+    "audit_no_go": "outputs/v30_waketrack_p0b_recipes/V30_P0B_RECIPE_AUDIT_NO_GO.json",
+    "audit_no_go_sha256": "7813B430EEB8F9700B2F7EB2F68DADBDCBFAD67B570DA3E6C39C50EBF6F68566",
+    "old_artifacts_must_remain_unchanged": true
+  },
+  "parents": {
+    "speaker_split_manifest": "outputs/v30_waketrack_p0b_capacity/V30_P0B_SPEAKER_SPLIT_MANIFEST.json",
+    "speaker_split_manifest_sha256": "BA50C22248E0F2B649486A99F02551EAD3EA41851B6B88797524314857B9703A",
+    "materialized_source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "materialized_source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71"
+  },
+  "seed": "XH-202615-V30-WakeTrack-P0b-balanced-mixtures-20260816",
+  "recipes_per_condition_per_split": 600,
+  "conditions": [
+    "clean_target_present",
+    "sequential_two_speaker",
+    "partial_overlap",
+    "strong_overlap",
+    "target_absent",
+    "wrong_enrollment"
+  ],
+  "assignment": {
+    "speaker_policy": "deterministic shuffled round-robin per split and condition",
+    "every_applicable_role_covers_every_split_speaker": true,
+    "member_policy": "least-used within speaker with deterministic hash tie-break",
+    "exact_member_tuple_duplicate_limit_per_cell": 0,
+    "same_member_twice_in_one_recipe": false,
+    "per_cell_member_reuse_max": 2,
+    "per_speaker_global_reuse_slack_above_theoretical_minimum": 1
+  },
+  "mixing": {
+    "sample_rate_hz": 16000,
+    "sir_db_choices": [-5.0, 0.0, 5.0],
+    "partial_overlap_fraction_range": [0.3, 0.6],
+    "strong_overlap_fraction_range": [0.8, 1.0],
+    "sequential_gap_seconds_range": [0.1, 0.5],
+    "loudness_normalization": "active_rms_before_sir",
+    "peak_limit": 0.98
+  },
+  "role_semantics": {
+    "target_absent": "enrolled speaker is absent; command contains one different speaker",
+    "wrong_enrollment": "command contains intended target plus an interferer; enrollment is a third absent speaker"
+  },
+  "output": {
+    "root": "outputs/v30_waketrack_p0b_recipes_v2",
+    "recipes": "V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "receipt": "V30_P0B_BALANCED_RECIPE_FREEZE_RECEIPT.json"
+  },
+  "boundary": {
+    "all_audio_already_materialized_and_hashed": true,
+    "evaluation_audio_decode": false,
+    "model_load": false,
+    "dataset_a_access": "forbidden"
+  },
+  "authorization_if_pass": "compute train/dev enrollment embeddings and train P0b; evaluation remains sealed"
+}

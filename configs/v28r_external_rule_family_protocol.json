@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V28r-external-rule-family-v1",
+  "status": "PRE_REGISTERED_EXTERNAL_DEV_TEST",
+  "purpose": "Freeze a finite target-speaker presence rule family on external dev and verify once on an untouched speaker/file-disjoint external test before any Dataset A shadow.",
+  "source_root": "D:/XH-202615_V25b_external_data/phase1",
+  "speaker_split_manifest": "configs/v25b_phase0_speaker_split_manifest.json",
+  "speaker_split_manifest_sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+  "external_root": "D:/XH-202615_V28r_external_rule_family",
+  "source_policy": {
+    "speech_dataset": "aishell3_slr93",
+    "speech_source_split": "train",
+    "noise_dataset": "musan_slr17",
+    "noise_source_split": "train",
+    "rir_dataset": "rirs_noises_slr28",
+    "rir_source_split": "train",
+    "exclude_fixed_cohort_speakers": true,
+    "exclude_fixed_cohort_source_files": true,
+    "exclude_prior_v27_v28_source_files": true,
+    "speech_file_reuse": "forbidden_within_and_between_dev_test",
+    "noise_file_reuse": "at_most_twice_within_split_and_forbidden_between_dev_test",
+    "rir_file_reuse": "forbidden_within_and_between_dev_test"
+  },
+  "prior_artifact_roots": [
+    "D:/XH-202615_V27a_*",
+    "D:/XH-202615_V27b_*",
+    "D:/XH-202615_V27c_*",
+    "D:/XH-202615_V27d_*",
+    "D:/XH-202615_V27e_*",
+    "D:/XH-202615_V27f_*",
+    "D:/XH-202615_V27g_*",
+    "D:/XH-202615_V27h_*",
+    "D:/XH-202615_V27i_*",
+    "D:/XH-202615_V27j_*",
+    "D:/XH-202615_V27k_*",
+    "D:/XH-202615_V27l_*",
+    "D:/XH-202615_V27m_*",
+    "D:/XH-202615_V27n_*",
+    "D:/XH-202615_V27o_*",
+    "D:/XH-202615_V27p_*",
+    "D:/XH-202615_V27q_*",
+    "D:/XH-202615_V27r_*",
+    "D:/XH-202615_V27s_*",
+    "D:/XH-202615_V27t_*",
+    "D:/XH-202615_V27u_*",
+    "D:/XH-202615_V27v_*",
+    "D:/XH-202615_V28_*"
+  ],
+  "fixed_cohort": {
+    "array": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+    "array_sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+    "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+    "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+    "speakers": [
+      "SSB0009", "SSB0011", "SSB0012", "SSB0016", "SSB0018", "SSB0038", "SSB0080", "SSB0112",
+      "SSB0122", "SSB0133", "SSB0139", "SSB0145", "SSB0149", "SSB0197", "SSB0246", "SSB0261"
+    ]
+  },
+  "recipe": {
+    "seed_base": 20260814,
+    "speaker_selection_seed": 20260814,
+    "dev_speaker_count": 64,
+    "test_speaker_count": 64,
+    "count_per_condition": 320,
+    "conditions": [
+      "target_only",
+      "non_target_only",
+      "noise_only",
+      "target_plus_non_target",
+      "target_plus_noise",
+      "target_plus_non_target_plus_noise"
+    ],
+    "target_duration_s": [1.0, 2.0, 4.0],
+    "enrollment_duration_s": [1.0, 2.0, 3.0],
+    "overlap_percent": [0, 50, 100],
+    "snr_db": [-5, 0, 5, 10],
+    "sir_db": [-5, 0, 5, 10],
+    "rir_probability": [0.0, 0.5],
+    "noise_unique_per_condition": 160,
+    "noise_max_reuse": 2
+  },
+  "speaker_gate": {
+    "model": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "device": "cuda",
+    "batch_size": 32,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "normalization": "symmetric_as_norm",
+    "std_floor": 0.01,
+    "raw_score_floor": 0.34,
+    "length_coefficient": 0.05
+  },
+  "model_artifact": {
+    "manifest": "D:/XH-202615_V25b_external_data/phase1/campp_model_manifest.json",
+    "manifest_sha256": "4DE6480787E9175648413FBAD1FE6C15F121E1101EBCD0D537E8007539C94BCF",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8"
+  },
+  "candidate_rules": [
+    "max_window_asnorm",
+    "top2_mean",
+    "top3_mean",
+    "adjacent_min",
+    "length_corrected_max"
+  ],
+  "selection": {
+    "target_absent_cp_upper_alpha": 0.05,
+    "target_absent_cp_upper_max": 0.01,
+    "selection_order": [
+      "target_absent_cp_upper_le_0.01",
+      "complex_target_present_recall_desc",
+      "target_only_recall_desc"
+    ],
+    "test_outcome_not_read_during_dev_selection": true
+  },
+  "gates": {
+    "minimum_target_absent_rows": 640,
+    "target_absent_cp_upper_max": 0.01,
+    "target_only_recall_min": 0.97,
+    "complex_target_present_recall_min": 0.90,
+    "target_identity_accuracy_min": 0.95,
+    "cluster_bootstrap_replicates": 2000
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ],
+  "decision": {
+    "go": "GO_TO_V28_A_PROFILE_SHADOW_PREP",
+    "no_go": "V28R_RULE_FAMILY_NO_GO_WITH_COMPLETE_EVIDENCE",
+    "default_submission_change_allowed": false
+  }
+}

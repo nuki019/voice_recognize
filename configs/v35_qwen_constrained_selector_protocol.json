@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V35-Qwen-constrained-frozen-ASR-selector-v1",
+  "status": "PRE_REGISTERED_BEFORE_V35_LABEL_JOIN",
+  "purpose": "Run two local Qwen models as deterministic, closed-set selectors over already sealed ASR hypotheses. This is an isolated text-only shadow experiment; it does not rerun audio/ASR or modify the protected V5 submission path.",
+  "data_boundary": {
+    "expected_rows": 1838,
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD"
+    },
+    "firered_v27_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+      "receipt": "outputs/v27a_firered_shadow/receipt.json",
+      "receipt_sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491"
+    },
+    "sensevoice_small": {
+      "path": "outputs/v25a/raw/sensevoice_small/raw.jsonl",
+      "sha256": "E639EDEE7597E99930BF3B620D7CD8722174EC18F2618FFBA6BC47F6BABED2DF",
+      "receipt": "outputs/v25a/raw/sensevoice_small/receipt.json",
+      "receipt_sha256": "C236B7FEE76D99A337504F3E0F8C2CAA147B4C2DACF1A73B5E78FC1A4036B322"
+    },
+    "paraformer_large": {
+      "path": "outputs/v25a/raw/paraformer_large/raw.jsonl",
+      "sha256": "75E72F8288921BD301D81AA2532AE84B6BC565ACF95730E202E55C3797655B31",
+      "receipt": "outputs/v25a/raw/paraformer_large/receipt.json",
+      "receipt_sha256": "236A277F656A151CE62949C9E84FA96815450506ECA1C1BD8E33F93474E80FAD"
+    },
+    "v32d_all_models": {
+      "path": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/v32d_all_models_predictions_sealed.jsonl",
+      "sha256": "196F5B32EBF2405C248FA79CE3981A7374710858ACBDD94E2A5012D70B404A46",
+      "receipt": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/V32D_A_PREDICTION_SEAL_RECEIPT.json",
+      "receipt_sha256": "F1BFA039E0BAC0CC4E64F305D5F4F7D7BE870F5AF326E4D8C61BD48FC2F43272"
+    }
+  },
+  "candidate_order": [
+    "v5",
+    "firered_clean",
+    "sensevoice_small",
+    "paraformer_large",
+    "v32_v1_best",
+    "v32b_epoch20",
+    "v32c_epoch07",
+    "v32c_epoch08"
+  ],
+  "text_policy": {
+    "v5_hard_rejection_gate": "For every row with v5_rejected=true, output empty text and do not invoke an LLM. No V35 selector may rescue a V5 rejection.",
+    "candidate_guard": "Alternatives have control tokens removed and are discarded if empty, intrinsically repetitive, or containing invalid characters. The V5 text remains the fail-closed fallback.",
+    "deduplication": "Candidates that match after the official scoring normalization are collapsed in candidate_order priority. The LLM receives no model/source names.",
+    "selector_contract": "The model must return exactly one JSON object: {\\\"choice\\\": integer}. It cannot reject, edit, merge, explain, or introduce text. Parsing failure, out-of-range choice, soft timeout, exception, OOM, or model-loading failure outputs the original V5 text.",
+    "prompt_language": "zh-CN",
+    "thinking": false,
+    "do_sample": false,
+    "max_new_tokens": 12,
+    "max_input_tokens": 4096,
+    "soft_row_timeout_seconds": 45,
+    "checkpoint_every_rows": 10
+  },
+  "models": [
+    {
+      "key": "qwen3_4b_constrained_selector",
+      "id": "Qwen/Qwen3-4B",
+      "architecture": "causal_lm",
+      "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3-4B"
+    },
+    {
+      "key": "qwen3_5_2b_constrained_selector",
+      "id": "Qwen/Qwen3.5-2B",
+      "architecture": "image_text_to_text_text_only",
+      "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B"
+    }
+  ],
+  "model_provenance": {
+    "v34_verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "v34_verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+    "offline_environment": {
+      "HF_HUB_OFFLINE": "1",
+      "TRANSFORMERS_OFFLINE": "1",
+      "MODELSCOPE_OFFLINE": "1"
+    },
+    "dtype": "bfloat16",
+    "device": "cuda:0"
+  },
+  "stages": ["prepare_audit", "select", "seal_predictions", "evaluate_once"],
+  "a_access": {
+    "prepare_audit": {"labels_read": false, "evaluation_key_read": false},
+    "select": {"labels_read": false, "evaluation_key_read": false},
+    "seal_predictions": {"labels_read": false, "evaluation_key_read": false},
+    "evaluate_once": {"labels_read": true, "evaluation_key_read": true, "max_times": 1}
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260817,
+    "bootstrap_replicates": 2000,
+    "familywise_alpha": 0.025,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "forbidden_inputs": ["configs/commands_from_dev.txt", "datasetA/neg.jsonl", "reference_text", "reference_length", "CER", "manual_listening", "directory_name", "filename_prefix"],
+  "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id"],
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"],
+  "output_root": "outputs/v35_qwen_constrained_selector"
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V33-MBR-ROVER-existing-frozen-predictions-v1",
+  "status": "PRE_REGISTERED_BEFORE_V33_LABEL_JOIN",
+  "purpose": "Replay deterministic, label-free MBR and character-ROVER over already sealed ASR texts. It does not run audio inference, download a model, or modify the protected submission path.",
+  "data_boundary": {
+    "expected_rows": 1838,
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD"
+    },
+    "firered_v27_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+      "receipt": "outputs/v27a_firered_shadow/receipt.json",
+      "receipt_sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491"
+    },
+    "v28s_rescue_guarded": {
+      "path": "outputs/v28s_rescue_guarded_successor_shadow/predictions.jsonl",
+      "sha256": "214D060668ACB3985D5100AD304E2C2650DC4CAFB3F5CA5F4C29DF9EBEADBE23",
+      "receipt": "outputs/v28s_rescue_guarded_successor_shadow/seal_receipt.json",
+      "receipt_sha256": "4C850FC9F31CD192B728CE4DE3047465718BA79461707E66A878FA85358BCAA3"
+    },
+    "sensevoice_small": {
+      "path": "outputs/v25a/raw/sensevoice_small/raw.jsonl",
+      "sha256": "E639EDEE7597E99930BF3B620D7CD8722174EC18F2618FFBA6BC47F6BABED2DF",
+      "receipt": "outputs/v25a/raw/sensevoice_small/receipt.json",
+      "receipt_sha256": "C236B7FEE76D99A337504F3E0F8C2CAA147B4C2DACF1A73B5E78FC1A4036B322"
+    },
+    "paraformer_large": {
+      "path": "outputs/v25a/raw/paraformer_large/raw.jsonl",
+      "sha256": "75E72F8288921BD301D81AA2532AE84B6BC565ACF95730E202E55C3797655B31",
+      "receipt": "outputs/v25a/raw/paraformer_large/receipt.json",
+      "receipt_sha256": "236A277F656A151CE62949C9E84FA96815450506ECA1C1BD8E33F93474E80FAD"
+    },
+    "v32d_all_models": {
+      "path": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/v32d_all_models_predictions_sealed.jsonl",
+      "sha256": "196F5B32EBF2405C248FA79CE3981A7374710858ACBDD94E2A5012D70B404A46",
+      "receipt": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/V32D_A_PREDICTION_SEAL_RECEIPT.json",
+      "receipt_sha256": "F1BFA039E0BAC0CC4E64F305D5F4F7D7BE870F5AF326E4D8C61BD48FC2F43272"
+    }
+  },
+  "candidate_sets": {
+    "core": ["v5", "firered_clean", "v27_clean_masked", "v28s_rescue_guarded"],
+    "all_frozen": ["v5", "firered_clean", "v27_clean_masked", "v28s_rescue_guarded", "sensevoice_small", "paraformer_large", "v32_v1_best", "v32b_epoch20", "v32c_epoch07", "v32c_epoch08"]
+  },
+  "text_policy": {
+    "v5_hard_rejection_gate": "When frozen V5 rejected a row, every V33 output is empty. No other ASR text can rescue it.",
+    "guard": "Remove control tokens; reject empty, intrinsic repeated, or invalid-character outputs; a rejected alternative falls back to V5 text.",
+    "normalization": "Whitespace and scoring punctuation are removed only for deduplication, MBR risk, and ROVER alignment.",
+    "deduplication": "Within each row and candidate set, normalized-equal hypotheses are collapsed before MBR/ROVER. This prevents V27 and V28, which are FireRed/V5 derived paths, from becoming extra votes.",
+    "mbr": "Choose the hypothesis with minimum mean unweighted character edit distance to all distinct hypotheses. Exact risk ties choose V5, then declared source order.",
+    "rover": "Use deterministic V5-anchored character ROVER: each other distinct text is globally aligned to normalized V5; each V5 character and inter-character insertion slot is voted independently. A tie keeps V5, and an insertion is emitted only when non-empty votes strictly exceed empty votes.",
+    "no_lexicon_or_oracle": true
+  },
+  "stages": ["prepare_audit", "seal_predictions", "evaluate_once"],
+  "a_access": {
+    "prepare_audit": {"labels_read": false, "evaluation_key_read": false},
+    "seal_predictions": {"labels_read": false, "evaluation_key_read": false},
+    "evaluate_once": {"labels_read": true, "evaluation_key_read": true, "max_times": 1}
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260816,
+    "bootstrap_replicates": 2000,
+    "familywise_alpha": 0.0125,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "forbidden_inputs": ["configs/commands_from_dev.txt", "datasetA/neg.jsonl", "reference_text", "reference_length", "CER", "manual_listening", "directory_name", "filename_prefix"],
+  "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id"],
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"],
+  "output_root": "outputs/v33_mbr_rover_existing_predictions"
+}

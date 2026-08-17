@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0h-raw-chunk-identity-v1",
+  "status": "PRE_REGISTERED_AFTER_P0G_NO_GO_BEFORE_P0H_FEATURE_EXTRACTION",
+  "created_date": "2026-08-16",
+  "purpose": "Avoid ClearVoice long-file overlap-add track permutation by separating three raw two-second chunks and applying ERes2NetV2 identity scoring before any cross-chunk stitching.",
+  "parents": {
+    "p0g_protocol": "configs/v30_waketrack_p0g_eres2net_dynamic_track.json",
+    "p0g_protocol_sha256": "5B960AF866321E8C51F464D7BCCA03A167D92722287690ACB97C448B14E21738",
+    "p0g_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/eres2net_dynamic_p0g_v1/V30_P0G_ERES_DYNAMIC_FEATURE_RECEIPT.json",
+    "p0g_feature_receipt_sha256": "F85DC4047BC68C4B15BAAE215EC3001E04DA643E3BA6AE855F57D8785EE0419D",
+    "p0g_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/eres2net_dynamic_p0g_v1/training/V30_P0G_ERES_DYNAMIC_DEV_RECEIPT.json",
+    "p0g_no_go_receipt_sha256": "B632874F0B5A8494FFB803F7EA6D9E1064BB5A44CBACA12A4787CD1725A079A5",
+    "p0f_protocol": "configs/v30_waketrack_p0f_mossformer_gray_cascade.json",
+    "p0f_protocol_sha256": "37981E3972B021117C45A750077F07A66C5A0272C3A59B41D0E3CA5E7BCB0D52",
+    "feature_protocol": "configs/v30_waketrack_p0c_campp_temporal_protocol_truebatch512.json",
+    "feature_protocol_sha256": "278F188D832FBED70B1113986FFE0DCCB52F0CAF093A80B60BBA7E41DE51E473",
+    "p0e_checkpoint": "D:/XH-202615_V30_p0b_waketrack/hard_negative_v1/best.pt",
+    "p0e_checkpoint_sha256": "709BDECDB4C305D8C9A30E85AB3589623EF48B7EC1850717DFF76A8BA72511FE",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71"
+  },
+  "models": {
+    "mossformer_checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "mossformer_checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "clearvoice_runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "separation_true_batch": 32,
+    "eres_model_argument": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+    "eres_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+    "eres_checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+    "eres_true_batch": 96,
+    "embedding_dimension": 192,
+    "amp": false
+  },
+  "data": {
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "chunk_seconds": 2.0,
+    "chunk_start_samples": [0, 20000, 40000],
+    "feature_shard_rows": 64
+  },
+  "cascade": {
+    "low_probability": 0.001,
+    "high_probability": 0.9004673648446927,
+    "gray_only": true
+  },
+  "head": {
+    "hidden_dimension": 96,
+    "dropout": 0.15,
+    "epochs": 80,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.001,
+    "positive_weight": 1.5,
+    "seed": 20260816
+  },
+  "dev_partition": {"seed": 20260816, "calibration_speakers": 30, "holdout_speakers": 30},
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "overall_present_recall_ge": 0.90,
+    "dynamic_chunk_attribution_ge": 0.99,
+    "trigger_rate_le": 0.30
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/raw_chunk_identity_p0h_v1",
+    "feature_dir": "feature_shards",
+    "feature_receipt": "V30_P0H_RAW_CHUNK_FEATURE_RECEIPT.json",
+    "training_dir": "training",
+    "training_receipt": "V30_P0H_RAW_CHUNK_DEV_RECEIPT.json",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false,
+    "formal_submission_modified": false
+  }
+}

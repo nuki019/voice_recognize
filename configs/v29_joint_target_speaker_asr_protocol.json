@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P0-P5-v1",
+  "status": "pre_registered",
+  "default_profile": "v5_post_block",
+  "candidate_limit": 1,
+  "candidate_scope": "joint_target_speaker_asr",
+  "stages": [
+    "P0_capability_audit",
+    "P1_external_wake_text_aligned_enrollment",
+    "P2_external_target_aware_v5_firered_selector",
+    "P3_conditional_target_speaker_extraction_or_two_track_separation",
+    "P4_batch1_cascade",
+    "P5_one_time_dataset_a_shadow"
+  ],
+  "input_contract": [
+    "id",
+    "唤醒音频",
+    "唤醒文本",
+    "识别音频"
+  ],
+  "forbidden_in_prepare_raw_seal": [
+    "split",
+    "reference",
+    "reference_text",
+    "label",
+    "cer",
+    "pos",
+    "neg",
+    "ref_chars",
+    "人工试听"
+  ],
+  "dataset_a_policy": {
+    "p0_p4_labels": false,
+    "a_shadow_count": 1,
+    "a_shadow_candidate_count": 1,
+    "commands_from_dev": false,
+    "old_neg_jsonl": false,
+    "directory_or_filename_prior": false,
+    "reference_length_or_cer": false,
+    "manual_listening_labels": false
+  },
+  "candidate_schema": {
+    "candidate_id": "string",
+    "source_model": "string",
+    "source_track": "string",
+    "text": "string",
+    "token_frame_alignment": "array_or_null",
+    "model_calibrated_asr_confidence": "number_or_null",
+    "target_similarity": "number_or_null",
+    "target_continuity": "number_or_null",
+    "wrong_enrollment_margin": "number_or_null",
+    "command_validity": "object_or_null",
+    "output_health": "object",
+    "runtime": "object",
+    "fallback_state": "string"
+  },
+  "p0_alignment": {
+    "method": "firered_ctc_forced_align_fp32_logits_adapter_v1",
+    "timestamp_fallback_equal_duration": false,
+    "external_forced_alignment_required_if_unavailable": true,
+    "alignment_must_be_verified_on_external_audio": true
+  },
+  "external_split": {
+    "speaker_disjoint": true,
+    "file_disjoint": true,
+    "source_file_disjoint": true,
+    "dev_then_untouched_test_once": true
+  },
+  "p1_gates": {
+    "target_absent_fpr_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "target_identity_accuracy_ge": 0.99,
+    "wrong_enrollment_error_cp_upper_95_le": 0.01,
+    "clean_target_only_downstream_cer_regression_le": 0.005
+  },
+  "p5_gates": {
+    "cer_absolute_improvement_ge": 0.03,
+    "rr_ge": 0.92,
+    "paired_speaker_cluster_bootstrap_replicates_ge": 2000,
+    "quality_p_lt": 0.05,
+    "quality_ci_lower_gt": 0.0,
+    "net_cer_error_reduction_per_new_false_accept_ge": 40.14,
+    "oom_crash_misaligned_id_partial_json_eq": 0
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml",
+    "formal submission artifacts"
+  ]
+}

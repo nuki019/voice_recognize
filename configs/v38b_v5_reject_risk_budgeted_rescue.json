@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V38b-V5-reject-risk-budgeted-rescue-v1",
+  "status": "PRE_REGISTERED_SUCCESSOR_AFTER_V38_NO_GO_BEFORE_UNTOUCHED_TEST",
+  "created_date": "2026-08-17",
+  "purpose": "Evaluate exactly one risk-budgeted successor rule on the still-untouched V38 test split; preserve V5 accepts and use this rule only as a possible V5-reject rescue gate.",
+  "base_protocol": {
+    "path": "configs/v38_v5_reject_dual_temporal_rescue.json",
+    "sha256": "7DCE8C75D048B33A6157013F83E8EA78189A9E893907A739DF506886671AA295"
+  },
+  "successor": {
+    "v38_dev_invalidation_receipt": "D:/XH-202615_V38_dual_temporal_rescue/V38_DEV_AUTHORIZATION_AUDIT_RECEIPT.json",
+    "v38_dev_invalidation_receipt_sha256": "14AFE9DC4BC85AFF05736DE55CDAC9A34C932457F1D586D9A8534E3C331F7776",
+    "v38_dev_rule_matrix": "D:/XH-202615_V38_dual_temporal_rescue/dev_rule_matrix.jsonl",
+    "v38_dev_rule_matrix_sha256": "09FB6E579CE9D9E70E72798D63AB13700585347678BF8C6172CD8C5526822FF3",
+    "untouched_test_recipes": "D:/XH-202615_V38_dual_temporal_rescue/recipes_test.jsonl",
+    "untouched_test_recipes_sha256": "3BDA4A36D0E196BC58822DC14ACF4986BA7A1AE8FDD64146BEC2E3CD05944FE8",
+    "test_audio_reads_before_successor_freeze": 0,
+    "fixed_rule": {
+      "campp_raw_threshold": 0.45,
+      "campp_asnorm_threshold": 3.0,
+      "eres_raw_threshold": 0.45,
+      "minimum_consecutive_windows": 2,
+      "maximum_peak_index_distance": 1,
+      "minimum_active_window_rms": 0.003,
+      "qwen_log_odds_threshold": 2.1250000000000004
+    },
+    "dev_metrics": {
+      "target_absent_rows": 1200,
+      "false_accepts": 5,
+      "non_target_only_false_accepts": 3,
+      "wrong_enrollment_false_accepts": 2,
+      "target_absent_fpr_cp_upper_95_one_sided": 0.008740750234821112,
+      "target_only_recall": 0.17666666666666667,
+      "complex_target_present_recall": 0.135,
+      "overall_target_present_recall": 0.15583333333333332
+    },
+    "selection_rationale": "This is the lower-risk dev point meeting all 0.10/0.10/0.15 rescue coverage gates and the total one-sided CP upper <=0.01; the higher-recall 6/1200 point was not selected because its CP upper 0.00984465 leaves almost no confirmation margin.",
+    "rule_or_threshold_change_after_test": false
+  },
+  "external_gates": {
+    "minimum_target_absent_rows": 1200,
+    "target_absent_cp_upper_95_max": 0.01,
+    "non_target_only_false_accepts_max": 3,
+    "wrong_enrollment_false_accepts_max": 3,
+    "target_only_recall_min": 0.1,
+    "complex_target_present_recall_min": 0.1,
+    "overall_target_present_recall_min": 0.15,
+    "cluster_bootstrap_replicates": 2000
+  },
+  "output": {
+    "root": "D:/XH-202615_V38b_risk_budgeted_rescue",
+    "experiment_matrix": "experiment_matrix.csv",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundaries": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "dataset_a_threshold_search": false,
+    "asr_run": false,
+    "formal_v5_modified": false,
+    "accepted_v5_text_replaced": false,
+    "commands_from_dev_used": false,
+    "default_submission_change_allowed": false
+  },
+  "successor_authorization": "Only V38b untouched-test PASS may authorize a separate single-candidate unlabeled A seal. V38b itself never reads Dataset A or changes the formal default."
+}

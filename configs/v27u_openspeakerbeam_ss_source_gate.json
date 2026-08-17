@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27u-OpenSpeakerBeam-SS-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27u_OpenSpeakerBeam_SS",
+  "purpose": "Audit the pinned OpenSpeakerBeam-SS single-audio enrollment implementation before any external or Dataset A inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/helloooideeeeea/OpenSpeakerBeam-SS",
+    "commit": "0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "tree_sha": "f379137f5a23ede2a77918b90b9fc5bf65da1c62",
+    "repo_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS",
+    "commit_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/commits/0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "root_contents_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "tree_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/git/trees/f379137f5a23ede2a77918b90b9fc5bf65da1c62?recursive=1",
+    "readme_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/README.md?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "inference_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/inference.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "model_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/model/__init__.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "train_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/train.py?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "requirements_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/requirements.txt?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "license_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/contents/LICENSE?ref=0afde1c5646afd05e36b1f36036b220aff3fc053",
+    "releases_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/releases?per_page=100",
+    "tags_endpoint": "repos/helloooideeeeea/OpenSpeakerBeam-SS/tags?per_page=100"
+  },
+  "official_weights": {
+    "claimed_repository": "https://huggingface.co/datasets/helloidea/OpenSpeakerBeam-SS-dataset",
+    "claimed_path": "checkpoints/best_model.pth",
+    "metadata_api": "https://huggingface.co/api/datasets/helloidea/OpenSpeakerBeam-SS-dataset",
+    "metadata_tree_api": "https://huggingface.co/api/datasets/helloidea/OpenSpeakerBeam-SS-dataset/tree/main?recursive=true&expand=false&limit=1000",
+    "weight_head_url": "https://huggingface.co/datasets/helloidea/OpenSpeakerBeam-SS-dataset/resolve/main/checkpoints/best_model.pth",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null,
+    "downloaded": false
+  },
+  "expected_gates": {
+    "source_evidence_complete": true,
+    "fixed_code_revision": true,
+    "explicit_code_license": true,
+    "single_audio_enrollment_interface": true,
+    "single_channel_mixture_interface": true,
+    "official_pretrained_checkpoint": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true,
+    "offline_speaker_encoder_provenance": true
+  },
+  "decision_policy": {
+    "go": "GO_TO_V27U_EXTERNAL_SPEAKER_DISJOINT_SMOKE",
+    "no_go": "NO_GO_V27U_OPENSPKBEAM_LICENSE_OR_WEIGHT_GATE_KEEP_V5",
+    "no_download_on_source_gate_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

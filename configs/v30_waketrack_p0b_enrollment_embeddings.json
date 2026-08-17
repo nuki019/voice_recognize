@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-enrollment-embeddings-v1",
+  "status": "PRE_REGISTERED_BEFORE_EMBEDDING",
+  "created_date": "2026-08-16",
+  "parents": {
+    "source_receipt": "D:/XH-202615_V30_p0b_waketrack/V30_P0B_SOURCE_MATERIALIZATION_RECEIPT.json",
+    "source_receipt_sha256": "6FF43C8C8F6E3CA7EEB70D87BA548C88CC0CFA65D4C9B495F039DD1735178F8B",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+    "recipes": "outputs/v30_waketrack_p0b_recipes/V30_P0B_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "7B0EFF83E3E88A3F6E7D73148FBD2BF3B11C995ADA84BFA2A4CF9B9180F0B713"
+  },
+  "scope": {
+    "allowed_splits": ["train", "dev"],
+    "evaluation_split_audio_read": "forbidden",
+    "roles": ["enrollment_archive_member"],
+    "expected_unique_files": 5835
+  },
+  "model": {
+    "backend": "FunASR CAM++",
+    "model_argument": "cam++",
+    "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "device": "cuda",
+    "chunk_size": 64,
+    "l2_normalized": true
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings",
+    "partial_jsonl": "train_dev_campp.partial.jsonl",
+    "final_jsonl": "train_dev_campp.jsonl",
+    "npz": "train_dev_campp.npz",
+    "state": "state.json",
+    "receipt": "V30_P0B_ENROLLMENT_EMBEDDING_RECEIPT.json"
+  },
+  "boundary": {
+    "dataset_a_access": "forbidden",
+    "evaluation_recipe_read_for_embedding": false,
+    "model_training": false
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0b-track-head-v1",
+  "status": "PRE_REGISTERED_BEFORE_TRAINING",
+  "created_date": "2026-08-16",
+  "parents": {
+    "capacity_ledger_amendment": "outputs/v30_waketrack_p0b_capacity/V30_P0B_CAPACITY_LEDGER_AMENDMENT_RECEIPT.json",
+    "capacity_ledger_amendment_sha256": "C4CDC0C3C7312807687E5F79A52820DE4581839E6142D37D3EB9A9A520C4931B",
+    "recipe_receipt": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_RECIPE_FREEZE_RECEIPT.json",
+    "recipe_receipt_sha256": "5CEF5B706E26FD081A1F1CD821751C19C14871B1A4858A9C89AC35116F99DCB1",
+    "recipes": "outputs/v30_waketrack_p0b_recipes_v2/V30_P0B_BALANCED_MIXTURE_RECIPES.jsonl",
+    "recipes_sha256": "D421E3A9448C28252A876D96972FA661A7247FAF87D80B1586FD7BC958DA7E3C",
+    "source_manifest": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+    "source_manifest_sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+    "embedding_receipt": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/V30_P0B_ENROLLMENT_EMBEDDING_V2_RECEIPT.json",
+    "embedding_receipt_sha256": "73A93002E41AA2D441E6D4C103725EF80AE76B4A4A5663E33527ED73A386A6C5",
+    "embedding_npz": "D:/XH-202615_V30_p0b_waketrack/enrollment_embeddings_v2/train_dev_campp.npz",
+    "embedding_npz_sha256": "8DA4AEE08913C0DEE590D42DA5E5479BCC6242D8FE1189A63CDBE7F7F7B2B867"
+  },
+  "data": {
+    "train_rows": 3600,
+    "dev_rows": 3600,
+    "evaluation_audio_read": "forbidden",
+    "sample_rate_hz": 16000,
+    "source_segment_seconds": 2.0,
+    "mixture_seconds": 4.5,
+    "active_rms": 0.08,
+    "quick_dev_per_condition": 50
+  },
+  "lazy_mixture_v1": {
+    "crop": "decode mono 16 kHz; deterministic start = uint64(sha256(recipe_id + ':' + role)[:16]) modulo (samples-source_samples+1); right-zero-pad if shorter; subtract mean; normalize non-silent source to RMS 0.08",
+    "source_samples": 32000,
+    "mixture_samples": 72000,
+    "clean_target_present": "target starts at 0.5 s; no interferer",
+    "sequential_two_speaker": "target starts at 0; interferer starts at 2.0 s + frozen sequential_gap_seconds",
+    "partial_or_strong_overlap": "target starts at 0.5 s; interferer starts at 0.5 s + (1-overlap_fraction)*2.0 s; overlap_fraction denominator is the 2.0 s source segment",
+    "target_absent": "only command-only non-enrolled source starts at 1.0 s; recipe sir_db is ignored because no target reference exists",
+    "wrong_enrollment": "intended target starts at 0.5 s and third-speaker interferer follows the partial-overlap formula; enrolled speaker is absent and the supervised target waveform is all zeros",
+    "sir": "when two command sources exist, scale interferer active RMS relative to the primary command source by 10^(-sir_db/20)",
+    "peak": "if abs(mixture) peak exceeds 0.98, apply one common scale to mixture and all source images",
+    "target_definition": "the waveform contribution of enrolled_speaker_id when present; otherwise exact zeros",
+    "other_definition": "mixture minus target_definition"
+  },
+  "model": {
+    "name": "WakeTrackTSEBiGRU-v1",
+    "speaker_embedding_dimension": 192,
+    "n_fft": 400,
+    "win_length": 400,
+    "hop_length": 160,
+    "feature_dimension": 128,
+    "hidden_dimension": 128,
+    "recurrent_layers": 2,
+    "bidirectional": true,
+    "dropout": 0.1,
+    "heads": ["target_mask", "target_activity", "no_target_presence"]
+  },
+  "training": {
+    "seed": 20260816,
+    "epochs": 8,
+    "batch_size": 8,
+    "num_workers": 0,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "amp": true,
+    "loss_weights": {
+      "magnitude_l1": 1.0,
+      "waveform_l1": 0.5,
+      "si_sdr": 0.05,
+      "activity_bce": 0.3,
+      "presence_bce": 1.0
+    },
+    "selection": "lowest quick-dev total loss; full dev is evaluated once after the selected epoch"
+  },
+  "dev_gate": {
+    "target_absent_and_wrong_enrollment_cp_upper_95_le": 0.01,
+    "present_recall_ge": 0.9,
+    "overlap_target_attribution_accuracy_ge": 0.9,
+    "mean_overlap_si_sdr_improvement_db_ge": 1.0
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/track_head_v1",
+    "smoke_subdir": "smoke",
+    "full_subdir": "full",
+    "writer_lock": "WRITER.lock",
+    "state": "training_state.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "execution": {
+    "single_writer": true,
+    "atomic_checkpoint_replace": true,
+    "resume_revalidates_all_parent_hashes_embeddings_shape_finite_norm_and_uniqueness": true,
+    "git_commit_and_dirty_summary_required": true
+  },
+  "boundary": {
+    "dataset_a_access": "forbidden",
+    "evaluation_split_audio_decode": false,
+    "asr_token_training": false,
+    "formal_v5_change": false
+  }
+}

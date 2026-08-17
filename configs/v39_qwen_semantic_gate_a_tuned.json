@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V39-Qwen-semantic-gate-A-tuned-exploration-v1",
+  "status": "A_TUNED_EXPLORATORY_NON_SUBMITTABLE",
+  "purpose": "Direct Dataset A exploration requested by the user. Qwen3.5-2B jointly rejects non-command/background content or selects one ASR/TSE hypothesis. Thresholds and source biases are tuned on Dataset A, so this is not Dataset B generalization evidence.",
+  "input_csv": "outputs/v36_qwen_smart_home_selector/oracle_gap_audit_v3/all_model_outputs.csv",
+  "input_sha256": "5CF63C35675855E4571044110593BBCBACDF46B2B86083F13F6219BBB5161C9E",
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "architecture": "image_text_to_text_text_only",
+    "dtype": "bfloat16",
+    "device": "cuda:0"
+  },
+  "runtime": {
+    "batch_size": 24,
+    "checkpoint_every_batches": 10,
+    "max_input_tokens": 4096,
+    "offline": true
+  },
+  "candidate_sets": {
+    "core": ["v5", "firered", "separated"],
+    "broad": ["v5", "firered", "separated", "sensevoice", "paraformer", "v32_v1"]
+  },
+  "profiles": ["balanced_core", "rescue_core", "fewshot_core", "balanced_broad"],
+  "evaluation": {
+    "reference_characters": 9512,
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "v5_errors": 3748,
+    "v5_false_accepts": 33,
+    "v5_cer": 0.3940285954583684,
+    "v5_rr": 0.930379746835443,
+    "rr_floors": [0.930379746835443, 0.92, 0.90]
+  },
+  "leakage_disclosure": {
+    "dataset_a_labels_read": true,
+    "dataset_a_references_read": true,
+    "dataset_a_used_for_threshold_search": true,
+    "dataset_a_used_for_source_bias_search": true,
+    "fixed_fewshot_examples_include_dataset_a_cases": true,
+    "eligible_for_submission_or_b_claim": false
+  },
+  "protected_files": [
+    "src/infer.py",
+    "run_final.ps1",
+    "configs/speaker_aware_v5_post_block.yaml"
+  ],
+  "output_root": "outputs/v39_qwen_semantic_gate_a_tuned"
+}

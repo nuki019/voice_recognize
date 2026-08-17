@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V28s-rescue-guarded-successor-v1",
+  "status": "PRE_REGISTERED_ONE_CANDIDATE_A_SHADOW",
+  "purpose": "One-time Dataset A shadow of the externally locked V28r top2_mean rescue_guarded rule; isolated from all V28/V28r history.",
+  "candidate": {
+    "id": "v28s_rescue_guarded",
+    "only_candidate": true,
+    "policy": "Use guarded FireRed text on V5 accepts; rescue only V5 rejects when the frozen top2_mean gate passes.",
+    "accepted_guarded_control_included": false,
+    "full_gate_guarded_included": false
+  },
+  "locked_gate": {
+    "rule": "top2_mean",
+    "threshold": 3.2099435650999997,
+    "raw_floor": 0.34,
+    "length_coefficient": 0.05,
+    "source": "V28r external dev selection_receipt.json; copied as an immutable scalar, never searched on A"
+  },
+  "data_boundary": {
+    "neutral_pair_package": "work/v28_blind",
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "firered_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "negative_manifest": "datasetA/neg_new.jsonl",
+    "forbidden_inputs": ["configs/commands_from_dev.txt", "datasetA/neg.jsonl", "directory_name", "filename_prefix", "reference_length", "reference_cer", "manual_listening"]
+  },
+  "stage_order": ["prepare_audit", "raw_unlabeled", "seal_predictions", "evaluate_once"],
+  "a_access": {
+    "prepare_audit": {"labels_read": false, "evaluation_key_read": false},
+    "raw_unlabeled": {"labels_read": false, "evaluation_key_read": false},
+    "seal_predictions": {"labels_read": false, "evaluation_key_read": false},
+    "evaluate_once": {"labels_read": true, "evaluation_key_read": true, "max_times": 1}
+  },
+  "acceptance": {
+    "cer_absolute_improvement_min": 0.03,
+    "rr_min": 0.92,
+    "paired_speaker_cluster_bootstrap_replicates_min": 2000,
+    "quality_p_value_max_exclusive": 0.05,
+    "quality_ci_must_be_positive": true,
+    "max_cer_errors_per_new_false_accept": 40.14
+  },
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"],
+  "historical_protocols_not_reused": ["configs/v28_firered_asnorm_rescue_protocol.json", "src/v28_firered_asnorm_rescue.py", "D:/XH-202615_V28_a_shadow/windows"],
+  "output_root": "outputs/v28s_rescue_guarded_successor_shadow"
+}

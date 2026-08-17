@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V27n-target-conversation-extraction-source-gate-v1",
+  "status": "PRE_REGISTERED_SOURCE_ONLY",
+  "candidate_id": "V27n_target_conversation_extraction",
+  "purpose": "Audit an official Mandarin target-conversation extraction implementation and its checkpoint provenance before external inference.",
+  "dataset_a_access_allowed": false,
+  "src_infer_import_allowed": false,
+  "formal_submission_modified": false,
+  "official_code": {
+    "repository": "https://github.com/chentuochao/Target-Conversation-Extraction",
+    "commit": "5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+    "license_endpoint": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction",
+    "root_contents_endpoint": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+    "readme_api": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents/README.md?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4",
+    "eval_api": "https://api.github.com/repos/chentuochao/Target-Conversation-Extraction/contents/eval_conversation.py?ref=5a3c2feafdee9097ed75bef2590c9ea15e75d9d4"
+  },
+  "official_weights": {
+    "source_description": "README Google Drive pretrain and Mandarin ASR-RAMC fine-tune folders",
+    "pretrain_url": "https://drive.google.com/drive/folders/1Zyi-mYQO7yH-Di8vtkoRAjX0MGjSTKI-",
+    "mandarin_finetune_url": "https://drive.google.com/drive/folders/1Zyi-mYQO7yH-Di8vtkoRAjX0MGjSTKI-",
+    "fixed_revision": null,
+    "checkpoint_sha256": null,
+    "weight_license": null
+  },
+  "expected_gates": {
+    "audio_only_enrollment": true,
+    "mandarin_or_domain_relevance": true,
+    "explicit_code_license": true,
+    "explicit_weight_license": true,
+    "fixed_checkpoint_revision": true,
+    "checkpoint_sha256_present": true,
+    "local_checkpoint_present": true,
+    "offline_load": true
+  },
+  "decision": {
+    "go": "GO_TO_V27N_EXTERNAL_TSE_SMOKE",
+    "no_go": "NO_GO_V27N_TARGET_CONVERSATION_WEIGHT_PROVENANCE_UNCLEAR_KEEP_V5",
+    "no_download_on_provenance_failure": true,
+    "default_submission_change_allowed": false
+  }
+}

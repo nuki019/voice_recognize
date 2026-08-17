@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V25a-ASR-Shadow-20260809",
+  "candidate_limit": 3,
+  "quality_pass": {
+    "batch_size": 1,
+    "one_pass_per_candidate": true,
+    "use_vad": false,
+    "use_punc": false,
+    "use_lexicon": false,
+    "use_postprocess": false,
+    "language": "zh",
+    "use_itn": true
+  },
+  "candidates": [
+    {
+      "id": "sensevoice_small",
+      "display_name": "SenseVoiceSmall",
+      "role": "baseline",
+      "backend": "funasr",
+      "model_id": "iic/SenseVoiceSmall",
+      "model_path": "C:/Users/wfy/.cache/modelscope/hub/models/iic/SenseVoiceSmall",
+      "trust_remote_code": true,
+      "license": "Apache License 2.0",
+      "model_card": "https://modelscope.cn/models/iic/SenseVoiceSmall",
+      "source_repository": "https://github.com/FunAudioLLM/SenseVoice",
+      "weight_file": "model.pt",
+      "weight_sha256": "833CA2DCFDF8EC91BD4F31CFAC36D6124E0C459074D5E909AEC9CABE6204A3EA"
+    },
+    {
+      "id": "paraformer_large",
+      "display_name": "Paraformer-large",
+      "role": "strong_chinese_asr",
+      "backend": "funasr",
+      "model_id": "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "model_path": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "trust_remote_code": false,
+      "license": "Apache License 2.0",
+      "model_card": "https://modelscope.cn/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "source_repository": "https://github.com/alibaba-damo-academy/FunASR",
+      "weight_file": "model.pt",
+      "weight_sha256": "3D491689244EC5DFBF9170EF3827C358AA10F1F20E42A7C59E15E688647946D1"
+    }
+  ],
+  "third_candidate": {
+    "status": "not_selected",
+    "reason": "No additional local offline Chinese ASR with license and checkpoint evidence was selected; Whisper remains optional cross-architecture research-only until separately audited."
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0i-dual-speaker-consensus-v1",
+  "status": "PRE_REGISTERED_V2_AFTER_QUARANTINED_V1_SOURCE_MUTATION",
+  "created_date": "2026-08-16",
+  "purpose": "Fuse frozen P0h ERes2NetV2 chunk scores with CAM++ true-batch chunk scores, learn a permutation-invariant target-track selector, and train a hard-negative weighted gray-zone presence head.",
+  "parents": {
+    "quarantined_v1_receipt": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v1/V30_P0I_V1_INTERRUPTED_SOURCE_MUTATION_RECEIPT.json",
+    "quarantined_v1_receipt_sha256": "D408A732AD7283F3A725423F811B64A1880A0E4682AE4AC6B57A73548124BDE0",
+    "p0h_protocol": "configs/v30_waketrack_p0h_raw_chunk_identity.json",
+    "p0h_protocol_sha256": "72ED21405D9C6A134FB9FEBD136122E5D3BC2DDB1AA570E07D2D3522D563B8D1",
+    "p0h_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/raw_chunk_identity_p0h_v1/V30_P0H_RAW_CHUNK_FEATURE_RECEIPT.json",
+    "p0h_feature_receipt_sha256": "6FDD3BF84A3AB37E0587A6BEE9BC2C7707ACF100BA71405FB7C13295925957D5",
+    "p0h_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/raw_chunk_identity_p0h_v1/training/V30_P0H_RAW_CHUNK_DEV_RECEIPT.json",
+    "p0h_no_go_receipt_sha256": "EC5E75EF2200FB6530BAC6E53849F447B6BF53925A0837174715DD7E3E73D079",
+    "campp_batch_protocol": "configs/v30_waketrack_p0c_campp_temporal_protocol_truebatch512.json",
+    "campp_batch_protocol_sha256": "278F188D832FBED70B1113986FFE0DCCB52F0CAF093A80B60BBA7E41DE51E473"
+  },
+  "models": {
+    "separation_true_batch": 32,
+    "campp_model_argument": "cam++",
+    "campp_checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+    "campp_checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "campp_true_batch": 512,
+    "campp_embedding_dimension": 192,
+    "amp": false
+  },
+  "batch_equivalence": {
+    "reference_batch_size": 1,
+    "probe_rows": 8,
+    "tested_batch_sizes": [32, 128, 512],
+    "max_abs_delta_le": 0.00001,
+    "min_row_cosine_ge": 0.999999,
+    "max_pairwise_cosine_delta_le": 0.000001,
+    "peak_reserved_fraction_le": 0.75,
+    "minimum_free_vram_mb": 2048,
+    "stop_if_two_consecutive_throughput_gains_lt": 0.05
+  },
+  "data": {
+    "sample_rate_hz": 16000,
+    "chunk_seconds": 2.0,
+    "chunk_start_samples": [0, 20000, 40000],
+    "feature_shard_rows": 64
+  },
+  "track_selector": {
+    "hidden_dimension": 32,
+    "epochs": 40,
+    "batch_size": 512,
+    "learning_rate": 0.001,
+    "weight_decay": 0.001,
+    "disagreement_weight": 2.0,
+    "architecture": "shared_per_track_mlp_then_two_track_softmax",
+    "selection": "best calibration-speaker chunk attribution; holdout is never used for checkpoint selection",
+    "seed": 20260816
+  },
+  "presence_head": {
+    "hidden_dimension": 96,
+    "dropout": 0.15,
+    "epochs": 80,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.001,
+    "positive_weight": 1.5,
+    "hard_negative_weight": 3.0,
+    "threshold_selection": "strictly above both calibration negative maxima",
+    "seed": 20260816
+  },
+  "cascade": {
+    "low_probability": 0.001,
+    "high_probability": 0.9004673648446927,
+    "gray_only": true
+  },
+  "dev_partition": {
+    "seed": 20260816,
+    "calibration_speakers": 30,
+    "holdout_speakers": 30,
+    "note": "P0h already observed this holdout; P0i dev is successor screening, not independent confirmation."
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "overall_present_recall_ge": 0.90,
+    "all_dynamic_chunk_attribution_ge": 0.99,
+    "accepted_dynamic_chunk_attribution_ge": 0.99,
+    "trigger_rate_le": 0.30
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v2",
+    "audio_cache": "audio_cache",
+    "feature_dir": "feature_shards",
+    "batch_receipt": "V30_P0I_BATCH_EQUIVALENCE_RECEIPT.json",
+    "feature_receipt": "V30_P0I_DUAL_SPEAKER_FEATURE_RECEIPT.json",
+    "training_dir": "training",
+    "training_receipt": "V30_P0I_DUAL_SPEAKER_DEV_RECEIPT.json",
+    "writer_lock": "WRITER.lock"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "legacy_v5_mask_used": false,
+    "firered_output_used": false,
+    "formal_submission_modified": false
+  },
+  "successor_authorization": "Only a complete dev screening PASS authorizes one frozen run on the untouched external evaluation split; it does not authorize Dataset A or formal submission changes."
+}

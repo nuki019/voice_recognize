@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V37f-V5-Qwen-FireRed-rescue-A-shadow-v1",
+  "status": "PRE_REGISTERED_SINGLE_CANDIDATE_BEFORE_A_LABEL_JOIN",
+  "purpose": "Evaluate exactly one conservative A-shadow candidate: preserve the sealed V36 Qwen3.5 smart-home text on frozen V5 accepts, and rescue frozen V5 rejects only when the externally frozen Qwen3.5 acoustic likelihood is at least 2.125; rescued text is guarded FireRed. No Dataset A label is read before the final prediction seal.",
+  "candidate": {
+    "id": "v37f_v36_accepted_plus_qwen_likelihood_firered_rescue",
+    "only_candidate": true,
+    "accepted_branch": "sealed V36 qwen3_5_2b_smart_home_selector_text",
+    "rejected_branch": "guarded FireRed text iff frozen Qwen acoustic log_odds >= 2.1250000000000004; otherwise empty",
+    "fallback": "V5 decision and text on any row-level failure; global candidate unavailability keeps V5 as the formal default"
+  },
+  "data_boundary": {
+    "expected_rows": 1838,
+    "expected_v5_rejected": 753,
+    "expected_rejected_windows": 5943,
+    "paired_manifest": {
+      "path": "work/v28_blind/paired_manifest.jsonl",
+      "sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069"
+    },
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD"
+    },
+    "firered_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5"
+    },
+    "v36_predictions": {
+      "path": "outputs/v36_qwen_smart_home_selector/predictions.jsonl",
+      "sha256": "197786D5AFEEAF0853D813FBEF896A77B729447E9DD1AE5F9293FD51AAF2E0D5",
+      "receipt": "outputs/v36_qwen_smart_home_selector/seal_receipt.json",
+      "receipt_sha256": "729D28358B3B260B3516D765B23B435C2A5F35BFCBF62F4CFA65569982685CDC"
+    },
+    "wake_embeddings": {
+      "path": "outputs/v25a/evaluation/camp_wake_embeddings.npz",
+      "sha256": "DBAF96A6C405AB36AE9D5B84A1529257C7168A99F060D92D6909F279C915B200",
+      "metadata": "outputs/v25a/evaluation/camp_wake_embeddings.json",
+      "metadata_sha256": "BF3C99325A6E5FECAA513528A6B7B098D1F4EDD99484C0B565F6B9F74414C2B2"
+    },
+    "fixed_cohort": {
+      "path": "D:/XH-202615_V27c_external_pse/embeddings.npz",
+      "sha256": "8A3CD6BFA431C707A68ACD84BBE61E14641ED9EC2D58FD3EA263312322B94181",
+      "manifest": "D:/XH-202615_V27c_external_pse/embeddings_manifest.json",
+      "manifest_sha256": "E1BD81E3321DE0CD1817D832830CFB5CCC63C87520F2417284C76028305C2E58",
+      "speakers": [
+        "SSB0009", "SSB0011", "SSB0012", "SSB0016", "SSB0018", "SSB0038", "SSB0080", "SSB0112",
+        "SSB0122", "SSB0133", "SSB0139", "SSB0145", "SSB0149", "SSB0197", "SSB0246", "SSB0261"
+      ]
+    }
+  },
+  "campp": {
+    "model_id": "damo/speech_campplus_sv_zh-cn_16k-common",
+    "revision": "v1.0.0",
+    "model_manifest": "D:/XH-202615_V25b_external_data/phase1/campp_model_manifest.json",
+    "model_manifest_sha256": "4DE6480787E9175648413FBAD1FE6C15F121E1101EBCD0D537E8007539C94BCF",
+    "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+    "device": "cuda",
+    "batch_size": 32,
+    "window_seconds": 0.8,
+    "hop_seconds": 0.4,
+    "pad_last_window": true,
+    "normalization": "symmetric_as_norm",
+    "std_floor": 0.01,
+    "partial_checkpoint_every_batches": 1
+  },
+  "qwen": {
+    "model": {
+      "id": "Qwen/Qwen3.5-2B",
+      "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "weight_file": "model.safetensors-00001-of-00001.safetensors",
+      "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+      "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+      "device": "cuda:0",
+      "dtype": "bfloat16"
+    },
+    "calibration_examples": {
+      "path": "D:/XH-202615_V37_qwen_acoustic_gate/retrospective_pilot_v2_compact/frozen_dev_examples.json",
+      "sha256": "9DCBCC4A4FB1C0B7E6CD9834DC493842918646821FB29906CEAB757F68A4503F"
+    },
+    "scoring": {
+      "assistant_prefix": "{\"presence\":",
+      "zero_token_id": 15,
+      "one_token_id": 16,
+      "batch_size": 16,
+      "checkpoint_every_batches": 1,
+      "max_input_tokens": 2048,
+      "log_odds_threshold": 2.1250000000000004,
+      "threshold_source": "V37c external-dev frozen threshold; unchanged after V37d/V37e and before this A shadow"
+    }
+  },
+  "text_guard": {
+    "policy": "strip control tokens; reject empty, intrinsic repetition, or invalid characters; never use references, reference length, CER, lexicons, manual correction, or Dataset A-derived text",
+    "firered_guard_failure_fallback": "V5 text"
+  },
+  "stages": [
+    "prepare_audit",
+    "materialize_rejected_windows",
+    "raw_acoustic_unlabeled",
+    "prepare_qwen_features",
+    "score_qwen_unlabeled",
+    "seal_single_candidate_predictions",
+    "evaluate_once"
+  ],
+  "a_access": {
+    "all_stages_before_evaluate_once": {
+      "labels_read": false,
+      "evaluation_key_read": false,
+      "access_count": 0
+    },
+    "evaluate_once": {
+      "labels_read": true,
+      "evaluation_key_read": true,
+      "max_times": 1
+    }
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260817,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement_vs_v5": 0.03,
+    "minimum_rr": 0.92,
+    "quality_p_value_max_exclusive": 0.05,
+    "quality_ci_must_be_positive": true,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "forbidden_inference_inputs": [
+    "configs/commands_from_dev.txt",
+    "datasetA/neg.jsonl",
+    "evaluation_key",
+    "split",
+    "reference_text",
+    "reference_length",
+    "CER",
+    "manual_listening",
+    "directory_name",
+    "filename_prefix"
+  ],
+  "forbidden_prediction_fields": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id", "v5_rejected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "outputs/v37f_v5_qwen_firered_rescue_shadow",
+  "formal_default_change_allowed": false
+}

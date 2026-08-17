@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V30-WakeTrack-P0j-temporal-reliability-v1",
+  "status": "PRE_REGISTERED_AFTER_P0I_NO_GO_BEFORE_P0J_TRAINING",
+  "created_date": "2026-08-16",
+  "purpose": "Reuse frozen P0g long-window, P0h raw-chunk and P0i dual-backbone features to learn a chunk-correctness reliability head and a fused presence head for selective rescue.",
+  "parents": {
+    "p0h_protocol": "configs/v30_waketrack_p0h_raw_chunk_identity.json",
+    "p0h_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/raw_chunk_identity_p0h_v1/V30_P0H_RAW_CHUNK_FEATURE_RECEIPT.json",
+    "p0h_feature_receipt_sha256": "6FDD3BF84A3AB37E0587A6BEE9BC2C7707ACF100BA71405FB7C13295925957D5",
+    "p0h_dev_receipt": "D:/XH-202615_V30_p0b_waketrack/raw_chunk_identity_p0h_v1/training/V30_P0H_RAW_CHUNK_DEV_RECEIPT.json",
+    "p0h_dev_receipt_sha256": "EC5E75EF2200FB6530BAC6E53849F447B6BF53925A0837174715DD7E3E73D079",
+    "p0g_protocol": "configs/v30_waketrack_p0g_eres2net_dynamic_track.json",
+    "p0g_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/eres2net_dynamic_p0g_v1/V30_P0G_ERES_DYNAMIC_FEATURE_RECEIPT.json",
+    "p0g_feature_receipt_sha256": "F85DC4047BC68C4B15BAAE215EC3001E04DA643E3BA6AE855F57D8785EE0419D",
+    "p0g_dev_receipt": "D:/XH-202615_V30_p0b_waketrack/eres2net_dynamic_p0g_v1/training/V30_P0G_ERES_DYNAMIC_DEV_RECEIPT.json",
+    "p0g_dev_receipt_sha256": "B632874F0B5A8494FFB803F7EA6D9E1064BB5A44CBACA12A4787CD1725A079A5",
+    "p0i_protocol": "configs/v30_waketrack_p0i_dual_speaker_consensus_v3.json",
+    "p0i_feature_receipt": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v3/V30_P0I_DUAL_SPEAKER_FEATURE_RECEIPT.json",
+    "p0i_feature_receipt_sha256": "1C5542CAA84DF05F367A652EBCADF7A821511447BDD86FB92FB067A7CE3582ED",
+    "p0i_dev_no_go_receipt": "D:/XH-202615_V30_p0b_waketrack/dual_speaker_consensus_p0i_v3/training/V30_P0I_DUAL_SPEAKER_DEV_RECEIPT.json",
+    "p0i_dev_no_go_receipt_sha256": "33C0741E97804489035006285013BB7FC1DB17F98D4F2CB20A78D2F40AD982F4"
+  },
+  "reliability_head": {
+    "hidden_dimension": 96,
+    "dropout": 0.10,
+    "epochs": 100,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.001,
+    "wrong_chunk_weight": 8.0,
+    "calibration_precision_target": 0.995,
+    "minimum_confident_chunks_per_row": 2,
+    "seed": 20260816
+  },
+  "presence_head": {
+    "hidden_dimension": 128,
+    "dropout": 0.15,
+    "epochs": 100,
+    "batch_size": 512,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.001,
+    "positive_weight": 1.5,
+    "hard_negative_weight": 3.0,
+    "seed": 20260816
+  },
+  "cascade": {
+    "high_probability": 0.9004673648446927,
+    "gray_only": true
+  },
+  "dev_partition": {
+    "seed": 20260816,
+    "calibration_speakers": 30,
+    "holdout_speakers": 30,
+    "note": "The holdout was observed by prior successors and is exploratory screening only; final authorization requires untouched external evaluation."
+  },
+  "dev_gate": {
+    "target_absent_cp_upper_95_le": 0.01,
+    "wrong_enrollment_cp_upper_95_le": 0.01,
+    "clean_target_recall_ge": 0.97,
+    "complex_target_recall_ge": 0.90,
+    "overall_present_recall_ge": 0.90,
+    "confident_chunk_attribution_ge": 0.99,
+    "confident_valid_chunk_coverage_ge": 0.50,
+    "trigger_rate_le": 0.30
+  },
+  "output": {
+    "root": "D:/XH-202615_V30_p0b_waketrack/temporal_reliability_p0j_v1",
+    "training_receipt": "V30_P0J_TEMPORAL_RELIABILITY_DEV_RECEIPT.json",
+    "reliability_checkpoint": "reliability.pt",
+    "best_checkpoint": "best.pt",
+    "writer_lock": "WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "evaluation_audio_decode": 0,
+    "evaluation_embedding": 0,
+    "asr_run": false,
+    "formal_submission_modified": false
+  },
+  "successor_authorization": "Only a complete exploratory dev PASS authorizes one immutable runner on the untouched external evaluation split; only that evaluation PASS may authorize a sealed A shadow."
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V29-P1b2b-AISHELL3-adapter-only-capacity-recovery-v1",
+  "purpose": "Recover P1b2a's pre-alignment schema omission and validate the strict timestamp adapter on the same frozen 100-wake, capacity-preserved AISHELL-3 scope only.",
+  "lineage": {
+    "parent_invalid_receipt": "outputs/v29_p1b_wake_text_aligned_successor/V29_P1B_IMPLEMENTATION_INVALID_NO_GO.json",
+    "parent_p1b2_protocol": "configs/v29_p1b2_wake_text_aligned_enrollment_protocol.json",
+    "parent_p1b2_runner": "src/v29_p1b2_timestamp_adapter.py",
+    "parent_p1b2a_infrastructure_failure": "outputs/v29_p1b2a_adapter_only_capacity_preserved/P1B2A_ADAPTER_ONLY_INFRASTRUCTURE_FAILURE_RECEIPT.json",
+    "recovery_reason": "P1b2a omitted the future_external_data_requirements object required by the inherited read-only P1b2 preflight; it stopped before model loading, forced alignment, segment export, embedding, dev/test, or Dataset A access."
+  },
+  "frozen_parent_artifacts": [
+    {
+      "path": "outputs/v29_p1b_wake_text_aligned_successor/V29_P1B_IMPLEMENTATION_INVALID_NO_GO.json",
+      "bytes": 9585,
+      "sha256": "F723A1937BE8ACCE751A2DEA073336AC131025DB8AA949D0B9EBEBA56F36D5BF"
+    },
+    {
+      "path": "configs/v29_p1b2_wake_text_aligned_enrollment_protocol.json",
+      "bytes": 4210,
+      "sha256": "A3E9B45F154BD43DCC032ECCD394028C0D18B0BE3A75D3838B91384C84DD7B08"
+    },
+    {
+      "path": "src/v29_p1b2_timestamp_adapter.py",
+      "bytes": 29262,
+      "sha256": "D78BB05463EA42E9964DE53417BD07D733B4C7F5F9214028106A07F7DACB9C16"
+    },
+    {
+      "path": "configs/v29_p1b2a_adapter_only_capacity_preserved_protocol.json",
+      "bytes": 6045,
+      "sha256": "1CA582E87FBC22B34FA14A83676868010E1FA5565C4306C236770E0A0E41C27F"
+    },
+    {
+      "path": "src/v29_p1b2a_adapter_only_capacity_preserved.py",
+      "bytes": 18170,
+      "sha256": "7C3D92FB6C17A0DB3429EBDDFE60DE40153A0E6718531C7974C5CED712E20C52"
+    },
+    {
+      "path": "outputs/v29_p1b2a_adapter_only_capacity_preserved/P1B2A_ADAPTER_ONLY_INFRASTRUCTURE_FAILURE_RECEIPT.json",
+      "bytes": 11097,
+      "sha256": "A947E662C0AE3908FC05F603C23F4115F25C313A890C68F6DF6B8BD816C49F7C"
+    }
+  ],
+  "source": {
+    "dataset_id": "aishell3_slr93",
+    "license": "Apache-2.0",
+    "source_root": "D:/XH-202615_V25b_external_data/phase1/source_audio/aishell3_slr93",
+    "transcript_source": "official_AISHELL-3_content.txt",
+    "allowed_partitions": ["train", "test"]
+  },
+  "historical_exclusion": {
+    "scope": "all V25b/V26b/V27/V28/V29 historical external test or holdout artifacts only; historical training, calibration, and dev assets are excluded from ledger inputs unless they are also explicitly tagged as a historical test/holdout artifact",
+    "required_keys": ["speaker_id", "audio_basename", "audio_sha256"],
+    "policy": "exclude_any_candidate_matching_a_historical_test_speaker_file_or_audio_sha256",
+    "explicitly_excluded_from_scan": ["Dataset A shadow artifacts", "A labels and error tables", "V25b external training recipes", "V25b enrollment embeddings/full-source registrations", "V28r dev and selection artifacts", "V29 old dev artifacts"]
+  },
+  "preflight_contract": {
+    "source_unique_speakers": 218,
+    "historical_test_speakers": 149,
+    "eligible_new_speakers": 103,
+    "eligible_speakers_with_three_or_more_candidate_wakes": 80,
+    "required_adapter_wakes": 100,
+    "required_future_new_speakers": 120,
+    "adapter_preflight_pass": true,
+    "future_data_pool_preflight_pass": false
+  },
+  "timestamp_adapter": {
+    "method": "CTC_forced_alignment_token_runs_with_encoder_frame_index_projected_to_verified_waveform_duration",
+    "forbidden_legacy_method": "ctc_alignment_to_timestamp_fixed_10ms_times_subsampling",
+    "logits_dtype": "float32",
+    "blank_id": 0,
+    "timestamp_tolerance_seconds": 0.02,
+    "no_silent_clipping": true
+  },
+  "adapter_probe": {
+    "selection_seed": 20260815,
+    "wake_count": 100,
+    "one_wake_per_speaker": true,
+    "minimum_source_duration_seconds": 2.4,
+    "minimum_cjk_characters": 6,
+    "minimum_token_subsegment_seconds": 0.6,
+    "required_three_segment_rows": 100,
+    "probe_file_disjoint_from_future_dev_test": true
+  },
+  "future_external_data_requirements": {
+    "new_speakers_required_minimum": 120,
+    "dev_speakers_minimum": 60,
+    "test_speakers_minimum": 60,
+    "wake_files_per_speaker_minimum": 3,
+    "rows_per_split_minimum": 2400,
+    "conditions_per_split": {"clean_target_present": 600, "complex_target_present": 600, "target_absent": 600, "wrong_enrollment": 600},
+    "dev_test_speaker_file_source_disjoint": true
+  },
+  "determinism": {
+    "seed": 20260815,
+    "torch_deterministic_algorithms": true,
+    "cudnn_benchmark": false,
+    "repeat_alignment_runs": 2,
+    "repeat_embedding_runs": 2,
+    "comparison": "all_structured_fields_and_float32_embedding_bytes_exact"
+  },
+  "capacity_boundary": {
+    "future_external_data_requirements_remain_unmet": true,
+    "adapter_only_pass_must_not_authorize": ["dev", "test", "P2", "P3", "P4", "P5", "Dataset A", "submission"],
+    "all_100_probe_file_sha256s_must_be_recorded_as_future_dev_test_exclusions": true
+  },
+  "forbidden_inputs": ["Dataset A", "datasetA labels", "commands_from_dev.txt", "neg.jsonl", "manual listening labels", "reference transcript derived guard", "true speaker identity used online", "closed-set evaluation prototypes"],
+  "protected_files": ["src/infer.py", "run_final.ps1", "configs/speaker_aware_v5_post_block.yaml"],
+  "output": {
+    "root": "outputs/v29_p1b2b_adapter_only_capacity_recovery",
+    "lock": "WRITER.lock",
+    "initial_receipt": "P1B2B_SUCCESSOR_INITIALIZATION_RECEIPT.json",
+    "prepare_receipt": "P1B2B_TIMESTAMP_ADAPTER_PREPARE_RECEIPT.json",
+    "pass_receipt": "P1B2B_TIMESTAMP_ADAPTER_PASS_CAPACITY_NO_GO_RECEIPT.json",
+    "adapter_no_go_receipt": "V29_P1B2B_IMPLEMENTATION_INVALID_NO_GO.json",
+    "infrastructure_failure_receipt": "P1B2B_ADAPTER_ONLY_INFRASTRUCTURE_FAILURE_RECEIPT.json",
+    "terminal_state": "WRITER_FINAL_STATE.json"
+  },
+  "decision_policy": {
+    "pass_status": "P1B2B_TIMESTAMP_ADAPTER_PASS_CAPACITY_STILL_NO_GO",
+    "adapter_failure_status": "V29_P1B2B_IMPLEMENTATION_INVALID_NO_GO",
+    "infrastructure_failure_status": "P1B2B_ADAPTER_ONLY_INFRASTRUCTURE_FAILURE",
+    "a_access_count": 0,
+    "next_on_adapter_pass": "Do not construct dev/test from AISHELL-3. Obtain a new licensed Chinese multi-speaker source, then register a new P1b external dev/test successor with these 100 file SHA256s excluded.",
+    "next_on_adapter_failure": "Stop V29 P1b enrollment evaluation; the strict timestamp adapter failed on an untouched external probe and Dataset A remains prohibited."
+  }
+}
