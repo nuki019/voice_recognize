@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41f-content-selected-rescue-A-shadow-v1",
+  "status": "POST_HOC_SUCCESSOR_PRE_REGISTERED_AFTER_V41E_EXTERNAL_GO_BEFORE_NEW_A_SEAL",
+  "created_date": "2026-08-18",
+  "purpose": "Apply the externally frozen V41e content-selected-only dual-backbone rule to the existing label-free Dataset A score cache, preserve a single fixed candidate, seal predictions before label join, and evaluate CER/RR exactly once.",
+  "evidence_boundary": {
+    "dataset_a_labels_were_historically_unsealed_by_earlier_campaigns": true,
+    "v41e_rule_frozen_on_external_dev_and_passed_speaker_disjoint_untouched_test": true,
+    "candidate_rule_or_threshold_changed_after_v41e_test": false,
+    "dataset_a_labels_read_before_v41f_prediction_seal": false,
+    "eligible_as_virgin_dataset_a_claim": false,
+    "interpretation": "Post-hoc A successor using an independently frozen external rule; valid as a fixed A diagnostic, not as hidden-B evidence."
+  },
+  "candidate": {
+    "name": "v41f_content_selected_rescue_guarded",
+    "count": 1,
+    "accepted_v5_branch": "guarded FireRed raw; fall back to byte-identical V5 text on intrinsic guard failure",
+    "rejected_v5_branch": "guarded FireRed raw only when the frozen V41e rule accepts; otherwise empty",
+    "row_failure_fallback": "frozen V5 decision",
+    "global_failure_fallback": "v5_post_block",
+    "threshold_mutable": false,
+    "dataset_a_model_selection": false
+  },
+  "frozen_v41e": {
+    "protocol": "configs/v41e_aishell1_content_selected_tracker.json",
+    "protocol_sha256": "02E0162C12A906EABDE8B65D8B667C257EBD47281D35848F19EF7AA38B117216",
+    "runner": "src/v41e_aishell1_content_selected_tracker.py",
+    "runner_sha256": "AE0A89168B76E7CFA0D806373A4B3B26AB347467E2E3EB00AE394AD6C4C440E1",
+    "freeze_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/models/V41E_FIXED_RULE_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "58E86C1B43DA95E7C21541B96DF96021BD18F09F8EA90551AB1B017ABA0014B0",
+    "external_test_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/virgin_test/V41E_UNTOUCHED_TEST_EVALUATION_RECEIPT.json",
+    "external_test_receipt_sha256": "36F85403F1D2F67D00C095511F82707F6C05FC7691830AB2B3DC944AB8AE3F4E",
+    "external_status": "V41E_EXTERNAL_GO",
+    "external_target_recall": 0.9783333333333334,
+    "external_fpr": 0.004166666666666667,
+    "external_fpr_cp_upper_95_one_sided": 0.008740750234821112,
+    "external_selected_target_identity_precision": 0.9973532617157091,
+    "rule": {
+      "threshold": 0.4,
+      "minimum_consecutive_windows": 2,
+      "same_command_track_required_within_window": true,
+      "enrollment": "wake-text-selected separated wake track only",
+      "raw_wake_embedding_used": false,
+      "qwen_or_hgb_used": false
+    }
+  },
+  "inputs": {
+    "full_neutral_candidates": "D:/XH-202615_V41c_frozen_tracker_A_shadow/a_full_neutral_candidates.jsonl",
+    "full_neutral_candidates_sha256": "0D6B2A52823251C2DA4C4449FC2C38FD2A619B69651452104593EA0BC75DBD85",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "eres_score_receipt": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/ERES_COMMAND_SCORE_RECEIPT.json",
+    "eres_score_receipt_sha256": "450FBD782D35929D268C36688B845DC322F8E568BE5363EB12EF6B52C6C335EA",
+    "campp_score_receipt": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/CAMPP_COMMAND_SCORE_RECEIPT.json",
+    "campp_score_receipt_sha256": "A1AF2E991A2EC72ECB73D3F9CEE07881B876D1C116845A64D6F878FAD1E908BA",
+    "eres_score_root": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/eres_score_shards",
+    "campp_score_root": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/campp_score_shards",
+    "expected_rows": 1838,
+    "expected_v5_rejected_rows": 753
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260824,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "D:/XH-202615_V41f_content_selected_rescue_A_shadow",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}
