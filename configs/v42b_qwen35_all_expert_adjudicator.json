@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V42b-Qwen35-all-expert-adjudicator-v1",
+  "status": "PRE_REGISTERED_SINGLE_PROMPT_BEFORE_A_LABEL_JOIN",
+  "purpose": "Present every available sealed text expert output for one utterance, including empty outputs, to frozen Qwen3.5-2B. Qwen must select one candidate, make a tightly guarded local correction, or reject all candidates.",
+  "candidate_sources": [
+    "v5",
+    "firered_raw",
+    "sensevoice_small",
+    "paraformer_large",
+    "v32_v1_best",
+    "v32b_epoch20",
+    "v32c_epoch07",
+    "v32c_epoch08",
+    "separated_firered",
+    "v41g"
+  ],
+  "inputs": {
+    "v5": {"path": "work/v28_blind/v5_neutral.jsonl", "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD", "field": "v5_text", "rows": 1838},
+    "firered_raw": {"path": "outputs/v27a_firered_shadow/raw.jsonl", "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5", "field": "text", "rows": 1838, "receipt": "outputs/v27a_firered_shadow/receipt.json", "receipt_sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491"},
+    "sensevoice_small": {"path": "outputs/v25a/raw/sensevoice_small/raw.jsonl", "sha256": "E639EDEE7597E99930BF3B620D7CD8722174EC18F2618FFBA6BC47F6BABED2DF", "field": "text", "rows": 1838, "receipt": "outputs/v25a/raw/sensevoice_small/receipt.json", "receipt_sha256": "C236B7FEE76D99A337504F3E0F8C2CAA147B4C2DACF1A73B5E78FC1A4036B322"},
+    "paraformer_large": {"path": "outputs/v25a/raw/paraformer_large/raw.jsonl", "sha256": "75E72F8288921BD301D81AA2532AE84B6BC565ACF95730E202E55C3797655B31", "field": "text", "rows": 1838, "receipt": "outputs/v25a/raw/paraformer_large/receipt.json", "receipt_sha256": "236A277F656A151CE62949C9E84FA96815450506ECA1C1BD8E33F93474E80FAD"},
+    "v32_all": {"path": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/v32d_all_models_predictions_sealed.jsonl", "sha256": "196F5B32EBF2405C248FA79CE3981A7374710858ACBDD94E2A5012D70B404A46", "rows": 1838, "receipt": "D:/XH-202615_V32_bsrnn_tse/a_shadow_all_models_v1/V32D_A_PREDICTION_SEAL_RECEIPT.json", "receipt_sha256": "F1BFA039E0BAC0CC4E64F305D5F4F7D7BE870F5AF326E4D8C61BD48FC2F43272"},
+    "separated_firered": {"path": "D:/XH-202615_V30_p0b_waketrack/separated_asr_p0l_v1/firered_separated_raw.jsonl", "sha256": "D22A0BB56786A3BC3FA6B478A59C74066329DFC69774350F820B64E215D010B1", "field": "text", "rows": 753, "missing_rows_are_empty": true, "receipt": "D:/XH-202615_V30_p0b_waketrack/separated_asr_p0l_v1/V30_P0L_FIRERED_RAW_SEAL_RECEIPT.json", "receipt_sha256": "F05466446440D6F6050037E8E1A5DA23527BD039DB3EE402F2062438B72D3662"},
+    "v41g": {"path": "D:/XH-202615_V41g_A_shadow/testA_predictions_v41g_sealed.jsonl", "sha256": "0D5804BB89EB4D939B7C7EE1F1346E3732DDDCE595110316E9DADDB8E54902D8", "field": "content", "rows": 1838, "receipt": "D:/XH-202615_V41g_A_shadow/V41G_A_PREDICTION_SEAL_RECEIPT.json", "receipt_sha256": "02F605EA8BA6CEFC79A1404FA7D741440448E0C9F202C90EA368B27825EADC55"}
+  },
+  "v32_fields": {
+    "v32_v1_best": "v32_v1_best__text",
+    "v32b_epoch20": "v32b_epoch20__text",
+    "v32c_epoch07": "v32c_epoch07__text",
+    "v32c_epoch08": "v32c_epoch08__text"
+  },
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "architecture": "image_text_to_text_text_only",
+    "dtype": "bfloat16",
+    "device": "cuda:0",
+    "weight_file": "model.safetensors-00001-of-00001.safetensors",
+    "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+    "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172"
+  },
+  "prompt": {
+    "system": "你是复杂智能家居语音识别的最终文字裁判。同一段音频由多个匿名识别系统给出候选，有些系统会输出空。你只能依据这些候选之间的一致性、完整性和可执行语义，给出一个最终结果。不要猜模型身份，不要解释推理过程，不要凭空添加设备、动作、数字、人名或媒体名。",
+    "user_prefix": "下面是同一段音频的全部匿名识别结果。‘（空）’也是一个重要的拒识票。重复候选表示多个系统得到相同文字，但这些系统可能相关，不能只做机械多数投票。\n\n必须按这个顺序判断：\n第一步，先判断候选共识是否真的表达了用户交给语音助手的意图。新闻或节目内容、普通陈述、背景对白、单个字、孤立名词、指代不明碎片，即使多个候选一致，也必须 reject。\n第二步，只有第一步通过后，才能在 select 和 correct 中选择。常见的简短口语命令可以成立，不要求写成完整书面句。\n\n纯合成示范：\n- 如果多个候选都是‘欢迎收看今天的新闻’或‘今天的新闻节目’，它们虽然一致且通顺，但不是用户意图，必须输出 {\"action\":\"reject\"}。\n- 如果多个候选都是‘打开卧室灯’，这是明确命令，可以输出 {\"action\":\"select\",\"choice\":\"A\"}，其中 A 必须对应实际候选标签。\n\n你只能选择以下三种动作：\n1. select：原样选择一个非空候选。choice 的值只能是 A、B、C、D、E、F、G、H、I、J 中的一个字母，绝不能填写候选文字；\n2. correct：仅当多个候选共同支持同一含义时，做很小的文字补正；不得引入候选中从未出现的数字、实体、设备或动作；\n3. reject：所有候选都不够可信、像背景节目/普通陈述/破碎转写，或无法形成可执行命令、明确请求、媒体操作或完整问题时，拒识。\n\n候选明显冲突或拿不准时选择 reject。\n\n只输出一行 JSON，不要 Markdown，不要解释：\n选择：{\"action\":\"select\",\"choice\":\"A\"}\n补正：{\"action\":\"correct\",\"text\":\"最终文字\"}\n拒识：{\"action\":\"reject\"}\n\n",
+    "empty_marker": "（空）",
+    "source_names_hidden": true,
+    "per_row_order_deterministically_shuffled": true,
+    "examples_from_dataset_a": false
+  },
+  "correction_guard": {
+    "maximum_normalized_characters": 48,
+    "minimum_similarity_to_one_candidate": 0.60,
+    "forbid_new_number_characters": true,
+    "failure_policy": "reject"
+  },
+  "runtime": {
+    "offline": true,
+    "batch_size": 8,
+    "max_input_tokens": 2048,
+    "max_new_tokens": 64,
+    "do_sample": false,
+    "enable_thinking": false,
+    "seed": 20260818
+  },
+  "data_boundary": {
+    "expected_rows": 1838,
+    "dataset_a_labels_available_to_prepare_or_run": false,
+    "dataset_a_audio_rerun": false,
+    "prompt_or_threshold_search_on_dataset_a": false,
+    "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id"]
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260818,
+    "bootstrap_replicates": 2000,
+    "expected_v5": {"errors": 3748, "false_accepts": 33},
+    "minimum_rr": 0.92,
+    "minimum_cer_absolute_improvement_over_v5": 0.03
+  },
+  "output_root": "D:/XH-202615_V42b_qwen35_all_expert_adjudicator",
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}
