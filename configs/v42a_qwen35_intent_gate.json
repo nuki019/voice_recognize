@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V42a-Qwen35-text-intent-gate-v1",
+  "status": "PRE_REGISTERED_SINGLE_PROMPT_BEFORE_A_LABEL_JOIN",
+  "purpose": "Use frozen, untrained Qwen3.5-2B as a rejection-only text gate. Keep an existing ASR result only when it clearly expresses an executable assistant request or a semantically complete answerable question.",
+  "sources": {
+    "v5": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+      "field": "v5_text"
+    },
+    "firered_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+      "field": "text"
+    },
+    "v41g": {
+      "path": "D:/XH-202615_V41g_A_shadow/testA_predictions_v41g_sealed.jsonl",
+      "sha256": "0D5804BB89EB4D939B7C7EE1F1346E3732DDDCE595110316E9DADDB8E54902D8",
+      "field": "content"
+    }
+  },
+  "source_receipts": {
+    "firered_raw": {
+      "path": "outputs/v27a_firered_shadow/receipt.json",
+      "sha256": "10C86BB0DD12705386519A172B52DBF1A6F04EB36A01448FF52C8191234F8491"
+    },
+    "v41g": {
+      "path": "D:/XH-202615_V41g_A_shadow/V41G_A_PREDICTION_SEAL_RECEIPT.json",
+      "sha256": "02F605EA8BA6CEFC79A1404FA7D741440448E0C9F202C90EA368B27825EADC55"
+    }
+  },
+  "model": {
+    "id": "Qwen/Qwen3.5-2B",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "architecture": "image_text_to_text_text_only",
+    "dtype": "bfloat16",
+    "device": "cuda:0",
+    "weight_file": "model.safetensors-00001-of-00001.safetensors",
+    "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+    "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172"
+  },
+  "prompt": {
+    "label_keep": "K",
+    "label_reject": "R",
+    "uncertain_policy": "reject",
+    "examples_are_synthetic_and_not_from_dataset_a": true,
+    "system": "你是离线语音系统的最后一道文本安全门。你只判断识别文字本身是否表达了一个可直接交给语音助手处理的完整用户意图。不要猜说话人，不要改写文字。宁可拒绝不确定内容，以减少误触发。",
+    "user_template": "请先在心中依次检查，最后只输出一个大写字母 K 或 R，不要解释。\n\n输出 K（保留）仅限：\n1. 明确可执行的指令、请求或愿望，包括设备控制、播放/暂停/切换媒体、提醒闹钟、通信、导航等；\n2. 语义完整、可由语音助手直接回答的问题；\n3. 说法不是祈使句但意图明确，例如‘我想听周杰伦的歌’。\n\n输出 R（拒绝）：\n1. 新闻、节目内容、背景对白或普通陈述，没有向助手提出请求或问题；\n2. 残句、孤立名词、无意义重复、乱码或明显转写破碎，无法确定要做什么；\n3. 虽然语法通顺，但没有可执行或可回答的意图；\n4. 必须依赖缺失上下文才能知道要做什么。\n\n不要因为文字属于智能家居领域就自动保留；无法明确判断时输出 R。\n\n合成示例：\n‘打开客厅灯’ -> K\n‘播放一首轻音乐’ -> K\n‘今天会下雨吗’ -> K\n‘我想听周杰伦的歌’ -> K\n‘国务院听取工作汇报’ -> R\n‘今天的节目到这里’ -> R\n‘空调那个’ -> R\n‘天气天气天气’ -> R\n\n待判断的识别文字：{utterance}"
+  },
+  "runtime": {
+    "offline": true,
+    "batch_size": 16,
+    "checkpoint_every_batches": 5,
+    "max_input_tokens": 1024,
+    "max_new_tokens": 4,
+    "do_sample": false,
+    "enable_thinking": false,
+    "seed": 20260818
+  },
+  "data_boundary": {
+    "expected_rows": 1838,
+    "neutral_manifest_forbidden_fields": [
+      "split",
+      "reference",
+      "reference_text",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "original_id"
+    ],
+    "dataset_a_audio_rerun": false,
+    "dataset_a_labels_available_to_prepare_or_run": false,
+    "prompt_or_threshold_search_on_dataset_a": false,
+    "candidate_family_frozen": ["v5", "firered_raw", "v41g"]
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260818,
+    "bootstrap_replicates": 2000,
+    "reference_characters": 9512,
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "expected_baselines": {
+      "v5": {"errors": 3748, "false_accepts": 33},
+      "firered_raw": {"errors": 2887, "false_accepts": 473},
+      "v41g": {"errors": 3010, "false_accepts": 125}
+    },
+    "minimum_rr": 0.92,
+    "minimum_cer_absolute_improvement_over_v5": 0.03
+  },
+  "output_root": "D:/XH-202615_V42a_qwen35_intent_gate",
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}
