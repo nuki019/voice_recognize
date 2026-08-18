@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V41g-on-A-shadow-v1",
+  "status": "PRE_REGISTERED_BEFORE_V41G_ON_A_PREDICTION_SEAL_OR_LABEL_JOIN",
+  "created_date": "2026-08-18",
+  "purpose": "Apply the externally frozen V41g linear acoustic head at its single pre-registered primary_knee_5fa operating point to the existing label-free Dataset A dual-backbone score cache, seal one guarded FireRed rescue candidate, then join Dataset A labels exactly once for diagnostic CER/RR evaluation.",
+  "evidence_boundary": {
+    "dataset_a_labels_were_historically_exposed_by_earlier_campaigns": true,
+    "eligible_as_virgin_dataset_a_claim": false,
+    "candidate_count": 1,
+    "dataset_a_threshold_selection": false,
+    "balanced_and_wide_operating_points_forbidden": true,
+    "dataset_a_labels_read_before_prediction_seal": false,
+    "formal_default_modified": false,
+    "interpretation": "Fixed post-hoc A diagnostic using an independently frozen external head; not hidden-B evidence."
+  },
+  "candidate": {
+    "name": "v41g_primary_guarded_firered_rescue",
+    "operating_point": "primary_knee_5fa",
+    "threshold": 0.6713562244077564,
+    "accepted_v5_branch": "guarded FireRed raw; fall back to byte-identical V5 text on intrinsic guard failure",
+    "rejected_v5_branch": "guarded FireRed raw only when the frozen V41g primary gate accepts; otherwise empty",
+    "row_failure_fallback": "frozen V5 decision",
+    "global_failure_fallback": "v5_post_block",
+    "threshold_mutable": false,
+    "dataset_a_model_selection": false
+  },
+  "frozen_v41g": {
+    "protocol": "configs/v41g_external_linear_acoustic_head.json",
+    "protocol_sha256": "BAA730DF90A68C57F78D78B48E73D2DD3FCB06A96D919E313249D3B4255F92A7",
+    "runner": "src/v41g_external_linear_acoustic_head.py",
+    "runner_sha256": "4FD1430620C0014696227E46A2B78FFCD4C9940B65E6EFBFCCE18C94B42D8D75",
+    "freeze_receipt": "D:/XH-202615_V41g_external_linear_acoustic_head/models/V41G_LINEAR_HEAD_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "B591ABB94273F320A7EA6ABF8FC9563E2B939826FEEDCE983BF1DDB0DB26C066",
+    "model": "D:/XH-202615_V41g_external_linear_acoustic_head/models/v41g_linear_head.npz",
+    "model_sha256": "EECD5307B15C16ABBF0383DCFC4B3DEB29145AD5D27D826D3C594C570280363E",
+    "external_evaluation_receipt": "D:/XH-202615_V41g_external_linear_acoustic_head/fresh_test/V41G_FRESH_TEST_EVALUATION_RECEIPT.json",
+    "external_evaluation_receipt_sha256": "34FB92D37C0BC38D79DD096BBFF4B1B8E56F8F7BBC871FB3BD59CB53B146FF69",
+    "role_key_correction_receipt": "D:/XH-202615_V41g_external_linear_acoustic_head/fresh_test/V41G_ROLE_KEY_JOIN_CORRECTION_RECEIPT.json",
+    "role_key_correction_receipt_sha256": "91F99E5E269A8DA202DA5BB324373B689EFD3FD87E3BA8D036504DA344D7F9F6",
+    "external_status": "V41G_FRESH_EXTERNAL_GO",
+    "feature_version": "v41g_content_selected_dual_backbone_71d_v1",
+    "feature_count": 71,
+    "primary_target_recall": 0.9975,
+    "primary_fpr": 0.0,
+    "primary_fpr_cp_upper_95_one_sided": 0.00249333003751867,
+    "selected_target_identity_precision": 0.9917902923808152
+  },
+  "inputs": {
+    "full_neutral_candidates": "D:/XH-202615_V41c_frozen_tracker_A_shadow/a_full_neutral_candidates.jsonl",
+    "full_neutral_candidates_sha256": "0D6B2A52823251C2DA4C4449FC2C38FD2A619B69651452104593EA0BC75DBD85",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "eres_score_receipt": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/ERES_COMMAND_SCORE_RECEIPT.json",
+    "eres_score_receipt_sha256": "450FBD782D35929D268C36688B845DC322F8E568BE5363EB12EF6B52C6C335EA",
+    "campp_score_receipt": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/CAMPP_COMMAND_SCORE_RECEIPT.json",
+    "campp_score_receipt_sha256": "A1AF2E991A2EC72ECB73D3F9CEE07881B876D1C116845A64D6F878FAD1E908BA",
+    "eres_score_root": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/eres_score_shards",
+    "campp_score_root": "D:/XH-202615_V41c_frozen_tracker_A_shadow/command/campp_score_shards",
+    "expected_rows": 1838,
+    "expected_v5_rejected_rows": 753
+  },
+  "evaluation": {
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260829,
+    "bootstrap_replicates": 2000,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output": {
+    "root": "D:/XH-202615_V41g_A_shadow",
+    "writer_lock": "V41G_A_SHADOW_WRITER.lock",
+    "experiment_matrix": "experiment_matrix.csv"
+  }
+}
