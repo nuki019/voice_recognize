@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "artifact_type": "V42B_QWEN35_ALL_EXPERT_ADJUDICATOR_NO_GO_RECEIPT",
+  "status": "V42B_ALL_EXPERT_TEXT_ONLY_ADJUDICATOR_NO_GO",
+  "created_at": "2026-08-18T15:57:44.6466056Z",
+  "protocol_id": "XH-202615-V42b-Qwen35-all-expert-adjudicator-v1",
+  "git_commit": "4ca79427c2c40bb38fcf285c507c6658cf5870d7",
+  "prompt_sha256": "939D2F5A3A485BF12155A0E630BCD5B02FBABC8318B45D81D0BCA99393EBCC96",
+  "prediction_seal": {
+    "path": "D:/XH-202615_V42b_qwen35_all_expert_adjudicator/V42B_PREDICTION_SEAL_RECEIPT.json",
+    "sha256": "617D4C1E7A0BB5F4AEB2B14D88A5FB2E6BF88BA0623A57A3436B6DA4B94A9C29"
+  },
+  "evaluation": {
+    "path": "D:/XH-202615_V42b_qwen35_all_expert_adjudicator/V42B_EVALUATION_RECEIPT.json",
+    "sha256": "5D2AA51D743FCB514766BC3C152DB523DB8563C00E15817329A3B0DC23A41C92"
+  },
+  "dataset_a_label_join_count": 1,
+  "post_hoc_prompt_or_threshold_change": false,
+  "metrics": {
+    "v5": {
+      "cer": 0.3940285954583684,
+      "errors": 3748,
+      "rr": 0.930379746835443,
+      "false_accepts": 33,
+      "quality_equal": 0.7681755756885373
+    },
+    "qwen_all_expert": {
+      "cer": 0.4563708999158957,
+      "errors": 4341,
+      "rr": 0.2890295358649789,
+      "false_accepts": 337,
+      "quality_equal": 0.4163293179745416
+    },
+    "all_candidate_label_oracle": {
+      "cer": 0.1672624053826745,
+      "errors": 1591,
+      "rr": 1.0,
+      "false_accepts": 0,
+      "quality_equal": 0.9163687973086627
+    }
+  },
+  "diagnostics": {
+    "actions": {
+      "select": 1219,
+      "correct": 0,
+      "reject": 619
+    },
+    "positive_select": 882,
+    "positive_reject": 482,
+    "negative_select": 337,
+    "negative_reject": 137,
+    "exact_v5_positive_rejected": 138,
+    "qwen_exact_positive": 646,
+    "oracle_exact_positive": 1007,
+    "oracle_exact_but_qwen_wrong": 361,
+    "distance_to_oracle_errors": 2750,
+    "invalid_or_empty_choice": 22
+  },
+  "failed_gates": [
+    "CER is worse than frozen V5 by 0.0623423045 and 593 errors.",
+    "RR is 0.2890295359, far below the pre-registered minimum 0.92.",
+    "Equal quality is lower than frozen V5 by 0.3518462577.",
+    "Qwen accepts 337 of 474 negative rows because coherent interfering speech is textually indistinguishable from target speech.",
+    "Qwen rejects 482 positive rows, including 138 rows where V5 exactly matches the reference.",
+    "The correction branch was never selected."
+  ],
+  "decision": "Do not integrate into src/infer.py, run_final.ps1, v5_post_block, or submission artifacts. Preserve as a text-only control for future speaker-presence experiments.",
+  "protected_files_unchanged": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}
