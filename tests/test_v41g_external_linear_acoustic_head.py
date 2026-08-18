@@ -68,6 +68,18 @@ def test_operating_point_selection_respects_false_accept_budget() -> None:
     assert point["threshold"] == 0.65
 
 
+def test_identity_tracker_is_label_free_and_chooses_joint_best_track() -> None:
+    eres = payload()
+    campp = payload()
+    assert v41g._identity_tracker_path(eres, campp) == [0, 0, 0]
+    changed_eres = copy.deepcopy(eres)
+    changed_campp = copy.deepcopy(campp)
+    for changed in (changed_eres, changed_campp):
+        changed["tracks_to_wake_tracks"][1, 0, 0] = 0.1
+        changed["tracks_to_wake_tracks"][1, 1, 0] = 0.99
+    assert v41g._identity_tracker_path(changed_eres, changed_campp) == [0, 1, 0]
+
+
 def test_core_context_restores_v41b_globals() -> None:
     protocol = ROOT / "configs" / "v41g_external_linear_acoustic_head.json"
     old_id = v41g.core.PROTOCOL_ID

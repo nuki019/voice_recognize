@@ -787,6 +787,80 @@ def seal_fresh_predictions(protocol_path: Path) -> dict[str, Any]:
     return receipt
 
 
+def _identity_tracker_path(eres: dict[str, np.ndarray], campp: dict[str, np.ndarray]) -> list[int]:
+    """Choose the strongest command track per window without labels.
+
+    V41g makes the sample-level presence decision with its linear head.  This
+    path is only the deterministic track-identity diagnostic needed by the
+    external evaluator; it is never used to alter the sealed accept/reject
+    prediction.
+    """
+    selected = int(eres["wake_content_selected_track"])
+    if selected != int(campp["wake_content_selected_track"]):
+        raise V41gFailure("identity diagnostic wake-track mismatch")
+    eres_scores = np.asarray(eres["tracks_to_wake_tracks"], dtype=np.float64)[..., selected]
+    campp_scores = np.asarray(campp["tracks_to_wake_tracks"], dtype=np.float64)[..., selected]
+    if eres_scores.shape != (3, 2) or campp_scores.shape != (3, 2):
+        raise V41gFailure("identity diagnostic score-shape drift")
+    return np.minimum(eres_scores, campp_scores).argmax(axis=1).astype(int).tolist()
+
+
+def ensure_identity_diagnostics(protocol_path: Path, seal: dict[str, Any] | None = None) -> dict[str, Any]:
+    cfg = load_protocol(protocol_path)
+    root = output_root(cfg)
+    fresh = cfg["fresh_test"]
+    seal_path = root / str(fresh["seal_receipt"])
+    if seal is None:
+        if not seal_path.is_file():
+            raise V41gFailure("prediction seal is required before identity diagnostics")
+        seal = read_json(seal_path)
+    stage = root / "virgin_test" / "command"
+    diagnostic_path = stage / "v41b_neutral_diagnostics.jsonl"
+    receipt_path = stage / "V41G_LABEL_FREE_IDENTITY_DIAGNOSTICS_RECEIPT.json"
+    if receipt_path.is_file():
+        receipt = read_json(receipt_path)
+        _verify(diagnostic_path, receipt["diagnostics"]["sha256"])
+        return receipt
+    if diagnostic_path.exists():
+        raise V41gFailure("unreceipted V41g identity diagnostics exist")
+    neutral = read_jsonl(root / str(fresh["neutral_manifest"]))
+    expected_ids = [str(row["row_id"]) for row in neutral]
+    runtime = _runtime_protocol(protocol_path)
+    rows: list[dict[str, Any]] = []
+    score_ids: list[str] = []
+    for row_id, eres, campp in v41e._paired_score_rows(runtime, "virgin_test"):
+        score_ids.append(str(row_id))
+        rows.append({"row_id": str(row_id), "tracker_path": _identity_tracker_path(eres, campp)})
+    if score_ids != expected_ids:
+        raise V41gFailure("identity diagnostic score/neutral order mismatch")
+    hits = sorted({key for row in rows for key in row if key in FORBIDDEN_SEAL_FIELDS})
+    if hits:
+        raise V41gFailure(f"identity diagnostic forbidden fields: {hits}")
+    core.atomic_jsonl_new(diagnostic_path, rows)
+    receipt = {
+        "schema_version": 1,
+        "artifact_type": "V41G_LABEL_FREE_IDENTITY_DIAGNOSTICS_RECEIPT",
+        "protocol_id": PROTOCOL_ID,
+        "status": "POST_PREDICTION_SEAL_LABEL_FREE_DIAGNOSTICS_COMPLETE",
+        "created_at": core.utc_now(),
+        "rows": len(rows),
+        "path_rule": "per window argmax over command tracks of min(ERes2NetV2, CAM++) similarity to the content-selected separated wake track",
+        "prediction_effect": "none; diagnostics do not alter sealed probabilities or accept/reject decisions",
+        "diagnostics": {"path": str(diagnostic_path), "sha256": sha256_file(diagnostic_path)},
+        "forbidden_field_hits": hits,
+        "seal_receipt_sha256": sha256_file(seal_path),
+        "fresh_test_role_key_joins": 0,
+        "dataset_a_audio_access": 0,
+        "dataset_a_label_access": 0,
+        "formal_default_modified": False,
+        "protocol_sha256": sha256_file(protocol_path.resolve()),
+        "runner_sha256": sha256_file(Path(__file__).resolve()),
+        "git": _git_state(),
+    }
+    core.atomic_json_new(receipt_path, receipt)
+    return receipt
+
+
 def _metrics_with_negative_cp(predictions: list[bool], roles: list[dict[str, Any]]) -> dict[str, Any]:
     metrics = v41e._presence_metrics(predictions, roles)
     for condition in NEGATIVE_CONDITIONS:
@@ -813,6 +887,7 @@ def evaluate_fresh_test(protocol_path: Path) -> dict[str, Any]:
     seal = read_json(seal_path)
     prediction_path = Path(str(seal["prediction"]["path"]))
     _verify(prediction_path, seal["prediction"]["sha256"])
+    identity_diagnostic_receipt = ensure_identity_diagnostics(protocol_path, seal)
     predictions = read_jsonl(prediction_path)
     role_path = root / str(fresh["role_key"])
     roles = read_jsonl(role_path)
@@ -867,6 +942,7 @@ def evaluate_fresh_test(protocol_path: Path) -> dict[str, Any]:
         "post_test_diagnostic_best_equal_presence_proxy": diagnostic_best,
         "post_test_selection_warning": "The diagnostic best point is not a new untouched-test freeze. The pre-registered primary remains the V41g decision unless another unused-speaker confirmation is run.",
         "identity": identity,
+        "identity_diagnostics": identity_diagnostic_receipt,
         "primary_diagnostic_gates": gates,
         "primary_diagnostic_gate_pass": all(gates.values()),
         "seal_receipt_sha256": sha256_file(seal_path),
@@ -932,7 +1008,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--protocol", type=Path, default=DEFAULT_PROTOCOL)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    for name in ("verify", "freeze-head", "prepare-fresh", "run-fresh", "seal-fresh", "evaluate-fresh", "run-all"):
+    for name in (
+        "verify",
+        "freeze-head",
+        "prepare-fresh",
+        "run-fresh",
+        "seal-fresh",
+        "identity-diagnostics",
+        "evaluate-fresh",
+        "run-all",
+    ):
         subparsers.add_parser(name)
     args = parser.parse_args()
     protocol = args.protocol.resolve()
@@ -946,6 +1031,8 @@ def main() -> None:
         result = run_fresh_inference(protocol)
     elif args.command == "seal-fresh":
         result = seal_fresh_predictions(protocol)
+    elif args.command == "identity-diagnostics":
+        result = ensure_identity_diagnostics(protocol)
     elif args.command == "evaluate-fresh":
         result = evaluate_fresh_test(protocol)
     else:
