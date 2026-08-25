@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V56-r6-per-candidate-loop-r7",
+  "status": "PRE_REGISTERED_ADDITIVE_ORCHESTRATION_REPAIR_BEFORE_FRESH_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Keep the frozen R6 worker and validator unchanged while validating only the current candidate inside the benchmark loop and validating the complete four-candidate set after the loop.",
+  "parent_r6": {
+    "protocol": {
+      "path": "configs/v48_v56_efficiency_r6_protocol.json",
+      "sha256": "C824C7B584D6726AD605BAF0A9C8E58848477A21CDC3C10185777B152089327E"
+    },
+    "runner": {
+      "path": "src/v48_v56_efficiency_r6.py",
+      "sha256": "5E27977C7000106AC1085E190A6AB6FCD121CC1716250652BD001BF859482180"
+    },
+    "worker": {
+      "path": "src/v56_batch1_worker_r6.py",
+      "sha256": "E3B688A3A546CC799D0C32162408A4F044469F73B4CB75161F5B84710D01E419"
+    },
+    "controller": {
+      "path": "src/v48_v56_r6_autorun.py",
+      "sha256": "5434585ED29940D6B15AEED056E5CBF7E2EAC6D3E58F4C670DB7D2DC33626639"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_efficiency_r6.py",
+      "sha256": "47D5EDCFB08D0E846C9FF560568D79420EEB4577B78CD2CAEABC6897A4ED4C0B"
+    },
+    "freeze_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r6/R6_COMPARATOR_FREEZE_RECEIPT.json",
+      "sha256": "C77D85F982D36ED88254FF58FA67259F5494FAFFB2D8CC7DC66A306680059C72"
+    },
+    "takeover_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r6/R5_CROSS_DOMAIN_COMPARATOR_NO_GO_R6_TAKEOVER_RECEIPT.json",
+      "sha256": "4FF358D4A4CB3DC4117C18472DFB8FDB21CE2FFB0D9C14CB10C6BCAE85870C57"
+    },
+    "controller_no_go": {
+      "path": "D:/XH-202615_V43_V56/autorun_r6_v56/NO_GO_r6_benchmark_fresh_test.json",
+      "sha256": "4482673344FAC9FB3EF37AB753671B820EC34786F9ED80922B18FB576CCB4659"
+    }
+  },
+  "observed_failure": {
+    "stage": "r6_benchmark_fresh_test",
+    "failure": "After V56a validation, R6 called the all-four receipt validator and failed because the not-yet-run V56b receipt was absent.",
+    "model_calls_started_after_v56a_takeover": 0,
+    "prediction_rows_discarded": 0,
+    "fresh_external_test_role_key_joins": 0,
+    "dataset_a_label_access": 0
+  },
+  "repair": {
+    "scope": "benchmark loop orchestration only",
+    "inside_loop": "validate exactly the current candidate receipt",
+    "after_loop": "validate the complete four-candidate receipt set",
+    "r6_worker_modified": false,
+    "r6_same_domain_rule_modified": false,
+    "model_calls_modified": false,
+    "candidate_actions_modified": false,
+    "batch_size": 1,
+    "prediction_rows_discarded": 0,
+    "fresh_external_test_role_key_joins": 0,
+    "dataset_a_label_access": 0
+  },
+  "implementation": {
+    "runner": {
+      "path": "src/v48_v56_efficiency_r7.py",
+      "sha256": "750DA1EFE1E458DA484D27BEF81518A08140A7C506912CE71123E4794D9FEC04"
+    },
+    "controller": {
+      "path": "src/v48_v56_r7_autorun.py",
+      "sha256": "9EA19B0D24C55C0F71B61BC286BAB0B3FF9042A028D46C8F91564BAE1743D28A"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_efficiency_r7.py",
+      "sha256": "924B076C0F676A7AE90B215892427C819D1DC9A3F0415DDCDEDE8FEFC72CA3E6"
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

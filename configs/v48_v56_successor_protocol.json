@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V48-V56-successor-v1",
+  "status": "PRE_REGISTERED_BEFORE_V48_V56_EXTERNAL_TEST_MATERIALIZATION_OR_DATASET_A_PREDICTIONS",
+  "created_date": "2026-08-19",
+  "purpose": "Implement V48-V56 with one external AISHELL-1 development set, a newly selected speaker/file-disjoint untouched external test, immutable label-free Dataset A prediction seals, and one campaign-wide Dataset A label join after every runnable candidate is sealed or explicitly blocked.",
+  "master_campaign": {
+    "path": "configs/v43_v56_campaign_protocol.json",
+    "sha256": "D8E592C9F4568EF8A0681FA2AD579967E419F8E30A4D4FA075EFEBE440DEC54E",
+    "output_root": "D:/XH-202615_V43_V56",
+    "expected_a_rows": 1838,
+    "clean_manifest": "D:/XH-202615_V43_V56/manifests/clean_all_expert_manifest.jsonl",
+    "clean_manifest_sha256": "EE3C49DBE5462F010CF252A12D318D1BB6DBF79A068F80D10D8FA3A9407F3F72"
+  },
+  "r1_addendum": {
+    "protocol": "configs/v43r1_v46r1_addendum_protocol.json",
+    "protocol_sha256": "55D370AFCCC861D1DE09EDC136155E7D2C15BFF669A044E7BF96709CCC0EB740",
+    "runner": "src/v43r1_v46r1_campaign.py",
+    "runner_sha256": "0313B5AB29D6D0F055216777E1BE40C404A395CCDF5400EE648828BCEEF18C57",
+    "tests": "tests/test_v43r1_v46r1_campaign.py",
+    "tests_sha256": "A23736CF005E95558E888BFE88BCE0DEC7973FF4ADE21769614E2D87D659AE18",
+    "freeze_receipt": "D:/XH-202615_V43_V56/r1_control/R1_CAMPAIGN_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "7FC1CA0688B6D723ABFB82754D6C3C5973D8341DEEECF2BB8F8A9CB1EC6152C2",
+    "expected_augmented_candidate_count": 50
+  },
+  "implementation_dependencies": {
+    "v56_batch1_worker": {
+      "path": "src/v56_batch1_worker.py",
+      "sha256": "B0BC8854EC61ECA964645A2628508CE19E7D2CC206E06ECA63A284EB372714C8"
+    },
+    "v56_batch1_tests": {
+      "path": "tests/test_v56_batch1_worker.py",
+      "sha256": "585413F5A60C1665D621AAAEC8113E3F40CF4E143ABAF09CEDA422D3DE395E24"
+    },
+    "autorun_controller": {
+      "path": "src/v43r1_v56_autorun.py",
+      "sha256": "E50D5BA74336CB91BAA9786B6200646B350FE1D7CD546B9FF6E4511C67E67BAE"
+    },
+    "autorun_tests": {
+      "path": "tests/test_v43r1_v56_autorun.py",
+      "sha256": "173C6E8C99793974BC92D58247BD7761FCBD04AD73D5408E48534FE704AA57C0"
+    }
+  },
+  "output": {
+    "root": "D:/XH-202615_V43_V56/successor_v48_v56",
+    "external_root": "D:/XH-202615_V43_V56/successor_v48_v56/external",
+    "a_acoustic_root": "D:/XH-202615_V43_V56/successor_v48_v56/a_acoustic",
+    "freeze_receipt": "V48_V56_SUCCESSOR_FREEZE_RECEIPT.json",
+    "runner_freeze_receipt": "V48_V56_RUNNER_FREEZE_RECEIPT.json",
+    "experiment_matrix": "experiment_matrix.csv"
+  },
+  "external_dev": {
+    "dataset": "OpenSLR_SLR33_AISHELL-1_official_train",
+    "license": "Apache-2.0",
+    "base_protocol": "configs/v41e_aishell1_content_selected_tracker.json",
+    "base_protocol_sha256": "02E0162C12A906EABDE8B65D8B667C257EBD47281D35848F19EF7AA38B117216",
+    "source_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SOURCE_RECEIPT.json",
+    "source_receipt_sha256": "CD1AED8F13693671D53C818AD625ECCE121FBBC837ADED80D290F40F90585CA7",
+    "speaker_split": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SPEAKER_SPLIT.json",
+    "speaker_split_sha256": "9C1F9859AE31185B7257BE3A3950C02B2C5FF58BE2CF5BC5C2D50F51195F4DC8",
+    "manifest": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration_manifest.jsonl",
+    "manifest_sha256": "A175859429B6BBB953A5F227C64F85D4DF29BED5EFF76783523DEAD6DB23A2DC",
+    "wake_manifest": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration_wakes.jsonl",
+    "wake_manifest_sha256": "89C8647487C92C27276224B46A2D89F77999365451DB87FA779536A06C4DD818",
+    "rows": 3600,
+    "speakers": 60,
+    "target_present": 2400,
+    "target_absent": 1200,
+    "command_separation_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/command/SEPARATION_RECEIPT.json",
+    "command_separation_receipt_sha256": "342C21763A7E54003708443596A1E5FAB8D4D9F7701DB286649D6CD9EF5FA8FA",
+    "eres_command_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/command/ERES_COMMAND_SCORE_RECEIPT.json",
+    "eres_command_receipt_sha256": "CD3CCA4C2248D2580247F8620D0681EC8856737AC43CF77112FC08B073C1E944",
+    "campp_command_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/command/CAMPP_COMMAND_SCORE_RECEIPT.json",
+    "campp_command_receipt_sha256": "B5BD0AA66C7536926821605F9A0A2FC37AEBB5FD1471916E78FDAAEB46D14FD4",
+    "eres_wake_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/wake/ERES_WAKE_EMBEDDING_RECEIPT.json",
+    "eres_wake_receipt_sha256": "370B0F48FB6E04774869C7F667141E7B9CD82C94828AE27A61CBDAD09602AB3A",
+    "campp_wake_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/calibration/wake/CAMPP_WAKE_EMBEDDING_RECEIPT.json",
+    "campp_wake_receipt_sha256": "8F7A5923FAACD15B027754351DE2EBCC6F63D7AD231E4FB0E652A50B1072C681"
+  },
+  "historical_external_exclusions": {
+    "v41g_protocol": "configs/v41g_external_linear_acoustic_head.json",
+    "v41g_protocol_sha256": "BAA730DF90A68C57F78D78B48E73D2DD3FCB06A96D919E313249D3B4255F92A7",
+    "v41g_speaker_split": "D:/XH-202615_V41g_external_linear_acoustic_head/source/V41G_FRESH_SPEAKER_SPLIT.json",
+    "v41g_speaker_split_sha256": "CDBA9C5C45DDE0C21F1F0E65A917D805882A995346A3A33984365EA77F92E907",
+    "v41g_role_key_join_warning": "Historical V41g fresh test had two role-key reads and is excluded from V48-V56 model selection and final confirmation."
+  },
+  "fresh_external_test": {
+    "selection_seed": 20260830,
+    "materialization_seed": 20260831,
+    "speakers": 48,
+    "gender_balance": {"M": 24, "F": 24},
+    "selection": "Exclude every V41e dev/test and V41g fresh-test speaker. Within each gender, sort remaining eligible AISHELL-1 train speakers by stable SHA256(selection_seed, gender, speaker_id) and take the first quota.",
+    "rows": 3600,
+    "conditions": {
+      "clean_target_present": 600,
+      "wake_contaminated_command_clean": 600,
+      "command_overlap": 600,
+      "wake_contaminated_command_overlap": 600,
+      "target_absent": 600,
+      "wrong_enrollment": 600
+    },
+    "minimum_target_absent": 1200,
+    "role_key_join_count_max": 1,
+    "role_key_forbidden_before_all_external_models_and_predictions_freeze": true,
+    "speaker_split_file": "source/V48_V56_FRESH_SPEAKER_SPLIT.json",
+    "neutral_manifest": "fresh_test_neutral_manifest.jsonl",
+    "wake_manifest": "fresh_test_wakes.jsonl",
+    "role_key": "fresh_test_role_key.jsonl"
+  },
+  "dataset_a_inputs": {
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "paired_manifest_sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+    "neutral_input_manifest": "outputs/v23_blind_manifest.jsonl",
+    "neutral_input_manifest_sha256": "F1E8C5C26EBB98EB84EE522007905AACDDEA62DB47D26560D2DA5512E10941D1",
+    "neutral_input_audio_root": "work/v23_blind",
+    "v5_neutral": "work/v28_blind/v5_neutral.jsonl",
+    "v5_neutral_sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "firered_raw": "outputs/v27a_firered_shadow/raw.jsonl",
+    "firered_raw_sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5",
+    "sensevoice_raw": "outputs/v25a/raw/sensevoice_small/raw.jsonl",
+    "sensevoice_raw_sha256": "E639EDEE7597E99930BF3B620D7CD8722174EC18F2618FFBA6BC47F6BABED2DF",
+    "paraformer_raw": "outputs/v25a/raw/paraformer_large/raw.jsonl",
+    "paraformer_raw_sha256": "75E72F8288921BD301D81AA2532AE84B6BC565ACF95730E202E55C3797655B31",
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "label_join_count_max": 1
+  },
+  "models": {
+    "mossformer": {
+      "runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+      "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+      "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+      "max_tracks": 2,
+      "preferred_batch_size": 32
+    },
+    "eres2netv2": {
+      "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+      "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+      "batch_size": 96
+    },
+    "campp": {
+      "model_id": "iic/speech_campplus_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+      "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+      "batch_size": 128
+    },
+    "firered": {
+      "code_root": "D:/XH-202615_V27a_code/repo",
+      "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+      "model_root": "D:/XH-202615_V27a_source_audit",
+      "model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+      "smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+      "preferred_batch_size": 8,
+      "fallback_batch_sizes": [4, 2, 1],
+      "decode": {
+        "use_gpu": true,
+        "use_half": true,
+        "beam_size": 3,
+        "nbest": 1,
+        "decode_max_len": 0,
+        "softmax_smoothing": 1.25,
+        "aed_length_penalty": 0.6,
+        "eos_penalty": 1.0,
+        "return_timestamp": false,
+        "elm_dir": "",
+        "elm_weight": 0.0
+      }
+    },
+    "sensevoice": {
+      "model_id": "iic/SenseVoiceSmall",
+      "model_path": "C:/Users/wfy/.cache/modelscope/hub/models/iic/SenseVoiceSmall",
+      "weight_file": "model.pt",
+      "weight_sha256": "833CA2DCFDF8EC91BD4F31CFAC36D6124E0C459074D5E909AEC9CABE6204A3EA",
+      "language": "zh",
+      "use_itn": true,
+      "batch_rows": 16
+    },
+    "paraformer": {
+      "model_id": "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "model_path": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+      "weight_file": "model.pt",
+      "weight_sha256": "3D491689244EC5DFBF9170EF3827C358AA10F1F20E42A7C59E15E688647946D1",
+      "batch_rows": 16
+    },
+    "qwen": {
+      "model_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "weight_file": "model.safetensors-00001-of-00001.safetensors",
+      "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "dtype": "bfloat16",
+      "device": "cuda:0",
+      "do_sample": false,
+      "enable_thinking": false,
+      "max_new_tokens_pragmatics": 128,
+      "max_new_tokens_selector": 32,
+      "batch_size": 8
+    }
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "canonical_seconds": 4.5,
+    "chunk_start_samples": [0, 20000, 40000],
+    "chunk_samples": 32000,
+    "overlap_samples": 12000,
+    "shard_rows": 64,
+    "peak_limit": 0.95,
+    "crossfade": "complementary_sine_squared"
+  },
+  "text_guard": {
+    "strip_control_tokens": true,
+    "reject_empty": true,
+    "reject_obvious_repetition": true,
+    "reject_illegal_characters": true,
+    "reference_length_forbidden": true,
+    "dataset_a_dictionary_forbidden": true
+  },
+  "family_vote": {
+    "families": {
+      "firered_raw": ["firered_raw"],
+      "firered_tse": ["firered_track_top1", "firered_track_top2"],
+      "sensevoice": ["sensevoice_raw"],
+      "paraformer": ["paraformer_raw"]
+    },
+    "priority": ["firered_raw", "sensevoice", "paraformer", "firered_tse"],
+    "external_weight_rule": "For each family use max(0.25,min(2.0,(1-CER_family)/(mean_family(1-CER)+1e-12))). CER is computed on external-dev target-present rows only. A family with multiple texts first uses its deterministic exact-vote representative.",
+    "tie_break": "family_priority_then_source_priority"
+  },
+  "bootstrap_track": {
+    "enrollment": "wake_text_selected_separated_track",
+    "score": "elementwise_min(ERes2NetV2,CAM++)",
+    "top1": "best_non_OFF_path_from_the_fixed_V53_four_state_global_tracker",
+    "top2": "second_best_distinct_non_OFF_path_from_the_same_global_tracker",
+    "track_indices_are_permutation_equivariant": true
+  },
+  "v48": {
+    "actions": ["A0_empty", "A1_firered_raw", "A2_firered_track_top1", "A3_v5_or_sensevoice", "A4_family_vote"],
+    "positive_utility": "reference_character_count_minus_action_edit_distance",
+    "negative_utility": "zero_for_empty_else_minus_false_accept_penalty",
+    "penalties": {
+      "V48_cer_priority": 20.07,
+      "V48_balanced": 40.14,
+      "V48_rr_priority": 80.28
+    },
+    "estimator": {"type": "StandardScaler_plus_Ridge_multioutput", "alpha": 100.0, "fit_intercept": true},
+    "tie_break_actions": ["A0_empty", "A1_firered_raw", "A2_firered_track_top1", "A3_v5_or_sensevoice", "A4_family_vote"]
+  },
+  "v49": {
+    "estimator": {
+      "type": "HistGradientBoostingClassifier",
+      "learning_rate": 0.05,
+      "max_iter": 80,
+      "max_leaf_nodes": 7,
+      "max_depth": 3,
+      "min_samples_leaf": 60,
+      "l2_regularization": 10.0,
+      "random_state": 20260832,
+      "early_stopping": false
+    },
+    "oracle_action_utility_penalty": 40.14,
+    "candidates": {
+      "V49a_empty_vs_raw": ["A0_empty", "A1_firered_raw"],
+      "V49b_empty_vs_raw_vs_track": ["A0_empty", "A1_firered_raw", "A2_firered_track_top1"],
+      "V49c_add_text_features": ["A0_empty", "A1_firered_raw", "A2_firered_track_top1", "A3_v5_or_sensevoice", "A4_family_vote"]
+    },
+    "forbidden_features": ["reference_length", "reference_text", "cer", "dataset_a_dictionary", "human_listening", "source_condition", "target_present"]
+  },
+  "v50": {
+    "beta": 0.5,
+    "features": ["target_max", "target_top2_mean", "target_consecutive", "positive_margin_fraction", "dual_backbone_min", "track_gap", "interferer_max", "target_minus_beta_interferer"],
+    "threshold_grid": [-0.2, -0.1, 0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7],
+    "dev_selection": "Among points with target-absent one-sided CP95<=0.01 choose maximum target recall; ties choose the higher threshold.",
+    "interferer_available_rule": "The non-selected separated wake track is an interferer prototype only when absolute wake-text content margin is at least 0.12 and both backbones have finite nonzero raw-to-wake-track score vectors; this prevents a missing track from being treated as a zero prototype.",
+    "missing_interferer_policy": "Use target-only branch and record no_interferer_prototype; never synthesize a zero interferer vector."
+  },
+  "v51": {
+    "states": ["OFF", "TARGET_ON_TRACK_0", "TARGET_ON_TRACK_1"],
+    "off_emission": 0.0,
+    "target_emission": "v50_target_minus_beta_interferer_margin",
+    "transitions": {
+      "off_to_target": -0.15,
+      "target_to_off": -0.10,
+      "same_target_track": 0.0,
+      "track_swap": -0.30,
+      "off_stay": 0.0
+    },
+    "presence_path_rule": "at_least_two_target_windows_and_best_minus_second_path>=0.03",
+    "permutation_test_required": true
+  },
+  "v52": {
+    "hypotheses": ["whole_wake", "wake_track_0", "wake_track_1"],
+    "top2_keep_rule": "keep both separated wake tracks when wake text content similarity tie or absolute margin<0.12",
+    "ranking": "wake_text_coverage_then_dual_backbone_stability_then_lower_leakage_then_track_index",
+    "identity_gate": {"target_recall_min": 0.97, "complex_recall_min": 0.90, "fpr_cp_upper_max": 0.01}
+  },
+  "v53": {
+    "V53a_dual_track_global_cluster": {"status": "RUNNABLE", "supported_k": [2]},
+    "V53b_variable_K_tracker": {"status": "BLOCK_IF_NO_K3_BACKEND", "required_k": [1, 2, 3]},
+    "V53c_recursive_third_track": {"status": "BLOCK_IF_NO_FROZEN_RECURSIVE_RESIDUAL_BACKEND"},
+    "V53d_true_three_speaker_backend": {"status": "UNRUN_IF_NO_NATIVE_THREE_SPEAKER_BACKEND"},
+    "global_states": ["OFF", "UNKNOWN", "TARGET_ON_TRACK_0", "TARGET_ON_TRACK_1"],
+    "global_tracker": {
+      "off_emission": 0.0,
+      "unknown_emission": "max_track_margin_minus_absolute_track_gap_minus_unknown_bias",
+      "unknown_bias": 0.05,
+      "transitions": {
+        "off_stay": 0.0,
+        "off_to_unknown": -0.05,
+        "off_to_target": -0.15,
+        "unknown_to_off": -0.05,
+        "unknown_stay": -0.02,
+        "unknown_to_target": -0.05,
+        "target_to_off": -0.10,
+        "target_to_unknown": -0.05,
+        "same_target_track": 0.0,
+        "track_swap": -0.30
+      },
+      "presence_path_rule": "at_least_two_target_windows_and_best_minus_second_path_ge_0.03",
+      "track_tie_policy": "UNKNOWN_for_reconstruction",
+      "permutation_test_required": true
+    },
+    "outputs": ["coverage", "switch_count", "unknown_fraction", "track_integrity"]
+  },
+  "v54": {
+    "texts": ["v5_raw", "firered_raw", "firered_target_top1", "firered_target_top2"],
+    "audio_checks": ["sample_rate", "duration", "peak", "clipping", "empty_track", "track_alignment"],
+    "no_reliable_target_activity": "empty_or_raw_fallback_according_to_candidate_never_interferer_fill",
+    "firered_failure": "raw_fallback",
+    "selector": {"type": "StandardScaler_plus_Ridge_multioutput", "alpha": 100.0, "fit_intercept": true, "utility_penalty": 40.14, "dev_only": true}
+  },
+  "v55": {
+    "pipeline": ["v52_v53_acoustic_attribution", "v54_multi_asr", "external_weighted_family_vote", "v43r1_pragmatics", "conflict_only_qwen_candidate_id"],
+    "qwen_selector_schema": {"candidate_id": "one_of_present_nonempty_candidate_ids", "reason": "short_string"},
+    "qwen_forbidden": ["free_generation", "text_correction", "empty_action", "reference", "label", "cer", "pos_neg"],
+    "failure_fallback": "previous_fixed_layer_candidate"
+  },
+  "v56": {
+    "quality_baseline_selection": "Before opening the fresh-test role key, select on external dev the highest equal-weight quality V55 candidate that has target-absent CP95<=0.01 and target recall>=0.90; ties choose fewer expensive calls in order separator, track-ASR, Qwen. Freeze the selected candidate before any fresh-test prediction seal.",
+    "rules": {
+      "V56a_skip_equal_qwen": "skip Qwen when every nonempty candidate text is identical",
+      "V56b_skip_track_asr_after_reject": "skip target-track ASR when frozen pragmatics on the raw representative is a valid reject",
+      "V56c_skip_separation_when_stable": "skip separator when raw presence probability is outside the frozen gray zone and family text consensus has at least three families with margin at least two",
+      "V56d_conflict_only_expensive_path": "run top2, second ASR and Qwen only on identity or text conflict"
+    },
+    "raw_presence_gray_zone": [0.10, 0.90],
+    "batch_size_for_efficiency": 1,
+    "quality_loss_allowed": 0.0
+  },
+  "external_reporting": {
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20260833,
+    "cluster": "enrollment_speaker_id",
+    "cp_confidence_one_sided": 0.95,
+    "full_gate_fpr_cp_upper_max": 0.01,
+    "clean_target_recall_min": 0.97,
+    "complex_target_recall_min": 0.90
+  },
+  "dataset_a_reporting": {
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "reference_characters": 9512,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20260834,
+    "familywise_method": "Holm-Bonferroni",
+    "single_label_join_after_every_runnable_candidate_is_sealed_or_blocked": true,
+    "singleton_heavy_cluster_warning_required": true,
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "failure_policy": {
+    "single_row": "fallback_to_previous_fixed_version_output",
+    "timeout": "fallback_to_previous_fixed_version_output",
+    "row_operation_timeout_seconds": 300,
+    "oom": "halve_microbatch_then_single_row_fallback",
+    "model_unavailable": "atomically_fallback_entire_candidate_to_v5",
+    "global_failure": "atomically_fallback_entire_candidate_to_v5",
+    "partial_checkpoint": true,
+    "immutable_receipts": true
+  },
+  "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id", "target_present", "condition", "speaker_id"],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

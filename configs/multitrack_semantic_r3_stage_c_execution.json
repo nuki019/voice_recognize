@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "execution_id": "XH-202615-R3-STAGE-C-FULL-EXTERNAL-DEV-20260822",
+  "status": "FROZEN_BEFORE_CTC_PROJECTION_AND_FULL_EXTERNAL_DEV_MATERIALIZATION",
+  "scope": {
+    "external_dev_only": true,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "parent_protocol": {
+    "path": "configs/multitrack_semantic_r3_gate_audit_protocol.json",
+    "sha256": "D3E0BF44CF7B452EFA029D4832B126B479B5F6D225D651CF6EA78FEBA0DDEAD7"
+  },
+  "stage_b_go_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/R3_MINIMAL_CAUSAL_CORE_RECEIPT.json",
+    "sha256": "E3E84AD7D65988A52C98FA8702427D5301189664E688723662E6BAEF5E244FA4",
+    "required_status": "MINIMAL_CAUSAL_CORE_GO_TO_FULL_EXTERNAL_DEV"
+  },
+  "batch_acceleration_no_go_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_BATCH_ACCELERATION_NO_GO_RECEIPT.json",
+    "sha256": "5F5DC0290B20A6913738633BC636C335826DA22165C34E0F616C89A3CC6A16C8",
+    "certified_separator": "I1_clearvoice_file_b1_float"
+  },
+  "recipe_assignment_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_EXTERNAL_RECIPE_ASSIGNMENT_RECEIPT.json",
+    "sha256": "DC61194940D5288D714DD5EC7F3492F325E7C7DDEB77D64369F8487F84FD3B5B"
+  },
+  "dev_assignment": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_EXTERNAL_DEV_SOURCE_ASSIGNMENT.jsonl",
+    "sha256": "64357FC46D12E6B22ABF8AB5692AA10212A2E658CC815672D0CEF28A29290C68",
+    "rows": 7200,
+    "source_slots": 16200,
+    "speakers": 60
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev",
+  "firered": {
+    "code_root": "D:/XH-202615_V27a_code/repo",
+    "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "code_tree_file_count": 96,
+    "code_tree_manifest_sha256": "47E756FC768625499B04C24E8CF9AA738DDB2CB3F8E2D1394576A59C26BABED6",
+    "model_root": "D:/XH-202615_V27a_source_audit",
+    "assets": {
+      "model.pth.tar": "4677CBD30988D63ED3E777F6A42A1E5260A3865317F6E15E488BEF40954F7054",
+      "train_bpe1000.model": "473BBC157CB4EADE2059B30A3C877A1C29BD50CADBFBED869AE36EEADE7FEE07",
+      "dict.txt": "4F86DB5542D6A1A2AF73A796CFCC74ABB82427C7C0B008AED01F0A8362BCE465",
+      "cmvn.ark": "6EFBA6105429D1630C05D818D956BFE4EDFAD37A04B3B27BB5A029B9ADB37945",
+      "configuration.json": "C57F6A580D63F7465C6A22BA95847AEE05A1AE1181F5ABDDFFB943D9FEBDA061"
+    },
+    "use_gpu": true,
+    "use_half": true,
+    "beam_size": 3,
+    "nbest": 1,
+    "preferred_batch": 12,
+    "oom_batch_ladder": [12, 8, 4, 2, 1],
+    "cuda_capacity_error_aliases": [
+      "out of memory",
+      "cudaerrormemoryallocation",
+      "unable to find an engine to execute this computation"
+    ]
+  },
+  "ctc_projection": {
+    "condition": "two_independent_carriers_same_reference",
+    "required_alignment_marker": "CTC_PROJECTION_REQUIRED",
+    "expected_cases": 600,
+    "expected_items": 1200,
+    "expected_roles": ["carrier_a", "carrier_b"],
+    "phrase_characters": 4,
+    "align_full_official_transcript": true,
+    "phrase_token_location": "earliest_exact_token_subsequence",
+    "blank_id": 0,
+    "frame_clock": "direct_encoder_frame_projection_to_verified_waveform_duration",
+    "context_padding_samples": 0,
+    "boundary_clipping_allowed": false,
+    "human_rewrite_allowed": false,
+    "shard_items": 64,
+    "segment_subtype": "PCM_16"
+  },
+  "materialization": {
+    "expected_rows": 7200,
+    "expected_wake_audio_files": 7200,
+    "expected_command_audio_files": 3600,
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "wav_subtype": "PCM_16",
+    "silence_rms_epsilon": 1e-8,
+    "shared_peak_limit": 0.95,
+    "source_normalization": "none",
+    "per_component_clipping_allowed": false,
+    "shared_gain_scope": "all_components_of_one_materialized_mixture",
+    "zero_pad_before_first_component_samples": 0,
+    "zero_pad_after_last_component_samples": 0,
+    "single_or_wake_registration_interferer_offset": "start_aligned",
+    "end_to_end_overlap_offset": "target_tail_with_interferer_head_exact_fraction_of_shorter_component",
+    "two_carrier_phrase_alignment": "start_aligned_equal_active_rms",
+    "sir_definition": "20*log10(rms(target_active)/rms(scaled_interferer_active))",
+    "overlap_fraction_values": [0.5, 1.0],
+    "shard_rows": 64,
+    "neutral_manifest_allowed_fields": [
+      "neutral_id",
+      "wake_audio_path",
+      "wake_audio_sha256",
+      "wake_text",
+      "command_audio_path",
+      "command_audio_sha256"
+    ],
+    "neutral_manifest_forbidden_key_fragments": [
+      "split",
+      "reference",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "condition",
+      "role",
+      "speaker",
+      "target",
+      "interferer",
+      "source",
+      "expected"
+    ]
+  },
+  "execution": {
+    "seed": 20260906,
+    "single_writer": true,
+    "writer_lock": "R3_STAGE_C_WRITER.lock",
+    "atomic_shard_receipts": true,
+    "append_only_frozen_artifacts": true,
+    "official_separator_batch_size": 1,
+    "research_batch_may_exceed_one": true
+  }
+}

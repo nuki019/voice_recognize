@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "spec_id": "XH-202615-R3-INTERFACE-EQUIVALENCE-E1-20260821",
+  "status": "FROZEN_BEFORE_E1_CASE_MATERIALIZATION_AND_GPU",
+  "main_protocol": {
+    "path": "configs/multitrack_semantic_r3_gate_audit_protocol.json",
+    "sha256": "D3E0BF44CF7B452EFA029D4832B126B479B5F6D225D651CF6EA78FEBA0DDEAD7"
+  },
+  "causal_core_protocol": {
+    "path": "configs/multitrack_semantic_r3_minimal_causal_core_addendum.json",
+    "sha256": "87C0ED3545850A6D2C08B517D3C98B6FD732777AB379ED28FAEB69D9AD0CCA88"
+  },
+  "materialization_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/R3_MINIMAL_CAUSAL_PROBE_MATERIALIZATION_RECEIPT.json",
+    "sha256": "2A407355056E55CC9555B251389ADA1783BC4ABFC171BEEC8FA7901BE1D4A8D2"
+  },
+  "neutral_source_manifest": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/R3_MINIMAL_CAUSAL_PROBE_NEUTRAL_MANIFEST.jsonl",
+    "sha256": "9C666E51A252644C820347EBAEE47B0182120F8B8AA99521729B78420A7FA805",
+    "rows": 512
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/interface_equivalence",
+  "case_generation": {
+    "seed": 20260903,
+    "total_rows": 512,
+    "strict_silence_rows": 8,
+    "near_silence_rows": 8,
+    "near_silence_pcm16_amplitude": 0.000030517578125,
+    "normal_rows": 496,
+    "duration_seconds": [0.5, 2.0, 4.5, 6.0, 12.0],
+    "input_gain_db": [-30.0, -20.0, -10.0, 0.0],
+    "shorter_audio_rule": "deterministic_seeded_crop",
+    "longer_audio_rule": "right_zero_pad",
+    "serialization_subtype": "PCM_16",
+    "sample_rate_hz": 16000,
+    "premodel_strict_silence_action": "technical_reject_both_I1_and_I3"
+  },
+  "reference": {
+    "id": "I1_clearvoice_file_b1_float",
+    "implementation": "ClearVoice DataReader plus official decode_one_audio through file-mode wrapper",
+    "output": "float result before any write",
+    "datareader_scalar_restored": false
+  },
+  "accelerated_candidate": {
+    "id": "I3_per_item_batched_equivalent",
+    "per_item_audio_norm": true,
+    "batch_shared_rms_forbidden": true,
+    "full_equivalence_preferred_batch": 64,
+    "oom_batch_ladder": [64, 48, 32, 24, 16, 8, 4, 2, 1],
+    "composition_subset_rows": 64,
+    "composition_batch_sizes": [1, 8, 16, 32, 48, 64]
+  },
+  "hard_gates": {
+    "shape_length_finite_failures_max": 0,
+    "waveform_cosine_min": 0.999,
+    "postscaled_rms_relative_error_max": 0.01,
+    "maximum_absolute_error_max": 0.005,
+    "campp_embedding_cosine_min": 0.995,
+    "eres2netv2_embedding_cosine_min": 0.995,
+    "technical_decision_exact_match": true,
+    "batch_composition_invariance": true,
+    "unpostscaled_clip_fraction_action": "audit_only_never_reject"
+  },
+  "failure_actions": {
+    "I1_contract_failure": "WRITE_R3_INTERFACE_NO_GO_AND_STOP",
+    "I3_any_gate_failure": "WRITE_R3_BATCH_ACCELERATION_NO_GO_AND_CONTINUE_WITH_I1_BATCH1"
+  },
+  "research_batch_is_official_efficiency_evidence": false,
+  "official_efficiency_batch_size": 1,
+  "external_test_access": 0,
+  "dataset_a_audio_access": 0,
+  "dataset_a_label_access": 0
+}

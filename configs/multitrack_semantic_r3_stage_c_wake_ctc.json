@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_ROLE_BLIND_WAKE_CTC_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-WAKE-CTC-20260822",
+  "status": "PREREGISTERED_DURING_WAKE_AED_ASR_BEFORE_FULL_EXTERNAL_DEV_ROLE_KEY_JOIN",
+  "scope": {
+    "external_dev_only": true,
+    "role_key_access": 0,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "item_index": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ROLE_BLIND_ITEM_INDEX.jsonl",
+      "sha256": "7073FB77D89E4739A61A061756E1E49FB481565948D159C8A85A801BF331EEDE",
+      "rows": 10800,
+      "wake_rows": 7200
+    },
+    "global_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_G0_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "AA43ADE99125D14E7B81C802271C1FBF3C052BBCA04A9770E35319D6B4AA09B7",
+      "rows": 25042,
+      "wake_rows": 16151
+    },
+    "gate_trace_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ACOUSTIC_GATE_TRACE_RECEIPT.json",
+      "sha256": "2501BF579936E64D68C8DE35B82454FCDA6B1452BE9432B5D053FE739923796C",
+      "required_status": "FULL_ROLE_BLIND_ACOUSTIC_GATE_TRACE_COMPLETE"
+    }
+  },
+  "firered": {
+    "code_root": "D:/XH-202615_V27a_code/repo",
+    "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "model_root": "D:/XH-202615_V27a_source_audit",
+    "model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "assets": {
+      "model.pth.tar": "4677CBD30988D63ED3E777F6A42A1E5260A3865317F6E15E488BEF40954F7054",
+      "train_bpe1000.model": "473BBC157CB4EADE2059B30A3C877A1C29BD50CADBFBED869AE36EEADE7FEE07",
+      "dict.txt": "4F86DB5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+      "cmvn.ark": "6EFBA6105429D1630C05D818D956BFE4EDFAD37A04B3B27BB5A029B9ADB37945",
+      "configuration.json": "C57F6A580D63F7465C6A22BA95847AEE05A1AE1181F5ABDDFFB943D9FEBDA061"
+    },
+    "use_gpu": true,
+    "use_half": true,
+    "blank_id": 0,
+    "initial_batch": 12,
+    "oom_batch_ladder": [12, 8, 4, 2, 1],
+    "capacity_error_aliases": [
+      "out of memory",
+      "cudaerrmemoryallocation",
+      "cudaerrormemoryallocation",
+      "unable to find an engine to execute this computation"
+    ]
+  },
+  "execution": {
+    "seed": 20260822,
+    "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/wake_ctc",
+    "smoke_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/wake_ctc_smoke_20260822",
+    "writer_lock": "R3_STAGE_C_WAKE_CTC_WRITER.lock",
+    "rows_per_shard": 96,
+    "smoke_rows": 24,
+    "raw_output": "R3_STAGE_C_WAKE_CTC_FEATURES.jsonl",
+    "progress": "R3_STAGE_C_WAKE_CTC_PROGRESS.json",
+    "receipt": "R3_STAGE_C_WAKE_CTC_RECEIPT.json",
+    "smoke_receipt": "R3_STAGE_C_WAKE_CTC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "R3_STAGE_C_WAKE_CTC_FREEZE_RECEIPT.json",
+    "single_writer": true,
+    "atomic_shard_receipts": true,
+    "resume_by_validating_shard_receipts": true,
+    "forbidden_output_keys": [
+      "split",
+      "reference",
+      "reference_text",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "original_id",
+      "target_speaker_id",
+      "condition",
+      "task",
+      "source_slots"
+    ]
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

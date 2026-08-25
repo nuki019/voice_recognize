@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V56-true-batch1-instrumentation-r4",
+  "status": "PRE_REGISTERED_ADDITIVE_EFFICIENCY_INSTRUMENTATION_REPAIR_BEFORE_FRESH_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Resume the already-live R3 V56 batch-size-one checkpoints while preventing the experiment harness from rewriting and fsyncing the complete runtime snapshot after every model sub-call.",
+  "parent_r3": {
+    "protocol": {
+      "path": "configs/v48_v56_pragmatics_r3_protocol.json",
+      "sha256": "4568CFB16AAFDCBCE109960DC6BAFAAB9DEB8933A0D4C8E734146A0A8BB5932E"
+    },
+    "runner": {
+      "path": "src/v48_v56_pragmatics_r3.py",
+      "sha256": "A82D9433CAC794A522F9DD089ECA27A922E71BFE258F150A469E44495B758DC4"
+    },
+    "worker": {
+      "path": "src/v56_batch1_worker_r3.py",
+      "sha256": "4CA88AB11F5AF14F59111017156462F508669C18E885E1B50AFA33C7EE29BB53"
+    },
+    "controller": {
+      "path": "src/v48_v56_r3_autorun.py",
+      "sha256": "8F4A253B1D4C48EB8787DC079A2567A5843DFBA0CD858E2014D574A449E9AE41"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_pragmatics_r3.py",
+      "sha256": "1716625B0860718F6525520C066A62B3D4383CE5EEE0988288748EED1671DCB7"
+    }
+  },
+  "observed_pathology": {
+    "root_cause": "RuntimeStats.persist atomically rewrote and fsynced the entire growing runtime_checkpoint.json after every model sub-call, while the independently fsynced row prediction checkpoints already provided exact-prefix recovery. At roughly 3000 wake-track rows, bookkeeping reduced progress to single-digit rows per 50 seconds although per-row model latency remained about 1.5-1.9 seconds and fallbacks remained empty.",
+    "evidence_runtime_checkpoint": "D:/XH-202615_V43_V56/successor_v48_v56_r3/efficiency/fresh_test/V56a_skip_equal_qwen/runtime_checkpoint.json",
+    "evidence_prediction_checkpoint": "D:/XH-202615_V43_V56/successor_v48_v56_r3/efficiency/fresh_test/V56a_skip_equal_qwen/wake_track_asr.partial.jsonl",
+    "prediction_failure": false,
+    "instrumentation_no_go": true,
+    "fresh_external_test_role_key_joins_at_registration": 0,
+    "dataset_a_label_joins_at_registration": 0
+  },
+  "repair": {
+    "full_runtime_snapshot_every_operations": 64,
+    "full_runtime_snapshot_max_interval_seconds": 120.0,
+    "force_full_snapshot_before_final_efficiency_receipt": true,
+    "prediction_checkpoints_append_only_fsync_per_row_unchanged": true,
+    "candidate_actions_unchanged": true,
+    "model_calls_unchanged": true,
+    "row_timeout_and_fallbacks_unchanged": true,
+    "batch_size": 1,
+    "resume_existing_r3_live_checkpoints_in_place": true,
+    "discarded_prediction_rows": 0,
+    "r3_frozen_files_modified": false
+  },
+  "implementation": {
+    "runner": {
+      "path": "src/v48_v56_efficiency_r4.py",
+      "sha256": "1B697EFC7AAE6ED937A1C867113B3AB5A9D4DAF9799F3D7BBD346E8516F24042"
+    },
+    "worker": {
+      "path": "src/v56_batch1_worker_r4.py",
+      "sha256": "81C77E10739AF4EA0B63F1564D7374584404D4D69EFE770A130FADCE821A8692"
+    },
+    "controller": {
+      "path": "src/v48_v56_r4_autorun.py",
+      "sha256": "A16BB9DC7A01494416903A6EAA65E1CE4EEFEE0CBF23E6066DEF9246D2EB5483"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_efficiency_r4.py",
+      "sha256": "1BFEE83E53064691231403A64C36283431CD2E156CBEAD72D5B85FE5759E7F2A"
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

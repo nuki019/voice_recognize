@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R2_EVALUATION_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-R2-EVALUATION-20260824",
+  "status": "PREREGISTERED_AFTER_ALL_TWELVE_R2_PREDICTION_SEALS_BEFORE_SNAPSHOT_JOIN",
+  "scope": {
+    "a_domain_only": true,
+    "candidate_predictions_complete": true,
+    "original_dataset_a_key_rereads": 0,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "r1_snapshot_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_EVALUATION_SNAPSHOT_RECEIPT.json",
+      "sha256": "18C8581E91316DA31EEA26AC0FCD5200BE0C619815A926DABA7AF0D42EA573F3",
+      "required_status": "A_DOMAIN_R1_EVALUATION_KEYS_SNAPSHOTTED_ONCE"
+    },
+    "r1_evaluation_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_EVALUATION_VERIFY_RECEIPT.json",
+      "sha256": "69EE69CD164144A4A1C535B33E0CDD154383DA20A276EA527547A194A719C5DA",
+      "required_status": "A_DOMAIN_R1_TOTAL_EVALUATION_VERIFIED"
+    },
+    "evaluation_snapshot": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_EVALUATION_SNAPSHOT.jsonl",
+      "sha256": "0E498D2FDF76A4A891783213624450918A0B265275116FC249DDC3C865EFF0B4",
+      "rows": 1838
+    },
+    "text_pool_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/A_DOMAIN_R2_TEXT_POOL_VERIFY_RECEIPT.json",
+      "sha256": "CB5FA532D1F34BDC7269EC5613CE916992BDC733FE8297C7A60934243FC59D1A",
+      "required_status": "A_DOMAIN_R2_TEXT_POOL_VERIFIED"
+    },
+    "qwen_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/A_DOMAIN_R2_RESTRICTED_QWEN_VERIFY_RECEIPT.json",
+      "sha256": "421442172E890F15CF81135CB010FC308DA5846E66675B16E14FD94DE8FA1B30",
+      "required_status": "A_DOMAIN_R2_RESTRICTED_QWEN_VERIFIED"
+    },
+    "text_hypotheses": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/A_DOMAIN_R2_TEXT_HYPOTHESES.jsonl",
+      "sha256": "2C08CD5493953400EAF581ED47ACFBE552FFA548F640E9D5BF6A8BF990AC8EC5",
+      "rows": 1838
+    },
+    "qwen_trace": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/A_DOMAIN_R2_RESTRICTED_QWEN_TRACE.jsonl",
+      "sha256": "61A266CC598E11F44D9FD04F77D2749B21347FE782E28E1CDAF5383618A2A335",
+      "rows": 1838
+    },
+    "reused_r1_evaluation_runner": {
+      "path": "src/multitrack_a_domain_r1_evaluation.py",
+      "sha256": "CEEEFD8F3909F266D472AFDD5DFF43FCD0318D1F61F3A4F3E9F914CAC0AB8B20"
+    },
+    "reused_metric_core": {
+      "path": "src/multitrack_semantic_r2.py",
+      "sha256": "8E12CCD8AC9476C76330F07A9DD5995BE142EEBED46DC0B58DA27344C417FE59"
+    }
+  },
+  "baseline": {
+    "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/baseline/V5/predictions_sealed.jsonl",
+    "prediction_sha256": "59FCD8A6E6C8256BEBDED043A7035CE79D7B8E0EEBD948F18CC8AB4553278DBE",
+    "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/baseline/V5/prediction_seal_receipt.json",
+    "seal_sha256": "DB41FEFFDB119EF90D144AE5025E8406DE03DD0E3750EC0F75DFFF63540C9381"
+  },
+  "candidates": {
+    "R2G1_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G1_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "373E7965028C81E7CB238E656F7F312719E82EABAC45FD262E3A1B98B75BA90D",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G1_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "1C4DAA851328D3886C2A43562AAF687786378076E19555BEC016AE4CDC102B11",
+      "gate": "G1_high_recall", "pool": "track", "stage": "fixed"
+    },
+    "R2G1_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G1_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "5511031CA7B35ED6B605896A238FE628CCDAE2A983127B33F86A8C016198D705",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G1_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "480DB9C8DDD8E04F77055FE4965B121A454DE3260FC35E08929AB3758DC4C765",
+      "gate": "G1_high_recall", "pool": "full", "stage": "fixed"
+    },
+    "R2G1_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G1_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "B03C403EE3626A9812C0B2A20AAB80D1CA1F73B419220B277EDC1DECBAFD7DEA",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G1_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "CDDEBB8E6656228377219F5ADACDA16C9452BBE37E88AC0C562387D96A5CB97A",
+      "gate": "G1_high_recall", "pool": "full", "stage": "qwen_scaffold"
+    },
+    "R2G2_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G2_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "2BE17D98937AA9A7AD284561B2636F0FF7FF141F3E83B1F9B45F6DB41CA737EC",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G2_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "C74E43DFB76ECC48417E888A81109D11D06D2D88D609A000672CE50F37DF5BB9",
+      "gate": "G2_fpr20", "pool": "track", "stage": "fixed"
+    },
+    "R2G2_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G2_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "FE4F62DC456B868EF1B7CEAAE49CCB38E78402636293E7DDFC8C2A52EC67E2A5",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G2_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "42151E16237720095D6DFAC243E61442E27B579BEA220CFEC780DEED57AD6209",
+      "gate": "G2_fpr20", "pool": "full", "stage": "fixed"
+    },
+    "R2G2_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G2_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "3C907D2E9E6F8DC76028C666F0AD5DB9F8D3A85587533F9144106BC29D1E3648",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G2_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "0378FF8CF58C4123E926F57C5A95A0D5958B48EE9F33F7CC1CD5DCD087FA155A",
+      "gate": "G2_fpr20", "pool": "full", "stage": "qwen_scaffold"
+    },
+    "R2G3_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G3_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "980F8F43F15D4A649D35CF1172598DD233CBE616FCB166086D34B6A9FF590197",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G3_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "8FE5DFB4F94AD5EEC22A869A7DCFCEADBD7EAFFC5355A9447ABED04B8F4F380C",
+      "gate": "G3_utility40", "pool": "track", "stage": "fixed"
+    },
+    "R2G3_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G3_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "F8C86B28BA70701DFACB8A7561318E2992B012E26AE46438D0AE7535F42CD41F",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G3_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "89780A2AE88D4A997238F307CEF618AD7F92CD81A1A3E52808B705F66D257AB6",
+      "gate": "G3_utility40", "pool": "full", "stage": "fixed"
+    },
+    "R2G3_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G3_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "3BC14C21718D3F86A21ADC4A0B237C266515831F676EE46839EF244ADED86B43",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G3_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "62935CE0E4607EC38BD0D5E64BF0B7389C1BE725C3484CB5D96835DA01FE4CB1",
+      "gate": "G3_utility40", "pool": "full", "stage": "qwen_scaffold"
+    },
+    "R2G4_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G4_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "06F91DDFC07E6AB21BC2745BAD5803AB3A0AAC6DC03E9DA3F18570746CE81CFD",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G4_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "0D0380563D7E675D192683A965F0E84703027D420D563558D68A6442A23B718F",
+      "gate": "G4_balanced", "pool": "track", "stage": "fixed"
+    },
+    "R2G4_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G4_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "BBF8E49CE7AD9EF059C88A640EE1A4749CF71538DA57EB76892A229388E4E5A2",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2/fixed_predictions/R2G4_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "D9593B6920531948C9ED2D17A088523C8683AF640BED808B97457ED8FBE41709",
+      "gate": "G4_balanced", "pool": "full", "stage": "fixed"
+    },
+    "R2G4_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G4_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "0E4C4E3532C52D307FBD28E0DA8761C8DFA53CCF08B67D45B8A8832DD9209B84",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/predictions/R2G4_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "10C480A90D658E38A170BC81A950B9ED1152895BF7474546BF31B6005C426A4C",
+      "gate": "G4_balanced", "pool": "full", "stage": "qwen_scaffold"
+    }
+  },
+  "evaluation": {
+    "partitions": ["dev", "holdout", "all"],
+    "primary_partition": "holdout",
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "reference_characters": 9512,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20260824,
+    "holm_alpha": 0.05,
+    "holm_family": [
+      "R2G1_track_fixed", "R2G1_full_fixed", "R2G1_full_scaffold",
+      "R2G2_track_fixed", "R2G2_full_fixed", "R2G2_full_scaffold",
+      "R2G3_track_fixed", "R2G3_full_fixed", "R2G3_full_scaffold",
+      "R2G4_track_fixed", "R2G4_full_fixed", "R2G4_full_scaffold"
+    ],
+    "baseline_hard_gate": {
+      "error_characters": 3748,
+      "reference_characters": 9512,
+      "negative_false_accepts": 33
+    },
+    "snapshot_policy": "reuse_immutable_r1_snapshot_after_started_receipt_no_original_key_read",
+    "holdout_is_diagnostic_only": true,
+    "no_candidate_or_threshold_changes_after_join": true,
+    "cluster_claim": "paired cluster-assignment bootstrap, not verified speaker bootstrap"
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/evaluation_r2",
+    "writer_lock": "A_DOMAIN_R2_EVALUATION_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R2_EVALUATION_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R2_EVALUATION_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R2_EVALUATION_FREEZE_RECEIPT.json",
+    "started_receipt": "DATASET_A_SNAPSHOT_JOIN_STARTED_RECEIPT.json",
+    "snapshot_reuse_receipt": "A_DOMAIN_R2_EVALUATION_SNAPSHOT_REUSE_RECEIPT.json",
+    "candidate_root": "candidates",
+    "experiment_matrix": "experiment_matrix.csv",
+    "total_receipt": "A_DOMAIN_R2_TOTAL_EVALUATION_RECEIPT.json",
+    "summary_markdown": "A_DOMAIN_R2_TOTAL_RESULT.md",
+    "verify_receipt": "A_DOMAIN_R2_EVALUATION_VERIFY_RECEIPT.json"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

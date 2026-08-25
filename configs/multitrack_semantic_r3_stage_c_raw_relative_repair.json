@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_RAW_RELATIVE_REPAIR_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-RAW-RELATIVE-REPAIR-20260823",
+  "status": "PREREGISTERED_AFTER_POSTSCALE_RISK_AUDIT_BEFORE_ROLE_KEY_JOIN",
+  "scope": {
+    "external_dev_only": true,
+    "role_key_access": 0,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "i1_index": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_SEPARATION_INDEX.jsonl",
+      "sha256": "A2BDD9686D94C5C2EC73DCD1AD1DA21238F9D658123EDCBF062948F62C905F2C",
+      "rows": 10800,
+      "windows": 44020,
+      "tracks": 88040
+    },
+    "i1_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_SEPARATION_RECEIPT.json",
+      "sha256": "CD83D15FEF64E732C9EB928219C86727A8FB273930B7C1D937C00EE4D5DE2F75",
+      "required_status": "FULL_10800_I1_SEPARATION_COMPLETE"
+    },
+    "i1_integrity_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_RAW_INTEGRITY_AUDIT_RECEIPT.json",
+      "sha256": "F25BCE8742CF146805B4EB65C07C73CACC5AB0833160539D3F2296FADC27E16F",
+      "required_status": "I1_RAW_SEAL_COMPLETE_AND_AUDITED"
+    },
+    "local_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_ROLE_BLIND_TRACK_MANIFEST.jsonl",
+      "sha256": "B92D50A312EAFDC013270A6A4548469E4C71AB0DCA8618528E6B1F171F076BBF",
+      "rows": 88040
+    },
+    "local_track_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_TRACK_MATERIALIZATION_RECEIPT.json",
+      "sha256": "F86A7CD7A671D45FD103A13D3E68FDC70FAEE9FEB483226D07B2923B3C724FA2",
+      "required_status": "FULL_88040_ROLE_BLIND_TRACKS_MATERIALIZED"
+    },
+    "item_index": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ROLE_BLIND_ITEM_INDEX.jsonl",
+      "sha256": "7073FB77D89E4739A61A061756E1E49FB481565948D159C8A85A801BF331EEDE",
+      "rows": 10800
+    },
+    "old_gate_event_trace": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ACOUSTIC_GATE_EVENT_TRACE.jsonl",
+      "sha256": "9F9A0502456ADFC47EFB459BAEAEB8C8F02D7FCEAA6C5CD33F2A947483CB2BB3",
+      "rows": 392894
+    },
+    "campp_embeddings_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "sha256": "D98128F0812E16CA1FE523A97464193B3A1D995D8DE90565CB374B35D96F5278",
+      "required_status": "FULL_ROLE_BLIND_TRACK_EMBEDDINGS_COMPLETE"
+    },
+    "eres2netv2_embeddings_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "sha256": "00D2CFC0882FD7CCB2C6FD713D0B2757472043A595F7E5B39C6A9AD33C1A78CB",
+      "required_status": "FULL_ROLE_BLIND_TRACK_EMBEDDINGS_COMPLETE"
+    }
+  },
+  "representation": {
+    "recovery_formula": "tracks_postscaled * raw_rms / postscaled_rms",
+    "recovery_domain": "model_output_unpostscaled_relative_amplitude",
+    "decision_shared_peak_limit": 0.95,
+    "decision_domain": "model_output_unpostscaled_pair_shared_peak_scaled",
+    "embedding_asr_domain": "official_postscaled_output",
+    "embedding_reuse_reason": "per-track positive scalar changes no waveform shape; energy/existence decisions are made in the recovered pair-relative domain before association",
+    "recovery_rms_absolute_tolerance": 0.000002,
+    "rms_epsilon": 1e-12
+  },
+  "activity_audit": {
+    "frame_samples": 400,
+    "relative_rms": 0.2,
+    "legacy_absolute_floor": 0.002,
+    "minimum_activity_seconds": 0.15,
+    "minimum_activity_fraction": 0.08,
+    "all_actions_audit_only_before_role_join": true
+  },
+  "execution": {
+    "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/raw_relative_repair",
+    "source_rows_per_shard": 64,
+    "smoke_source_rows": 8,
+    "single_writer": true,
+    "atomic_shard_receipts": true,
+    "resume_by_validating_shard_receipts": true,
+    "writer_lock": "R3_STAGE_C_RAW_RELATIVE_REPAIR_WRITER.lock",
+    "local_trace": "R3_STAGE_C_RAW_RELATIVE_LOCAL_TRACK_TRACE.jsonl",
+    "pair_trace": "R3_STAGE_C_RAW_RELATIVE_PAIR_TRACE.jsonl",
+    "receipt": "R3_STAGE_C_RAW_RELATIVE_REPAIR_RECEIPT.json",
+    "freeze_receipt": "R3_STAGE_C_RAW_RELATIVE_REPAIR_FREEZE_RECEIPT.json",
+    "propagation_halt_receipt": "R3_POSTSCALE_PROPAGATION_NO_GO_RECEIPT.json",
+    "smoke_receipt": "R3_STAGE_C_RAW_RELATIVE_REPAIR_SMOKE_RECEIPT.json",
+    "forbidden_output_keys": [
+      "split",
+      "reference",
+      "reference_text",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "original_id",
+      "target_speaker_id",
+      "condition",
+      "task",
+      "source_slots"
+    ]
+  },
+  "excluded_downstream_artifacts": [
+    "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_G0_GLOBAL_TRACK_MANIFEST.jsonl",
+    "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/wake_asr/R3_STAGE_C_WAKE_FIRERED_RAW.jsonl",
+    "configs/multitrack_semantic_r3_stage_c_acoustic_decisions.json",
+    "configs/multitrack_semantic_r3_stage_c_wake_ctc.json"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

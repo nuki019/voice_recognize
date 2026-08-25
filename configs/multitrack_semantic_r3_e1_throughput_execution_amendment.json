@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "amendment_id": "XH-202615-R3-E1-THROUGHPUT-EXECUTION-AMENDMENT-20260821",
+  "status": "FROZEN_AFTER_RUNTIME_ONLY_PREFLIGHT_BEFORE_ANY_I3_OUTPUT",
+  "parent_e1_spec": {
+    "path": "configs/multitrack_semantic_r3_interface_equivalence_e1.json",
+    "sha256": "448E4ED6C3E4CA0D1413BF1BE18B9438082442828297E0EC13810DD157DDFC25"
+  },
+  "batch64_preflight_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/interface_equivalence/R3_E1_BATCH64_THROUGHPUT_PREFLIGHT_INTERRUPTED_RECEIPT.json",
+    "sha256": "8D11A01163ECA323EA397C1E742B0D82E6B0151A79C40DE08C17BAFAA0BB6ADA"
+  },
+  "observed_before_amendment": {
+    "preferred_batch": 64,
+    "approximate_wall_seconds": 698,
+    "completed_primary_rows": 0,
+    "completed_shards": 0,
+    "gpu_memory_used_mib": 11869,
+    "nvidia_smi_compute_utilization_percent": 100
+  },
+  "execution_only_changes": {
+    "primary_preferred_batch": 16,
+    "primary_oom_batch_ladder": [16, 8, 4, 2, 1],
+    "source_rows_per_checkpoint_shard": 16,
+    "batch64_allowed_only_for_registered_composition_subset": true
+  },
+  "unchanged_scientific_contract": {
+    "same_512_e1_cases": true,
+    "same_i1_reference": true,
+    "same_i3_per_item_normalization_and_decode": true,
+    "same_track_alignment": true,
+    "same_waveform_rms_absolute_error_gates": true,
+    "same_campp_and_eres2netv2_embedding_gates": true,
+    "same_batch_composition_sizes": [1, 8, 16, 32, 48, 64],
+    "same_failure_fallback": "I1_clearvoice_file_b1_float batch=1"
+  },
+  "reason": "Batch 64 occupied nearly all 12 GB VRAM and produced zero resumable shards for more than eleven minutes. The user authorized higher batch only to accelerate research. This amendment changes operational batching only and does not use labels or quality outcomes.",
+  "external_test_access": 0,
+  "dataset_a_audio_access": 0,
+  "dataset_a_label_access": 0
+}

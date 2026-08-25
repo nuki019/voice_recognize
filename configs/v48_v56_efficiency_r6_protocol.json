@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V56-true-batch1-same-domain-comparator-r6",
+  "status": "PRE_REGISTERED_ADDITIVE_COMPARATOR_REPAIR_BEFORE_FRESH_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Preserve the sealed true-batch1 predictions and frozen V56 rules while replacing a cross-domain comparison against historical batched caches with a deterministic replay over the exact live batch1 acoustic, trajectory, and ASR artifacts.",
+  "parent_r5": {
+    "protocol": {
+      "path": "configs/v48_v56_efficiency_r5_protocol.json",
+      "sha256": "7A4AB9866F7AD658A123B1FB3EC21026BA64DC4D33340A7D60359EF3805DAAA1"
+    },
+    "runner": {
+      "path": "src/v48_v56_efficiency_r5.py",
+      "sha256": "C34DF9E98ECB3ED3BD0BBD788E7AC14C17266FA63BC3C49166E2F7ECE8620E7B"
+    },
+    "worker": {
+      "path": "src/v56_batch1_worker_r5.py",
+      "sha256": "BD1105BD37244CF2F538C0CF111145F3DE485BFAC5191C8E38DEAD441F6092FF"
+    },
+    "controller": {
+      "path": "src/v48_v56_r5_autorun.py",
+      "sha256": "F3CF68B8BE0CDC5C858DAF3F45EE9ACB3F6C34EEC2D76D323AAB97F8C1F54CD7"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_efficiency_r5.py",
+      "sha256": "89DD7A92020BF98AA920745F69D2CA71333723A04B176B1F32E16699F737E5D9"
+    },
+    "freeze_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r5/R5_EFFICIENCY_FREEZE_RECEIPT.json",
+      "sha256": "9AE07905F96F2332A57D126350251AA30FA53DE357D716C6F18A0F7605207EBD"
+    }
+  },
+  "observed_failure": {
+    "candidate": "V56a_skip_equal_qwen",
+    "split": "fresh_test",
+    "rows": 3600,
+    "legacy_cache_mismatch_rows": 145,
+    "failure_categories": {
+      "historical_reject_live_accept": 122,
+      "historical_accept_live_reject": 15,
+      "both_accept_text_differs": 8
+    },
+    "root_cause": "The legacy rule simulation consumes acoustic and ASR artifacts produced with batched model execution, while the official efficiency worker executes every model with batch size one. The installed speaker and ASR backends are batch-shape sensitive, so crossing those domains changes gate decisions and some decoded track text.",
+    "efficiency_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r3/efficiency/fresh_test/V56a_skip_equal_qwen/efficiency_receipt.json",
+      "sha256": "59AF3A28DF395903B0F5DD4BFD6F95E4FF6FE7F90852E029CE993801BD5252CA"
+    },
+    "prediction": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r3/efficiency/fresh_test/V56a_skip_equal_qwen/predictions_actual_sealed.jsonl",
+      "sha256": "7E7FE2D490E7EA2E10CDEBF0A6F786DF225185923500A3D0E8E349A1672EE61D"
+    },
+    "decision_trace": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r3/efficiency/fresh_test/V56a_skip_equal_qwen/decision_trace_actual_sealed.jsonl",
+      "sha256": "9A15A63CA6FF0595F95706DCDE9FA4E475DFBDE10F38281A313CC240A2E82D90"
+    },
+    "controller_no_go": {
+      "path": "D:/XH-202615_V43_V56/autorun_r5_v56/NO_GO_r5_benchmark_fresh_test.json",
+      "sha256": "D8BB0788478600550C3DFD78B71D28A5684401DAA8CFB9994277CAA18701290B"
+    },
+    "fresh_external_test_role_key_joins_at_registration": 0,
+    "dataset_a_label_joins_at_registration": 0
+  },
+  "repair": {
+    "output_root": "D:/XH-202615_V43_V56/successor_v48_v56_r6",
+    "authoritative_prediction": "sealed output produced by the true batch-size-one worker",
+    "seal_gate": "zero per-row prediction mismatches and zero core-trace mismatches when replaying the frozen rule from the same live batch1 artifacts",
+    "historical_cache_comparison": "retained as a technical diagnostic with an exact frozen mismatch count, never used as the R6 seal gate",
+    "fresh_v56a_model_rerun_required": false,
+    "fresh_v56a_prediction_rows_discarded": 0,
+    "model_calls_unchanged": true,
+    "candidate_actions_unchanged": true,
+    "thresholds_and_models_unchanged": true,
+    "row_timeouts_and_fallbacks_unchanged": true,
+    "checkpoint_policy": "R5 bounded grouped fsync",
+    "batch_size": 1,
+    "failure_receipts": "append-only attempt directories; a later error can never rewrite an older fixed-name failure receipt",
+    "fresh_external_test_role_key_joins": 0,
+    "dataset_a_label_access": 0
+  },
+  "implementation": {
+    "runner": {
+      "path": "src/v48_v56_efficiency_r6.py",
+      "sha256": "5E27977C7000106AC1085E190A6AB6FCD121CC1716250652BD001BF859482180"
+    },
+    "worker": {
+      "path": "src/v56_batch1_worker_r6.py",
+      "sha256": "E3B688A3A546CC799D0C32162408A4F044469F73B4CB75161F5B84710D01E419"
+    },
+    "controller": {
+      "path": "src/v48_v56_r6_autorun.py",
+      "sha256": "5434585ED29940D6B15AEED056E5CBF7E2EAC6D3E58F4C670DB7D2DC33626639"
+    },
+    "tests": {
+      "path": "tests/test_v48_v56_efficiency_r6.py",
+      "sha256": "47D5EDCFB08D0E846C9FF560568D79420EEB4577B78CD2CAEABC6897A4ED4C0B"
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

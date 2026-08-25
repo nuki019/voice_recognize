@@ -1,0 +1,18 @@
+priority,path,estimated_gib,reason_to_archive,risk_if_deleted,keep_hot
+1,C:\Users\wfy\Desktop\voice_recognize\work\wheels\torch-2.11.0+cu128-cp310-cp310-win_amd64.whl,2.564,offline installer cache,offline environment rebuild becomes harder,no
+1,C:\Users\wfy\Desktop\voice_recognize\outputs\v29_p1b5_role_aware_dev\materialized,2.278,superseded pre-split materialization,recovery of historical pre-split run becomes slower,no
+1,D:\XH-202615_V27a_source_audit\.git\lfs\objects,4.410,Git LFS object cache duplicating checked-out FireRed weight,offline checkout of LFS revision becomes impossible,no
+1,D:\XH-202615_V27b_external_identity_smoke\checkpoints\MossFormer2_SS_16K\last_best_checkpoint.pt,0.624,duplicate of source-audit checkpoint,smoke path no longer self-contained,no
+1,D:\XH-202615_V27b_external_identity_stress_32\checkpoints\MossFormer2_SS_16K\last_best_checkpoint.pt,0.624,duplicate of source-audit checkpoint,stress path no longer self-contained,no
+1,D:\XH-202615_V32_bsrnn_tse\capacity_recovery_v32b\epoch_01.pt through epoch_19.pt except selected files,0.710,intermediate epochs not used by final V32d comparison,cannot resume or inspect full training trajectory,no
+1,D:\XH-202615_V32_bsrnn_tse\full_external_train_v32c\epoch_01.pt through epoch_06.pt,0.224,intermediate epochs not used by final V32d comparison,cannot resume or inspect full training trajectory,no
+1,D:\XH-202615_V32_bsrnn_tse\capacity_probe_v1\epoch_01.pt through epoch_24.pt,0.055,best.pt is the evaluated checkpoint,cannot resume or inspect full training trajectory,no
+2,D:\XH-202615_V30_p0b_waketrack\conservative_rescue_p0k_v1\external\separation_shards,3.000,reconstructable separation cache,P0k/P0n continuation requires expensive recomputation,no
+2,D:\XH-202615_V30_p0b_waketrack\risk_budgeted_rescue_p0k2_v1\a\separation_shards,0.630,reconstructable A separation cache,P0l/P0n continuation requires expensive recomputation,no
+2,D:\XH-202615_V30_p0b_waketrack\dual_speaker_consensus_p0i_v1\audio_cache,0.460,reconstructable consensus audio cache,P0i continuation requires recomputation,no
+2,D:\XH-202615_V30_p0b_waketrack\mossformer_gray_p0f_v1\separated_tracks,0.340,reconstructable separated WAV cache,gray-cascade continuation requires recomputation,no
+2,D:\XH-202615_V30_p0b_waketrack\source_audio,3.620,materialized external source pool,exact V30 recipes no longer self-contained,no
+2,D:\XH-202615_V28r_external_rule_family\materialized,0.933,reconstructable external rule-family audio,exact external audit replay requires recomputation,no
+2,C:\Users\wfy\Desktop\voice_recognize\outputs\stress_eval_audio_20x20 and related soft_gate/stress WAV directories,1.205,generated legacy stress audio,old stress studies require regeneration,no
+3,C:\Users\wfy\Desktop\voice_recognize\datasetA.zip,0.199,duplicate delivery archive of intact Dataset A,ready-to-share original package is lost,no
+3,C:\Users\wfy\Desktop\voice_recognize\outputs\listen_review_package* and root legacy listening HTML,0.075,historical human-review packages,old review pages stop being directly playable,no

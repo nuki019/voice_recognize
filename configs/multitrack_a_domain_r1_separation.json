@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_SEPARATION_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-MULTITRACK-R1-20260824",
+  "status": "PREREGISTERED_BEFORE_A_DOMAIN_GPU",
+  "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN",
+  "purpose": "在 Dataset A 固定 dev/holdout 划分上重新生成无标签、batch=1 的两秒滑窗双轨分离，并保留模型输出原始相对能量以修复 ClearVoice 逐轨后标定失真。",
+  "source": {
+    "dataset_root": "datasetA",
+    "positive_jsonl": "datasetA/pos.jsonl",
+    "negative_jsonl": "datasetA/neg_new.jsonl",
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "negative_manifest_required": "neg_new.jsonl",
+    "audio_fields": ["唤醒音频", "唤醒文本", "识别音频", "识别文本"],
+    "label_fields_read_only_in_prepare": ["split", "class", "reference_text"]
+  },
+  "split": {
+    "seed": 20260824,
+    "method": "within_class_stable_pair_sha256_sort_then_prefix",
+    "dev_fraction": 0.70,
+    "group_key": "wake_audio_sha256+command_audio_sha256",
+    "dev_counts": {"positive": 955, "negative": 332, "total": 1287},
+    "holdout_counts": {"positive": 409, "negative": 142, "total": 551},
+    "holdout_use": "冻结后只评估一次；本分离阶段不读取标签"
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "hop_samples": 16000,
+    "window_seconds": 2.0,
+    "hop_seconds": 1.0,
+    "serialization_subtype": "PCM_16",
+    "shared_peak_limit": 0.98,
+    "tail_rule": "FINAL_START_THEN_RIGHT_ZERO_PAD",
+    "official_postscale": "per_track_rms_to_normalized_input_rms_then_crop_to_window",
+    "raw_relative_formula": "track_postscaled * raw_rms / postscaled_rms"
+  },
+  "model": {
+    "interface": "I1_clearvoice_file_b1_float",
+    "network": "MossFormer2_SS_16K",
+    "runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "device": "cuda:0",
+    "official_file_call": true,
+    "actual_batch": 1,
+    "source_interface_module": "src/multitrack_semantic_r3_stage_c_i1_separation.py",
+    "source_interface_sha256": ""
+  },
+  "clearvoice": {
+    "package_root": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice",
+    "dataloader_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/dataloader/dataloader.py",
+    "dataloader_sha256": "9ABFAECD81719AF628E323CBAA13845C9482854EEBC6B0DA4B51098B0B474539",
+    "networks_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/networks.py",
+    "networks_sha256": "02D11893081C540F12FFF713760FD3D3E6D57766B56B2B1FB21B28268CE1FDE9",
+    "decode_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode.py",
+    "decode_sha256": "E19417EA6B0556AF8B002A2260D9EC287ED4D776EB49E9612586F217EE13F6BE",
+    "decode_batch_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode_batch.py",
+    "decode_batch_sha256": "C570CA41BD513B1B6D6D82D93878CD3094FA6B5DF3CB8AE91C16A10EDC367146",
+    "inference_yaml_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/config/inference/MossFormer2_SS_16K.yaml",
+    "inference_yaml_sha256": "839FB7CC7EAC064552E397172EF2D48FB2762180F3AABA12C04B5899F9EDFB00"
+  },
+  "execution": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION",
+    "control_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/control",
+    "input_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/input_audio",
+    "writer_lock": "A_DOMAIN_R1_WRITER.lock",
+    "checkpoint_name": "A_DOMAIN_R1_<split>_PROGRESS.json",
+    "freeze_receipt": "A_DOMAIN_R1_FREEZE_RECEIPT.json",
+    "prepare_receipt": "A_DOMAIN_R1_PREPARE_RECEIPT.json",
+    "smoke_receipt": "A_DOMAIN_R1_<split>_SMOKE_RECEIPT.json",
+    "separation_receipt": "A_DOMAIN_R1_<split>_SEPARATION_RECEIPT.json",
+    "index_name": "A_DOMAIN_R1_<split>_SEPARATION_INDEX.jsonl",
+    "raw_dir_name": "raw_rows",
+    "window_dir_name": "pcm16_windows",
+    "smoke_audio_rows": 8,
+    "checkpoint_every_audio": 1,
+    "resume_by_validating_existing_npz": true,
+    "single_writer": true,
+    "atomic_artifacts": true
+  },
+  "forbidden_prediction_or_trace_fields": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id", "class"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

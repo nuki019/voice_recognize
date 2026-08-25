@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "amendment_id": "XH-202615-R3-E1-THROUGHPUT-EXECUTION-AMENDMENT-V3-20260821",
+  "status": "FROZEN_AFTER_USER_CONFIRMED_WDDM_EFFECTIVE_OOM_WITH_ZERO_B32_COMPOSITION_OUTPUTS",
+  "parent_e1_spec": {
+    "path": "configs/multitrack_semantic_r3_interface_equivalence_e1.json",
+    "sha256": "448E4ED6C3E4CA0D1413BF1BE18B9438082442828297E0EC13810DD157DDFC25"
+  },
+  "parent_execution_amendment": {
+    "path": "configs/multitrack_semantic_r3_e1_throughput_execution_amendment_v2.json",
+    "sha256": "9536CB146A509AEF36E4744295D01CC22A5D6DFDB5E9368019C523E9055E99BB"
+  },
+  "effective_oom_recovery_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/interface_equivalence/R3_E1_EFFECTIVE_OOM_BATCH32_RECOVERY_RECEIPT.json",
+    "sha256": "26D07FC698967B065586BE506DF03CB3EB513974C8A0059BDB42A792E0B97DB3"
+  },
+  "execution_only_changes": {
+    "primary_preferred_batch": 32,
+    "primary_oom_batch_ladder": [32, 16, 8, 4, 2, 1],
+    "source_rows_per_checkpoint_shard": 32,
+    "resume_existing_primary_rows": 504,
+    "length_aware_batch_policy": {
+      "task_length_batch_caps": {
+        "32000": 32,
+        "56000": 16
+      },
+      "cuda_oom_batch_ladder": [32, 16, 8, 4, 2, 1],
+      "require_registered_task_length": true,
+      "apply_before_cuda_tensor_allocation": true,
+      "record_requested_and_effective_batch": true,
+      "cap_reason": "PREEMPT_WDDM_SHARED_MEMORY_SPILL_EFFECTIVE_OOM"
+    },
+    "composition_preferred_batches_unchanged": [1, 8, 16, 32, 48, 64],
+    "composition_batches_32_48_64_at_56000_samples_use_effective_batch_16": true
+  },
+  "effective_oom_definition": {
+    "cuda_exception_required": false,
+    "dedicated_memory_ratio_trigger": 0.95,
+    "shared_gpu_memory_growth_is_oom_signal": true,
+    "zero_compute_utilization_while_shared_memory_is_elevated_is_stall_signal": true,
+    "observed_event": {
+      "dedicated_gpu_memory_used_gb": 11.6,
+      "dedicated_gpu_memory_total_gb": 12.0,
+      "shared_gpu_memory_used_gb": 5.8,
+      "gpu_utilization_percent": 0,
+      "attempted_batch": 32,
+      "task_samples": 56000
+    }
+  },
+  "unchanged_scientific_contract": {
+    "same_512_e1_cases": true,
+    "same_i1_reference": true,
+    "same_i3_per_item_normalization_and_decode": true,
+    "same_track_alignment": true,
+    "same_waveform_rms_absolute_error_gates": true,
+    "same_campp_and_eres2netv2_embedding_gates": true,
+    "same_composition_preferred_batch_labels": [1, 8, 16, 32, 48, 64],
+    "same_failure_fallback": "I1_clearvoice_file_b1_float batch=1"
+  },
+  "reason": "The 56000-sample batch-32 composition attempt filled 11.6/12.0 GB dedicated VRAM, spilled 5.8 GB into shared GPU memory, and stalled at 0% GPU utilization without a CUDA exception. The user correctly identified this as OOM. This amendment preempts that WDDM effective-OOM state without changing inputs, outputs, thresholds, or quality gates.",
+  "external_test_access": 0,
+  "dataset_a_audio_access": 0,
+  "dataset_a_label_access": 0
+}

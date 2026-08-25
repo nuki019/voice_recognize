@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V48-V56-pragmatics-adapter-r3",
+  "status": "PRE_REGISTERED_ADDITIVE_REPAIR_BEFORE_FRESH_TEST_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Preserve the immutable successor-v1 artifacts, invalidate its all-fallback pragmatic cache and derived models, and rerun V48-V56 with a parser adapter that derives valid from parse_status.",
+  "parent_successor": {
+    "protocol": "configs/v48_v56_successor_protocol.json",
+    "protocol_sha256": "0F507ED272DD497F8C0585B532ACF4D518B908851C3582304201E7F0B7732789",
+    "runner": "src/v48_v56_successor.py",
+    "runner_sha256": "BD8C887FAE15A353DE5A90B008496C2A5216B73BE6511CE88064E8016B7BEBC2",
+    "tests": "tests/test_v48_v56_successor.py",
+    "tests_sha256": "F9BD4E75EF0110363AD2F0D2D046A5103EFAD1E43CCF6B05CDFF62D2D4BA299C",
+    "freeze_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/V48_V56_SUCCESSOR_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "68BD051A4DD37ADD4D7C9006698EB9FD885EE5074143959791FF0AC996A5E4EC",
+    "runner_freeze_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/V48_V56_RUNNER_FREEZE_RECEIPT.json",
+    "runner_freeze_receipt_sha256": "392E37D237EF5E9A36F6E68FF14C5BEC6C120A8BA86B1E89CCBD57BA76920C05"
+  },
+  "invalidated_parent_artifacts": {
+    "pragmatic_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/shared_qwen_pragmatics/prediction_seal_receipt.json",
+    "pragmatic_receipt_sha256": "871D578865BA3C713ECD6A16AF2F1724C059BAC034C7BD4E51E322CB5273018E",
+    "pragmatic_predictions": "D:/XH-202615_V43_V56/successor_v48_v56/shared_qwen_pragmatics/pragmatic_decisions_sealed.jsonl",
+    "pragmatic_predictions_sha256": "C2A11874DE4094C92B88A7DA5CA8A31821BA839885B1811A52C6FFC6CF316EB8",
+    "derived_model_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/models/V48_V56_EXTERNAL_MODEL_FREEZE_RECEIPT.json",
+    "derived_model_receipt_sha256": "C0E93AFFBB4C7CD684D3A78901D1D58D26C35BF991DEA2F61DAC44A6DAD5168A",
+    "expected_texts": 34185,
+    "expected_valid": 0,
+    "root_cause": "parse_pragmatic_output returns parse_status but successor-v1 indexed parsed['valid']; every batch raised KeyError and the broad batch fallback silently emitted unknown/keep with zero latency."
+  },
+  "repair": {
+    "output_root": "D:/XH-202615_V43_V56/successor_v48_v56_r3",
+    "valid_rule": "valid := (parse_status == 'valid')",
+    "batch_failure_policy": "retry each row once, then fail open only that row",
+    "systematic_failure_policy": "seal an explicit NO_GO receipt and stop before model training",
+    "reuse": "Read-only reuse of frozen dev/fresh/A acoustic, feature, reconstructed-track, and ASR text artifacts.",
+    "candidate_ids_unchanged": true,
+    "fresh_external_test_role_key_joins_before_r3": 0,
+    "dataset_a_label_joins_before_r3": 0
+  },
+  "implementation_dependencies": {
+    "r3_batch1_worker": {
+      "path": "src/v56_batch1_worker_r3.py",
+      "sha256": "4CA88AB11F5AF14F59111017156462F508669C18E885E1B50AFA33C7EE29BB53"
+    },
+    "r3_autorun_controller": {
+      "path": "src/v48_v56_r3_autorun.py",
+      "sha256": "8F4A253B1D4C48EB8787DC079A2567A5843DFBA0CD858E2014D574A449E9AE41"
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

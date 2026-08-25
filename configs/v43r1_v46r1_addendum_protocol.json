@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V43R1-V46R1-addendum-v1",
+  "status": "PRE_REGISTERED_ADDITIVE_SUCCESSOR_BEFORE_R1_PREDICTIONS_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-19",
+  "purpose": "Preserve the immutable V43/V46 technical-fallback seals and add corrected pragmatic candidates before the campaign-wide single Dataset A label join.",
+  "base_campaign": {
+    "protocol": "configs/v43_v56_campaign_protocol.json",
+    "protocol_sha256": "D8E592C9F4568EF8A0681FA2AD579967E419F8E30A4D4FA075EFEBE440DEC54E",
+    "runner": "src/v43_v56_campaign.py",
+    "runner_sha256": "B0EB35F4343F10CB768D36CAF83992BE6339EDAEE3E0172F23DF57DA3530386D",
+    "tests": "tests/test_v43_v56_campaign.py",
+    "tests_sha256": "4BAFEDB05B533B3E345765AEE461CEF9BCF58DD93B64B92863615C4157E39682",
+    "freeze_receipt": "D:/XH-202615_V43_V56/CAMPAIGN_FREEZE_RECEIPT.json",
+    "freeze_receipt_sha256": "E97C8D6A06982628A707EAA97722A598C20397A393FD3C8E51548C3893262AFA"
+  },
+  "output_root": "D:/XH-202615_V43_V56",
+  "expected_rows": 1838,
+  "candidate_additions": {
+    "v43r1": [
+      "V43r1a_v5_text",
+      "V43r1b_firered_raw",
+      "V43r1c_vote_text"
+    ],
+    "v46r1": [
+      "V46r1a_raw_vote_plus_v43r1",
+      "V46r1b_family_vote_plus_v43r1",
+      "V46r1c_concentrated_vote_fastpath"
+    ]
+  },
+  "expected_augmented_candidate_count": 50,
+  "prompt": {
+    "placeholder": "<<UTTERANCE>>",
+    "system": "你是离线语音助手的语用分析器。只分析给定转写本身，不判断说话人身份，不补写、改写或选择其他文本。必须输出一个严格 JSON 对象。",
+    "user_template": "判断下面转写是否直接要求语音助手执行操作或回答问题。短命令、省略式家居指令和没有问号的明确问题可以成立；新闻、节目、对白、普通陈述和无法确定任务的残句没有响应义务。grounded_request 必须逐字复制原文中直接提出任务的最短连续片段；没有任务时必须为空。只输出 JSON，不解释。\n允许值：speech_act=command|question|statement|fragment|unknown；response_obligation=execute|answer|none|unknown；decision=keep|reject。\n合成示例：\n输入：把卧室灯调暗\n输出：{\"speech_act\":\"command\",\"response_obligation\":\"execute\",\"grounded_request\":\"把卧室灯调暗\",\"decision\":\"keep\"}\n输入：本台记者报道机器人产业的新进展\n输出：{\"speech_act\":\"statement\",\"response_obligation\":\"none\",\"grounded_request\":\"\",\"decision\":\"reject\"}\n待分析转写：<<UTTERANCE>>"
+  },
+  "synthetic_smoke": [
+    {"utterance": "把卧室灯调暗", "decision": "keep"},
+    {"utterance": "明天哈尔滨天气怎么样", "decision": "keep"},
+    {"utterance": "本台记者报道机器人产业的新进展", "decision": "reject"},
+    {"utterance": "在那个里面然后", "decision": "reject"}
+  ],
+  "runtime": {
+    "seed": 20260819,
+    "batch_size": 8,
+    "max_input_tokens": 1024,
+    "max_new_tokens": 128,
+    "do_sample": false,
+    "enable_thinking": false
+  },
+  "forbidden_prediction_fields": [
+    "split",
+    "reference",
+    "reference_text",
+    "label",
+    "cer",
+    "pos",
+    "neg",
+    "original_id"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "dataset_a_label_join_count": 0
+}

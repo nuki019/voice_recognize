@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R2_TEXT_POOL_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-R2-TEXT-POOL-20260824",
+  "status": "PREREGISTERED_AFTER_INCREMENTAL_TRACK_ASR_BEFORE_R2_TEXT_POOL",
+  "scope": {
+    "a_domain_only": true,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN",
+    "gate_operating_points_frozen_from_dev": true,
+    "holdout_results_used_to_change_candidates": false,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "paired_manifest": {
+      "path": "work/v28_blind/paired_manifest.jsonl",
+      "sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+      "rows": 1838
+    },
+    "dev_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "B8F58A1161E0D77D8FA0F9FD2F7FE91B8D93A0F9389FC89C85F8D3DF9CC2F067",
+      "rows": 1287
+    },
+    "holdout_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "8E351169C64AA261A57CF7F691567567FDDB08FC4C1383EFF1179877F0FBD8B3",
+      "rows": 551
+    },
+    "clean_manifest_receipt": {
+      "path": "D:/XH-202615_V43_V56/manifests/clean_manifest_receipt.json",
+      "sha256": "F0C396DD0F797C31CFCA839FFDBA32D5A02A1D189EB1BD5C7793D12545C3A432",
+      "required_status": "CLEAN_LABEL_FREE_TEXT_MANIFEST_FROZEN"
+    },
+    "clean_text_manifest": {
+      "path": "D:/XH-202615_V43_V56/manifests/clean_all_expert_manifest.jsonl",
+      "sha256": "EE3C49DBE5462F010CF252A12D318D1BB6DBF79A068F80D10D8FA3A9407F3F72",
+      "rows": 1838
+    },
+    "gate_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/A_DOMAIN_R2_GATE_VERIFY_RECEIPT.json",
+      "sha256": "DFE2ED65B74754B1268608B94BFF53263C28C10FD738A1B11EA5AB23100C9127",
+      "required_status": "A_DOMAIN_R2_GATE_RECALL_EXPERIMENT_VERIFIED"
+    },
+    "gate_trace_sealed": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/A_DOMAIN_R2_GATE_TRACE_SEALED.jsonl",
+      "sha256": "DD6D8C782895D4F892095C3F7A5D748CDD9DDB92D348C7AA73431F8DD408A877",
+      "rows": 1838
+    },
+    "track_asr_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/track_asr_g1/A_DOMAIN_R2_G1_TRACK_ASR_VERIFY_RECEIPT.json",
+      "sha256": "7F8C59A0D27C75045FD04F8EEB78472A52A4D17EDBD65263B26D6238C84189EB",
+      "required_status": "A_DOMAIN_R2_G1_INCREMENTAL_TRACK_MULTI_ASR_VERIFIED"
+    },
+    "track_multi_asr": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/track_asr_g1/A_DOMAIN_R2_G1_COMMAND_TRACK_MULTI_ASR.jsonl",
+      "sha256": "FFE424C9C45E5624EB457AD17EFC262EE7769423FEBA4A4FA6560E5A92E73311",
+      "rows": 1446
+    },
+    "reused_r1_text_pool_runner": {
+      "path": "src/multitrack_a_domain_r1_text_pool.py",
+      "sha256": "877E333FCD819B81CC23E59C0C2B3075CD73049CC72F3CC91C34E94058E01B10"
+    },
+    "reused_text_core": {
+      "path": "src/multitrack_semantic_r2.py",
+      "sha256": "8E12CCD8AC9476C76330F07A9DD5995BE142EEBED46DC0B58DA27344C417FE59"
+    }
+  },
+  "text_routing": {
+    "edit_similarity_threshold": 0.80,
+    "short_normalized_text_characters": 4,
+    "high_overlap_policy": "deterministic_complete_representative_without_qwen",
+    "exact_text_merge": true,
+    "raw_candidates_require_acoustic_acceptance": true,
+    "origin_priority": [
+      "track_firered_top1",
+      "track_sensevoice_top1",
+      "track_paraformer_top1",
+      "v5",
+      "raw_firered",
+      "raw_sensevoice",
+      "raw_paraformer",
+      "track_firered_top2",
+      "track_sensevoice_top2",
+      "track_paraformer_top2"
+    ],
+    "family_map": {
+      "track_firered_top1": "firered",
+      "track_firered_top2": "firered",
+      "raw_firered": "firered",
+      "track_sensevoice_top1": "sensevoice",
+      "track_sensevoice_top2": "sensevoice",
+      "raw_sensevoice": "sensevoice",
+      "track_paraformer_top1": "paraformer",
+      "track_paraformer_top2": "paraformer",
+      "raw_paraformer": "paraformer",
+      "v5": "v5_pipeline"
+    },
+    "anonymous_id_seed": 2026082402
+  },
+  "gate_candidates": ["G1_high_recall", "G2_fpr20", "G3_utility40", "G4_balanced"],
+  "candidate_matrix": {
+    "R2G1_track_fixed": {"gate": "G1_high_recall", "pool": "track", "stage": "fixed"},
+    "R2G1_full_fixed": {"gate": "G1_high_recall", "pool": "full", "stage": "fixed"},
+    "R2G1_full_scaffold": {"gate": "G1_high_recall", "pool": "full", "stage": "qwen_scaffold"},
+    "R2G2_track_fixed": {"gate": "G2_fpr20", "pool": "track", "stage": "fixed"},
+    "R2G2_full_fixed": {"gate": "G2_fpr20", "pool": "full", "stage": "fixed"},
+    "R2G2_full_scaffold": {"gate": "G2_fpr20", "pool": "full", "stage": "qwen_scaffold"},
+    "R2G3_track_fixed": {"gate": "G3_utility40", "pool": "track", "stage": "fixed"},
+    "R2G3_full_fixed": {"gate": "G3_utility40", "pool": "full", "stage": "fixed"},
+    "R2G3_full_scaffold": {"gate": "G3_utility40", "pool": "full", "stage": "qwen_scaffold"},
+    "R2G4_track_fixed": {"gate": "G4_balanced", "pool": "track", "stage": "fixed"},
+    "R2G4_full_fixed": {"gate": "G4_balanced", "pool": "full", "stage": "fixed"},
+    "R2G4_full_scaffold": {"gate": "G4_balanced", "pool": "full", "stage": "qwen_scaffold"}
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/text_pool_r2",
+    "writer_lock": "A_DOMAIN_R2_TEXT_POOL_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R2_TEXT_POOL_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R2_TEXT_POOL_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R2_TEXT_POOL_FREEZE_RECEIPT.json",
+    "hypothesis_manifest": "A_DOMAIN_R2_TEXT_HYPOTHESES.jsonl",
+    "fixed_prediction_root": "fixed_predictions",
+    "run_receipt": "A_DOMAIN_R2_TEXT_POOL_RUN_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R2_TEXT_POOL_VERIFY_RECEIPT.json"
+  },
+  "forbidden_trace_keys": [
+    "split", "partition", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "class", "original_id", "condition", "speaker", "target", "interferer", "source", "expected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

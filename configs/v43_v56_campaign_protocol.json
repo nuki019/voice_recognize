@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V43-V56-frozen-campaign-v1",
+  "status": "PRE_REGISTERED_BEFORE_V43_V56_A_PREDICTION_SEALS",
+  "created_date": "2026-08-19",
+  "purpose": "Freeze the complete V43-V56 candidate family, develop and select parents only on external speaker/file-disjoint evidence, seal every finite Dataset A prediction candidate without labels, and perform exactly one batched label join after every runnable candidate is sealed.",
+  "output_root": "D:/XH-202615_V43_V56",
+  "expected_rows": 1838,
+  "inputs": {
+    "historical_all_expert_manifest": {
+      "path": "D:/XH-202615_V42b_qwen35_all_expert_adjudicator/neutral_all_expert_manifest.jsonl",
+      "sha256": "8F25878F6D67DE866E3E09443395C4855BD4BF9291B81E51BC5A1270F273DF04"
+    },
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD"
+    },
+    "sensevoice_raw": {
+      "path": "outputs/v25a/raw/sensevoice_small/raw.jsonl",
+      "sha256": "E639EDEE7597E99930BF3B620D7CD8722174EC18F2618FFBA6BC47F6BABED2DF"
+    },
+    "firered_raw": {
+      "path": "outputs/v27a_firered_shadow/raw.jsonl",
+      "sha256": "2628E820B2B593C5A69CB2AA2A2C5281BDE7095B6C044201117367699F8688E5"
+    },
+    "v41g_trace": {
+      "path": "D:/XH-202615_V41g_A_shadow/testA_decision_trace_v41g_sealed.jsonl",
+      "sha256": "D3698EFEEFE5488FCAB0D873F61286DAB9977B57E94C8DBCD75ECA5A6AEB8C62"
+    }
+  },
+  "clean_manifest": {
+    "path": "D:/XH-202615_V43_V56/manifests/clean_all_expert_manifest.jsonl",
+    "candidate_sources": [
+      "v5",
+      "firered_raw",
+      "sensevoice_small",
+      "paraformer_large",
+      "v32_v1_best",
+      "v32b_epoch20",
+      "v32c_epoch07",
+      "v32c_epoch08",
+      "separated_firered",
+      "v41g"
+    ],
+    "clean_rebuild": {
+      "v5": "Reuse the frozen audio-derived V5 decision mask; use guarded raw SenseVoice text on accepted rows and empty on rejected rows. Never use commands_from_dev.txt.",
+      "v41g": "Replay the frozen V41g presence decision; use guarded FireRed raw and fall back to the rebuilt clean V5 text only on intrinsic FireRed failure."
+    }
+  },
+  "source_priority": [
+    "firered_raw",
+    "sensevoice_small",
+    "paraformer_large",
+    "v32_v1_best",
+    "v32b_epoch20",
+    "v32c_epoch07",
+    "v32c_epoch08",
+    "separated_firered",
+    "v41g",
+    "v5"
+  ],
+  "families": {
+    "sensevoice": ["v5", "sensevoice_small"],
+    "firered_raw": ["firered_raw", "v41g"],
+    "paraformer": ["paraformer_large"],
+    "firered_tse": ["separated_firered", "v32_v1_best", "v32b_epoch20", "v32c_epoch07", "v32c_epoch08"]
+  },
+  "family_priority": ["firered_raw", "sensevoice", "paraformer", "firered_tse"],
+  "external_family_weights": {
+    "status": "BLOCKED_UNTIL_EXTERNAL_ASR_RELIABILITY_RECEIPT",
+    "receipt": null,
+    "weights": null
+  },
+  "qwen": {
+    "id": "Qwen/Qwen3.5-2B",
+    "local_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+    "weight_file": "model.safetensors-00001-of-00001.safetensors",
+    "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+    "verification_receipt": "outputs/v34_qwen_local_model_acquisition/verification_receipt.json",
+    "verification_receipt_sha256": "386444640B6DFBB2E3254686B081BB5820FDB2FB54047AC47B235996D66BA172",
+    "device": "cuda:0",
+    "dtype": "bfloat16"
+  },
+  "v43_prompt": {
+    "examples_are_synthetic_and_not_from_dataset_a": true,
+    "system": "你是离线语音助手的语用分析器。只分析给定转写本身，不判断说话人身份，不补写、改写或选择其他文本。必须输出一个严格 JSON 对象。",
+    "user_template": "判断下面转写是否直接要求语音助手执行操作或回答问题。短命令、省略式家居指令和没有问号的明确问题可以成立；新闻、节目、对白、普通陈述和无法确定任务的残句没有响应义务。grounded_request 必须逐字复制原文中直接提出任务的最短连续片段；没有任务时必须为空。只输出 JSON，不解释。\n允许值：speech_act=command|question|statement|fragment|unknown；response_obligation=execute|answer|none|unknown；decision=keep|reject。\n合成示例：\n输入：把卧室灯调暗\n输出：{\"speech_act\":\"command\",\"response_obligation\":\"execute\",\"grounded_request\":\"把卧室灯调暗\",\"decision\":\"keep\"}\n输入：本台记者报道机器人产业的新进展\n输出：{\"speech_act\":\"statement\",\"response_obligation\":\"none\",\"grounded_request\":\"\",\"decision\":\"reject\"}\n待分析转写：{utterance}"
+  },
+  "runtime": {
+    "offline": true,
+    "seed": 20260819,
+    "batch_size": 8,
+    "max_input_tokens": 1024,
+    "max_new_tokens": 128,
+    "do_sample": false,
+    "enable_thinking": false
+  },
+  "candidates": {
+    "v43": ["V43a_v5_text", "V43b_firered_raw", "V43c_vote_text"],
+    "v44": ["V44a_nonempty_winner", "V44b_empty_competes"],
+    "v45": ["V45a_family_equal", "V45b_family_external_weight"],
+    "v46": ["V46a_raw_vote_plus_v43", "V46b_family_vote_plus_v43", "V46c_concentrated_vote_fastpath"],
+    "v47": ["V47_history", "V47_clean"],
+    "v48": ["V48_cer_priority", "V48_balanced", "V48_rr_priority"],
+    "v49": ["V49a_empty_vs_raw", "V49b_empty_vs_raw_vs_track", "V49c_add_text_features"],
+    "v50": ["V50a_target_only", "V50b_target_minus_interferer", "V50c_margin_plus_V49"],
+    "v51": ["V51a_window_max", "V51b_three_state_dp", "V51c_dp_features_to_V49"],
+    "v52": ["V52a_whole_wake", "V52b_best_wake_track", "V52c_top2_target_bank", "V52d_target_plus_interferer_bank"],
+    "v53": ["V53a_dual_track_global_cluster", "V53b_variable_K_tracker", "V53c_recursive_third_track", "V53d_true_three_speaker_backend"],
+    "v54": ["V54a_raw_only", "V54b_target_top1_only", "V54c_raw_vs_top1_selector", "V54d_raw_vs_top1_vs_top2_selector"],
+    "v55": ["V55a_acoustic_only", "V55b_acoustic_plus_family_vote", "V55c_acoustic_plus_vote_plus_pragmatics", "V55d_conflict_only_qwen_id_selector"],
+    "v56": ["V56a_skip_equal_qwen", "V56b_skip_track_asr_after_reject", "V56c_skip_separation_when_stable", "V56d_conflict_only_expensive_path"]
+  },
+  "a_evaluation": {
+    "status": "FORBIDDEN_UNTIL_ALL_RUNNABLE_CANDIDATES_HAVE_VALID_SEALS",
+    "evaluation_key": "work/v25a_blind/evaluation_key.jsonl",
+    "evaluation_key_sha256": "94005E82F1B65017ED6E2913A22C382B618A84660049FECF124B7DEFB2B06ED9",
+    "cluster_assignments": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+    "cluster_assignments_sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+    "bootstrap_seed": 20260819,
+    "bootstrap_replicates": 2000,
+    "label_join_count_max": 1,
+    "familywise_method": "Holm-Bonferroni",
+    "minimum_cer_absolute_improvement": 0.03,
+    "minimum_rr": 0.92,
+    "minimum_error_reduction_per_new_false_accept": 40.14
+  },
+  "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id"],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

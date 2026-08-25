@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V43-V56-evaluation-only-correction",
+  "status": "POST_JOIN_EVALUATION_ONLY_CORRECTION_FROZEN_AFTER_FIXED_V5_INVARIANT_FAILURE",
+  "created_date": "2026-08-20",
+  "purpose": "Preserve every sealed candidate prediction and the single Dataset A label snapshot, invalidate the first total evaluation because it used a competition-clean V5-mask/raw-SenseVoice text cache as the formal V5 baseline and re-applied an intrinsic candidate guard to already sealed final text, then recompute all 47 candidate CER/RR values without any model, threshold, prompt, action, candidate, or prediction change.",
+  "algorithm_candidate_identity": {
+    "rename_candidates": false,
+    "add_algorithm_version": false,
+    "change_prediction_bytes": false,
+    "change_candidate_parameters": false,
+    "select_from_dataset_a": false,
+    "formal_default_profile_unchanged": "v5_post_block"
+  },
+  "detected_invariant_failure": {
+    "required_v5_error_characters": 3748,
+    "required_v5_reference_characters": 9512,
+    "required_v5_cer": 0.3940285954583684,
+    "required_v5_false_accepts": 33,
+    "required_v5_rr": 0.930379746835443,
+    "invalid_total_observed_v5_error_characters": 4587,
+    "invalid_total_observed_v5_cer": 0.4822329688814129,
+    "root_causes": [
+      "The first evaluator used clean_all_expert_manifest.candidates.v5, which is a competition-clean V5 decision mask plus guarded raw SenseVoice text and is not the frozen formal V5 final output.",
+      "The first evaluator called clean_text on already sealed predictions, allowing intrinsic repetition or invalid-character guards to mutate final scored text after sealing."
+    ]
+  },
+  "corrected_scoring_contract": {
+    "baseline_source": "frozen V33 label-free V5 hard-gate identity field",
+    "baseline_field": "mbr_core_v5_hard_gate_deduplicated",
+    "candidate_source": "each immutable predictions_sealed.jsonl referenced by its prediction_seal_receipt.json",
+    "sealed_text_handling": "score exact sealed content bytes after only the official metrics.normalize_text normalization; never call intrinsic_text_guard or candidate clean_text during evaluation",
+    "label_source": "reuse the one existing atomic Dataset A join snapshot only",
+    "read_original_evaluation_key_again": false,
+    "dataset_a_label_join_count": 1,
+    "evaluated_candidates": 47,
+    "blocked_candidates": [
+      "V53b_variable_K_tracker",
+      "V53c_recursive_third_track",
+      "V53d_true_three_speaker_backend"
+    ],
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20260834,
+    "multiple_testing": "Holm-Bonferroni over the same three complete 47-candidate families"
+  },
+  "frozen_inputs": {
+    "invalid_original_total": {
+      "path": "D:/XH-202615_V43_V56/V43_V56_TOTAL_EVALUATION_RECEIPT.json",
+      "sha256": "D9600F84F3234CEF0A493C9FECAB2BE63117B1F7453F746A33DDCC99550BA8B8"
+    },
+    "throughput_total_amendment": {
+      "path": "D:/XH-202615_V43_V56/throughput_quality_amendment/THROUGHPUT_TOTAL_EVALUATION_AMENDMENT_RECEIPT.json",
+      "sha256": "D0709255AC9C2327CD6F87C3ED32AEAC742268258FC8DC5A3C94F57D532E970A"
+    },
+    "dataset_a_snapshot_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r3/dataset_a_evaluation/DATASET_A_JOIN_SNAPSHOT_RECEIPT.json",
+      "sha256": "D703305BEA00198553807EDA719BA5DB8BBF83019E6E1CC590C5E4CCF3AFBBEC"
+    },
+    "dataset_a_snapshot": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r3/dataset_a_evaluation/dataset_a_join_snapshot.jsonl",
+      "sha256": "956ABB4F9A3C9E3A9129DEF9830F3044BFD777BF6178F9360BEEC5F224129728"
+    },
+    "v33_evaluation_receipt": {
+      "path": "outputs/v33_mbr_rover_existing_predictions/evaluation_receipt.json",
+      "sha256": "3ADF75D620D35CC794AD0FCC1217727A25B49C39D08688C8A9CE1F9C03E28041"
+    },
+    "v33_label_free_predictions": {
+      "path": "outputs/v33_mbr_rover_existing_predictions/predictions.jsonl",
+      "sha256": "B53991C95A478DF2F4F074813DE94C12DA2DF817AD732E2408C90F09B2B8493B"
+    },
+    "successor_evaluation_library": {
+      "path": "src/v48_v56_successor.py",
+      "sha256": "BD8C887FAE15A353DE5A90B008496C2A5216B73BE6511CE88064E8016B7BEBC2"
+    },
+    "official_metrics_library": {
+      "path": "src/metrics.py",
+      "sha256": "406818BF24AB8E10EAE184A1B114B2CC76F70FC55A924B85D99601CB9A8399AB"
+    }
+  },
+  "implementation": {
+    "runner": "src/v43_v56_evaluation_correction.py",
+    "tests": "tests/test_v43_v56_evaluation_correction.py",
+    "output_root": "D:/XH-202615_V43_V56/evaluation_correction",
+    "corrected_total": "D:/XH-202615_V43_V56/V43_V56_TOTAL_EVALUATION_CORRECTED_RECEIPT.json"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

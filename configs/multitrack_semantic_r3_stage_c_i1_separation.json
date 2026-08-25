@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_I1_SEPARATION_EXECUTION_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-FULL-EXTERNAL-DEV-20260822",
+  "status": "FROZEN_BEFORE_I1_GPU",
+  "scope": {
+    "external_dev_only": true,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "role_key_access_before_raw_seal": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "parent_stage_c_spec": {
+    "path": "configs/multitrack_semantic_r3_stage_c_execution.json",
+    "sha256": "337305245043667862B860A467E2FF1542E334D8DC4736651E104769C968ECDE"
+  },
+  "parent_stage_c_materialization": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/R3_EXTERNAL_DEV_MATERIALIZATION_RECEIPT.json",
+    "sha256": "EB515F079A2C150C6C9D5199F4B731DBF4C6CE245867FE06D217E9C8E582478E"
+  },
+  "inputs": {
+    "neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/materialization/R3_EXTERNAL_DEV_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "3DA371606C810634FAD35E38EF292FAC47B78E8DED79B81CE71BB595069786E5",
+      "rows": 7200
+    },
+    "audio_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_AUDIO_MANIFEST.jsonl",
+      "rows": 10800
+    }
+  },
+  "clearvoice": {
+    "package_root": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice",
+    "dataloader_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/dataloader/dataloader.py",
+    "dataloader_sha256": "9ABFAECD81719AF628E323CBAA13845C9482854EEBC6B0DA4B51098B0B474539",
+    "networks_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/networks.py",
+    "networks_sha256": "02D11893081C540F12FFF713760FD3D3E6D57766B56B2B1FB21B28268CE1FDE9",
+    "decode_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode.py",
+    "decode_sha256": "E19417EA6B0556AF8B002A2260D9EC287ED4D776EB49E9612586F217EE13F6BE",
+    "decode_batch_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode_batch.py",
+    "decode_batch_sha256": "C570CA41BD513B1B6D6D82D93878CD3094FA6B5DF3CB8AE91C16A10EDC367146",
+    "inference_yaml_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/config/inference/MossFormer2_SS_16K.yaml",
+    "inference_yaml_sha256": "839FB7CC7EAC064552E397172EF2D48FB2762180F3AABA12C04B5899F9EDFB00"
+  },
+  "model": {
+    "interface": "I1_clearvoice_file_b1_float",
+    "network": "MossFormer2_SS_16K",
+    "runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "checkpoint_pointer": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime/checkpoints/MossFormer2_SS_16K/last_best_checkpoint",
+    "device": "cuda:0",
+    "official_file_call": true,
+    "actual_batch": 1
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "hop_samples": 16000,
+    "window_seconds": 2.0,
+    "hop_seconds": 1.0,
+    "serialization_subtype": "PCM_16",
+    "shared_peak_limit": 0.98,
+    "tail_rule": "FINAL_START_THEN_RIGHT_ZERO_PAD",
+    "official_postscale": "per_track_rms_to_normalized_input_rms_then_crop_to_window"
+  },
+  "execution": {
+    "writer_lock": "R3_STAGE_C_I1_WRITER.lock",
+    "checkpoint_every_item": true,
+    "checkpoint_path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_PROGRESS.json",
+    "raw_output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/raw_rows",
+    "pcm16_window_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/pcm16_windows",
+    "index_path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_SEPARATION_INDEX.jsonl",
+    "smoke_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/smoke",
+    "forbid_role_fields_in_raw": true,
+    "resume_by_validating_existing_npz": true
+  }
+}

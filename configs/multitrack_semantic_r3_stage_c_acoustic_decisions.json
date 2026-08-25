@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_ROLE_BLIND_ACOUSTIC_DECISION_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-ROLE-BLIND-ACOUSTIC-DECISIONS-20260822",
+  "status": "PREREGISTERED_DURING_WAKE_ASR_BEFORE_FULL_EXTERNAL_DEV_ROLE_KEY_JOIN",
+  "scope": {
+    "external_dev_only": true,
+    "role_key_access": 0,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/materialization/R3_EXTERNAL_DEV_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "3DA371606C810634FAD35E38EF292FAC47B78E8DED79B81CE71BB595069786E5",
+      "rows": 7200
+    },
+    "item_index": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ROLE_BLIND_ITEM_INDEX.jsonl",
+      "sha256": "7073FB77D89E4739A61A061756E1E49FB481565948D159C8A85A801BF331EEDE",
+      "rows": 10800,
+      "wake_rows": 7200,
+      "command_rows": 3600
+    },
+    "global_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_G0_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "AA43ADE99125D14E7B81C802271C1FBF3C052BBCA04A9770E35319D6B4AA09B7",
+      "rows": 25042,
+      "wake_rows": 16151,
+      "command_rows": 8891
+    },
+    "global_track_prototypes": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_G0_GLOBAL_TRACK_PROTOTYPES.npz",
+      "sha256": "A27F41E485F66C78BD4C4C3206DE820D36D98B5573F58B006607A5CCD4BCE886",
+      "rows": 25042,
+      "dimension": 192
+    },
+    "gate_event_trace": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ACOUSTIC_GATE_EVENT_TRACE.jsonl",
+      "sha256": "9F9A0502456ADFC47EFB459BAEAEB8C8F02D7FCEAA6C5CD33F2A947483CB2BB3",
+      "rows": 392894
+    },
+    "gate_trace_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace/R3_STAGE_C_ACOUSTIC_GATE_TRACE_RECEIPT.json",
+      "sha256": "2501BF579936E64D68C8DE35B82454FCDA6B1452BE9432B5D053FE739923796C",
+      "required_status": "FULL_ROLE_BLIND_ACOUSTIC_GATE_TRACE_COMPLETE"
+    },
+    "local_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_ROLE_BLIND_TRACK_MANIFEST.jsonl",
+      "sha256": "B92D50A312EAFDC013270A6A4548469E4C71AB0DCA8618528E6B1F171F076BBF",
+      "rows": 88040
+    },
+    "local_embeddings": {
+      "campp_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/campp/EMBEDDING_RECEIPT.json",
+        "sha256": "D98128F0812E16CA1FE523A97464193B3A1D995D8DE90565CB374B35D96F5278",
+        "required_status": "FULL_ROLE_BLIND_TRACK_EMBEDDINGS_COMPLETE"
+      },
+      "eres2netv2_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+        "sha256": "00D2CFC0882FD7CCB2C6FD713D0B2757472043A595F7E5B39C6A9AD33C1A78CB",
+        "required_status": "FULL_ROLE_BLIND_TRACK_EMBEDDINGS_COMPLETE"
+      },
+      "rows": 88040,
+      "dimension": 192
+    },
+    "wake_asr_freeze_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/wake_asr/R3_STAGE_C_WAKE_FIRERED_FREEZE_RECEIPT.json",
+      "sha256": "EC0D024FC08E3A4BFB8CD384CD5C89C9DBB37FFDE74A9FC93B9426C47B2FE57B"
+    },
+    "wake_asr_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/wake_asr/R3_STAGE_C_WAKE_FIRERED_RECEIPT.json",
+      "required_status": "FULL_ROLE_BLIND_WAKE_ASR_COMPLETE",
+      "rows": 16151,
+      "error_rows": 0
+    },
+    "r2_frozen_config": {
+      "path": "configs/multitrack_semantic_r2_protocol.json",
+      "sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2"
+    },
+    "nondestructive_text_terminal_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_NONDESTRUCTIVE_TEXT_TERMINAL_FREEZE_RECEIPT.json",
+      "sha256": "70138B9FE54BDE1C8AC3E86CC143D2D20B269797A5C512143C052144C5E5AF15",
+      "terminal_id": "D1_acoustic_admitted_nondestructive_selector"
+    }
+  },
+  "wake_control": {
+    "normalized_edit_similarity_minimum": 0.6,
+    "speaker_stability_minimum": 0.4,
+    "coverage_weight": 0.7,
+    "stability_weight": 0.3,
+    "retain_top2_score_margin_below": 0.12,
+    "maximum_target_tracks": 2,
+    "maximum_interferer_tracks": 4
+  },
+  "command_control": {
+    "target_similarity_minimum": 0.45,
+    "interferer_over_target_margin": 0.03,
+    "interferer_beta": 0.5,
+    "minimum_adjacent_support_windows": 2,
+    "top1_top2_path_margin": 0.05,
+    "birth_penalty": 0.2,
+    "death_penalty": 0.15,
+    "beam_width": 16,
+    "topk_values": [1, 2, 3]
+  },
+  "execution": {
+    "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/acoustic_decisions",
+    "writer_lock": "R3_STAGE_C_ACOUSTIC_DECISION_WRITER.lock",
+    "smoke_receipt": "R3_STAGE_C_ACOUSTIC_DECISION_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "R3_STAGE_C_ACOUSTIC_DECISION_FREEZE_RECEIPT.json",
+    "wake_trace": "R3_STAGE_C_ROLE_BLIND_WAKE_BANK_TRACE.jsonl",
+    "wake_bank": "R3_STAGE_C_ROLE_BLIND_WAKE_BANK.npz",
+    "local_node_trace": "R3_STAGE_C_ROLE_BLIND_COMMAND_NODE_TRACE.jsonl",
+    "command_trace": "R3_STAGE_C_ROLE_BLIND_COMMAND_IDENTITY_TRACE.jsonl",
+    "receipt": "R3_STAGE_C_ROLE_BLIND_ACOUSTIC_DECISION_RECEIPT.json",
+    "similarity_chunk_rows": 1024,
+    "single_writer": true,
+    "forbidden_output_keys": [
+      "split",
+      "reference",
+      "reference_text",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "original_id",
+      "target_speaker_id",
+      "condition",
+      "task",
+      "source_slots"
+    ]
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

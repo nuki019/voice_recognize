@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R2_GATE_RECALL_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-R2-GATE-RECALL-20260824",
+  "status": "PREREGISTERED_AFTER_R1_EVALUATION_FOR_A_ADAPTED_R2",
+  "scope": {
+    "a_domain_only": true,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN",
+    "dev_labels_allowed_only_in_fit_dev": true,
+    "holdout_labels_allowed_only_after_gate_seal": true,
+    "original_dataset_a_key_rereads": 0,
+    "formal_default_modified": false,
+    "new_CER_RR": false
+  },
+  "inputs": {
+    "r1_total_evaluation_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_TOTAL_EVALUATION_RECEIPT.json",
+      "sha256": "8CF06E44405DD7993A5BBB74FE2EC25B5C823E7320DB107138B2FAA9DF4F5EE2",
+      "required_status": "A_DOMAIN_R1_NINE_SYSTEMS_EVALUATED"
+    },
+    "r1_evaluation_snapshot": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_EVALUATION_SNAPSHOT.jsonl",
+      "sha256": "0E498D2FDF76A4A891783213624450918A0B265275116FC249DDC3C865EFF0B4",
+      "rows": 1838
+    },
+    "dev_key_snapshot": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/control/A_DOMAIN_R1_DEV_KEY.jsonl",
+      "sha256": "8F142E1EE6BC2128C312AC34C0CDE25C4EA41BC6580E513DA5559A3EE2B907FF",
+      "rows": 1287
+    },
+    "dev_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "B8F58A1161E0D77D8FA0F9FD2F7FE91B8D93A0F9389FC89C85F8D3DF9CC2F067",
+      "rows": 1287
+    },
+    "holdout_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "8E351169C64AA261A57CF7F691567567FDDB08FC4C1383EFF1179877F0FBD8B3",
+      "rows": 551
+    },
+    "association_global_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1/A_DOMAIN_R1_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "1A342495DF6B520A0596798EDAC8079C3B65B95D9E2345946924D8A0BE6A5B27",
+      "rows": 7542
+    },
+    "global_track_wav_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1/A_DOMAIN_R1_GLOBAL_TRACK_WAV_MANIFEST.jsonl",
+      "sha256": "E9AC9F048866502C612E96CB0126C8F9933226BFD4D26D85F0D6D490B1EC9014",
+      "rows": 7542
+    },
+    "acoustic_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/A_DOMAIN_R1_ACOUSTIC_TRACK_MANIFEST.jsonl",
+      "sha256": "C5FC10253787005F3F8415E312E060D9F2435AED1B413151D52D1C02A398C289",
+      "rows": 13696
+    },
+    "campp_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "sha256": "C3892F28B87BCEF1C49E7E6E954EB4CD3735BE4B3B75F02A491A27D5E4112538",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "eres2netv2_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "sha256": "CE7A8466EB1265E9D2D47486D834075B89A70F1BECE351DBD273C4E065935BC9",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "enrollment_trace": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/enrollment_r1/A_DOMAIN_R1_ENROLLMENT_TRACE.jsonl",
+      "sha256": "739DB8B78D1D7A45756388770BF731AB6DAF27156C740E1BF05596E442D1B1C1",
+      "rows": 1838
+    },
+    "r1_command_match_trace": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/command_match_r1/A_DOMAIN_R1_COMMAND_MATCH_TRACE.jsonl",
+      "sha256": "AA3C0607B7111F63629CADA96EDA0CFED037E3869575F254F89E5B189C2B9C99",
+      "rows": 1838
+    },
+    "r1_text_hypothesis_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/A_DOMAIN_R1_TEXT_HYPOTHESES.jsonl",
+      "sha256": "F7FCD95D351136266C856602C162873E7E3082560CC96EE64A587A929FF763CD",
+      "rows": 1838
+    },
+    "reused_command_match_runner": {
+      "path": "src/multitrack_a_domain_r1_command_match.py",
+      "sha256": "1C31158701AF4474DF087BDAC453C5676F6E141D4CB4DCCA5AC9637C5203D3BD"
+    }
+  },
+  "feature_recipes": {
+    "strict_carrier_min": {"carrier_policy": "r1_carrier", "fusion": "minimum"},
+    "relaxed040_min": {"carrier_policy": "coverage_040", "fusion": "minimum"},
+    "relaxed040_mean": {"carrier_policy": "coverage_040", "fusion": "mean"},
+    "relaxed020_mean": {"carrier_policy": "coverage_020", "fusion": "mean"},
+    "coverage_top1_mean": {"carrier_policy": "coverage_top1", "fusion": "mean"},
+    "energy_top1_mean": {"carrier_policy": "energy_top1", "fusion": "mean"},
+    "any_wake_mean": {"carrier_policy": "any_wake", "fusion": "mean"}
+  },
+  "gate": {
+    "coverage_thresholds": {"coverage_040": 0.40, "coverage_020": 0.20},
+    "singleton_minimum_activity_seconds": 0.15,
+    "multi_node_stability_minimum": 0.40,
+    "retain_top2_rank_margin_below": 0.12,
+    "minimum_adjacent_support_windows": 2,
+    "single_window_minimum_activity_seconds": 0.15,
+    "top1_top2_score_margin": 0.05,
+    "threshold_grid": {"start": 0.10, "stop": 0.70, "step": 0.01},
+    "fixed_control": {"recipe": "strict_carrier_min", "threshold": 0.45}
+  },
+  "dev_selection": {
+    "candidate_policies": {
+      "G0_r1_fixed_control": {"kind": "fixed_control"},
+      "G1_high_recall": {"kind": "minimum_fpr_at_recall", "minimum_recall": 0.95},
+      "G2_fpr20": {"kind": "maximum_recall_at_fpr", "maximum_fpr": 0.20},
+      "G3_utility40": {"kind": "minimum_proxy_cost", "negative_accept_penalty_characters": 40.14},
+      "G4_balanced": {"kind": "maximum_balanced_accuracy"}
+    },
+    "tie_break": ["lower_fpr", "higher_recall", "higher_threshold", "recipe_name"],
+    "dev_key_content_reads": 1,
+    "holdout_key_content_reads_before_seal": 0
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE",
+    "writer_lock": "A_DOMAIN_R2_GATE_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R2_GATE_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R2_GATE_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R2_GATE_FREEZE_RECEIPT.json",
+    "feature_trace": "A_DOMAIN_R2_GATE_FEATURES.jsonl",
+    "feature_receipt": "A_DOMAIN_R2_GATE_FEATURE_RECEIPT.json",
+    "dev_sweep": "A_DOMAIN_R2_DEV_GATE_SWEEP.csv",
+    "dev_model_receipt": "A_DOMAIN_R2_DEV_FROZEN_GATE_MODELS.json",
+    "gate_trace_sealed": "A_DOMAIN_R2_GATE_TRACE_SEALED.jsonl",
+    "gate_seal_receipt": "A_DOMAIN_R2_GATE_SEAL_RECEIPT.json",
+    "label_join_started_receipt": "A_DOMAIN_R2_HOLDOUT_LABEL_JOIN_STARTED_RECEIPT.json",
+    "evaluation_receipt": "A_DOMAIN_R2_GATE_EVALUATION_RECEIPT.json",
+    "result_markdown": "A_DOMAIN_R2_GATE_RESULT.md",
+    "verify_receipt": "A_DOMAIN_R2_GATE_VERIFY_RECEIPT.json"
+  },
+  "forbidden_trace_keys": [
+    "split", "partition", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "class", "original_id", "condition", "speaker", "target", "interferer", "source", "expected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_COMMAND_MATCH_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-COMMAND-MATCH-R1-20260824",
+  "status": "PREREGISTERED_AFTER_ENROLLMENT_BEFORE_COMMAND_MATCH",
+  "scope": {
+    "a_domain_only": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "enrollment_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/enrollment_r1/A_DOMAIN_R1_ENROLLMENT_VERIFY_RECEIPT.json",
+      "sha256": "3EC391D77B2D11990BB39F757AC93AE6F61061D33F208527412D195E8E6ACE34",
+      "required_status": "A_DOMAIN_R1_ENROLLMENT_VERIFIED"
+    },
+    "enrollment_bank": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/enrollment_r1/A_DOMAIN_R1_ENROLLMENT_BANK.npz",
+      "sha256": "CE0D3E96225D949131E44BCE7F22069634818E7D6CAF7F42BD4A0B86F07AEFF8",
+      "samples": 1838,
+      "dimension": 192
+    },
+    "global_track_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1/A_DOMAIN_R1_GLOBAL_TRACK_VERIFY_RECEIPT.json",
+      "sha256": "5913AA824E31BFB4BC8F3ABE87F014361B5E9F2CACE9AD584E08F790681D3F25",
+      "required_status": "A_DOMAIN_R1_GLOBAL_TRACKS_VERIFIED"
+    },
+    "association_global_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1/A_DOMAIN_R1_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "1A342495DF6B520A0596798EDAC8079C3B65B95D9E2345946924D8A0BE6A5B27",
+      "rows": 7542
+    },
+    "global_track_wav_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1/A_DOMAIN_R1_GLOBAL_TRACK_WAV_MANIFEST.jsonl",
+      "sha256": "E9AC9F048866502C612E96CB0126C8F9933226BFD4D26D85F0D6D490B1EC9014",
+      "rows": 7542
+    },
+    "acoustic_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/A_DOMAIN_R1_ACOUSTIC_TRACK_MANIFEST.jsonl",
+      "sha256": "C5FC10253787005F3F8415E312E060D9F2435AED1B413151D52D1C02A398C289",
+      "rows": 13696
+    },
+    "campp_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "sha256": "C3892F28B87BCEF1C49E7E6E954EB4CD3735BE4B3B75F02A491A27D5E4112538",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "eres2netv2_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "sha256": "CE7A8466EB1265E9D2D47486D834075B89A70F1BECE351DBD273C4E065935BC9",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "dev_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "B8F58A1161E0D77D8FA0F9FD2F7FE91B8D93A0F9389FC89C85F8D3DF9CC2F067",
+      "rows": 1287
+    },
+    "holdout_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "8E351169C64AA261A57CF7F691567567FDDB08FC4C1383EFF1179877F0FBD8B3",
+      "rows": 551
+    },
+    "inherited_r2_protocol": {
+      "path": "configs/multitrack_semantic_r2_protocol.json",
+      "sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2"
+    }
+  },
+  "matching": {
+    "modes": [
+      "carrier_only",
+      "carrier_minus_other"
+    ],
+    "dual_backbone_fusion": "minimum_of_campp_and_eres2netv2_cosines",
+    "carrier_similarity_minimum": 0.45,
+    "other_beta": 0.50,
+    "other_over_carrier_margin": 0.03,
+    "top1_top2_score_margin": 0.05,
+    "minimum_adjacent_support_windows": 2,
+    "single_window_minimum_activity_seconds": 0.15,
+    "carrier_minus_other_falls_back_when_other_unavailable": true,
+    "top2_requires_both_paths_accepted": true,
+    "tie_break": "global_track_uid",
+    "track_order_permutation_invariant": true,
+    "bank_order_permutation_invariant": true
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/command_match_r1",
+    "writer_lock": "A_DOMAIN_R1_COMMAND_MATCH_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R1_COMMAND_MATCH_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_COMMAND_MATCH_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_COMMAND_MATCH_FREEZE_RECEIPT.json",
+    "trace": "A_DOMAIN_R1_COMMAND_MATCH_TRACE.jsonl",
+    "selection": "A_DOMAIN_R1_COMMAND_TRACK_SELECTION.jsonl",
+    "run_receipt": "A_DOMAIN_R1_COMMAND_MATCH_RUN_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R1_COMMAND_MATCH_VERIFY_RECEIPT.json"
+  },
+  "forbidden_trace_keys": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "condition", "role", "speaker", "target", "interferer", "source", "expected",
+    "original_id"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

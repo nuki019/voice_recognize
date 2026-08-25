@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "amendment_id": "XH-202615-R3-E1-THROUGHPUT-EXECUTION-AMENDMENT-V2-20260821",
+  "status": "FROZEN_AFTER_USER_DIRECTED_BATCH32_SWITCH_WITH_64_I3_ROWS_PRESERVED",
+  "parent_e1_spec": {
+    "path": "configs/multitrack_semantic_r3_interface_equivalence_e1.json",
+    "sha256": "448E4ED6C3E4CA0D1413BF1BE18B9438082442828297E0EC13810DD157DDFC25"
+  },
+  "parent_execution_amendment": {
+    "path": "configs/multitrack_semantic_r3_e1_throughput_execution_amendment.json",
+    "sha256": "A9D4511429988AB348695A5C6B6D44C518CFC6313AB416CB852F99E0612FE29A"
+  },
+  "batch_switch_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/interface_equivalence/R3_E1_BATCH16_TO_BATCH32_SWITCH_RECEIPT.json",
+    "sha256": "83E297975D31EE0620926DF90534ED0970DBE885A9F9E10C1B79F46F0C08DC27"
+  },
+  "execution_only_changes": {
+    "primary_preferred_batch": 32,
+    "primary_oom_batch_ladder": [32, 16, 8, 4, 2, 1],
+    "source_rows_per_checkpoint_shard": 32,
+    "resume_existing_primary_rows": 64,
+    "batch64_allowed_only_for_registered_composition_subset": true
+  },
+  "unchanged_scientific_contract": {
+    "same_512_e1_cases": true,
+    "same_i1_reference": true,
+    "same_i3_per_item_normalization_and_decode": true,
+    "same_track_alignment": true,
+    "same_waveform_rms_absolute_error_gates": true,
+    "same_campp_and_eres2netv2_embedding_gates": true,
+    "same_batch_composition_sizes": [1, 8, 16, 32, 48, 64],
+    "same_failure_fallback": "I1_clearvoice_file_b1_float batch=1"
+  },
+  "reason": "The user explicitly requested batch 32. This changes only operational throughput batching after 64 I3 rows were atomically checkpointed; it does not inspect or alter any quality outcome.",
+  "external_test_access": 0,
+  "dataset_a_audio_access": 0,
+  "dataset_a_label_access": 0
+}

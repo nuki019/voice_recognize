@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_ASSOCIATION_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-ASSOCIATION-R1-20260824",
+  "status": "PREREGISTERED_BEFORE_ASSOCIATION",
+  "scope": {
+    "a_domain_only": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "acoustic_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/A_DOMAIN_R1_ACOUSTIC_TRACK_VERIFY_RECEIPT.json",
+      "sha256": "5EA9332B529296406A76F8FA44AD8EF5A557C0FA5DA4A63F2745BE2611C32C0C",
+      "required_status": "A_DOMAIN_R1_ACOUSTIC_TRACKS_AND_EMBEDDINGS_VERIFIED"
+    },
+    "track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/A_DOMAIN_R1_ACOUSTIC_TRACK_MANIFEST.jsonl",
+      "sha256": "C5FC10253787005F3F8415E312E060D9F2435AED1B413151D52D1C02A398C289",
+      "rows": 13696
+    },
+    "campp_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "sha256": "C3892F28B87BCEF1C49E7E6E954EB4CD3735BE4B3B75F02A491A27D5E4112538",
+      "required_status": "A_DOMAIN_R1_FULL_TRACK_EMBEDDINGS_COMPLETE",
+      "dimension": 192
+    },
+    "eres2netv2_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "sha256": "CE7A8466EB1265E9D2D47486D834075B89A70F1BECE351DBD273C4E065935BC9",
+      "required_status": "A_DOMAIN_R1_FULL_TRACK_EMBEDDINGS_COMPLETE",
+      "dimension": 192
+    }
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "overlap_waveform_domain": "official_postscaled_output",
+    "track_audio_contract": "mono_pcm16_exact_window"
+  },
+  "association": {
+    "algorithm": "deterministic_greedy_maximum_matching_with_short_gap",
+    "candidate_gap_windows": [1, 2],
+    "minimum_link_score": 0.0,
+    "eres_center": 0.35,
+    "eres_scale": 0.20,
+    "campp_center": 0.25,
+    "campp_scale": 0.15,
+    "eres_weight": 0.60,
+    "campp_weight": 0.40,
+    "overlap_waveform_weight": 0.25,
+    "activity_continuity_weight": 0.10,
+    "gap_penalty": 0.05,
+    "birth_penalty": 0.20,
+    "death_penalty": 0.15,
+    "unknown_transition_penalty": 0.05,
+    "path_margin_threshold": 0.05,
+    "max_global_tracks_per_item": 8,
+    "tie_break": "sha256_embedding_start_window"
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1",
+    "writer_lock": "A_DOMAIN_R1_ASSOCIATION_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R1_ASSOCIATION_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_ASSOCIATION_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_ASSOCIATION_FREEZE_RECEIPT.json",
+    "progress": "A_DOMAIN_R1_ASSOCIATION_PROGRESS.json",
+    "trace": "A_DOMAIN_R1_ASSOCIATION_TRACE.jsonl",
+    "global_manifest": "A_DOMAIN_R1_GLOBAL_TRACK_MANIFEST.jsonl",
+    "run_receipt": "A_DOMAIN_R1_ASSOCIATION_RUN_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R1_ASSOCIATION_VERIFY_RECEIPT.json"
+  },
+  "execution": {
+    "seed": 20260824,
+    "single_writer": true,
+    "atomic_outputs": true,
+    "resume_by_case_shards": true,
+    "case_shard_size": 64,
+    "research_only": true,
+    "official_efficiency_batch": 1
+  },
+  "forbidden_trace_keys": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "condition", "role", "speaker", "target", "interferer", "source", "expected",
+    "original_id"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

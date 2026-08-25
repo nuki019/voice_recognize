@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_GLOBAL_TRACK_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-GLOBAL-TRACKS-R1-20260824",
+  "status": "PREREGISTERED_AFTER_ASSOCIATION_BEFORE_RECONSTRUCTION",
+  "scope": {
+    "a_domain_only": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "association_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1/A_DOMAIN_R1_ASSOCIATION_VERIFY_RECEIPT.json",
+      "sha256": "D579293D3288B924948F80FA9C6295FB211E903E6CE7CBCA04E6E26F95957D7A",
+      "required_status": "A_DOMAIN_R1_ASSOCIATION_VERIFIED"
+    },
+    "association_global_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1/A_DOMAIN_R1_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "1A342495DF6B520A0596798EDAC8079C3B65B95D9E2345946924D8A0BE6A5B27",
+      "rows": 7542
+    },
+    "dev_separation_index": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_dev_SEPARATION_INDEX.jsonl",
+      "sha256": "D29395C14A16764E1B649129FB199C3ABA6010FFC59FA4B34C00AE7641C87087",
+      "rows": 2574
+    },
+    "holdout_separation_index": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_holdout_SEPARATION_INDEX.jsonl",
+      "sha256": "063DA13EECF63C24F4F524C5556EE75E7075A1ACAE8FF15527FAAD19515E8703",
+      "rows": 1102
+    }
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "subtype": "PCM_16",
+    "crossfade": "complementary_sine_squared",
+    "gap_fill": "zero",
+    "peak_limit": 0.98,
+    "output_length": "exact_original_samples",
+    "empty_or_nonfinite": "technical_failure_never_fill_with_other_track"
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1",
+    "wav_root": "wav",
+    "shard_root": "shards",
+    "writer_lock": "A_DOMAIN_R1_GLOBAL_TRACK_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R1_GLOBAL_TRACK_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_GLOBAL_TRACK_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_GLOBAL_TRACK_FREEZE_RECEIPT.json",
+    "progress": "A_DOMAIN_R1_GLOBAL_TRACK_PROGRESS.json",
+    "manifest": "A_DOMAIN_R1_GLOBAL_TRACK_WAV_MANIFEST.jsonl",
+    "run_receipt": "A_DOMAIN_R1_GLOBAL_TRACK_RUN_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R1_GLOBAL_TRACK_VERIFY_RECEIPT.json"
+  },
+  "execution": {
+    "seed": 20260824,
+    "rows_per_shard": 64,
+    "single_writer": true,
+    "atomic_wav_and_receipt": true,
+    "resume_by_shard_receipts": true,
+    "research_only": true,
+    "official_efficiency_batch": 1
+  },
+  "forbidden_output_keys": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "condition", "role", "speaker", "target", "interferer", "source", "expected",
+    "original_id"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-MULTITRACK-R3-MINIMAL-CAUSAL-CORE-ADDENDUM-20260821",
+  "status": "PREREGISTERED_BEFORE_GPU_NO_NEW_CER_RR",
+  "purpose": "Disentangle the ClearVoice representation-contract effect, the invalid 2-percent unpostscaled clip-reject effect, their interaction, and the remaining cleaning-gate effect on external dev only.",
+  "main_protocol": {
+    "path": "configs/multitrack_semantic_r3_gate_audit_protocol.json",
+    "sha256": "D3E0BF44CF7B452EFA029D4832B126B479B5F6D225D651CF6EA78FEBA0DDEAD7"
+  },
+  "design_addendum": {
+    "path": "docs/xh202615_multitrack_r3_minimal_causal_core_addendum_2026-08-21.md",
+    "sha256": "A076CA85AB7AC983D086F40D52FB4BCAF80B3DB4CFD2DCF754D82A53AE5DDAF4"
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core",
+  "formal_default": "run_final.ps1 -Profile v5_post_block",
+  "scope": {
+    "external_dev_only": true,
+    "external_test_access_allowed": false,
+    "dataset_a_audio_access_allowed": false,
+    "dataset_a_label_access_allowed": false,
+    "diagnostic_arms_may_select_final_thresholds": false,
+    "diagnostic_arms_may_enter_external_test_or_a": false
+  },
+  "frozen_inputs": {
+    "external_dev_assignment": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_EXTERNAL_DEV_SOURCE_ASSIGNMENT.jsonl",
+      "sha256": "64357FC46D12E6B22ABF8AB5692AA10212A2E658CC815672D0CEF28A29290C68",
+      "rows": 7200
+    },
+    "recipe_assignment_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_EXTERNAL_RECIPE_ASSIGNMENT_RECEIPT.json",
+      "sha256": "DC61194940D5288D714DD5EC7F3492F325E7C7DDEB77D64369F8487F84FD3B5B"
+    },
+    "speaker_split": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_EXTERNAL_SPEAKER_SPLIT.json",
+      "sha256": "7C767C713463E901F375A2DB5C5E6E27ADD1395B090CE463440052BC97A51CDC"
+    },
+    "speaker_info": {
+      "path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/extracted/resource_aishell/speaker.info",
+      "sha256": "569CEF88F7FB1C3173CF3A45B00B4659B427D90AF120AF91513A2C6F151F7E08"
+    },
+    "p2_text_subconfig_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_P2_TEXT_SUBCONFIG_FREEZE_RECEIPT.json",
+      "sha256": "53711595D8103A1F10FDC34B4B6F40D5575DE79549345720677A55FB5A4AC7F8"
+    }
+  },
+  "causal_probe": {
+    "selection_seed": 20260902,
+    "total_rows": 512,
+    "speaker_balanced": true,
+    "gender_balanced": true,
+    "conditions": {
+      "clean_single_carrier": 128,
+      "carrier_plus_interferer_sir_0": 128,
+      "carrier_plus_interferer_sir_minus5": 128,
+      "reference_absent_wrong_phrase": 128
+    },
+    "selection_must_be_sealed_before_gpu": true,
+    "same_rows_for_all_arms": true,
+    "role_key_join_count_max": 1
+  },
+  "diagnostic_arms": {
+    "D00_legacy_clip_on": {
+      "separator_interface": "I0_r2_raw_direct",
+      "A2_raw_clip_action": "legacy_hard_reject",
+      "other_r2_cleaning_actions": "legacy"
+    },
+    "D01_legacy_clip_audit": {
+      "separator_interface": "I0_r2_raw_direct",
+      "A2_raw_clip_action": "audit_only",
+      "other_r2_cleaning_actions": "legacy"
+    },
+    "D10_official_clip_on": {
+      "separator_interface": "I1_clearvoice_file_b1_float",
+      "A2_raw_clip_action": "diagnostic_hard_reject_never_promotable",
+      "other_r2_cleaning_actions": "legacy"
+    },
+    "D11_official_clip_audit": {
+      "separator_interface": "I1_clearvoice_file_b1_float",
+      "A2_raw_clip_action": "audit_only",
+      "other_r2_cleaning_actions": "legacy"
+    },
+    "D12_minimal_safe": {
+      "separator_interface": "I_certified",
+      "A2_raw_clip_action": "audit_only",
+      "other_r2_cleaning_actions": "audit_only_except_technical_contract"
+    }
+  },
+  "interface_equivalence": {
+    "reference": "I1_clearvoice_file_b1_float",
+    "accelerated_candidate": "I3_per_item_batched_equivalent",
+    "minimum_windows": 512,
+    "research_initial_batch": 64,
+    "oom_batch_ladder": [64, 48, 32, 24, 16, 8, 4, 2, 1],
+    "waveform_cosine_min": 0.999,
+    "postscaled_rms_relative_error_max": 0.01,
+    "maximum_absolute_error_max": 0.005,
+    "campp_embedding_cosine_min": 0.995,
+    "eres2netv2_embedding_cosine_min": 0.995,
+    "batch_composition_invariance_required": true,
+    "technical_and_activity_decision_equivalence_required": true,
+    "failure_action": "WRITE_ACCELERATION_NO_GO_AND_FALL_BACK_TO_I1_BATCH1"
+  },
+  "required_metrics": [
+    "shape_length_finite_failures",
+    "kept_track_count_histogram",
+    "correct_carrier_top1_retention",
+    "correct_carrier_top2_retention",
+    "wrong_carrier_or_ghost_retention",
+    "correct_and_wrong_carriers_deleted_by_gate",
+    "input_pcm_rms_distribution",
+    "model_output_unpostscaled_rms_distribution",
+    "official_postscaled_output_rms_distribution",
+    "wake_asr_nonempty_rate",
+    "wake_char060_pass_rate",
+    "wake_enrollment_success_rate",
+    "paired_case_deltas",
+    "speaker_cluster_bootstrap_ci95"
+  ],
+  "minimal_core_go_gates": {
+    "all_arms_complete_rows": 512,
+    "missing_or_misaligned_rows_max": 0,
+    "unrecovered_technical_failures_max": 0,
+    "A2_may_delete_in_D01_D11_D12": false,
+    "D12_minus_D00_correct_carrier_retention_ci95_lower_min": 0.0,
+    "wrong_or_ghost_retention_must_report_full_pareto": true,
+    "dataset_a_audio_access_must_equal": 0,
+    "dataset_a_label_access_must_equal": 0
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "official_efficiency": {
+    "batch_size": 1,
+    "measure_only_after_quality_go": true,
+    "research_batch_is_not_official_evidence": true
+  }
+}

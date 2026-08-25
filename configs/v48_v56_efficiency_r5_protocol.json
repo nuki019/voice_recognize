@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V56-true-batch1-checkpoint-r5",
+  "status": "PRE_REGISTERED_ADDITIVE_ROW_CHECKPOINT_REPAIR_BEFORE_FRESH_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Resume the live R4 V56 checkpoints while replacing per-row append-plus-fsync with bounded grouped fsync, without changing model calls, candidate actions, outputs, batch size, timeouts, or fallbacks.",
+  "parent_r4": {
+    "protocol": {"path": "configs/v48_v56_efficiency_r4_protocol.json", "sha256": "0DF362A414B2C075C079C6C0858D039E2CA80167BDC98FF50E4B67DDCEE12FF8"},
+    "runner": {"path": "src/v48_v56_efficiency_r4.py", "sha256": "1B697EFC7AAE6ED937A1C867113B3AB5A9D4DAF9799F3D7BBD346E8516F24042"},
+    "worker": {"path": "src/v56_batch1_worker_r4.py", "sha256": "81C77E10739AF4EA0B63F1564D7374584404D4D69EFE770A130FADCE821A8692"},
+    "controller": {"path": "src/v48_v56_r4_autorun.py", "sha256": "A16BB9DC7A01494416903A6EAA65E1CE4EEFEE0CBF23E6066DEF9246D2EB5483"},
+    "tests": {"path": "tests/test_v48_v56_efficiency_r4.py", "sha256": "1BFEE83E53064691231403A64C36283431CD2E156CBEAD72D5B85FE5759E7F2A"},
+    "freeze_receipt": {"path": "D:/XH-202615_V43_V56/successor_v48_v56_r4/R4_EFFICIENCY_FREEZE_RECEIPT.json", "sha256": "BDEA3883E9A28D699FC7900EFF21FF04102B0717A7F99F2B638F9902B06B88AA"}
+  },
+  "observed_pathology": {
+    "root_cause": "After R4 removed full runtime-JSON fsync per model call, each prediction checkpoint row still opened, appended, flushed, and fsynced the JSONL file. During full-speaker scoring this limited progress to roughly tens of rows per 50 seconds while batch-size-one GPU utilization remained low.",
+    "prediction_failure": false,
+    "instrumentation_no_go": true,
+    "fresh_external_test_role_key_joins_at_registration": 0,
+    "dataset_a_label_joins_at_registration": 0
+  },
+  "repair": {
+    "maximum_buffered_rows": 16,
+    "maximum_buffer_interval_seconds": 30.0,
+    "maximum_rows_recomputed_after_crash": 15,
+    "partial_file_remains_exact_prefix": true,
+    "phase_seal_forces_flush": true,
+    "candidate_actions_unchanged": true,
+    "model_calls_unchanged": true,
+    "row_timeout_and_fallbacks_unchanged": true,
+    "batch_size": 1,
+    "resume_existing_r4_live_checkpoints_in_place": true,
+    "discarded_prediction_rows": 0,
+    "r4_frozen_files_modified": false
+  },
+  "implementation": {
+    "runner": {"path": "src/v48_v56_efficiency_r5.py", "sha256": "C34DF9E98ECB3ED3BD0BBD788E7AC14C17266FA63BC3C49166E2F7ECE8620E7B"},
+    "worker": {"path": "src/v56_batch1_worker_r5.py", "sha256": "BD1105BD37244CF2F538C0CF111145F3DE485BFAC5191C8E38DEAD441F6092FF"},
+    "controller": {"path": "src/v48_v56_r5_autorun.py", "sha256": "F3CF68B8BE0CDC5C858DAF3F45EE9ACB3F6C34EEC2D76D323AAB97F8C1F54CD7"},
+    "tests": {"path": "tests/test_v48_v56_efficiency_r5.py", "sha256": "89DD7A92020BF98AA920745F69D2CA71333723A04B176B1F32E16699F737E5D9"}
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

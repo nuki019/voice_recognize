@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-MULTITRACK-R3-GATE-AUDIT-20260821",
+  "status": "EXECUTION_STARTED_E0_NO_A_ACCESS",
+  "created_date": "2026-08-21",
+  "purpose": "Repair the R2 representation contract and calibrate cleaning, association, wake-carrier, and command-identity gates on new external speakers before one untouched external test and one sealed Dataset-A shadow.",
+  "formal_default": "run_final.ps1 -Profile v5_post_block",
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT",
+  "design": {
+    "path": "docs/xh202615_multitrack_r3_gate_aware_repair_experiment_plan_v2_2026-08-21.md",
+    "sha256": "7D2A3AA0BC05CBC93B8F0B2C909CBCC45FDCFC25A31D551EA507FBF24EAEB4A2",
+    "evidence_class": "IMPLEMENTATION_PROTOCOL_NO_NEW_CER_RR"
+  },
+  "evidence_boundary": {
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "dataset_a_threshold_selection": false,
+    "external_test_role_key_join_count_max": 1,
+    "dataset_a_role_key_join_count_max": 1,
+    "formal_default_modified": false,
+    "failure_fallback": "frozen V5 output",
+    "a_inference_allowed_only_after_external_test_go": true
+  },
+  "parent_r2": {
+    "protocol_path": "configs/multitrack_semantic_r2_protocol.json",
+    "protocol_sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2",
+    "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R2",
+    "completion_receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R2/R2_COMPLETION_AUDIT_RECEIPT.json",
+    "completion_receipt_sha256": "2F3E3CBE570E9E231A4FE4C4F33B804007464EAEB88DD37CC741DCCAE7D35191",
+    "wake_bank_receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R2/WAKE_ENROLLMENT_BANK_RECEIPT.json",
+    "wake_bank_receipt_sha256": "8AA1608FBF3262D62D410C1984470295F7BD0E5E8710B3E440F4B756CBA6755C",
+    "total_evaluation_receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R2/R2_TOTAL_EVALUATION_RECEIPT.json",
+    "total_evaluation_receipt_sha256": "3A7B3B59D93126886AA4110AEE802D4B609D3B743AE0CDCFBDCC0E514D1B5744"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "forbidden_prediction_or_trace_fields": [
+    "split",
+    "reference",
+    "reference_text",
+    "label",
+    "cer",
+    "pos",
+    "neg",
+    "original_id"
+  ],
+  "forbidden_a_online_sources": [
+    "configs/commands_from_dev.txt",
+    "datasetA/pos.jsonl",
+    "datasetA/neg.jsonl",
+    "datasetA/neg_new.jsonl"
+  ],
+  "signal_domains": [
+    "input_pcm",
+    "normalized_input",
+    "model_output_unpostscaled",
+    "official_postscaled_output",
+    "serialization_limited_output"
+  ],
+  "clearvoice_contract": {
+    "package_root": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice",
+    "dataloader_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/dataloader/dataloader.py",
+    "dataloader_sha256": "9ABFAECD81719AF628E323CBAA13845C9482854EEBC6B0DA4B51098B0B474539",
+    "networks_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/networks.py",
+    "networks_sha256": "02D11893081C540F12FFF713760FD3D3E6D57766B56B2B1FB21B28268CE1FDE9",
+    "decode_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode.py",
+    "decode_sha256": "E19417EA6B0556AF8B002A2260D9EC287ED4D776EB49E9612586F217EE13F6BE",
+    "decode_batch_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/utils/decode_batch.py",
+    "decode_batch_sha256": "C570CA41BD513B1B6D6D82D93878CD3094FA6B5DF3CB8AE91C16A10EDC367146",
+    "inference_yaml_path": "C:/Users/wfy/.conda/envs/voice-recognize/Lib/site-packages/clearvoice/config/inference/MossFormer2_SS_16K.yaml",
+    "inference_yaml_sha256": "839FB7CC7EAC064552E397172EF2D48FB2762180F3AABA12C04B5899F9EDFB00",
+    "audio_norm_target_db": -25.0,
+    "audio_norm_eps": 0.000001,
+    "datareader_scalar_restored_for_separation_list": false,
+    "official_output_postscale": "each separated track RMS is scaled to the normalized input RMS before cropping",
+    "sample_rate_hz": 16000,
+    "decode_window_seconds": 2.0,
+    "one_time_decode_seconds": 2.0,
+    "num_speakers": 2
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_seconds": 2.0,
+    "hop_seconds": 1.0,
+    "window_samples": 32000,
+    "hop_samples": 16000,
+    "serialization_peak_limit": 0.98,
+    "serialization_gain_scope": "shared_by_both_tracks_in_one_window",
+    "frame_samples": 320
+  },
+  "models": {
+    "mossformer": {
+      "runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+      "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+      "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+      "research_initial_batch_size": 64,
+      "oom_batch_ladder": [64, 48, 32, 24, 16, 8, 4, 2, 1]
+    },
+    "campp": {
+      "model_id": "iic/speech_campplus_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+      "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+      "research_batch_size": 192
+    },
+    "eres2netv2": {
+      "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+      "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+      "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+      "research_batch_size": 128
+    },
+    "firered": {
+      "code_root": "D:/XH-202615_V27a_code/repo",
+      "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+      "code_tree_manifest_sha256": "47E756FC768625499B04C24E8CF9AA738DDB2CB3F8E2D1394576A59C26BABED6",
+      "model_root": "D:/XH-202615_V27a_source_audit",
+      "model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+      "model_manifest_sha256": "14EA0B381447B64605AB905C711B899E0AE8103572DE30E3AEA0900B35D60778",
+      "source_reconciliation": "D:/XH-202615_V27a_source_audit/source_audit_reconciliation.json",
+      "source_reconciliation_sha256": "72BCD12D510D15E95E034ADB559E863F06A0B53AD9F44E4055EF3013CB8B7F7B",
+      "model_info_receipt": "D:/XH-202615_V27a_external_pilot/v27a_firered_model_info.json",
+      "model_info_receipt_sha256": "9F3200DB53A12AAE0975919C05FAF372B735E4D8DC223DC6912BD43C585D495D",
+      "smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+      "research_initial_batch_size": 12,
+      "oom_batch_ladder": [12, 8, 4, 2, 1]
+    },
+    "qwen": {
+      "model_id": "Qwen/Qwen3.5-2B",
+      "model_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "weight_file": "model.safetensors-00001-of-00001.safetensors",
+      "weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "dtype": "bfloat16",
+      "device": "cuda:0",
+      "do_sample": false,
+      "enable_thinking": false,
+      "research_initial_batch_size": 32,
+      "oom_batch_ladder": [32, 24, 16, 8, 4, 2, 1]
+    }
+  },
+  "interface_certification": {
+    "case_count": 512,
+    "input_gain_db": [-30, -20, -10, 0],
+    "duration_seconds": [0.5, 2.0, 4.5, 6.0, 12.0],
+    "batch_sizes": [1, 8, 16, 32, 48, 64],
+    "waveform_cosine_at_least": 0.999,
+    "postscaled_rms_relative_error_at_most": 0.01,
+    "maximum_absolute_error_at_most": 0.005,
+    "speaker_embedding_cosine_at_least": 0.995,
+    "gain_invariance_embedding_cosine_at_least": 0.98,
+    "technical_decision_exact_match": true,
+    "batch_composition_invariant": true,
+    "unpostscaled_clip_fraction_audit_only": true,
+    "i3_failure_action": "write acceleration NO_GO and continue quality with I1",
+    "i1_failure_action": "write interface NO_GO and stop"
+  },
+  "external_source": {
+    "dataset_id": "OpenSLR_SLR33_AISHELL-1",
+    "license": "Apache-2.0",
+    "official_page": "https://www.openslr.org/33/",
+    "archive_path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/data_aishell.tgz",
+    "archive_sha256": "A4A0313CDE0A933E0E01A451F77DE0A23D6C942F4694AF5BB7F40B9DC38143FE",
+    "resource_archive_path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/resource_aishell.tgz",
+    "resource_archive_sha256": "1A6749854456E9402BC7295767937367AFED1327799A5E1DF0ED64BAA5F77409",
+    "source_receipt": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SOURCE_RECEIPT.json",
+    "source_receipt_sha256": "CD1AED8F13693671D53C818AD625ECCE121FBBC837ADED80D290F40F90585CA7",
+    "extract_root": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/extracted",
+    "transcript_relative_path": "data_aishell/transcript/aishell_transcript_v0.8.txt",
+    "speaker_info_relative_path": "resource_aishell/speaker.info",
+    "audio_relative_root": "data_aishell/wav/train",
+    "minimum_duration_seconds": 1.0,
+    "maximum_duration_seconds": 8.0,
+    "minimum_cjk_characters": 6,
+    "minimum_eligible_files_per_selected_speaker": 280,
+    "noise_enabled": false,
+    "rir_enabled": false
+  },
+  "historical_exclusion_sources": [
+    {
+      "scope": "AISHELL-3 and all V25/V27/V28 descendants",
+      "path": "configs/v25b_phase0_speaker_split_manifest.json",
+      "sha256": "FB528113C67DEC0462CB71EE238B3973EB854A2A96B8A87AF0560964F6B87190",
+      "dataset_disjoint_from_r3": true
+    },
+    {
+      "scope": "V28 expanded AISHELL-3 source use",
+      "path": "D:/XH-202615_V28_expanded_external_presence_gate/source_manifest.jsonl",
+      "sha256": "FA8EA50D16171C2FE72FA339B1203851F0AE45F8BB36805432CAC8E5660BBBB9",
+      "dataset_disjoint_from_r3": true
+    },
+    {
+      "scope": "V28r AISHELL-3 dev source use",
+      "path": "D:/XH-202615_V28r_external_rule_family/source_manifest_dev.jsonl",
+      "sha256": "97CE5C3EF60A121352E1AEDA1D28D88F416ED4E7ED89E38086B9299D324C7D20",
+      "dataset_disjoint_from_r3": true
+    },
+    {
+      "scope": "V28r AISHELL-3 test source use",
+      "path": "D:/XH-202615_V28r_external_rule_family/source_manifest_test.jsonl",
+      "sha256": "30DE1B1B75B4F8539A379245C712A0585375EE22EF7407BB8BD2733D3C984AB2",
+      "dataset_disjoint_from_r3": true
+    },
+    {
+      "scope": "V30 LibriSpeech source use",
+      "path": "D:/XH-202615_V30_p0b_waketrack/source_file_manifest.jsonl",
+      "sha256": "A2FEFEDFDBBCFC6D0641E242D99EA1FF6D3DCC65AF52310C32C844DBB6820B71",
+      "dataset_disjoint_from_r3": true
+    },
+    {
+      "scope": "V41e AISHELL-1 dev and test speakers",
+      "path": "D:/XH-202615_V41e_aishell1_content_selected_tracker/source/V41E_SPEAKER_SPLIT.json",
+      "sha256": "9C1F9859AE31185B7257BE3A3950C02B2C5FF58BE2CF5BC5C2D50F51195F4DC8",
+      "speaker_fields": ["dev_speakers", "test_speakers"]
+    },
+    {
+      "scope": "V41g AISHELL-1 fresh test speakers",
+      "path": "D:/XH-202615_V41g_external_linear_acoustic_head/source/V41G_FRESH_SPEAKER_SPLIT.json",
+      "sha256": "CDBA9C5C45DDE0C21F1F0E65A917D805882A995346A3A33984365EA77F92E907",
+      "speaker_fields": ["fresh_test_speakers"]
+    }
+  ],
+  "external_split": {
+    "selection_seed": 20260831,
+    "dev_speakers": 60,
+    "test_speakers": 60,
+    "stratify_by": "official speaker.info gender",
+    "speaker_disjoint": true,
+    "file_disjoint": true,
+    "source_audio_sha256_disjoint": true,
+    "same_split_source_file_reuse_max": 1,
+    "crossfit_folds": 5,
+    "crossfit_seed": 20260901,
+    "bootstrap_iterations": 2000,
+    "bootstrap_seed": 20260902
+  },
+  "external_recipes": {
+    "wake_registration": {
+      "rows_per_condition": 600,
+      "conditions": [
+        "clean_single_carrier",
+        "carrier_plus_interferer_sir_plus5",
+        "carrier_plus_interferer_sir_0",
+        "carrier_plus_interferer_sir_minus5",
+        "two_independent_carriers_same_reference",
+        "reference_absent_wrong_phrase"
+      ]
+    },
+    "end_to_end": {
+      "rows_per_condition": 600,
+      "conditions": [
+        "clean_target_present",
+        "wake_contaminated_command_clean",
+        "command_overlap",
+        "wake_contaminated_command_overlap",
+        "target_absent",
+        "wrong_enrollment"
+      ]
+    },
+    "sir_db": [-5.0, 0.0, 5.0],
+    "overlap_fraction": [0.5, 1.0],
+    "wake_text_source": "official AISHELL-1 transcript; full utterance is the initial lossless alignment span",
+    "human_rewrite_allowed": false,
+    "dataset_a_vocabulary_allowed": false
+  },
+  "gate_registry": {
+    "T0_contract": {"signal_domain": "input_pcm", "statistic": "sample_rate_shape_length_finite", "unit": "contract", "threshold": "exact", "action": "technical_reject", "calibration_source": "none", "evidence_status": "hard_technical"},
+    "A0_input_silence": {"signal_domain": "input_pcm", "statistic": "rms", "unit": "float_pcm_rms", "threshold": 0.0001, "action": "legacy_control_only", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "A1_raw_near_zero": {"signal_domain": "model_output_unpostscaled", "statistic": "rms", "unit": "model_tensor_rms", "threshold": 0.00001, "action": "audit_only", "calibration_source": "R2", "evidence_status": "retired_from_reject"},
+    "A2_raw_clip": {"signal_domain": "model_output_unpostscaled", "statistic": "fraction_abs_ge_0.999", "unit": "fraction", "threshold": 0.02, "action": "audit_only_never_reject", "calibration_source": "R2", "evidence_status": "invalid_for_pcm_clipping"},
+    "S0_activity": {"signal_domain": "official_postscaled_output", "statistic": "active_seconds_and_fraction", "unit": "seconds_and_fraction", "threshold": {"seconds": 0.15, "fraction": 0.08}, "action": "audit_then_external_freeze", "calibration_source": "external_dev", "evidence_status": "unfrozen"},
+    "S1_duplicate": {"signal_domain": "official_postscaled_output", "statistic": "waveform_and_dual_embedding_cosine", "unit": "cosine", "threshold": {"waveform": 0.985, "campp": 0.98, "eres2netv2": 0.98}, "action": "audit_then_external_freeze", "calibration_source": "external_dev", "evidence_status": "unfrozen"},
+    "S2_leakage": {"signal_domain": "official_postscaled_output", "statistic": "mixture_consistency_residual", "unit": "relative_residual", "threshold": null, "action": "audit_then_external_freeze", "calibration_source": "external_dev", "evidence_status": "unfrozen"},
+    "G0_link": {"signal_domain": "official_postscaled_output", "statistic": "dual_embedding_overlap_activity_score", "unit": "weighted_z_score", "threshold": 0.0, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "W0_char": {"signal_domain": "official_postscaled_output", "statistic": "normalized_edit_similarity", "unit": "fraction", "threshold": 0.6, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "W_stability": {"signal_domain": "official_postscaled_output", "statistic": "minimum_dual_embedding_stability", "unit": "cosine", "threshold": 0.4, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "W_top2": {"signal_domain": "official_postscaled_output", "statistic": "wake_score_gap", "unit": "score", "threshold": 0.12, "action": "route_keep_two", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "C0_identity": {"signal_domain": "official_postscaled_output", "statistic": "minimum_dual_embedding_target_cosine", "unit": "cosine", "threshold": 0.45, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "C1_interferer": {"signal_domain": "official_postscaled_output", "statistic": "interferer_minus_target_margin", "unit": "cosine_margin", "threshold": 0.03, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "C2_persistence": {"signal_domain": "official_postscaled_output", "statistic": "adjacent_support_windows", "unit": "windows", "threshold": 2, "action": "legacy_control", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "C_top2": {"signal_domain": "official_postscaled_output", "statistic": "path_score_gap", "unit": "score", "threshold": 0.05, "action": "route_ambiguous", "calibration_source": "R2", "evidence_status": "external_recalibration_required"},
+    "TXT0_text_overlap": {"signal_domain": "serialization_limited_output", "statistic": "normalized_edit_similarity", "unit": "fraction", "threshold": 0.8, "action": "frozen_text_cluster", "calibration_source": "R2_P2", "evidence_status": "frozen"},
+    "TXT1_semantic": {"signal_domain": "serialization_limited_output", "statistic": "qwen_keep_reject_or_existing_candidate_id", "unit": "schema", "threshold": "strict_final_json", "action": "frozen_text_route", "calibration_source": "R2_P2", "evidence_status": "frozen"}
+  },
+  "factor_ladder": [
+    "F0_legacy_replay",
+    "F1_representation_safe",
+    "F2a_safe_cleaning",
+    "F2b_global_association",
+    "F3_wake_carrier",
+    "F4_command_identity"
+  ],
+  "finite_rule_families": {
+    "cleaning": ["CLN0_technical_only", "CLN1_activity_dual_embedding", "CLN2_mixture_consistency"],
+    "association": ["G0_legacy_fixed", "G1_dual_embedding_calibrated", "G2_offline_global_constrained"],
+    "wake_carrier": ["W0_char060_control", "W1_ctc_calibrated", "W2_ctc_phonetic_hybrid"],
+    "command_identity": ["C0_legacy_fixed", "C1_length_corrected_topk", "C2_cluster_consecutive"]
+  },
+  "external_scientific_gates": {
+    "fpr_cp_upper_95_one_sided_at_most": 0.01,
+    "clean_recall_at_least": 0.97,
+    "complex_recall_at_least": 0.90,
+    "identity_accuracy_at_least": 0.98,
+    "cross_speaker_merge_cp_upper_95_one_sided_at_most": 0.01,
+    "same_speaker_link_recall_at_least": 0.97
+  },
+  "p2_text_downstream": {
+    "freeze_id": "D0_p2_text_frozen",
+    "parent_candidate": "P2_answer_scaffold_binary_or",
+    "parent_protocol_sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2",
+    "lineage_boundary": "target ASR and later only; never inherit R2 a2 acoustic mask, target path, separation, or association cache",
+    "final_output": "copy one existing ASR candidate byte-for-byte or empty",
+    "generated_answer_text_submittable": false,
+    "shared_by_both_r3_candidates": true
+  },
+  "a_candidates": [
+    {"id": "R3a_interface_control", "acoustic_stack": "X0_interface_control", "text_downstream": "D0_p2_text_frozen", "promotion_allowed": false},
+    {"id": "R3b_gate_aware_external_frozen", "acoustic_stack": "X1_gate_aware_main", "text_downstream": "D0_p2_text_frozen", "promotion_allowed": true}
+  ],
+  "a_promotion_gates": {
+    "cer_absolute_improvement_vs_v5_at_least": 0.03,
+    "rr_at_least": 0.92,
+    "quality_delta_ci95_lower_gt": 0.0,
+    "holm_adjusted_p_lt": 0.05,
+    "net_error_characters_per_new_false_accept_at_least": 40.14,
+    "bootstrap_iterations": 2000
+  },
+  "execution": {
+    "writer_lock": "WRITER.lock",
+    "checkpoint_every_rows": 64,
+    "single_writer": true,
+    "atomic_receipts": true,
+    "append_only_frozen_artifacts": true,
+    "official_efficiency_batch_size": 1,
+    "research_batch_may_exceed_one": true
+  }
+}

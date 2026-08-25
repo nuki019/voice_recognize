@@ -1,8 +1,11 @@
 # Local datasets and generated experiment artifacts
 datasetA/
+datasetA.zip
 outputs/
 work/
 tmp/
+output/
+.playwright-cli/
 
 # Python caches and test/build artifacts
 __pycache__/

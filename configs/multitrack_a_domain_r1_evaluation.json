@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_EVALUATION_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-EVALUATION-R1-20260824",
+  "status": "PREREGISTERED_AFTER_ALL_EIGHT_PREDICTION_SEALS_BEFORE_KEY_READ",
+  "scope": {
+    "a_domain_only": true,
+    "candidate_predictions_complete": true,
+    "role_key_access_before_start": 0,
+    "dataset_a_label_access_before_start": 0,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "paired_manifest": {
+      "path": "work/v28_blind/paired_manifest.jsonl",
+      "sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+      "rows": 1838
+    },
+    "v5_neutral": {
+      "path": "work/v28_blind/v5_neutral.jsonl",
+      "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+      "rows": 1838,
+      "text_field": "v5_text"
+    },
+    "cluster_assignments": {
+      "path": "outputs/v25a/evaluation/cluster_assignments.jsonl",
+      "sha256": "D21EC07BEE47772ABE2A89D00D120ED2C79998E3BE87A89A93485DE6D30EFD2F",
+      "rows": 1838
+    },
+    "text_pool_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/A_DOMAIN_R1_TEXT_POOL_VERIFY_RECEIPT.json",
+      "sha256": "5C9E80F1D0F0949E5699107FE1DDB8C2C6A64B98CFC1CEB83F9E040C7BEFD1AC",
+      "required_status": "A_DOMAIN_R1_TEXT_POOL_VERIFIED"
+    },
+    "qwen_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/A_DOMAIN_R1_RESTRICTED_QWEN_VERIFY_RECEIPT.json",
+      "sha256": "1DBA0879D9BF48218D51265EE4928AAF6AAFACB481E78A7AA236A27E1AA7D28C",
+      "required_status": "A_DOMAIN_R1_RESTRICTED_QWEN_VERIFIED"
+    },
+    "text_hypotheses": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/A_DOMAIN_R1_TEXT_HYPOTHESES.jsonl",
+      "sha256": "F7FCD95D351136266C856602C162873E7E3082560CC96EE64A587A929FF763CD",
+      "rows": 1838
+    },
+    "qwen_trace": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/A_DOMAIN_R1_RESTRICTED_QWEN_TRACE.jsonl",
+      "sha256": "5E8BB7577A4EEFEC62FE76526B9919C660560FF0E696DDCE165A7B1AEA96A3DD",
+      "rows": 1838
+    }
+  },
+  "control_keys": {
+    "dev": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/control/A_DOMAIN_R1_DEV_KEY.jsonl",
+      "sha256": "8F142E1EE6BC2128C312AC34C0CDE25C4EA41BC6580E513DA5559A3EE2B907FF",
+      "rows": 1287,
+      "positive_rows": 955,
+      "negative_rows": 332
+    },
+    "holdout": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/control/A_DOMAIN_R1_HOLDOUT_KEY.jsonl",
+      "sha256": "7AD641118D48A00E9F64A1CFF7D16B49C4AF1D7A0E3C31E83342ED230A79B13D",
+      "rows": 551,
+      "positive_rows": 409,
+      "negative_rows": 142
+    },
+    "read_policy": "after_started_receipt_read_each_original_key_once_then_resume_only_from_snapshot"
+  },
+  "candidates": {
+    "C0_carrier_only_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C0_carrier_only_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "40C03E10AE52323B28966F122FE50CA77AAB83F98CC42B29D81970FCE5425996",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C0_carrier_only_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "879BEEE5BD58488B0104C154666ABDB235871DF30F9D3B05B910EC165AAC4D2F",
+      "mode": "carrier_only",
+      "stage": "fixed_track"
+    },
+    "C1_carrier_only_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C1_carrier_only_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "A377FAD503B80BE8DD37265AA3CDF524C8A0C467227EAE3FFBA40A788C50DABD",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C1_carrier_only_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "E26C1B49FA9FECB1EB1006BC7EF8AFE401A1A44BCE16B6ED00B5BEA7D6201331",
+      "mode": "carrier_only",
+      "stage": "fixed_full"
+    },
+    "C2_carrier_minus_other_track_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C2_carrier_minus_other_track_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "944A9069BD4715EAF2624B63985E5CB7855431700C9CA987802E825DC0C9B4F4",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C2_carrier_minus_other_track_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "1AC79A1B14CC770A50A0D074097FFBB8312407D610D14CAB9BC1F7A2481CDE68",
+      "mode": "carrier_minus_other",
+      "stage": "fixed_track"
+    },
+    "C3_carrier_minus_other_full_fixed": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C3_carrier_minus_other_full_fixed/predictions_sealed.jsonl",
+      "prediction_sha256": "3BDB6AAD85B2A6D58EB19576834055A71EE28DA458B6D4208A8AF5CA735E3389",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/text_pool_r1/fixed_predictions/C3_carrier_minus_other_full_fixed/prediction_seal_receipt.json",
+      "seal_sha256": "1A375A7A890E6C20BCD2FED25326429438D0EF73E479992586FA82A3BC2E52D6",
+      "mode": "carrier_minus_other",
+      "stage": "fixed_full"
+    },
+    "Q0_carrier_only_full_direct": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q0_carrier_only_full_direct/predictions_sealed.jsonl",
+      "prediction_sha256": "42041DF3EB0EEA963877550E35C87F6CFAE6335A934076A3458A64A954BF5B2C",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q0_carrier_only_full_direct/prediction_seal_receipt.json",
+      "seal_sha256": "7D1986172510426E48A7DEE31678C7A84FA4E83D9FE02C3EDECB65DB546C1D7D",
+      "mode": "carrier_only",
+      "stage": "qwen_direct"
+    },
+    "Q1_carrier_only_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q1_carrier_only_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "58A2A0957780B9D82D24177B9D9F95860EC761D20A43B9A30E59110F380A76C6",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q1_carrier_only_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "E73B4D095C9B8D11C91F8E62ADABDEE670B07B5C845E4C775A09DDC5CC1F46C6",
+      "mode": "carrier_only",
+      "stage": "qwen_scaffold"
+    },
+    "Q2_carrier_minus_other_full_direct": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q2_carrier_minus_other_full_direct/predictions_sealed.jsonl",
+      "prediction_sha256": "42AAB50655286746A5B7A7D7935BA5DDD9CE5CF84D4C678BBC40020F559029CF",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q2_carrier_minus_other_full_direct/prediction_seal_receipt.json",
+      "seal_sha256": "96544CDF6FBC19E2949751D3AB8DDD625DB3E804AA4665C1EEF8F495F44AAB8D",
+      "mode": "carrier_minus_other",
+      "stage": "qwen_direct"
+    },
+    "Q3_carrier_minus_other_full_scaffold": {
+      "prediction": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q3_carrier_minus_other_full_scaffold/predictions_sealed.jsonl",
+      "prediction_sha256": "FCD8DE3BCA4E0AD25C4B50C01D6BE373487FEB334FA4278F2AC218695FA5595E",
+      "seal": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/qwen_r1/predictions/Q3_carrier_minus_other_full_scaffold/prediction_seal_receipt.json",
+      "seal_sha256": "821C25FFE8B4536878FB16C46388161BF03950D858E011CBDBDBF023DB5AA006",
+      "mode": "carrier_minus_other",
+      "stage": "qwen_scaffold"
+    }
+  },
+  "evaluation": {
+    "partitions": ["dev", "holdout", "all"],
+    "primary_partition": "holdout",
+    "positive_rows": 1364,
+    "negative_rows": 474,
+    "reference_characters": 9512,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20260824,
+    "holm_alpha": 0.05,
+    "holm_family": [
+      "C0_carrier_only_track_fixed", "C1_carrier_only_full_fixed",
+      "C2_carrier_minus_other_track_fixed", "C3_carrier_minus_other_full_fixed",
+      "Q0_carrier_only_full_direct", "Q1_carrier_only_full_scaffold",
+      "Q2_carrier_minus_other_full_direct", "Q3_carrier_minus_other_full_scaffold"
+    ],
+    "baseline_hard_gate": {
+      "error_characters": 3748,
+      "reference_characters": 9512,
+      "negative_false_accepts": 33
+    },
+    "holdout_is_diagnostic_only": true,
+    "no_candidate_or_threshold_changes_after_join": true,
+    "cluster_claim": "paired cluster-assignment bootstrap, not verified speaker bootstrap"
+  },
+  "error_attribution": {
+    "priority": [
+      "acoustic_gate_reject", "semantic_zero_keep", "oracle_available_but_selection_wrong",
+      "selection_regret_within_pool", "all_pool_hypotheses_wrong", "negative_acoustic_false_accept",
+      "negative_semantic_false_keep"
+    ],
+    "oracle_scope": "registered full-pool representatives for the same frozen acoustic mode only",
+    "v5_better_subset_reported": true
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1",
+    "writer_lock": "A_DOMAIN_R1_EVALUATION_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R1_EVALUATION_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_EVALUATION_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_EVALUATION_FREEZE_RECEIPT.json",
+    "started_receipt": "DATASET_A_LABEL_JOIN_STARTED_RECEIPT.json",
+    "baseline_root": "baseline",
+    "snapshot": "A_DOMAIN_R1_EVALUATION_SNAPSHOT.jsonl",
+    "snapshot_receipt": "A_DOMAIN_R1_EVALUATION_SNAPSHOT_RECEIPT.json",
+    "candidate_root": "candidates",
+    "experiment_matrix": "experiment_matrix.csv",
+    "total_receipt": "A_DOMAIN_R1_TOTAL_EVALUATION_RECEIPT.json",
+    "summary_markdown": "A_DOMAIN_R1_TOTAL_RESULT.md",
+    "verify_receipt": "A_DOMAIN_R1_EVALUATION_VERIFY_RECEIPT.json"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

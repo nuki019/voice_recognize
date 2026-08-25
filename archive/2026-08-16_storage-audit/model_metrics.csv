@@ -1,0 +1,40 @@
+group,version,evidence,cer,rr,quality_equal,status
+history,V1,full_a,0.460576,0.896624,0.718024,static CAM++ baseline
+history,V2,full_a,0.402019,0.898734,0.7483575,dynamic fallback
+history,V3.1,full_a,0.406013,0.907173,0.75058,RR-stable point
+history,V4,full_a,0.39098,0.898734,0.753877,calibrated
+history,V4.1C,full_a,0.389929,0.898734,0.7544025,CER-first
+history,V4.1R,full_a,0.398129,0.915612,0.7587415,RR-first
+history,V4.2,full_a,0.389403,0.898734,0.7546655,A-like
+history,V5-old,full_a,0.396131,0.93038,0.7671245,old post-block
+history,V6,full_a,0.398024,0.902954,0.752465,No-Go
+history,V9,full_a,0.401493,0.936709,0.767608,not significant
+history,V11,full_a,0.408957,0.92827,0.7596565,No-Go
+history,V12,full_a,0.395606,0.93038,0.767387,text postprocess
+history,V13,full_a,0.394449,0.93038,0.7679655,number normalization
+history,V5-frozen,full_a,0.3940285955,0.9303797468,0.7681755757,formal default
+history,V15,full_a,0.392452,0.93038,0.768964,research-only
+history,V23,full_a_engineering,0.3927670311,0.9282700422,0.7677515056,blind-input engineering scope
+history,V25a.2,full_a,0.422098402,0.9303797468,0.7541406724,No-Go
+history,V27a,full_a,0.3788898234,0.9303797468,0.7757449617,old reject mask No-Go
+history,V28s,full_a,0.3859335576,0.8839662447,0.7490163436,rescue No-Go
+current,V5,full_a,0.3940285955,0.9303797468,0.7681755757,formal default
+current,P0l-sep-all,full_a,0.3017241379,0.1898734177,0.4440746399,RR collapse
+current,P0l-domain065,full_a,0.3641715728,0.8902953586,0.7630618929,No-Go
+current,P0l-domain045,full_a,0.3473507149,0.8544303797,0.7535398324,No-Go
+current,P0n-raw-strict0,a_cv,0.381749,0.928692,0.773471,A-CV No-Go
+current,P0n-three-way-strict0,a_cv,0.370143,0.92827,0.7790635,A-CV integration signal
+current,P0n-three-way-budget1,a_cv,0.3617115223,0.9274261603,0.782857319,A-CV selected
+current,V31a,a_cv,0.372161,0.921238,0.7745385,No-Go
+current,V31b,a_cv,0.385723,0.929536,0.7719065,low-risk backup No-Go
+current,V31c,a_cv,0.381245,0.92616,0.7724575,No-Go
+current,FireRed-direct,full_a,0.3035113541,0.0021097046,0.3492991753,RR collapse
+current,V32-v1-direct,full_a,0.3122371741,0.0021097046,0.3449362653,No-Go
+current,V32-v1-gate,full_a,0.3136038688,0.0021097046,0.3442529179,No-Go
+current,V32b-epoch20-direct,full_a,0.5161900757,0.1223628692,0.3030863968,No-Go
+current,V32b-epoch20-gate,full_a,0.7004835997,0.4008438819,0.3501801411,No-Go
+current,V32c-epoch07-direct,full_a,0.4565811606,0.1244725738,0.3339457066,No-Go
+current,V32c-epoch07-gate,full_a,0.8301093356,0.6202531646,0.3950719145,No-Go
+current,V32c-epoch08-direct,full_a,0.5461522288,0.1687763713,0.3113120713,No-Go
+current,V32c-epoch08-gate,full_a,0.8468250631,0.6075949367,0.3803849368,No-Go
+current,P0m-three-way-oracle,label_oracle,0.1851345669,0.9303797468,0.87262259,upper bound only

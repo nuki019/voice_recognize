@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "spec_id": "XH-202615-R3-MINIMAL-CAUSAL-MATERIALIZATION-20260821",
+  "status": "FROZEN_BEFORE_AUDIO_MATERIALIZATION_AND_GPU",
+  "parent_protocol": {
+    "path": "configs/multitrack_semantic_r3_minimal_causal_core_addendum.json",
+    "sha256": "87C0ED3545850A6D2C08B517D3C98B6FD732777AB379ED28FAEB69D9AD0CCA88"
+  },
+  "parent_freeze_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/R3_MINIMAL_CAUSAL_CORE_FREEZE_RECEIPT.json",
+    "sha256": "98ED4AB181D6D430F7FE0D69D2A119A28CCB8D35B872A0E4CCD4778ABCF60F2D"
+  },
+  "selection_key": {
+    "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core/R3_MINIMAL_CAUSAL_PROBE_SELECTION_KEY.jsonl",
+    "sha256": "43519029A538E4FBAD0A89A793DA6FCA3D47274140E49A8D18D001547388C75D",
+    "rows": 512
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/minimal_causal_core",
+  "audio_directory": "neutral_audio",
+  "sample_rate_hz": 16000,
+  "channels": 1,
+  "wav_subtype": "PCM_16",
+  "component_alignment": "start_aligned_zero_pad_to_longest",
+  "mixture_rules": {
+    "clean_single_carrier": "carrier_only",
+    "carrier_plus_interferer_sir_0": "carrier_plus_interferer_at_recipe_sir_db",
+    "carrier_plus_interferer_sir_minus5": "carrier_plus_interferer_at_recipe_sir_db",
+    "reference_absent_wrong_phrase": "present_wrong_phrase_only_reference_source_not_mixed"
+  },
+  "sir_definition": "20*log10(rms(carrier)/rms(scaled_interferer)) before shared serialization gain",
+  "silence_rms_epsilon": 1e-08,
+  "shared_peak_limit": 0.95,
+  "per_component_clipping_allowed": false,
+  "neutral_id": "sha256(parent_protocol_sha256,row_id) first 24 uppercase hex prefixed mcc_",
+  "neutral_manifest_allowed_fields": [
+    "neutral_id",
+    "audio_path",
+    "audio_sha256",
+    "sample_rate_hz",
+    "samples",
+    "duration_seconds",
+    "wake_text"
+  ],
+  "neutral_manifest_forbidden_fragments": [
+    "condition",
+    "role",
+    "speaker",
+    "source",
+    "expected",
+    "sir",
+    "gender",
+    "target",
+    "interferer"
+  ],
+  "role_key_join_count_max": 1,
+  "external_test_access": 0,
+  "dataset_a_audio_access": 0,
+  "dataset_a_label_access": 0
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V48-V56-A-neutral-audio-hash-alignment-r2",
+  "status": "PRE_REGISTERED_AFTER_V1_ORDER_ALIGNMENT_NO_GO_AND_BEFORE_ANY_DATASET_A_SUCCESSOR_PREDICTIONS",
+  "created_date": "2026-08-20",
+  "purpose": "Repair only the Dataset A neutral audio manifest join by replacing an invalid positional zip with a one-to-one join on the SHA256 pair of official wake and command audio. No labels, references, candidate parameters, thresholds, prompts, models, or prediction rules are read or changed.",
+  "parent": {
+    "protocol": "configs/v48_v56_successor_protocol.json",
+    "protocol_sha256": "0F507ED272DD497F8C0585B532ACF4D518B908851C3582304201E7F0B7732789",
+    "runner": "src/v48_v56_successor.py",
+    "runner_sha256": "BD8C887FAE15A353DE5A90B008496C2A5216B73BE6511CE88064E8016B7BEBC2",
+    "tests": "tests/test_v48_v56_successor.py",
+    "tests_sha256": "F9BD4E75EF0110363AD2F0D2D046A5103EFAD1E43CCF6B05CDFF62D2D4BA299C",
+    "protocol_freeze_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/V48_V56_SUCCESSOR_FREEZE_RECEIPT.json",
+    "protocol_freeze_receipt_sha256": "68BD051A4DD37ADD4D7C9006698EB9FD885EE5074143959791FF0AC996A5E4EC",
+    "runner_freeze_receipt": "D:/XH-202615_V43_V56/successor_v48_v56/V48_V56_RUNNER_FREEZE_RECEIPT.json",
+    "runner_freeze_receipt_sha256": "392E37D237EF5E9A36F6E68FF14C5BEC6C120A8BA86B1E89CCBD57BA76920C05",
+    "v1_no_go_receipt": "D:/XH-202615_V43_V56/autorun_r1_v56/NO_GO_prepare_a_acoustic.json"
+  },
+  "inputs": {
+    "paired_manifest": "work/v28_blind/paired_manifest.jsonl",
+    "paired_manifest_sha256": "4A9C341CC17337C0D51BCEB3BC4F5C0F532AD1F59AD1F0F506FF7EF2BB36F069",
+    "neutral_manifest": "outputs/v23_blind_manifest.jsonl",
+    "neutral_manifest_sha256": "F1E8C5C26EBB98EB84EE522007905AACDDEA62DB47D26560D2DA5512E10941D1",
+    "neutral_audio_root": "work/v23_blind",
+    "expected_rows": 1838
+  },
+  "join": {
+    "key": ["wake_audio_sha256", "command_audio_sha256"],
+    "requirements": [
+      "all paired-manifest audio files match their frozen SHA256",
+      "all neutral-manifest audio files are hashed from official input bytes",
+      "both key sets contain exactly 1838 unique pairs",
+      "the two key sets are exactly equal",
+      "each paired row receives wake text only from its uniquely matched neutral input row"
+    ],
+    "duplicate_or_missing_policy": "STOP_NO_GO",
+    "positional_fallback_forbidden": true,
+    "label_or_reference_access_forbidden": true
+  },
+  "outputs": {
+    "root": "D:/XH-202615_V43_V56/successor_v48_v56/a_acoustic",
+    "manifest": "a_rejected_neutral_manifest.jsonl",
+    "wake_manifest": "a_rejected_wakes.jsonl",
+    "runtime_protocol": "a_acoustic_runtime.json",
+    "prepare_receipt": "V48_V56_A_ACOUSTIC_PREPARE_RECEIPT.json",
+    "alignment_receipt": "A_NEUTRAL_HASH_ALIGNMENT_R2_RECEIPT.json",
+    "control_root": "D:/XH-202615_V43_V56/successor_v48_v56/r2_alignment_control",
+    "freeze_receipt": "R2_ALIGNMENT_FREEZE_RECEIPT.json"
+  },
+  "implementation": {
+    "runner": "src/v48_v56_a_alignment_r2.py",
+    "runner_sha256": "B453927D0A5B3928739154FC2E4ED93E9DCB483CDFD30D6A9E5E3012EBD6B13A",
+    "tests": "tests/test_v48_v56_a_alignment_r2.py",
+    "tests_sha256": "67531D9E333D06A24B539BA4BF380952F11B382B3FEEC4539F0AE5447BA148C3"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "dataset_a_audio_access": 1,
+  "dataset_a_label_access": 0,
+  "dataset_a_evaluation_key_parsed": false
+}

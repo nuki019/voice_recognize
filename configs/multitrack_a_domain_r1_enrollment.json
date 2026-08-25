@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_ENROLLMENT_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-ENROLLMENT-R1-20260824",
+  "status": "PREREGISTERED_AFTER_WAKE_ASR_BEFORE_ENROLLMENT",
+  "scope": {
+    "a_domain_only": true,
+    "online_wake_text_allowed": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "wake_asr_verify_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/wake_asr_r1/A_DOMAIN_R1_WAKE_ASR_VERIFY_RECEIPT.json",
+      "sha256": "77A583AF55495A6FA9C67F8E8D2A70ED0AEE71AAEA97549FE708924053613A0E",
+      "required_status": "A_DOMAIN_R1_WAKE_ASR_VERIFIED"
+    },
+    "wake_asr_raw": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/wake_asr_r1/A_DOMAIN_R1_WAKE_FIRERED_RAW.jsonl",
+      "sha256": "908F0E152AB9032B4FB57FD54CCF8EAA1EB6BB2073938F9291F15E9CE299CB9E",
+      "rows": 3685
+    },
+    "global_track_wav_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1/A_DOMAIN_R1_GLOBAL_TRACK_WAV_MANIFEST.jsonl",
+      "sha256": "E9AC9F048866502C612E96CB0126C8F9933226BFD4D26D85F0D6D490B1EC9014",
+      "rows": 7542
+    },
+    "association_global_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/association_r1/A_DOMAIN_R1_GLOBAL_TRACK_MANIFEST.jsonl",
+      "sha256": "1A342495DF6B520A0596798EDAC8079C3B65B95D9E2345946924D8A0BE6A5B27",
+      "rows": 7542
+    },
+    "acoustic_track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/A_DOMAIN_R1_ACOUSTIC_TRACK_MANIFEST.jsonl",
+      "sha256": "C5FC10253787005F3F8415E312E060D9F2435AED1B413151D52D1C02A398C289",
+      "rows": 13696
+    },
+    "campp_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "sha256": "C3892F28B87BCEF1C49E7E6E954EB4CD3735BE4B3B75F02A491A27D5E4112538",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "eres2netv2_embedding_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "sha256": "CE7A8466EB1265E9D2D47486D834075B89A70F1BECE351DBD273C4E065935BC9",
+      "rows": 13696,
+      "dimension": 192
+    },
+    "dev_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "B8F58A1161E0D77D8FA0F9FD2F7FE91B8D93A0F9389FC89C85F8D3DF9CC2F067",
+      "rows": 1287
+    },
+    "holdout_neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "8E351169C64AA261A57CF7F691567567FDDB08FC4C1383EFF1179877F0FBD8B3",
+      "rows": 551
+    },
+    "inherited_r2_protocol": {
+      "path": "configs/multitrack_semantic_r2_protocol.json",
+      "sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2"
+    }
+  },
+  "selection": {
+    "wake_phrase_coverage_minimum": 0.60,
+    "multi_node_stability_minimum": 0.40,
+    "singleton_stability": "not_estimable",
+    "singleton_content_fallback_allowed": true,
+    "singleton_minimum_activity_seconds": 0.15,
+    "ranking_score": "0.70*coverage+0.30*(stability_or_frozen_floor_0.40)",
+    "retain_top2_score_margin_below": 0.12,
+    "maximum_carrier_tracks": 2,
+    "maximum_other_tracks": 2,
+    "empty_asr_is_not_eligible": true,
+    "technical_asr_error_is_not_semantic_reject": true
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/enrollment_r1",
+    "writer_lock": "A_DOMAIN_R1_ENROLLMENT_WRITER.lock",
+    "audit_receipt": "A_DOMAIN_R1_ENROLLMENT_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_ENROLLMENT_SYNTHETIC_SMOKE_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_ENROLLMENT_FREEZE_RECEIPT.json",
+    "trace": "A_DOMAIN_R1_ENROLLMENT_TRACE.jsonl",
+    "bank": "A_DOMAIN_R1_ENROLLMENT_BANK.npz",
+    "run_receipt": "A_DOMAIN_R1_ENROLLMENT_RUN_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R1_ENROLLMENT_VERIFY_RECEIPT.json"
+  },
+  "forbidden_trace_keys": [
+    "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "condition", "role", "speaker", "target", "interferer", "source", "expected",
+    "original_id"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_ROLE_BLIND_GATE_TRACE_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-GATE-TRACE-20260822",
+  "status": "PREREGISTERED_AFTER_EMBEDDING_SEAL_BEFORE_FULL_EXTERNAL_DEV_ROLE_KEY_JOIN",
+  "scope": {
+    "external_dev_only": true,
+    "role_key_access": 0,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "neutral_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/materialization/R3_EXTERNAL_DEV_NEUTRAL_MANIFEST.jsonl",
+      "sha256": "3DA371606C810634FAD35E38EF292FAC47B78E8DED79B81CE71BB595069786E5",
+      "rows": 7200
+    },
+    "audio_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_AUDIO_MANIFEST.jsonl",
+      "sha256": "835B950CF24E9EC745102DAB70E94BDDFB88A0986A91453B97BB4DABC64EF815",
+      "rows": 10800,
+      "receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_AUDIO_MANIFEST_RECEIPT.json",
+      "receipt_sha256": "DEC69F9012B7102409690E3FF8F4FA03DCD58ACBF06F5D113B7D486690FDF711"
+    },
+    "track_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_ROLE_BLIND_TRACK_MANIFEST.jsonl",
+      "sha256": "B92D50A312EAFDC013270A6A4548469E4C71AB0DCA8618528E6B1F171F076BBF",
+      "rows": 88040,
+      "receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_TRACK_MATERIALIZATION_RECEIPT.json",
+      "receipt_sha256": "F86A7CD7A671D45FD103A13D3E68FDC70FAEE9FEB483226D07B2923B3C724FA2"
+    },
+    "campp_embeddings": {
+      "receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/campp/EMBEDDING_RECEIPT.json",
+      "receipt_sha256": "D98128F0812E16CA1FE523A97464193B3A1D995D8DE90565CB374B35D96F5278",
+      "rows": 88040,
+      "dimension": 192
+    },
+    "eres2netv2_embeddings": {
+      "receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+      "receipt_sha256": "00D2CFC0882FD7CCB2C6FD713D0B2757472043A595F7E5B39C6A9AD33C1A78CB",
+      "rows": 88040,
+      "dimension": 192
+    },
+    "r2_config": {
+      "path": "configs/multitrack_semantic_r2_protocol.json",
+      "sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2"
+    },
+    "nondestructive_text_terminal_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_NONDESTRUCTIVE_TEXT_TERMINAL_FREEZE_RECEIPT.json",
+      "sha256": "70138B9FE54BDE1C8AC3E86CC143D2D20B269797A5C512143C052144C5E5AF15"
+    }
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace",
+  "smoke_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/gate_trace_smoke_20260822",
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "frame_samples": 400,
+    "global_track_subtype": "PCM_16",
+    "global_track_peak_limit": 0.95
+  },
+  "counterfactual_gates": {
+    "A0_input_silence_rms_below": 0.0001,
+    "A1_raw_near_zero_rms_below": 1e-05,
+    "A2_raw_clip_fraction_above": 0.02,
+    "S0_minimum_activity_seconds": 0.15,
+    "S0_minimum_activity_fraction": 0.08,
+    "S1_duplicate_waveform_cosine_at_least": 0.985,
+    "S1_duplicate_campp_cosine_at_least": 0.98,
+    "S1_duplicate_eres2netv2_cosine_at_least": 0.98,
+    "S2_leakage_raw_rms_ratio_below": 0.08,
+    "S2_leakage_waveform_cosine_at_least": 0.9,
+    "S2_leakage_campp_cosine_at_least": 0.98,
+    "S2_leakage_eres2netv2_cosine_at_least": 0.98,
+    "all_nontechnical_gates_audit_only": true
+  },
+  "legacy_g0": {
+    "eres_center": 0.35,
+    "eres_scale": 0.2,
+    "campp_center": 0.25,
+    "campp_scale": 0.15,
+    "eres_weight": 0.6,
+    "campp_weight": 0.4,
+    "overlap_waveform_weight": 0.25,
+    "activity_continuity_weight": 0.1,
+    "gap_penalty": 0.05,
+    "minimum_link_score": 0.0,
+    "candidate_window_gaps": [1, 2]
+  },
+  "trace": {
+    "items_per_shard": 64,
+    "smoke_items": 4,
+    "single_writer": true,
+    "atomic_shard_receipts": true,
+    "resume_by_validating_shard_receipts": true,
+    "writer_lock": "R3_STAGE_C_GATE_TRACE_WRITER.lock",
+    "forbidden_output_keys": [
+      "split",
+      "reference",
+      "reference_text",
+      "label",
+      "cer",
+      "pos",
+      "neg",
+      "original_id",
+      "target_speaker_id"
+    ],
+    "item_index": "R3_STAGE_C_ROLE_BLIND_ITEM_INDEX.jsonl",
+    "event_trace": "R3_STAGE_C_ACOUSTIC_GATE_EVENT_TRACE.jsonl",
+    "counterfactual_matrix": "R3_STAGE_C_ACOUSTIC_COUNTERFACTUAL_MATRIX.parquet",
+    "global_track_manifest": "R3_STAGE_C_G0_GLOBAL_TRACK_MANIFEST.jsonl",
+    "global_track_prototypes": "R3_STAGE_C_G0_GLOBAL_TRACK_PROTOTYPES.npz",
+    "receipt": "R3_STAGE_C_ACOUSTIC_GATE_TRACE_RECEIPT.json",
+    "freeze_receipt": "R3_STAGE_C_GATE_TRACE_FREEZE_RECEIPT.json",
+    "smoke_receipt": "R3_STAGE_C_GATE_TRACE_SMOKE_RECEIPT.json"
+  },
+  "firered": {
+    "code_root": "D:/XH-202615_V27a_code/repo",
+    "code_commit": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+    "model_root": "D:/XH-202615_V27a_source_audit",
+    "model_commit": "4312e58c90c1c2c917429914a43840c2888ba0be",
+    "model_manifest_sha256": "14EA0B381447B64605AB905C711B899E0AE8103572DE30E3AEA0900B35D60778",
+    "smoke_wav": "D:/XH-202615_V27a_code/repo/assets/hello_zh.wav",
+    "initial_batch": 12,
+    "oom_batch_ladder": [12, 8, 4, 2, 1],
+    "capacity_error_aliases": [
+      "out of memory",
+      "cudaerrmemoryallocation",
+      "cudaerrormemoryallocation",
+      "unable to find an engine to execute this computation"
+    ],
+    "decode": {
+      "use_gpu": true,
+      "use_half": true,
+      "beam_size": 3,
+      "nbest": 1,
+      "decode_max_len": 0,
+      "softmax_smoothing": 1.25,
+      "aed_length_penalty": 0.6,
+      "eos_penalty": 1.0,
+      "return_timestamp": false,
+      "elm_dir": "",
+      "elm_weight": 0.0
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

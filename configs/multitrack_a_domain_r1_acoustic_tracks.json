@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_ACOUSTIC_TRACK_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-ACOUSTIC-TRACKS-R1-20260824",
+  "status": "PREREGISTERED_AFTER_RAW_RELATIVE_TRACE_BEFORE_LABEL_JOIN",
+  "scope": {
+    "a_domain_only": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "raw_relative_protocol": {
+      "path": "configs/multitrack_a_domain_r1_raw_relative_trace_repair2.json",
+      "sha256": "E13B101F49151EE2AA975D52BFAD7BDE4722BAE1D5BD6841965E91062924CA67"
+    },
+    "raw_relative_freeze": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1/A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_FREEZE_RECEIPT.json",
+      "sha256": "6D2E96846F838499EA859DCF9A9ED9FE2D3F581FBB01DCA718A2D080532CE7A2",
+      "required_status": "A_DOMAIN_R1_RAW_RELATIVE_TRACE_FROZEN_BEFORE_LABEL_JOIN"
+    },
+    "dev": {
+      "separation_index": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_dev_SEPARATION_INDEX.jsonl",
+        "sha256": "D29395C14A16764E1B649129FB199C3ABA6010FFC59FA4B34C00AE7641C87087",
+        "source_rows": 2574,
+        "windows": 4782,
+        "tracks": 9564
+      },
+      "trace_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1/dev/A_DOMAIN_R1_REPAIR2_dev_RAW_RELATIVE_TRACE_RECEIPT.json",
+        "sha256": "2B12D1F5C0170D714F882F59682DE587D7C3D5FF1935B33969FA4DFBBD0B20D8",
+        "required_status": "A_DOMAIN_R1_RAW_RELATIVE_TRACE_COMPLETE"
+      },
+      "local_trace": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1/dev/A_DOMAIN_R1_REPAIR2_dev_RAW_RELATIVE_LOCAL_TRACK_TRACE.jsonl",
+        "sha256": "5C1469A4C6D542367E1BAB7A577975472556FDA0B097993D9C47BD9770A7CD6B",
+        "rows": 9564
+      }
+    },
+    "holdout": {
+      "separation_index": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_holdout_SEPARATION_INDEX.jsonl",
+        "sha256": "063DA13EECF63C24F4F524C5556EE75E7075A1ACAE8FF15527FAAD19515E8703",
+        "source_rows": 1102,
+        "windows": 2066,
+        "tracks": 4132
+      },
+      "trace_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1/holdout/A_DOMAIN_R1_REPAIR2_holdout_RAW_RELATIVE_TRACE_RECEIPT.json",
+        "sha256": "54AAA4A0F18448724B2E85F4BFE6E5C77A9E3BB21887A2E054AAB9BDB337C248",
+        "required_status": "A_DOMAIN_R1_RAW_RELATIVE_TRACE_COMPLETE"
+      },
+      "local_trace": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1/holdout/A_DOMAIN_R1_REPAIR2_holdout_RAW_RELATIVE_LOCAL_TRACK_TRACE.jsonl",
+        "sha256": "8E9923DB444DE9C914F6960B5B07DA3F981F3FC2A659B5E41897555112F05996",
+        "rows": 4132
+      }
+    }
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "serialization_subtype": "PCM_16",
+    "embedding_signal_domain": "official_postscaled_output_times_pair_shared_serialization_gain",
+    "decision_signal_domain": "model_output_unpostscaled_pair_shared_peak_scaled"
+  },
+  "materialization": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/acoustic_tracks_r1",
+    "source_rows_per_shard": 64,
+    "single_writer": true,
+    "atomic_shard_receipts": true,
+    "resume_by_validating_shard_receipts": true,
+    "writer_lock": "A_DOMAIN_R1_ACOUSTIC_TRACK_MATERIALIZATION_WRITER.lock",
+    "combined_manifest": "A_DOMAIN_R1_ACOUSTIC_TRACK_MANIFEST.jsonl",
+    "receipt": "A_DOMAIN_R1_ACOUSTIC_TRACK_MATERIALIZATION_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_ACOUSTIC_TRACK_FREEZE_RECEIPT.json",
+    "audit_receipt": "A_DOMAIN_R1_ACOUSTIC_TRACK_AUDIT_RECEIPT.json",
+    "synthetic_smoke_receipt": "A_DOMAIN_R1_ACOUSTIC_TRACK_SYNTHETIC_SMOKE_RECEIPT.json",
+    "verify_receipt": "A_DOMAIN_R1_ACOUSTIC_TRACK_VERIFY_RECEIPT.json",
+    "forbidden_output_keys": [
+      "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+      "original_id", "class", "target_speaker_id", "condition", "source_slots"
+    ]
+  },
+  "embeddings": {
+    "initial_batch": 32,
+    "oom_batch_ladder": [32, 16, 8, 4, 2, 1],
+    "tracks_per_shard": 512,
+    "official_efficiency_batch": 1,
+    "research_throughput_only": true,
+    "writer_lock_template": "A_DOMAIN_R1_{backbone}_EMBEDDING_WRITER.lock",
+    "cuda_capacity_error_aliases": [
+      "out of memory", "cudaerrmemoryallocation", "cudaerrormemoryallocation",
+      "cuda error", "unable to find an engine to execute this computation"
+    ],
+    "backbones": {
+      "campp": {
+        "model_id": "iic/speech_campplus_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+        "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+        "expected_dimension": 192
+      },
+      "eres2netv2": {
+        "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+        "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+        "expected_dimension": 192
+      }
+    }
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

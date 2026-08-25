@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_NONDESTRUCTIVE_TEXT_TERMINAL_ADDENDUM_SPEC",
+  "protocol_id": "XH-202615-R3-NONDESTRUCTIVE-TEXT-TERMINAL-20260822",
+  "status": "PREREGISTERED_BEFORE_FULL_EXTERNAL_DEV_ROLE_KEY_JOIN",
+  "supersedes": {
+    "document_sections": [
+      "xh202615_multitrack_r3_gate_aware_repair_experiment_plan_v2_2026-08-21.md:5.1",
+      "xh202615_multitrack_r3_gate_aware_repair_experiment_plan_v2_2026-08-21.md:8.2-text-terminal",
+      "xh202615_multitrack_r3_gate_aware_repair_experiment_plan_v2_2026-08-21.md:9-10-text-terminal"
+    ],
+    "retired_terminal_id": "D0_p2_text_frozen",
+    "retired_action": "semantic_reject_may_empty_acoustically_admitted_candidate"
+  },
+  "scope": {
+    "external_dev_only_until_frozen_test": true,
+    "full_external_dev_role_key_access_at_freeze": 0,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "evidence": {
+    "r2_total_evaluation": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R2/R2_TOTAL_EVALUATION_RECEIPT.json",
+      "sha256": "3A7B3B59D93126886AA4110AEE802D4B609D3B743AE0CDCFBDCC0E514D1B5744",
+      "p2_cer": 0.9556349873843566,
+      "p2_rr": 1.0,
+      "p2_positive_rejected": 1291
+    },
+    "extended_pool_attribution": {
+      "path": "D:/XH-202615_QWEN_EXTENDED_POOL_DIRECT_R1/ATTRIBUTION_ANALYSIS_RECEIPT.json",
+      "sha256": "9DAB82A336F7770F8A09E3422A934ACBEF5FAE83C3AFE3F2F42A30D8CCD23375",
+      "e1_zero_error_candidate_emptied_rows": 168,
+      "e2_zero_error_candidate_emptied_rows": 406,
+      "e1_to_e2_added_positive_error_characters": 1907,
+      "e1_to_e2_removed_negative_false_accepts": 77
+    }
+  },
+  "terminal": {
+    "terminal_id": "D1_acoustic_admitted_nondestructive_selector",
+    "acoustic_reject_action": "emit_empty_and_never_semantically_rescue",
+    "acoustic_admit_action": "preserve_at_least_one_intrinsically_valid_existing_candidate",
+    "binary_keep_reject_action": "audit_or_rank_hint_only_never_remove_candidate",
+    "qwen_selector_action": "choose_existing_candidate_id_only",
+    "qwen_reject_or_invalid_action": "deterministic_existing_candidate_fallback",
+    "all_intrinsic_candidates_invalid_action": "emit_empty",
+    "intrinsic_guards": [
+      "empty",
+      "control_token",
+      "obvious_repetition",
+      "illegal_control_character"
+    ],
+    "source_priority": [
+      "firered_top1",
+      "sensevoice_top1",
+      "paraformer_top1",
+      "firered_top2",
+      "sensevoice_top2",
+      "paraformer_top2"
+    ],
+    "output_contract": "byte_exact_text_of_one_existing_intrinsically_valid_candidate_or_empty",
+    "generated_answer_text_forbidden": true,
+    "reference_text_features_forbidden": true,
+    "dataset_a_dictionary_forbidden": true
+  },
+  "shared_stack_binding": {
+    "X0_interface_control": "D1_acoustic_admitted_nondestructive_selector",
+    "X1_gate_aware_main": "D1_acoustic_admitted_nondestructive_selector",
+    "R3a_interface_control": "D1_acoustic_admitted_nondestructive_selector",
+    "R3b_gate_aware_external_frozen": "D1_acoustic_admitted_nondestructive_selector"
+  },
+  "freeze": {
+    "stage_c_materialization_receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_TRACK_MATERIALIZATION_RECEIPT.json",
+    "receipt": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_NONDESTRUCTIVE_TEXT_TERMINAL_FREEZE_RECEIPT.json",
+    "document": "docs/xh202615_multitrack_r3_nondestructive_text_terminal_addendum_2026-08-22.md",
+    "implementation": "src/multitrack_semantic_r3_text_terminal.py",
+    "tests": "tests/test_multitrack_semantic_r3_text_terminal.py"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

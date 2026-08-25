@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V47-branch-composition-successor-v1",
+  "status": "PRE_REGISTERED_BEFORE_V47_PREDICTION_GENERATION_AND_A_LABEL_JOIN",
+  "created_date": "2026-08-19",
+  "master_protocol": {
+    "path": "configs/v43_v56_campaign_protocol.json",
+    "sha256": "D8E592C9F4568EF8A0681FA2AD579967E419F8E30A4D4FA075EFEBE440DEC54E",
+    "protocol_id": "XH-202615-V43-V56-frozen-campaign-v1"
+  },
+  "expected_rows": 1838,
+  "clean_manifest": {
+    "path": "D:/XH-202615_V43_V56/manifests/clean_all_expert_manifest.jsonl",
+    "sha256": "EE3C49DBE5462F010CF252A12D318D1BB6DBF79A068F80D10D8FA3A9407F3F72"
+  },
+  "v5_decisions": {
+    "path": "work/v28_blind/v5_neutral.jsonl",
+    "sha256": "3D78F8C471A5114F8C76187142AF33104257F9CE52A2EF01E85F5E145C40C8AD",
+    "allowed_field": "v5_rejected"
+  },
+  "V47_history": {
+    "evidence_scope": "historical_diagnostic_only_not_B_clean",
+    "accepted_branch": {
+      "path": "outputs/v36_qwen_smart_home_selector/qwen3_5_2b_smart_home_selector/selection.jsonl",
+      "sha256": "329E94F3CB3E1CFC04FB39E4743F2924D8A2D8F11BAA47069AFACAC1680EB36C",
+      "receipt": "outputs/v36_qwen_smart_home_selector/qwen3_5_2b_smart_home_selector/selection_receipt.json",
+      "receipt_sha256": "43621FC11292027879E396DBD903D9063C9CF2FEBF4CF99BE41B4174F649690E",
+      "text_field": "selected_text",
+      "known_limitation": "The historical V36 selector saw the historical V5 text lineage; this branch is never described as B-clean."
+    },
+    "rejected_branch": {
+      "path": "outputs/v30_p0n_three_way_selector_cv/nested_cv_oof_rows.csv",
+      "sha256": "70936E93F42B9D09CB579782271F3827DFC27FAE9C60A307FFFE45B1B3829ECD",
+      "receipt": "outputs/v30_p0n_three_way_selector_cv/V30_P0N_NESTED_CV_RECEIPT.json",
+      "receipt_sha256": "623D9C3B519BF8659227027850F3151D8291C5373C4A81190EF023E845666417",
+      "policy": "outputs/v30_p0n_three_way_selector_cv/p0n_final_policy.json",
+      "policy_sha256": "04B9A350B5C30626C86B346B77AD32DF305F1FFB475057C52D3233FC67B1C1F8",
+      "candidate": "three_way_budget1",
+      "seeds": [20260824, 20260825, 20260826, 20260827, 20260828],
+      "consensus": "strict majority across the five frozen OOF seeds",
+      "tie_priority": ["reject", "firered_raw", "separated_track"],
+      "action_text_sources": {
+        "reject": "empty",
+        "firered_raw": "clean_manifest.candidates.firered_raw",
+        "separated_track": "clean_manifest.candidates.separated_firered"
+      },
+      "known_limitation": "Actions were trained and selected with Dataset A labels and are retained only as historical diagnostic evidence."
+    }
+  },
+  "V47_clean": {
+    "evidence_scope": "competition_clean_candidate_subject_to_external_gate_and_final_A_diagnostic",
+    "accepted_branch": {
+      "method": "rerun the frozen V36 two-anonymous-text selector on clean V5 raw SenseVoice versus guarded FireRed raw",
+      "selector_source": "src/v36_qwen_smart_home_selector.py",
+      "selector_source_sha256": "E9D8DA2D3395BD998582BB3F1D70BC3D2DF0DDC3B699585244AB7B6709C6D5D5",
+      "selector_protocol": "configs/v36_qwen_smart_home_selector_protocol.json",
+      "selector_protocol_sha256": "69CD88888243DBB73160239AA46E0CB3398D451011850C3E21FF3D26D7122B70",
+      "model_id": "Qwen/Qwen3.5-2B",
+      "model_dir": "D:/XH-202615_LLM_models/v34_qwen_selector/Qwen3.5-2B",
+      "model_weight": "model.safetensors-00001-of-00001.safetensors",
+      "model_weight_sha256": "AA33250C4FC64891DDFABA3A314FD9542EA371843C387178B425FBCC5ED680B1",
+      "do_sample": false,
+      "enable_thinking": false,
+      "max_input_tokens": 2048,
+      "max_new_tokens": 12,
+      "batch_size": 8,
+      "deterministic_guards": {
+        "empty_firered": "choose_clean_v5",
+        "empty_clean_v5_with_valid_firered": "choose_firered",
+        "normalized_texts_equal": "choose_firered"
+      },
+      "single_item_failure_fallback": "clean_v5",
+      "global_model_failure_fallback": "atomic_clean_v5_for_all_rows"
+    },
+    "rejected_branch": {
+      "method": "reuse only the externally frozen V41e/V41f online presence decision and regenerate output from guarded clean FireRed raw",
+      "trace": "D:/XH-202615_V41f_content_selected_rescue_A_shadow/testA_decision_trace_v41f_sealed.jsonl",
+      "trace_sha256": "BF68B90BFCD9DBFF5753EBAD174A98AF49623278F6DA0E1A32CA901A24F96954",
+      "seal_receipt": "D:/XH-202615_V41f_content_selected_rescue_A_shadow/V41F_A_PREDICTION_SEAL_RECEIPT.json",
+      "seal_receipt_sha256": "CD76AB9E7092C44DDAF7B929A4401B3388460A5ADF1E2F2FA1750814405E69BF",
+      "required_external_status": "V41E_EXTERNAL_GO",
+      "online_gate_field": "presence_accepted",
+      "output": "clean_manifest.candidates.firered_raw when accepted and intrinsically valid, otherwise empty"
+    }
+  },
+  "forbidden_prediction_fields": ["split", "reference", "reference_text", "label", "cer", "pos", "neg", "original_id"],
+  "dataset_a_labels_available_to_generation": false,
+  "evaluation_key_read": false,
+  "commands_from_dev_used": false,
+  "formal_default_modified": false
+}

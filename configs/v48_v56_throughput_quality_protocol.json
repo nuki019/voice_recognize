@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "protocol_id": "XH-202615-V48-V56-throughput-quality-amendment",
+  "status": "PRE_REGISTERED_ADDITIVE_THROUGHPUT_QUALITY_ROUTE_BEFORE_FRESH_ROLE_OR_DATASET_A_LABEL_JOIN",
+  "created_date": "2026-08-20",
+  "purpose": "Stop repeating the complete low-utilization true-batch1 pipeline for every V56 candidate, preserve all existing R7 evidence and checkpoints, and use the already frozen label-free batched acoustic/text caches to seal all registered quality predictions before the one-time external-role and Dataset-A joins.",
+  "candidate_identity": {
+    "rename_candidates": false,
+    "add_algorithm_version": false,
+    "v56_candidates": [
+      "V56a_skip_equal_qwen",
+      "V56b_skip_track_asr_after_reject",
+      "V56c_skip_separation_when_stable",
+      "V56d_conflict_only_expensive_path"
+    ]
+  },
+  "execution_contract": {
+    "quality_prediction_domain": "frozen_label_free_batched_cache_rule_replay",
+    "share_common_acoustic_text_and_qwen_caches": true,
+    "dataset_a_labels_allowed_before_all_prediction_seals": false,
+    "fresh_role_key_allowed_before_external_prediction_seal": false,
+    "claim_v56b_v56c_v56d_true_batch1_efficiency": false,
+    "claim_dataset_a_v56_true_batch1_execution": false,
+    "preserve_completed_v56a_true_batch1_receipt": true,
+    "preserve_interrupted_v56b_checkpoint": true,
+    "final_submission_candidate_requires_new_true_batch1_efficiency_retest": true,
+    "formal_default_profile_unchanged": "v5_post_block"
+  },
+  "reason_for_takeover": {
+    "observed_gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "observed_gpu_utilization_percent": 13,
+    "observed_vram_used_mib": 698,
+    "observed_vram_total_mib": 12227,
+    "bottleneck": "serial per-row framework and CPU overhead during full-speaker CAM++",
+    "decision": "prioritize completion of all pre-registered CER/RR quality predictions; benchmark only the final submission candidate with true batch size one"
+  },
+  "parent_r7": {
+    "protocol": {
+      "path": "configs/v48_v56_efficiency_r7_protocol.json",
+      "sha256": "4EAF40D77E52098EBE569B29AD3146259FF03F292CFDC2D80BE45ACEC387302F"
+    },
+    "runner": {
+      "path": "src/v48_v56_efficiency_r7.py",
+      "sha256": "750DA1EFE1E458DA484D27BEF81518A08140A7C506912CE71123E4794D9FEC04"
+    },
+    "freeze_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r7/R7_ORCHESTRATION_FREEZE_RECEIPT.json",
+      "sha256": "0262C01B0A0EA2FFEF7A5350C0009FD685CA151A91E57C05E7466A9B91C32572"
+    }
+  },
+  "preserved_evidence": {
+    "v56a_true_batch1_receipt": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r6/efficiency/fresh_test/V56a_skip_equal_qwen/efficiency_receipt.json",
+      "sha256": "561CC08288B67113A0B20BF87D15EC2AA51F4639599F662E79575A46396A3197"
+    },
+    "v56b_durable_campp_checkpoint": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r6/efficiency/fresh_test/V56b_skip_track_asr_after_reject/true_batch1_attempt/full_score_campp.partial.jsonl",
+      "sha256": "899F80325BBC5BFF92F45C6676E2B0BDADFA839D7EC8CEFE9A0B9ECD29B33083",
+      "rows": 1070
+    },
+    "interrupted_writer_lock_archive": {
+      "path": "D:/XH-202615_V43_V56/successor_v48_v56_r6/efficiency/fresh_test/BENCHMARK_EFFICIENCY_ACTIVE_WRITER.interrupted_20260820T1236.lock",
+      "sha256": "8A723AC2C0CE271D2136FBF181B1FDB825573DAD6DBDFB0F2012B363B8C214E8"
+    }
+  },
+  "implementation": {
+    "runner": "src/v48_v56_throughput_quality.py",
+    "tests": "tests/test_v48_v56_throughput_quality.py",
+    "output_root": "D:/XH-202615_V43_V56/throughput_quality_amendment"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

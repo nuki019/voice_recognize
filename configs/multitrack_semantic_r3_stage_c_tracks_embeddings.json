@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R3_STAGE_C_ROLE_BLIND_TRACK_EMBEDDING_SPEC",
+  "execution_id": "XH-202615-R3-STAGE-C-ROLE-BLIND-TRACKS-20260822",
+  "status": "FROZEN_AFTER_I1_RAW_SEAL_BEFORE_TRACK_MATERIALIZATION",
+  "scope": {
+    "external_dev_only": true,
+    "external_test_access": 0,
+    "dataset_a_audio_access": 0,
+    "dataset_a_label_access": 0,
+    "role_key_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false
+  },
+  "inputs": {
+    "stage_c_execution_spec": {
+      "path": "configs/multitrack_semantic_r3_stage_c_execution.json",
+      "sha256": "337305245043667862B860A467E2FF1542E334D8DC4736651E104769C968ECDE"
+    },
+    "i1_execution_spec": {
+      "path": "configs/multitrack_semantic_r3_stage_c_i1_separation.json",
+      "sha256": "B8CD8BF47552ABCE42E5714EFB407C7DABE518EE9D657CF19C579EB31DC5702A"
+    },
+    "i1_separation_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_SEPARATION_RECEIPT.json",
+      "sha256": "CD83D15FEF64E732C9EB928219C86727A8FB273930B7C1D937C00EE4D5DE2F75",
+      "required_status": "FULL_10800_I1_SEPARATION_COMPLETE"
+    },
+    "i1_integrity_audit_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_RAW_INTEGRITY_AUDIT_RECEIPT.json",
+      "sha256": "F25BCE8742CF146805B4EB65C07C73CACC5AB0833160539D3F2296FADC27E16F",
+      "required_status": "I1_RAW_SEAL_COMPLETE_AND_AUDITED"
+    },
+    "i1_index": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/i1_separation/R3_STAGE_C_I1_SEPARATION_INDEX.jsonl",
+      "sha256": "A2BDD9686D94C5C2EC73DCD1AD1DA21238F9D658123EDCBF062948F62C905F2C",
+      "rows": 10800,
+      "windows": 44020,
+      "tracks": 88040
+    },
+    "r2_frozen_config": {
+      "path": "configs/multitrack_semantic_r2_protocol.json",
+      "sha256": "7AF6F31D0219622779485BD38130DF9D5DB47DFBE99F5FFC6905BF326AB718A2"
+    },
+    "gate_registry": {
+      "path": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/R3_GATE_REGISTRY.json",
+      "sha256": "48DD0CA03216C3364D3E41E76E290CEA0B69A93EB1B3BB383EE9F6422CE753DA"
+    }
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features",
+  "audio": {
+    "sample_rate_hz": 16000,
+    "window_samples": 32000,
+    "serialization_subtype": "PCM_16",
+    "source_signal_domain": "official_postscaled_output_times_shared_serialization_gain",
+    "technical_validity": "exact_shape_length_finite_and_not_strict_all_zero"
+  },
+  "audit_gates": {
+    "A0_input_silence_rms_below": 0.0001,
+    "A1_raw_near_zero_rms_below": 0.00001,
+    "A2_raw_clip_fraction_above": 0.02,
+    "S0_minimum_activity_seconds": 0.15,
+    "S0_minimum_activity_fraction": 0.08,
+    "S1_duplicate_waveform_cosine_at_least": 0.985,
+    "S1_duplicate_embedding_cosine_at_least": 0.98,
+    "S2_leakage_raw_rms_ratio_below": 0.08,
+    "S2_leakage_waveform_cosine_at_least": 0.9,
+    "S2_leakage_embedding_cosine_at_least": 0.98,
+    "all_nontechnical_gates_audit_only": true
+  },
+  "materialization": {
+    "source_rows_per_shard": 64,
+    "writer_lock": "R3_STAGE_C_TRACK_MATERIALIZATION_WRITER.lock",
+    "wav_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/wav",
+    "shard_root": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/materialization_shards",
+    "final_manifest": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_ROLE_BLIND_TRACK_MANIFEST.jsonl",
+    "progress": "D:/XH-202615_MULTITRACK_SEMANTIC_R3_GATE_AUDIT/stage_c_external_dev/track_features/R3_STAGE_C_TRACK_MATERIALIZATION_PROGRESS.json",
+    "resume_by_validating_shard_receipts": true,
+    "single_writer": true,
+    "atomic_shard_receipts": true
+  },
+  "embeddings": {
+    "initial_batch": 32,
+    "oom_batch_ladder": [32, 16, 8, 4, 2, 1],
+    "tracks_per_shard": 512,
+    "writer_lock_template": "R3_STAGE_C_{backbone}_EMBEDDING_WRITER.lock",
+    "cuda_capacity_error_aliases": [
+      "out of memory",
+      "cudaerrmemoryallocation",
+      "cudaerrormemoryallocation",
+      "cuda error",
+      "unable to find an engine to execute this computation"
+    ],
+    "backbones": {
+      "campp": {
+        "model_id": "iic/speech_campplus_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+        "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+        "expected_dimension": 192
+      },
+      "eres2netv2": {
+        "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+        "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+        "expected_dimension": 192
+      }
+    },
+    "research_throughput_only": true,
+    "official_efficiency_batch": 1
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_DOMAIN_R1_RAW_RELATIVE_TRACE_SPEC",
+  "protocol_id": "XH-202615-A-DOMAIN-RAW-RELATIVE-TRACE-R1-REPAIR2-20260824",
+  "status": "PREREGISTERED_AFTER_PROGRESS_IO_REPAIR_BEFORE_LABEL_JOIN",
+  "scope": {
+    "a_domain_only": true,
+    "role_key_access": 0,
+    "dataset_a_label_access": 0,
+    "new_CER_RR": false,
+    "formal_default_modified": false,
+    "evidence_class": "A_ADAPTED_DEVELOPMENT_NOT_B_CLEAN"
+  },
+  "inputs": {
+    "separation_freeze": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/A_DOMAIN_R1_FREEZE_RECEIPT.json",
+      "sha256": "EE824943A230F0DB909D8C6947E56DB38BA84F2335979304B384673E8A807FFA",
+      "required_status": "A_DOMAIN_R1_FROZEN_BEFORE_GPU"
+    },
+    "separation_protocol": {
+      "path": "configs/multitrack_a_domain_r1_separation.json",
+      "sha256": "32BAF60E8150B6EE7C91306DBB63250EF493A3643E504EB1E53A91D46E961F4F"
+    },
+    "dev": {
+      "separation_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_dev_SEPARATION_RECEIPT.json",
+        "sha256": "BA416BD3DF9511615B7D3EEDA123B4C53EECA0669B475E43FEAD1E0A9ACE84B3",
+        "required_status": "A_DOMAIN_R1_ROLE_BLIND_BATCH1_SEPARATION_COMPLETE"
+      },
+      "index": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_dev_SEPARATION_INDEX.jsonl",
+        "sha256": "D29395C14A16764E1B649129FB199C3ABA6010FFC59FA4B34C00AE7641C87087",
+        "rows": 2574,
+        "windows": 4782
+      },
+      "audio_manifest": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_AUDIO_MANIFEST.jsonl",
+        "sha256": "A474757391D4C3D1A67EBEC6DC1376BCB2CC2A3EAD5825E52A3C7B7939819943",
+        "rows": 2574
+      }
+    },
+    "holdout": {
+      "separation_receipt": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_holdout_SEPARATION_RECEIPT.json",
+        "sha256": "25A04077ADDC00806B29D19E5EF78B5DE3360198346EAE702A1F7B756CC6E148",
+        "required_status": "A_DOMAIN_R1_ROLE_BLIND_BATCH1_SEPARATION_COMPLETE"
+      },
+      "index": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_holdout_SEPARATION_INDEX.jsonl",
+        "sha256": "063DA13EECF63C24F4F524C5556EE75E7075A1ACAE8FF15527FAAD19515E8703",
+        "rows": 1102,
+        "windows": 2066
+      },
+      "audio_manifest": {
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_AUDIO_MANIFEST.jsonl",
+        "sha256": "E1142C29D27AFC2E7EABC5F9941D780B86300ECD80BA5548E65DDF0475150C87",
+        "rows": 1102
+      }
+    }
+  },
+  "representation": {
+    "recovery_formula": "track_postscaled * raw_rms / postscaled_rms",
+    "recovery_domain": "model_output_unpostscaled_relative_amplitude",
+    "decision_domain": "model_output_unpostscaled_pair_shared_peak_scaled",
+    "embedding_asr_domain": "official_postscaled_output",
+    "decision_shared_peak_limit": 0.95,
+    "recovery_rms_absolute_tolerance": 0.000002,
+    "rms_epsilon": 1.0e-12
+  },
+  "activity_audit": {
+    "frame_samples": 400,
+    "relative_rms": 0.2,
+    "legacy_absolute_floor": 0.002,
+    "minimum_activity_seconds": 0.15,
+    "minimum_activity_fraction": 0.08,
+    "all_actions_audit_only_before_label_join": true
+  },
+  "execution": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/raw_relative_trace_repair1",
+    "source_rows_per_shard": 64,
+    "smoke_source_rows": 8,
+    "single_writer": true,
+    "atomic_shard_receipts": true,
+    "resume_by_validating_shard_receipts": true,
+    "accepted_prior_protocol_sha256": "D4E431F06C2251F84CE6CD305A232C6A8C808FD4D96097B57FE924E5F678FB90",
+    "writer_lock": "A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_WRITER.lock",
+    "progress_name": "A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_PROGRESS.json",
+    "audit_receipt": "A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_AUDIT_RECEIPT.json",
+    "freeze_receipt": "A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_FREEZE_RECEIPT.json",
+    "smoke_receipt": "A_DOMAIN_R1_REPAIR2_RAW_RELATIVE_TRACE_SMOKE_RECEIPT.json",
+    "split_receipt_template": "A_DOMAIN_R1_REPAIR2_<split>_RAW_RELATIVE_TRACE_RECEIPT.json",
+    "local_trace_name": "A_DOMAIN_R1_REPAIR2_<split>_RAW_RELATIVE_LOCAL_TRACK_TRACE.jsonl",
+    "pair_trace_name": "A_DOMAIN_R1_REPAIR2_<split>_RAW_RELATIVE_PAIR_TRACE.jsonl",
+    "cache_dir_name": "A_DOMAIN_R1_REPAIR2_<split>_RAW_RELATIVE_CACHE",
+    "forbidden_output_keys": [
+      "split", "reference", "reference_text", "label", "cer", "pos", "neg",
+      "original_id", "class", "target_speaker_id", "condition", "source_slots"
+    ]
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}
