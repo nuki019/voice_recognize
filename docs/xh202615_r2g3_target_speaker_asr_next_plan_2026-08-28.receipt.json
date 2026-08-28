@@ -1,0 +1,44 @@
+{
+  "artifact_type": "XH202615_R2G3_TARGET_SPEAKER_ASR_NEXT_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "decision": "WAIT_USER_TO_START_STEP1_CAMP_CROP_FIRERED",
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g3_target_speaker_asr_next_plan_2026-08-28.md",
+  "plan_sha256": "8562BF1F8AB737FB12F7D29A0003F3E432B6CAF9C5D67FDA919B264D1290C1FF",
+  "previous_plan_sha256": "B5DD8AC0E4286471784F971BAF58E8607BFF1B739A113F515A17BFDEF78A757E",
+  "bytes": 7996,
+  "revision": "relax_watch_fa_one_is_not_stop_use_economic_tradeoff",
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "new_inference_started": false,
+  "new_cer_rr_evaluation": false,
+  "fa_tradeoff": {
+    "full_a_budget_remaining": 3,
+    "watch_fa_max": 2,
+    "watch_fa_hard_stop": 3,
+    "chars_per_fa": 40,
+    "min_delta_chars": 30,
+    "note": "GO if FA_w<=2 and delta>=max(30, 40*FA_w). Watch FA is not 1:1 full-A FA; promotion needs remaining-empty-neg scan."
+  },
+  "excluded_this_round": [
+    "ecapa_or_sv_backbone_swap",
+    "g3_threshold_change",
+    "qwen_semantic_reject",
+    "qwen3asr_mix_retry",
+    "diarizen_cc_by_nc_in_submission"
+  ],
+  "first_cut": {
+    "method": "CAM++_sliding_crop_then_FireRed",
+    "tau": 0.36,
+    "window_s": 0.75,
+    "hop_s": 0.25,
+    "n_rows": 259,
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_tsasr_smoke_20260828/"
+  },
+  "second_cut_if_step1_stop": {
+    "model": "BUT-FIT/DiCoW_v3_3",
+    "stno_from": "wake_aligned_campp",
+    "diarizen": false
+  },
+  "evidence_class": "PLAN_ONLY_NOT_METRICS"
+}

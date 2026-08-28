@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_LIVING_B_SUBMISSION_ITERATION",
+  "iteration_id": "20260828_firered_no_maxdomain",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "formal_v5_script_modified": false,
+  "b_entrypoint": "submission/r2g4_track/",
+  "profile": "r2g3_track_fixed",
+  "threshold": 0.45,
+  "postprocess": {
+    "domain_select": false,
+    "prefer_track_firered": true,
+    "gray_fill": true,
+    "gray_low": 0.42,
+    "gray_max_adjacent": 2,
+    "raw_challenger": true,
+    "raw_domain_min": 0.55,
+    "not_ported": "W2_dualscale_wake_replay"
+  },
+  "cache_a_replay": {
+    "root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_selector_replay_20260828",
+    "parent": "r2g3_raw_fr_challenger",
+    "winner": "firered_no_max_domain",
+    "cer": 0.20342724978973928,
+    "rr": 0.9071729957805907,
+    "quality_equal": 0.8518728729954257,
+    "false_accepts": 44,
+    "positive_rejects": 118,
+    "error_chars": 1935,
+    "error_chars_delta_vs_parent": -39,
+    "online_gpu_runtime": false,
+    "includes_w2_cache": true
+  },
+  "note": "Max-domain hijack removed. FA unchanged. A diagnostic only."
+}
