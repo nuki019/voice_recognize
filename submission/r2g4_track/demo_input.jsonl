@@ -1,0 +1,3 @@
+{"id":"demo-accept","唤醒音频":"wake/demo-accept.wav","唤醒文本":"小助手","识别音频":"command/demo-accept.wav","demo_content":"打开客厅灯"}
+{"id":"demo-fallback","唤醒音频":"wake/demo-fallback.wav","唤醒文本":"小助手","识别音频":"command/demo-fallback.wav","demo_content":"播放音乐"}
+{"id":2853,"唤醒音频":"wake/demo-number.wav","唤醒文本":"小助手","识别音频":"command/demo-number.wav","demo_content":"关闭空调"}

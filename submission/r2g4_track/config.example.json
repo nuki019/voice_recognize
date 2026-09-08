@@ -1,0 +1,14 @@
+{
+  "backend": "stub",
+  "backend_config": {
+    "content": "",
+    "fallback_content": ""
+  },
+  "id_mode": "preserve",
+  "device": "auto",
+  "profile": "full",
+  "output_format": "official",
+  "allow_external_paths": false,
+  "require_audio": false,
+  "allow_network": false
+}

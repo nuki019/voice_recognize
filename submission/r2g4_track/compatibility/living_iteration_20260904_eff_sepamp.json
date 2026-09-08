@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "artifact_type": "LIVING_ITERATION",
+  "b_score_claimed": false,
+  "iteration_id": "20260904_eff_sepamp",
+  "parent_iteration": "20260904_eff_asr_cascade",
+  "status": "NO_GO_FULL_A_MASS_V5",
+  "decision": "NO_GO_KEEP_EFF_ASR_CASCADE",
+  "docker_tag": "r2g3-track:20260904-effsepamp",
+  "notes": [
+    "a50 looked great (exact 1.0, mean ×0.7317) but full-A online: r2=38/v5=1801, wake carrier unavailable under AMP.",
+    "Do not upload this tag. Living submit restored to 20260904_eff_asr_cascade.",
+    "Receipt: D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_B_PREP_20260904/EFF_SEPAMP_NO_GO_20260904.json"
+  ]
+}

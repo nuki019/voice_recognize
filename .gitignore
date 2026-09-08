@@ -28,9 +28,30 @@ env/
 *.whl
 *.pt
 *.pth
+*.pth.tar
 *.ckpt
 *.onnx
 *.safetensors
+*.tar
+
+# Submission package: stage weights locally, never commit blobs
+submission/r2g4_track/model/campp/
+submission/r2g4_track/model/eres2netv2/
+submission/r2g4_track/model/sensevoice/
+submission/r2g4_track/model/paraformer/
+submission/r2g4_track/model/firered_code/
+submission/r2g4_track/model/firered_model/
+submission/r2g4_track/model/clearvoice_runtime/
+submission/r2g4_track/model/model_inventory.generated.json
+submission/r2g4_track/doc/参赛报名表.pdf
+
+# Agent / local scratch (do not archive)
+.claude/
+tmp_*.py
+tmp_*.txt
+*_listening_review.html
+xh202615_listening_*/
+xh202615_listening_*.zip
 
 # OS/editor noise
 .DS_Store

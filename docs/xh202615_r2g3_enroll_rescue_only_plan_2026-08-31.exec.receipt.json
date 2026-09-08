@@ -1,0 +1,17 @@
+{
+  "artifact_type": "XH202615_R2G3_ENROLL_RESCUE_ONLY_EXEC_RECEIPT",
+  "status": "GO_Q_UP_PLAN_GATE_A_DIAGNOSTIC",
+  "plan_path": "docs/xh202615_r2g3_enroll_rescue_only_plan_2026-08-31.md",
+  "plan_sha256": "B8EC43076C4F7C40E309A8337F7B5D2591F76C0C80FEEC334F45A29B8B1DDC25",
+  "created_at": "2026-08-31T15:50:00+08:00",
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "parent": {"err": 1901, "fa": 34, "q": 0.8642086123502003, "cer": 0.1998528174936922, "rr": 0.9282700421940928},
+  "child": {"err": 1808, "fa": 34, "q": 0.869097174166853, "cer": 0.1900756938603869, "rr": 0.9282700421940928},
+  "delta_err": 93,
+  "delta_fa": 0,
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_enroll_rescue_only_20260831/",
+  "pred_sha256": "AA271823A528500F16AF67D5D8BB92F243DCCF95AAB4B3636D6DEAD981679099",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN"
+}

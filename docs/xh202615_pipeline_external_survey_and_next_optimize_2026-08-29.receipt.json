@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_PIPELINE_EXTERNAL_SURVEY_AND_NEXT_OPTIMIZE",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "date": "2026-08-29",
+  "evidence_class": "LITERATURE_AND_FROZEN_STOP_MAP_NOT_NEW_CER_RR",
+  "b_score_claimed": false,
+  "formal_v5_script_modified": false,
+  "doc": "docs/xh202615_pipeline_external_survey_and_next_optimize_2026-08-29.md",
+  "a_cache_context_not_this_doc": {
+    "iteration_id": "20260829_empty_u1_rescue",
+    "cer": 0.19627838519764508,
+    "rr": 0.9071729957805907,
+    "quality": 0.855447434819176,
+    "error_chars": 1867,
+    "false_accepts": 44
+  },
+  "research_questions": [
+    "RQ1_pipeline_stage_to_2023plus_systems_and_local_stops",
+    "RQ2_drop_in_licensed_16khz_chinese_tse_or_tsasr",
+    "RQ3_minimum_next_knife"
+  ],
+  "next_knives": [
+    "pack_empty_u1_new_tar_not_overwrite_legacy",
+    "overlap_or_hard_reject_enrollment_tse_then_firered_with_fallback",
+    "optional_sepformer_aishell1mix_waveform_control_subset"
+  ],
+  "do_not": [
+    "lower_g3",
+    "rerun_dicow_homemade_mask",
+    "mix_qwen3_sats_funasr_nano",
+    "copy_wesep_or_usef_nc_into_image",
+    "av_mossformer2_tse"
+  ],
+  "new_inference": false,
+  "new_cer_rr_evaluation": false
+}

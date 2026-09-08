@@ -1,0 +1,25 @@
+{
+  "artifact_type": "XH202615_R2G1_TRACK_FIXED_RESIDUAL_ROOT_CAUSE_PLAN_RECEIPT",
+  "status": "READ_ONLY_DIAGNOSTIC_PLAN_RECORDED",
+  "candidate": "R2G1_track_fixed",
+  "scope": {
+    "failure_population_rows": 287,
+    "failure_population_definition": "positive rows with attribution=all_pool_hypotheses_wrong",
+    "error_character_denominator": 880,
+    "excluded_candidates": ["G2", "G3", "G4", "full_fixed", "scaffold"]
+  },
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g1_track_fixed_residual_root_cause_plan_2026-08-25.md",
+  "plan_sha256": "AF080221648B6246647FAA5EF15FF9E5C34052BC900A59FC4F5698A3C1BAEF7A",
+  "source_prepare_receipt": {
+    "path": "D:\\XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE\\diagnostics\\R2G1_track_fixed_root_causes_20260825\\PREPARE_RECEIPT.json",
+    "sha256": "A7EBB4AFCF364179500A635DCDB3DCC54730C6892F55CF741D10668842BCD0D0"
+  },
+  "new_inference_started": false,
+  "new_asr_started": false,
+  "new_separator_started": false,
+  "new_qwen_started": false,
+  "new_cer_rr_evaluation": false,
+  "candidate_predictions_or_thresholds_changed": false,
+  "formal_default_modified": false,
+  "evidence_class": "A_POSTHOC_DIAGNOSTIC_NOT_CANDIDATE_NOT_B_CLEAN"
+}

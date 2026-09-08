@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_LIVING_B_SUBMISSION_ITERATION",
+  "iteration_id": "20260828_domain_gray_raw",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "formal_v5_script_modified": false,
+  "b_entrypoint": "submission/r2g4_track/",
+  "profile": "r2g3_track_fixed",
+  "threshold": 0.45,
+  "postprocess": {
+    "domain_select": true,
+    "gray_fill": true,
+    "gray_low": 0.42,
+    "gray_max_adjacent": 2,
+    "raw_challenger": true,
+    "raw_domain_min": 0.55,
+    "not_ported": "W2_dualscale_wake_replay"
+  },
+  "cache_a_full_shadow_20260828": {
+    "root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_q085_fullA_shadow_20260828",
+    "status": "A_SHADOW_EVALUATED",
+    "candidate": "r2g3_raw_fr_challenger",
+    "cer": 0.20752733389402858,
+    "rr": 0.9071729957805907,
+    "quality_equal": 0.8498228309432811,
+    "false_accepts": 44,
+    "positive_rejects": 118,
+    "error_chars": 1974,
+    "bootstrap_replicates": 2000,
+    "quality_delta_vs_r2g3_ci95": [0.026152956763384333, 0.048407681091433036],
+    "online_gpu_runtime": false,
+    "includes_w2_cache": true
+  },
+  "how_to_iterate": "Bump iteration_id, toggle config/r2g4.json postprocess flags, keep V5 per-sample fallback. Do not overwrite this file; add a new receipt."
+}

@@ -53,6 +53,65 @@ class RuntimePureTests(unittest.TestCase):
         self.assertGreaterEqual(_text_coverage("hi colmo", "hi colmo"), 0.99)
         self.assertLess(_text_coverage("你好科慕", "打开灯"), 0.5)
 
+    def test_empty_rescue_text_filters(self) -> None:
+        try:
+            from ..runtime.text_postprocess import accept_empty_rescue_text, wake_logical_samples
+        except ImportError:
+            from runtime.text_postprocess import accept_empty_rescue_text, wake_logical_samples
+
+        self.assertTrue(accept_empty_rescue_text("打开干衣机门"))
+        self.assertTrue(accept_empty_rescue_text("播放少儿版红楼梦"))
+        self.assertFalse(accept_empty_rescue_text("把空调温度设成十八"))
+        self.assertFalse(accept_empty_rescue_text("请给我把温度调到二十三度"))
+        self.assertFalse(accept_empty_rescue_text("我想听郭德纲的相声"))
+        self.assertTrue(accept_empty_rescue_text("播放器里的旅行音乐"))
+        self.assertEqual(wake_logical_samples("小爱"), (12800, 6400))
+        self.assertEqual(wake_logical_samples("打开灯"), (16000, 8000))
+        self.assertEqual(wake_logical_samples("小度小度"), (19200, 9600))
+
+    def test_triple_agree_fill_and_junk_long_clear(self) -> None:
+        try:
+            from ..runtime.text_postprocess import maybe_junk_long_clear, maybe_triple_agree_fill
+        except ImportError:
+            from runtime.text_postprocess import maybe_junk_long_clear, maybe_triple_agree_fill
+
+        filled = maybe_triple_agree_fill(
+            "",
+            "打开客厅灯",
+            "打开客厅灯",
+            "打开客厅灯",
+            score=0.40,
+        )
+        self.assertEqual(filled, "打开客厅灯")
+        self.assertEqual(
+            maybe_triple_agree_fill("", "打开客厅灯", "关掉客厅灯", "打开客厅灯", score=0.40),
+            "",
+        )
+        self.assertEqual(
+            maybe_triple_agree_fill("", "打开客厅灯", "打开客厅灯", "打开客厅灯", score=0.55),
+            "",
+        )
+        junk = "一二三四五六七八九十十一"
+        self.assertEqual(
+            maybe_junk_long_clear(junk, score=0.50, adjacent=3),
+            "",
+        )
+        self.assertEqual(
+            maybe_junk_long_clear("打开空调温度到二十六度", score=0.50, adjacent=3),
+            "打开空调温度到二十六度",
+        )
+
+    def test_latin_long_clear(self) -> None:
+        try:
+            from ..runtime.text_postprocess import maybe_latin_long_clear
+        except ImportError:
+            from runtime.text_postprocess import maybe_latin_long_clear
+
+        eng = "itsthroughaframeofoneofourstaffmembers"
+        self.assertEqual(maybe_latin_long_clear(eng), "")
+        self.assertEqual(maybe_latin_long_clear("打开灯"), "打开灯")
+        self.assertEqual(maybe_latin_long_clear("abc"), "abc")
+
     def test_auto_device_selects_cuda_or_cpu_without_invalid_value(self) -> None:
         try:
             import torch
@@ -225,6 +284,14 @@ class RuntimePureTests(unittest.TestCase):
         self.assertEqual(should_decode(0.46, 3), (True, "accepted"))
         self.assertEqual(should_decode(0.43, 2), (True, "gray_fill"))
         self.assertEqual(should_decode(0.43, 5), (False, "reject"))
+        self.assertEqual(
+            should_decode(0.46, 4, long_adj_reject=True, long_adj_score_max=0.48, long_adj_min=4),
+            (False, "long_adj_reject"),
+        )
+        self.assertEqual(
+            should_decode(0.50, 8, long_adj_reject=True, long_adj_score_max=0.48, long_adj_min=4),
+            (True, "accepted"),
+        )
         self.assertTrue(is_junk_track_text("aaaaaaaaaaaaaaaaaa"))
         self.assertEqual(
             maybe_raw_challenger("hello world hello world", "打开节能模式", ["打开灯"]),
@@ -242,6 +309,34 @@ class RuntimePureTests(unittest.TestCase):
             "打开灯",
         )
         self.assertEqual(pick_prefer_track_firered([("sensevoice", 1, "关灯")], "关灯"), "关灯")
+
+    def test_phonetic_coverage_matches_enroll_rescue_unit(self) -> None:
+        try:
+            from ..runtime.text_postprocess import (
+                phonetic_coverage,
+                phonetic_dual_keep_n,
+                phonetic_energy_veto,
+                phonetic_pair_ok,
+            )
+        except ImportError:
+            from runtime.text_postprocess import (
+                phonetic_coverage,
+                phonetic_dual_keep_n,
+                phonetic_energy_veto,
+                phonetic_pair_ok,
+            )
+
+        match = phonetic_coverage("hi colmo", "嗨科姆")
+        miss = phonetic_coverage("hi colmo", "let's go")
+        self.assertGreaterEqual(match, 0.5)
+        self.assertGreater(match, miss)
+        self.assertTrue(phonetic_energy_veto(0.05, 0.60))
+        self.assertFalse(phonetic_energy_veto(0.40, 0.60))
+        self.assertEqual(phonetic_dual_keep_n(0.50, 0.20), 1)
+        self.assertEqual(phonetic_dual_keep_n(0.20, 0.18), 2)
+        self.assertEqual(phonetic_pair_ok(0.46, 3), (True, "accepted"))
+        self.assertEqual(phonetic_pair_ok(0.44, 1), (False, "below_045"))
+        self.assertEqual(phonetic_pair_ok(0.46, 4), (False, "long_adj_reject"))
 
     def test_v5_fallback_is_loaded_lazily_after_r2_failure(self) -> None:
         class FakeEngine:

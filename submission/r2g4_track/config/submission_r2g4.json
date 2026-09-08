@@ -11,16 +11,54 @@
   "threshold": 0.45,
   "v5_threshold": 0.45,
   "living_submission": true,
-  "iteration_id": "20260828_firered_no_maxdomain",
+  "iteration_id": "20260904_eff_asr_cascade",
+  "efficiency": {
+    "wake_separate": true,
+    "command_separate": true,
+    "wake_asr_engines": ["firered"],
+    "command_asr_engines": ["firered"],
+    "command_asr_escalate_on_junk": true,
+    "escalate_asr_engines": ["sensevoice", "paraformer"],
+    "lazy_secondary_asr": false,
+    "command_sep_probe": false,
+    "command_sep_probe_min": 0.52,
+    "joint_window_separate": false,
+    "separator_amp": false,
+    "batch_speaker_embed": false,
+    "cuda_tf32": false
+  },
   "postprocess": {
     "domain_select": false,
     "prefer_track_firered": true,
     "gray_fill": true,
     "gray_low": 0.42,
     "gray_max_adjacent": 2,
+    "long_adj_reject": true,
+    "long_adj_score_max": 0.48,
+    "long_adj_min": 4,
     "g1_domain_min": 0.7,
     "raw_challenger": true,
-    "raw_domain_min": 0.55
+    "raw_domain_min": 0.55,
+    "empty_u1_rescue": true,
+    "empty_u1_orig_max": 0.36,
+    "empty_u1_new_min": 0.45,
+    "empty_u1_domain_min": 0.55,
+    "phonetic_enroll_rescue": true,
+    "phonetic_dual_enroll": true,
+    "phonetic_gray_ctc": true,
+    "phonetic_gray_ctc_margin": 1.0,
+    "phonetic_gray_low": 0.42,
+    "triple_agree_fill": false,
+    "triple_agree_orig_max": 0.50,
+    "triple_agree_domain_min": 0.55,
+    "junk_long_clear": true,
+    "junk_long_clear_len_min": 11,
+    "junk_long_clear_adj_min": 2,
+    "junk_long_clear_orig_max": 0.62,
+    "junk_long_clear_domain_max": 0.55,
+    "latin_long_clear": true,
+    "latin_long_clear_ratio_min": 0.5,
+    "latin_long_clear_len_min": 20
   },
   "model_root": "/workspace/model",
   "models": {
@@ -55,8 +93,9 @@
       }
     }
   },
-  "fallback": {"engine": "v5_clean", "content": ""},
-  "offline": {"network_allowed": false, "batch_size": 1, "cpu_uses_half": false},
-  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
-  "online_shadow_status": "compatibility/r2g3_online_shadow_status.json"
+  "notes": [
+    "Submit iteration 20260904_eff_asr_cascade: R2G3 G3=0.45 + junkclear_latin quality + FireRed-first ASR cascade.",
+    "Quality (A cache, not B): CER 0.1911 / RR 0.9430 / FA 27 / Q 0.8760.",
+    "Efficiency (a50 vs junklatin): mean latency x0.902, exact text match 1.0. Peak VRAM ~8.6GB."
+  ]
 }

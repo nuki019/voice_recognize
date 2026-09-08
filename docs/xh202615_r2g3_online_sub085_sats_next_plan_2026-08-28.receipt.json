@@ -1,0 +1,34 @@
+{
+  "artifact_type": "XH202615_R2G3_ONLINE_SUB085_SATS_NEXT_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "decision": "ACCEPT_ONLINE_Q_BELOW_CACHE_085_NO_W2_PORT",
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g3_online_sub085_sats_next_plan_2026-08-28.md",
+  "plan_sha256": "FC7EC10372E856896E306BD64D232F8A1F68ED144D3DBBE3BECDF0EFA1063900",
+  "bytes": 9480,
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "new_inference_started": false,
+  "new_cer_rr_evaluation": false,
+  "cache_a_reference": {
+    "candidate": "r2g3_raw_fr_challenger",
+    "quality_equal": 0.8498228309432811,
+    "cer": 0.20752733389402858,
+    "rr": 0.9071729957805907,
+    "false_accepts": 44,
+    "includes_w2": true
+  },
+  "online_policy": {
+    "accept_quality_below_cache_085": true,
+    "port_w2_this_round": false,
+    "full_a_online_shadow_required": false,
+    "iteration_id": "20260828_domain_gray_raw",
+    "g3_threshold": 0.45
+  },
+  "first_cut": {
+    "model": "MOSS-Transcribe-Diarize",
+    "max_rows": 200,
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_sats_smoke_20260828/"
+  },
+  "evidence_class": "PLAN_ONLY_NOT_METRICS"
+}

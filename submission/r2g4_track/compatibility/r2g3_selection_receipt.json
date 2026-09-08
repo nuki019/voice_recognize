@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R2G3_SUBMISSION_SELECTION_RECEIPT",
+  "status": "SELECTED_FOR_SUBMISSION_A_ONLY_EVIDENCE",
+  "candidate": "R2G3_track_fixed",
+  "profile": {
+    "gate": "G3_utility40",
+    "pool": "track",
+    "stage": "fixed",
+    "threshold": 0.45,
+    "seed": 20260826
+  },
+  "evaluation_class": "A_ADAPTED_NOT_B_CLEAN",
+  "metrics": {
+    "all": {
+      "cer": 0.3116063919259882,
+      "error_characters": 2964,
+      "rr": 0.9367088607594937,
+      "equal_weight_quality": 0.8125512344167527,
+      "positive_rejected": 238,
+      "negative_false_accepts": 30
+    },
+    "holdout": {
+      "cer": 0.32905067808708066,
+      "error_characters": 922,
+      "rr": 0.9436619718309859,
+      "equal_weight_quality": 0.8073056468719526,
+      "positive_rejected": 76,
+      "negative_false_accepts": 8
+    }
+  },
+  "paired_cluster_bootstrap": {
+    "replicates": 2000,
+    "all_quality_delta_ci95": [0.024718676582469033, 0.06480701369162097],
+    "holdout_quality_delta_ci95": [0.014915815413045838, 0.08946957271204843],
+    "claim_boundary": "historical cluster assignment bootstrap; A-only diagnostic"
+  },
+  "historical_receipt": {
+    "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/evaluation_r2/candidates/R2G3_track_fixed/evaluation_receipt.json",
+    "sha256": "AFC0C609959FBE9C00F1B32571E75F685992D534131E11F7A632A46181048119"
+  },
+  "submission_boundary": {
+    "formal_v5_entrypoint_modified": false,
+    "test_set_b_score_claimed": false,
+    "online_adapter_full_a_shadow_completed": false,
+    "note": "本 receipt 只说明冻结 R2G3 候选达到 0.80 质量选择目标；提交包中的在线运行时仍需在目标评测机做最终 B/容器验证。"
+  }
+}

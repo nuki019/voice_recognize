@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>抗干扰语音指令识别 · 技术路线（对外分享）</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --paper: #fff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #d6d3d1;
+      --live: #0f766e;
+      --live-bg: #ccfbf1;
+      --stop: #57534e;
+      --keep: #44403c;
+      --open: #b45309;
+      --open-bg: #ffedd5;
+      --pick: #0f766e;
+      --chip: #fafaf9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1 { font-size: 1.65rem; margin: 0 0 8px; }
+    h2 { font-size: 1.2rem; margin: 28px 0 10px; }
+    h3 { font-size: 1.05rem; margin: 0; }
+    p { margin: 0 0 8px; color: var(--muted); }
+    .meta { font-size: 0.9rem; color: var(--muted); }
+    .banner {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 16px 0 22px;
+    }
+    .banner strong { color: #9a3412; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+    .pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      vertical-align: middle;
+    }
+    .pill.live { background: var(--live-bg); border-color: var(--live); color: var(--live); }
+    .pill.open { background: var(--open-bg); border-color: var(--open); color: var(--open); }
+    .evo {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      align-items: stretch;
+    }
+    .evo-item {
+      flex: 0 0 auto;
+      min-width: 108px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .evo-item.now { border-color: var(--live); background: var(--live-bg); }
+    .evo-n { font-size: 0.75rem; color: var(--muted); }
+    .arrow { align-self: center; color: var(--muted); flex: 0 0 auto; }
+    .route {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 16px 14px;
+      margin: 0 0 16px;
+    }
+    .route.now { border-color: var(--live); box-shadow: 0 0 0 1px var(--live) inset; }
+    .head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+    .score { font-size: 0.92rem; font-weight: 650; margin: 4px 0 10px; }
+    .pipe {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      overflow-x: auto;
+      gap: 0;
+      padding-bottom: 6px;
+    }
+    .col {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      flex: 0 0 auto;
+    }
+    .stage {
+      width: 188px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+    }
+    .stage-n { font-size: 0.75rem; color: var(--muted); }
+    .join {
+      width: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+    .chip {
+      background: var(--chip);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+    }
+    .chip.on { border-color: var(--pick); font-weight: 650; }
+    .chip.dim { opacity: 0.72; }
+    .mark { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+    .why { font-size: 0.9rem; color: var(--muted); margin-top: 10px; }
+    .gaps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .gap {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    th { background: #fafaf9; }
+    td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    footer { margin-top: 28px; font-size: 0.8rem; color: var(--muted); }
+    @media (max-width: 720px) {
+      .gaps { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #fff; }
+      .route { break-inside: avoid; }
+      .pipe { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>抗干扰语音指令识别 · 技术路线</h1>
+    <p class="meta">2026-08-28 · 给团队外阅读 · 浏览器直接打开即可，无需联网</p>
+    <p>
+      赛题输入：唤醒音频、唤醒文本、待识别音频。只有待识别文本是标签。
+      <strong>正样本看 CER</strong>（拒识按整句删错），
+      <strong>负样本看 RR</strong>（写出任何字就算误接受）。
+      等权质量 Q = 0.5×(1−CER)+0.5×RR。
+      下面分数全部是 <strong>开发集 A 诊断</strong>，不是官方测试集 B，不能当榜单成绩。
+    </p>
+    <p>
+      <strong>拒识</strong>＝输出空白；<strong>放行</strong>＝输出非空。
+      <strong>音色</strong>＝像不像唤醒那个人，不是像不像家电口令。
+    </p>
+
+    <div class="banner">
+      <strong>大模型整理句子：已跳过。</strong>
+      正样本几乎不放行，没有收益。更早的开放改写/判空：误接受 337，RR 只剩 0.29。
+    </div>
+
+    <h2>怎么读图</h2>
+    <div class="legend">
+      <span class="pill live">当前在用</span>
+      <span class="pill">始终可回退</span>
+      <span class="pill">已经停用</span>
+      <span class="pill open">还没做成系统</span>
+      <span class="pill" style="border-color:#0f766e">描边小框＝选用 / 同时跑</span>
+      <span class="pill">淡框＝试过停 / 不用</span>
+    </div>
+    <p>大框是处理步骤（左→右）。大框里的小框是模型或做法。第 5 套几种改句法之间是「或」，不是串联。</p>
+
+    <h2>演进方向</h2>
+    <p>描边那一格是现在提交在用的主线。官方一整套始终留着当退路。</p>
+    <div class="evo">
+      <div class="evo-item"><div class="evo-n">1</div>官方一整套</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">2</div>只换识别器</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">3</div>音色门单独说了算</div>
+      <div class="arrow">→</div>
+      <div class="evo-item now"><div class="evo-n">4</div>切窗盲拆再认字</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">5</div>在句子上再加工</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">6</div>拆开后再换新识别器</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">7</div>现成句投票（已跳过）</div>
+      <div class="arrow">→</div>
+      <div class="evo-item"><div class="evo-n">8</div>按人把声音抽出来</div>
+    </div>
+
+    <h2>分数一览（Dataset A，不是 B）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>套</th>
+          <th>状态</th>
+          <th class="num">CER</th>
+          <th class="num">RR</th>
+          <th>备注</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1 官方一整套</td><td>可回退</td><td class="num">0.3940</td><td class="num">0.9304</td><td>误接受 33，Q 0.7682</td></tr>
+        <tr><td>2 只换 FireRed，拒识照旧</td><td>停</td><td class="num">≈0.3789</td><td class="num">0.9304</td><td>312 条正样本仍拒识</td></tr>
+        <tr><td>3 音色门单独说了算</td><td>停</td><td class="num">—</td><td class="num">—</td><td>人多时召回约 0.77，误放上界过 1%</td></tr>
+        <tr><td>4 当前主线（含双尺度缓存）</td><td>在用</td><td class="num">0.2034</td><td class="num">0.9072</td><td>误接受 44，Q 0.8519；提交未装双尺度</td></tr>
+        <tr><td>　裸声学门</td><td>对照</td><td class="num">0.3116</td><td class="num">0.9367</td><td>误接受 30</td></tr>
+        <tr><td>4b 音色门更宽</td><td>停</td><td class="num">0.2653</td><td class="num">0.8987</td><td>误接受 48，RR 掉到 0.90 下</td></tr>
+        <tr><td>5 宽门抢口令</td><td>停</td><td class="num">0.2173</td><td class="num">0.7827</td><td>误接受 103</td></tr>
+        <tr><td>5 G3 上抢口令</td><td>停</td><td class="num">0.2075</td><td class="num">0.9072</td><td>不如关掉抢句</td></tr>
+        <tr><td>5 两路共识</td><td>停</td><td class="num">0.2086</td><td class="num">0.9072</td><td>错字变多</td></tr>
+        <tr><td>5 Qwen 裁判</td><td>停</td><td class="num">0.4564</td><td class="num">0.2890</td><td>误接受 337</td></tr>
+        <tr><td>6 Fun-ASR-Nano</td><td>停</td><td class="num">无全 A</td><td class="num">—</td><td>子集净少 155 字，盯梢 5/40 新放行</td></tr>
+        <tr><td>7 整理句子</td><td>跳过</td><td class="num">—</td><td class="num">—</td><td>正样本放行很少</td></tr>
+        <tr><td>8 按人抽取</td><td>未做成</td><td class="num">—</td><td class="num">—</td><td>下一阶段方向</td></tr>
+      </tbody>
+    </table>
+
+    <h2>每一套流水线</h2>
+
+    <article class="route">
+      <div class="head"><strong>1</strong><h3>官方一整套</h3><span class="pill">始终可回退</span></div>
+      <div class="score">A 诊断　CER 0.3940　RR 0.9304　误接受 33　等权 Q 0.7682</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>认字</strong><div class="chip on">SenseVoice（整段混音）<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>音色像不像本人</strong><div class="chip on">CAM++ 和唤醒声比<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>放行还是拒识</strong><div class="chip on">音色不像就拒识<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 4 步</div><strong>放行后再清一次</strong><div class="chip on">又长又不确定就改拒识<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">稳：外人的话不太会放行。弱：人叠在一起时字错得多，本人说了也经常被拒识。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>2</strong><h3>只换识别器，拒识名单照旧</h3><span class="pill">已经停用</span></div>
+      <div class="score">A 诊断　CER 约 0.3789　RR 仍 0.9304（官方已拒识的 312 条正样本救不回来）</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>放行还是拒识</strong><div class="chip on">完全沿用官方决定<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>认字（只改已放行的）</strong><div class="chip on">FireRed<span class="mark">选用</span></div><div class="chip dim">SenseVoice<span class="mark">不用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>官方拒识</strong><div class="chip on">继续拒识，不去救<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">本人被拒识的那些，新识别器碰不到。整体几乎没变好。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>3</strong><h3>音色像不像，单独说了算</h3><span class="pill">已经停用</span></div>
+      <div class="score">外部门：安静召回尚可；人多时召回约 0.77，误放上界过 1%，未过全门</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>音色</strong><div class="chip on">窗外滑过的声音和唤醒比<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>放行还是拒识</strong><div class="chip on">不再用官方那份拒识名单<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>认字</strong><div class="chip on">FireRed（音色像才放行）<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">安静时还行。人多、环境乱时：本人漏成拒识，偶尔把外人当成自己人。</p>
+    </article>
+
+    <article class="route now">
+      <div class="head"><strong>4</strong><h3>切窗盲拆再认字（当前主线）</h3><span class="pill live">当前在用</span></div>
+      <div class="score">缓存最优（含双尺度回放，提交未装）CER 0.2034　RR 0.9072　误接受 44　Q 0.8519；裸门 CER 0.3116　RR 0.9367　误接受 30</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>切窗</strong>
+          <div class="chip on">全员 2 秒一段、跳 1 秒<span class="mark">选用</span></div>
+          <div class="chip dim">2 秒 + 1 秒两套一起拆（缓存回放过）<span class="mark">试过，停</span></div>
+          <div class="chip dim">按词长三档新拆（规则写了，全 A 没跑成）<span class="mark">试过，停</span></div>
+          <div class="chip dim">1.2 秒只裁唤醒、不拆（烟测停）<span class="mark">试过，停</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>每窗拆声音（盲拆）</strong>
+          <div class="chip on">MossFormer2：每窗固定两路，不看唤醒是谁<span class="mark">选用</span></div>
+          <div class="chip dim">带着唤醒声把目标人抽出来<span class="mark">不用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>窗接成整段</strong><div class="chip on">重叠处淡入淡出拼起来<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 4 步</div><strong>唤醒：哪条轨更像唤醒词</strong><div class="chip on">覆盖度最高的当本人音色样本<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 5 步</div><strong>命令：哪一路音色更像本人</strong>
+          <div class="chip on">CAM++<span class="mark">同时跑</span></div>
+          <div class="chip on">ERes2NetV2<span class="mark">同时跑</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 6 步</div><strong>放行还是拒识</strong>
+          <div class="chip on">音色很像才放行<span class="mark">选用</span></div>
+          <div class="chip on">有点像、只连着一两窗，拒识可补放行<span class="mark">选用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 7 步</div><strong>认字（拆开后同时跑）</strong>
+          <div class="chip on">FireRed<span class="mark">同时跑</span></div>
+          <div class="chip on">SenseVoice<span class="mark">同时跑</span></div>
+          <div class="chip on">Paraformer<span class="mark">同时跑</span></div>
+          <div class="chip on">混音 FireRed（仅句子像乱码）<span class="mark">选用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 8 步</div><strong>选哪一句</strong>
+          <div class="chip on">优先拆开后的 FireRed<span class="mark">选用</span></div>
+          <div class="chip dim">按像不像口令抢句<span class="mark">不用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 9 步</div><strong>出事</strong><div class="chip on">退回官方一整套<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">拆的时候还不知道谁是目标。唤醒只用来事后选轨、比音色。按词长改窗：计划写过三档，旧短窗缓存拼不出全 A；后来 1.2 秒只裁不拆，正样本分还掉了，停。提交仍是全员 2 秒窗。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>4b</strong><h3>同一拆法，音色门放得更宽</h3><span class="pill">已经停用</span></div>
+      <div class="score">A 诊断　CER 0.2653　RR 0.8987　误接受 48（RR 掉到 0.90 以下）</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>前面几步</strong><div class="chip on">与当前主线相同<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>放行还是拒识</strong><div class="chip on">更愿意放行<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">本人的字更好看，但外人的话更容易被放行。提交不敢用这一档。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>5</strong><h3>在已经放行的句子上再加工</h3><span class="pill">已经停用</span></div>
+      <div class="score">宽门抢口令 CER 0.2173　RR 0.7827　误接受 103；G3 上抢口令 CER 0.2075　RR 0.9072；两路共识 CER 0.2086　RR 0.9072；Qwen 裁判 CER 0.4564　RR 0.2890　误接受 337</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>按像不像口令抢句</strong><div class="chip dim">哪句更像家电口令就换<span class="mark">试过，停</span></div></div><div class="join">或</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>两路相同才换</strong>
+          <div class="chip dim">SenseVoice<span class="mark">试过，停</span></div>
+          <div class="chip dim">Paraformer<span class="mark">试过，停</span></div>
+        </div><div class="join">或</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>大模型当裁判</strong><div class="chip dim">Qwen 改写 / 判空 / 拍板<span class="mark">试过，停</span></div></div><div class="join">或</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 4 步</div><strong>开发集词表纠错</strong><div class="chip dim">一律不用<span class="mark">不用</span></div></div></div>
+      </div>
+      <p class="why">宽门抢口令：误放过多。两路同意：经常同意错句。大模型裁判：爱补成完整指令，负样本大量放行。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>6</strong><h3>拆开的那一路，换成更新的识别器</h3><span class="pill">已经停用</span></div>
+      <div class="score">259 条子集：覆盖门命中 81 条正样本，净少 155 字；盯梢负样本 5/40 新放行。未上全 A。若把这 5 条加到全库 44 上，RR 会掉到约 0.90 以下。</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>前面几步</strong><div class="chip on">仍用当前主线的拆人和音色门<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>认字（只听音色更像本人的那一路）</strong>
+          <div class="chip dim">Fun-ASR-Nano<span class="mark">试过，停</span></div>
+          <div class="chip dim">FireRed<span class="mark">不用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>要不要覆盖</strong><div class="chip dim">句子像样、不像乱码才换<span class="mark">试过，停</span></div></div></div>
+      </div>
+      <p class="why">本人说的字更好。原来该拒识的外人样本，也被写成了像样的指令。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>7</strong><h3>只在现成句子里投票</h3><span class="pill">已经停用</span></div>
+      <div class="score">整理句子：正样本放行很少，没有收益，跳过。不做全 A CER/RR。</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>候选从哪来</strong>
+          <div class="chip dim">FireRed 已放行句<span class="mark">试过，停</span></div>
+          <div class="chip dim">SenseVoice 已放行句<span class="mark">试过，停</span></div>
+          <div class="chip dim">Paraformer 已放行句<span class="mark">试过，停</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>大模型</strong>
+          <div class="chip dim">只投票选一句<span class="mark">试过，停</span></div>
+          <div class="chip dim">改写 / 判空 / 抢口令<span class="mark">不用</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>已拒识</strong><div class="chip on">现在是空的就保持拒识<span class="mark">选用</span></div></div></div>
+      </div>
+      <p class="why">开放改写会编指令。封闭投票这一路几乎不放行，跳过。</p>
+    </article>
+
+    <article class="route">
+      <div class="head"><strong>8</strong><h3>按「要听谁」把人从混音里抽出来</h3><span class="pill open">还没做成系统</span></div>
+      <div class="score">还没做成可提交系统，没有全 A CER/RR。</div>
+      <div class="pipe">
+        <div class="col"><div class="stage"><div class="stage-n">第 1 步</div><strong>记住要听谁</strong><div class="chip on">唤醒录音<span class="mark">选用</span></div></div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 2 步</div><strong>抽声音</strong>
+          <div class="chip on">带着本人样本去抽（还没做成）<span class="mark">选用</span></div>
+          <div class="chip dim">MossFormer2 盲拆<span class="mark">试过，停</span></div>
+          <div class="chip dim">按人切段再认<span class="mark">试过，停</span></div>
+        </div><div class="join">→</div></div>
+        <div class="col"><div class="stage"><div class="stage-n">第 3 步</div><strong>认字</strong>
+          <div class="chip on">抽出后再认<span class="mark">选用</span></div>
+          <div class="chip dim">混音直接喂大模型识别<span class="mark">不用</span></div>
+        </div></div>
+      </div>
+      <p class="why">池里没有更好句的那些，再选句子也选不出来，得先听到对的人。</p>
+    </article>
+
+    <h2>现在卡在哪（A 诊断）</h2>
+    <div class="gaps">
+      <div class="gap">
+        <strong>已经放行，但句选错</strong>
+        <p>池里有对的那句，在线没选上。约 91 条 / 381 字。封闭投票已因放行很少跳过。</p>
+      </div>
+      <div class="gap">
+        <strong>池里根本没有对句</strong>
+        <p>约 150 条。再加工也没用，要先把目标人的声音抽干净。</p>
+      </div>
+      <div class="gap">
+        <strong>不该放行却放行了</strong>
+        <p>现 44 条（全库最多再 3 条才保 RR≥0.90）。再放宽音色门或按口令抢句都会立刻变多。</p>
+      </div>
+      <div class="gap">
+        <strong>该放行却拒识</strong>
+        <p>118 条。有的能补，有的拆开后根本没字；一放松，误放就会跟上来。</p>
+      </div>
+    </div>
+
+    <footer>
+      本页单文件、无外链脚本。可发邮件附件或网盘。请勿把上表写成官方测试集成绩。
+    </footer>
+  </div>
+</body>
+</html>

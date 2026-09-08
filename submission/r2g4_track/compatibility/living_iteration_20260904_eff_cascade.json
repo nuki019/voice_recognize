@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "iteration_id": "20260904_eff_cascade",
+  "parent_iteration": "20260904_junkclear_latin",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "efficiency": {
+    "wake_separate": false,
+    "command_separate": true,
+    "wake_asr_engines": ["firered"],
+    "command_asr_engines": ["firered"],
+    "command_asr_escalate_on_junk": true,
+    "escalate_asr_engines": ["sensevoice", "paraformer"]
+  },
+  "postprocess": "same as 20260904_junkclear_latin",
+  "3090_a50": {
+    "mean_latency_s": 0.9279,
+    "p50_s": 0.7503,
+    "p95_s": 1.8409,
+    "vs_junklatin_mean_ratio": 0.7329,
+    "exact_text_agree_rate": 0.9,
+    "v5_fallback": 0
+  },
+  "decision": "PROMOTE_EFF_CASCADE",
+  "literature_note": "MossFormer2 SS is for overlap (ClearerVoice); wake treated as single-talker enrollment. ASR escalate-on-junk follows SE/ASR confidence-gate spirit without changing G3=0.45 thresholds."
+}

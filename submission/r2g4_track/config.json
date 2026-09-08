@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "profile": "r2g3_track_fixed",
+  "backend": "runtime.r2g4_runtime:factory",
+  "id_mode": "preserve",
+  "device": "auto",
+  "runtime": {
+    "kind": "module",
+    "callable": "runtime.r2g4_runtime:factory",
+    "allow_demo_input_field": false
+  },
+  "fallback": {
+    "enabled": true,
+    "content": "",
+    "reason": "runtime_error_or_invalid_output"
+  },
+  "output": {
+    "strict_final": true,
+    "final_cer": "",
+    "duration_precision": 6,
+    "row_keys": ["id", "content"]
+  },
+  "notes": [
+    "This isolated harness does not import or modify the production V5 entry point.",
+    "Official B submission: local R2G3 track runtime with living postprocess. Iterate via config/r2g4.json.",
+    "Model paths are resolved from config/r2g4.json or --backend-config."
+  ]
+}

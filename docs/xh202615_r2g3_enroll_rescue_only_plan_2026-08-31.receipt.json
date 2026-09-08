@@ -1,0 +1,57 @@
+{
+  "artifact_type": "XH202615_R2G3_ENROLL_RESCUE_ONLY_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "decision": "WAIT_USER_TO_START_STEP0_N1_RESCUE_ONLY",
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g3_enroll_rescue_only_plan_2026-08-31.md",
+  "plan_sha256": "B8EC43076C4F7C40E309A8337F7B5D2591F76C0C80FEEC334F45A29B8B1DDC25",
+  "bytes": 7206,
+  "created_at": "2026-08-31T15:30:00+08:00",
+  "revision": "n1_rescue_empty_only_keep_g3_045_drop_stacked_and",
+  "parent_plan": "docs/xh202615_r2g3_phonetic_enroll_sixway_plan_2026-08-31.md",
+  "parent_decision": "STOP_NO_PROMOTION",
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "new_inference_started": false,
+  "new_cer_rr_evaluation": false,
+  "parent_iteration": "20260830_long_adj_reject",
+  "parent_cache": {
+    "cer": 0.1999,
+    "err_chars": 1901,
+    "rr": 0.9283,
+    "fa": 34,
+    "q": 0.8642,
+    "empty_reject": 113,
+    "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_long_adj_reject_20260830/"
+  },
+  "gate_judgment": {
+    "g3_045_too_strict": false,
+    "long_adj_too_strict": false,
+    "never_empty_nonempty_parent_too_strict": false,
+    "stacked_n1_and_too_strict": true,
+    "binding_constraint": "phonetic_top1_still_needs_g3_ge_045_on_empty_rows",
+    "empty_pos_p1_ge_045": 12,
+    "empty_neg_p1_ge_045": 7,
+    "stacked_ctc_pos": 2,
+    "stacked_ctc_neg": 0,
+    "sweep_path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_phonetic_enroll_20260831/RESCUE_GATE_SWEEP.json"
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_enroll_rescue_only_20260831/",
+  "order": ["step0_copy_ids", "step1_n1_cpu_rescue_replay", "step2_optional_ctc_gray_break", "step3_p3_hotword_default_off"],
+  "go_gate": {
+    "full_a_fa_max": 47,
+    "delta_fa_max": 2,
+    "chars_per_fa": 40,
+    "min_delta_chars_if_dfa0": 20,
+    "soft_fail": "NO_GO_RESCUE_POOL_TOO_SMALL"
+  },
+  "forbidden": [
+    "v5_post_block_silent_replace",
+    "lower_g3_below_045",
+    "replace_coverage_top1_full_a",
+    "empty_nonempty_parent",
+    "stacked_py05_ctc05_and",
+    "reopen_domain_select_dicow_qwen3asr_sats"
+  ],
+  "evidence_class": "PLAN_ONLY_NOT_METRICS"
+}

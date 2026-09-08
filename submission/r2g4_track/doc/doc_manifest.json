@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "file": "参赛方案说明.pdf",
+  "sha256": "4557208B21ECDE1A264D8D9D9E8AE1EEE43F586062DF5B0D525DC70A25710991",
+  "format": "PDF",
+  "checked_at": "2026-09-04",
+  "pages": 7,
+  "page_size": "A4",
+  "encrypted": false,
+  "source_script": "scripts/build_submission_method_pdf.py",
+  "figures": [
+    "fig1_task_setting.png",
+    "fig2_system_overview.png",
+    "fig3_decision_flow.png",
+    "fig4_phonetic_rescue.png",
+    "fig5_inference_boundary.png"
+  ],
+  "note": "论文体方法说明。镜像 iteration 20260904_eff_asr_cascade。主 A 诊断 Q=0.8760（全库）；holdout 仅脚注。不是 B。"
+}

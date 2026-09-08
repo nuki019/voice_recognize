@@ -1,0 +1,30 @@
+{
+  "artifact_type": "XH202615_R2G3_WAKE_WINDOW_RETRY_ENROLL_TRACK_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "decision": "RETRY_MOSSFORMER_SHORT_EFFECTIVE_WAKE_FOR_SV_AND_TRACK_ASSIGN",
+  "date": "2026-08-28",
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g3_wake_window_retry_enroll_track_plan_2026-08-28.md",
+  "plan_sha256": "C7F5BBA147974E321A4851A826FA0B6E561ADB8BA03A554D94FEB61B4E0CD642",
+  "bytes": 10124,
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "new_inference_started": false,
+  "new_cer_rr_evaluation": false,
+  "not_this_plan": {
+    "energy_crop_12s_without_separation": "STOP_SHORT_WINDOW_HYPOTHESIS_DEAD_already",
+    "reuse_a_tuning_w1_w5_predictions": false
+  },
+  "dual_use": {
+    "U1": "replace_wake_enrollment_only_keep_command_tracks_g3_0.45",
+    "U2": "per_command_window_argmax_to_new_enrollment_then_g3"
+  },
+  "rr_budget": {
+    "false_accepts_now": 44,
+    "max_false_accepts_for_rr_0.90": 47,
+    "max_new_false_accepts": 3
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_wake_window_retry_20260828/",
+  "suggested_tool": "tools/r2g3_wake_window_retry.py",
+  "evidence_class": "PLAN_ONLY_NOT_METRICS"
+}

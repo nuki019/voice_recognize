@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R2G3_SUBMISSION_PACKAGE_VERIFICATION_RECEIPT",
+  "status": "PACKAGE_STATIC_AND_INTERFACE_CHECKS_PASSED",
+  "created_at": "2026-08-26",
+  "candidate": "R2G3_track_fixed",
+  "profile": {
+    "threshold": 0.45,
+    "separation_mode": "tensor_batch",
+    "batch_size": 1,
+    "offline": true,
+    "cuda_max": "12.4"
+  },
+  "artifacts": {
+    "config_r2g3_sha256": "FF04D4235B104D388ABBB4C20B84A296A10C9992EBFD0D1D32DE1EE352874FEC",
+    "config_submission_sha256": "BA9791AD744C860B716C70B0A873F62E1FA8A3F0FE2F39F166F38EBF55BC91A7",
+    "harness_config_sha256": "D2993958BD03C780052F53E79F19DF7A862CCD9285E165AE1A553B99E0C62C28",
+    "run_test_sha256": "A8008669EB9BF2FCA6B5CA6E54BDE3646E2274F0B3CE329C796EBEE9F0222629",
+    "runtime_sha256": "61FE1DB2808BB486FDFC1435A711B1745B075E2767B33EC42613ACB60CB41562",
+    "model_inventory_sha256": "2E5DB65CF8ACC26F081C9E8F24689839E90404810846169DFBD16EDB29104E90",
+    "verify_package_ps1_sha256": "80EBB0443FD187538E1C01420DD2063F241FAC1EDD5F5E6F8674CCED10F4B53A",
+    "verify_package_sh_sha256": "97C9FC54CE327BB39E850728C28647CDC6046BD509A48A290A3F1B887A33F7F3",
+    "build_image_ps1_sha256": "7D8F793CEDD4545B81C5A0D6C159DF81E16C141F195F29FB04259BEC78931447",
+    "build_image_sh_sha256": "DEF9FF8FA2D53D81051C7AB94E909121FB8FCE9637F1564E60ACF1C5DE0126F6",
+    "dockerfile_sha256": "C4C9803D7968B9F2307AD46FFF7454953918716AC5FF985237E32F7B8273D173",
+    "requirements_lock_sha256": "008AB86A9A10463F4C9EE19A8A9DC733A75EB48D4387E99E360EF293DBD39F1A",
+    "gpu_smoke_receipt_sha256": "C8038A0A6B4833BFAECCE297C44E3E929AE01732C11C39352BE4071B2A5D3549",
+    "model_file_count": 169,
+    "model_total_bytes": 7452679308
+  },
+  "verification": {
+    "package_unittest": "22 passed (11 harness + 11 runtime)",
+    "a_shadow_protocol_unittest": "9 passed",
+    "powershell_verify_package": "passed",
+    "shell_syntax_and_verify_package": "passed",
+    "per_file_model_sha256": "passed",
+    "excluded_metadata_cache_scan": "passed; no .git or __pycache__ under model/",
+    "python_compile": "passed",
+    "real_gpu_single_sample_smoke": "historical pre-lazy-fallback success retained; current exact-source retry was resource-limited and completed via V5 fallback; no current R2 performance claim",
+    "docker_daemon": "available; Docker Desktop 4.88.1 / Engine 29.7.2 / context desktop-linux",
+    "docker_build": "passed; image=r2g3-track:20260826; image_id=sha256:7952ed16c6b9efafc6ef55228f63b001d22e64cceea945965b6818c910c15cfd; image_size_bytes=12172812335",
+    "docker_save": "passed; file=魏凡轶.tar; bytes=12172843008; sha256=00F2E125A9991E05F34C360A4278A9B8EEEF52829BFC24CC51B65CD7C634EC86",
+    "docker_load": "passed; loaded final image r2g3-track:20260826 from 魏凡轶.tar",
+    "docker_archive_receipt_scope": "host-side post-export fields are intentionally outside the image to avoid a self-referential tar hash",
+    "docker_container_stub_smoke": "passed; rows=3; status=COMPLETE"
+  },
+  "git": {
+    "commit": "22f15374c5fe78faf63a68c452e52cca89445d69",
+    "worktree_dirty": true,
+    "tracked_diff_stat": "",
+    "untracked_path_count": 39,
+    "scope_note": "仓库已有未提交研究文件；本 receipt 不覆盖、不回滚这些文件。"
+  },
+  "evidence_boundary": {
+    "historical_a_selection": "compatibility/r2g3_selection_receipt.json",
+    "historical_all_equal_weight_quality": 0.8125512344167527,
+    "historical_holdout_equal_weight_quality": 0.8073056468719526,
+    "current_online_shadow": "compatibility/r2g3_online_shadow_status.json",
+    "current_online_shadow_complete": false,
+    "test_set_b_score_claimed": false
+  }
+}

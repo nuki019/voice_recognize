@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R2G3_GPU_SINGLE_SAMPLE_SMOKE_RECEIPT",
+  "status": "HISTORICAL_SUCCESS_WITH_CURRENT_ALGORITHM_LATEST_RETRY_RESOURCE_LIMITED",
+  "created_at": "2026-08-26",
+  "evaluation_class": "A_ADAPTED_NOT_B_CLEAN",
+  "device": "cuda:0",
+  "profile": "r2g3_track_fixed",
+  "input": {
+    "sample_id": "row_00000000",
+    "wake_text": "大喜大喜",
+    "manifest_sha256": "EB2423E9555BE8A805763F6FF2226578B9463FD93E534AA8A21AFA5491D1C97F",
+    "dataset_a_label_access": 0
+  },
+  "output": {
+    "content": "往下飞",
+    "output_sha256": "A58D22FE563D464F1F39F8CF69B8B0977BD6ECF852C98B7659126B13895AD9DD",
+    "runtime_report_sha256": "3FBD80C6203CB824FDD2D8CD6B9CA15927C4852FD6FF898BB60A33F1CFA2002A"
+  },
+  "performance": {
+    "model_load_seconds": 122.03150139999343,
+    "inference_seconds": 20.460355800023535,
+    "peak_rss_bytes": 10940174336,
+    "peak_vram_allocated_bytes": 8578558976,
+    "fallback_count": 0,
+    "timeout_count": 0,
+    "measurement_class": "historical_pre_lazy_v5_fallback_success"
+  },
+  "sources": {
+    "runtime_sha256": "61FE1DB2808BB486FDFC1435A711B1745B075E2767B33EC42613ACB60CB41562",
+    "historical_success_runtime_sha256": "24D3ABF9970BFBFA4FFBC62CA5E14FDEAF9BAFFF4EE4D954F87290C5426788C3",
+    "harness_sha256": "A8008669EB9BF2FCA6B5CA6E54BDE3646E2274F0B3CE329C796EBEE9F0222629",
+    "config_sha256": "FF04D4235B104D388ABBB4C20B84A296A10C9992EBFD0D1D32DE1EE352874FEC",
+    "model_inventory_sha256": "2E5DB65CF8ACC26F081C9E8F24689839E90404810846169DFBD16EDB29104E90"
+  },
+  "boundary": {
+    "full_online_a_shadow_completed": false,
+    "test_set_b_score_claimed": false,
+    "latest_exact_source_retry": {
+      "status": "COMPLETE_WITH_FALLBACK_RESOURCE_LIMITED",
+      "report_sha256": "21F3A6670C0EC23F2A8330896387B0B0DDBD78B4B59165E66AF7BB195837AFE1",
+      "r2_error": "DefaultCPUAllocator: not enough memory",
+      "r2_calls": 0,
+      "v5_calls": 1,
+      "fallback_count": 0,
+      "note": "当前惰性 V5 源码在本机 exact-source retry 中因 R2 加载资源限制自动回退；该次不作为 R2 成功性能证据。"
+    },
+    "note": "历史成功 smoke 验证同一 R2 算法和本地权重可在 cuda:0 返回字符串；当前源码哈希已同步，但不能把历史性能数字解释为当前机器的完整运行保证，也不代表全量 A 或测试集 B 指标。"
+  }
+}

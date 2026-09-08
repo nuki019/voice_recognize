@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_R2G1_WAKE_MULTISCALE_WINDOW_PROTOCOL",
+  "protocol_id": "XH-202615-R2G1-WAKE-MULTISCALE-20260825",
+  "status": "PREREGISTERED_BEFORE_GPU",
+  "evidence_class": "A_ADAPTED_POSTHOC_DIAGNOSTIC",
+  "scope": {
+    "dataset_a_audio_allowed": true,
+    "dataset_a_label_access": 0,
+    "role_key_access": 0,
+    "command_asr_access": 0,
+    "new_cer_rr": false,
+    "formal_default_modified": false,
+    "online_wake_text_allowed": true
+  },
+  "inputs": {
+    "neutral_manifests": [
+      {
+        "name": "dev",
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/dev/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+        "sha256": "B8F58A1161E0D77D8FA0F9FD2F7FE91B8D93A0F9389FC89C85F8D3DF9CC2F067",
+        "rows": 1287
+      },
+      {
+        "name": "holdout",
+        "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/holdout/A_DOMAIN_R1_NEUTRAL_MANIFEST.jsonl",
+        "sha256": "8E351169C64AA261A57CF7F691567567FDDB08FC4C1383EFF1179877F0FBD8B3",
+        "rows": 551
+      }
+    ],
+    "r1_global_wake_manifest": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/global_tracks_r1/A_DOMAIN_R1_GLOBAL_TRACK_WAV_MANIFEST.jsonl",
+      "sha256": "E9AC9F048866502C612E96CB0126C8F9933226BFD4D26D85F0D6D490B1EC9014",
+      "rows": 7542
+    }
+  },
+  "audio": {
+    "sample_rate_hz": 16000,
+    "backend_window_samples": 32000,
+    "backend_window_seconds": 2.0,
+    "scales": {
+      "long_2s": {"logical_window_samples": 32000, "hop_samples": 16000},
+      "short_1s": {"logical_window_samples": 16000, "hop_samples": 8000},
+      "sensitivity_08s": {"logical_window_samples": 12800, "hop_samples": 6400}
+    },
+    "serialization_subtype": "PCM_16",
+    "shared_peak_limit": 0.98,
+    "tail_rule": "FINAL_START_THEN_RIGHT_ZERO_PAD",
+    "raw_relative_formula": "track_postscaled * raw_rms / postscaled_rms",
+    "embedding_signal_domain": "official_postscaled_output_times_window_shared_peak_gain"
+  },
+  "model": {
+    "interface": "I1_clearvoice_file_b1_float",
+    "network": "MossFormer2_SS_16K",
+    "runtime": "D:/XH-202615_V30_p0b_waketrack/mossformer_gray_p0f_v1/clearvoice_runtime",
+    "checkpoint": "D:/XH-202615_V27b_source_audit/MossFormer2_SS_16K/last_best_checkpoint.pt",
+    "checkpoint_sha256": "00A3A48BDA492DB1E829B85DD443F8F43A43039A3E90F1A24962EA9CAF14A11A",
+    "device": "cuda:0",
+    "actual_batch": 1,
+    "official_file_call": true
+  },
+  "identity": {
+    "local_track_limit": 2,
+    "global_identity_limit": 4,
+    "association_cosine_threshold": 0.55,
+    "association_margin": 0.05,
+    "max_interferer_bank": 3,
+    "carrier_top_k": 2,
+    "backbones": {
+      "campp": {
+        "model_id": "iic/speech_campplus_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_campplus_sv_zh-cn_16k-common/campplus_cn_common.bin",
+        "checkpoint_sha256": "3388CF5FD3493C9AC9C69851D8E7A8BADCFB4F3DC631020C4961371646D5ADA8",
+        "dimension": 192
+      },
+      "eres2netv2": {
+        "model_id": "iic/speech_eres2netv2_sv_zh-cn_16k-common",
+        "checkpoint": "C:/Users/wfy/.cache/modelscope/hub/models/iic/speech_eres2netv2_sv_zh-cn_16k-common/pretrained_eres2netv2.ckpt",
+        "checkpoint_sha256": "0EB4057106B2573DD7B132CF0C36273AB29AFD192C1610F80BAA9C556DBB963C",
+        "dimension": 192
+      }
+    }
+  },
+  "candidates": [
+    "W0_current_2s",
+    "W1_short_1s_only",
+    "W2_dualscale_2s_1s",
+    "W3_dualscale_ctc_top2",
+    "W4_dualscale_ctc_k4_i3",
+    "W5_short_08s_sensitivity"
+  ],
+  "execution": {
+    "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825",
+    "writer_lock": "R2G1_WAKE_MULTISCALE_WRITER.lock",
+    "checkpoint_name": "R2G1_<stage>_PROGRESS.json",
+    "window_manifest_name": "R2G1_<scale>_WINDOW_MANIFEST.jsonl",
+    "separation_index_name": "R2G1_<scale>_SEPARATION_INDEX.jsonl",
+    "separation_receipt_name": "R2G1_<scale>_SEPARATION_RECEIPT.json",
+    "track_manifest_name": "R2G1_<scale>_TRACK_MANIFEST.jsonl",
+    "embedding_batch": 16,
+    "embedding_batch_ladder": [16, 8, 4, 2, 1],
+    "embedding_shard_rows": 256,
+    "progress_every_windows": 1,
+    "single_writer": true,
+    "atomic_artifacts": true,
+    "resume_by_validating_npz": true
+  },
+  "forbidden_trace_keys": [
+    "split", "partition", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "class", "original_id", "condition", "speaker", "target", "interferer", "source", "expected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

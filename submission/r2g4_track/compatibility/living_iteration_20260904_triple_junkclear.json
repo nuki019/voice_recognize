@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "artifact_type": "LIVING_ITERATION",
+  "iteration_id": "20260904_triple_junkclear",
+  "profile": "r2g3_track_fixed",
+  "threshold": 0.45,
+  "status": "RUNTIME_PORTED_A_DIAGNOSTIC_CACHE_REPLAY",
+  "evidence_class": "A_ADAPTED_CACHE_REPLAY_POSTHOC_THRESHOLDS_NOT_B",
+  "b_score_claimed": false,
+  "formal_default_modified": false,
+  "w2_in_runtime": false,
+  "parent_iteration": "20260831_phonetic_enroll_rescue",
+  "parent_metrics": {
+    "cer": 0.1900756938603869,
+    "rr": 0.9282700421940928,
+    "quality": 0.869097174166853,
+    "error_chars": 1808,
+    "false_accepts": 34
+  },
+  "cache_a_metrics": {
+    "cer": 0.1862910008410429,
+    "rr": 0.9388185654008439,
+    "quality": 0.8762637822799004,
+    "error_chars": 1772,
+    "false_accepts": 29,
+    "positive_rejects": 97
+  },
+  "postprocess": {
+    "domain_select": false,
+    "prefer_track_firered": true,
+    "gray_fill": true,
+    "raw_challenger": true,
+    "empty_u1_rescue": true,
+    "phonetic_enroll_rescue": true,
+    "triple_agree_fill": true,
+    "triple_agree_orig_max": 0.5,
+    "triple_agree_domain_min": 0.55,
+    "junk_long_clear": true,
+    "junk_long_clear_len_min": 11,
+    "junk_long_clear_adj_min": 2,
+    "junk_long_clear_orig_max": 0.62,
+    "junk_long_clear_domain_max": 0.55
+  },
+  "diagnostics_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_q875_triple_junkclear_20260904",
+  "notes": [
+    "No W2. Prefer this iteration for Docker over w2fill_junkclear.",
+    "Holdout Q on cache was 0.8726 (<0.875); full-A posthoc Q 0.8763.",
+    "domain vocab in runtime text_postprocess expanded to match src.domain_grammar axes used by diagnostic."
+  ]
+}

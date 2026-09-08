@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "artifact_type": "LIVING_ITERATION",
+  "b_score_claimed": false,
+  "iteration_id": "20260904_eff_asr_cascade",
+  "status": "LIVING_SUBMIT_PACK",
+  "profile": "r2g3_track_fixed",
+  "threshold": 0.45,
+  "evidence_class": "A_ADAPTED_CACHE_REPLAY_NOT_B",
+  "formal_default_modified": false,
+  "w2_in_runtime": false,
+  "parent_iteration": "20260904_junkclear_latin",
+  "efficiency": {
+    "wake_separate": true,
+    "command_separate": true,
+    "wake_asr_engines": ["firered"],
+    "command_asr_engines": ["firered"],
+    "command_asr_escalate_on_junk": true,
+    "escalate_asr_engines": ["sensevoice", "paraformer"],
+    "lazy_secondary_asr": false,
+    "command_sep_probe": false,
+    "joint_window_separate": false,
+    "separator_amp": false,
+    "batch_speaker_embed": false,
+    "cuda_tf32": false
+  },
+  "postprocess_summary": {
+    "phonetic_enroll_rescue": true,
+    "triple_agree_fill": false,
+    "junk_long_clear": true,
+    "latin_long_clear": true
+  },
+  "a_cache_metrics": {
+    "cer": 0.1911269974768713,
+    "rr": 0.9430379746835443,
+    "quality_Q": 0.8759554886033365,
+    "error_chars": 1818,
+    "false_accepts": 27,
+    "ref_chars": 9512,
+    "note": "Primary A diagnostic for packing/PDF. Full A (1838). Not Dataset B."
+  },
+  "holdout_check": {
+    "quality_Q": 0.878084105529887,
+    "note": "Same rules on pair-hash holdout only; optional overfit check, not a second official score. Not speaker-disjoint."
+  },
+  "a50_efficiency_vs_junklatin": {
+    "exact_rate": 1.0,
+    "mean_ratio": 0.902,
+    "mean_latency_s": 1.142,
+    "vram_gb": 8.589
+  },
+  "docker_tag": "r2g3-track:20260904-effasrcascade",
+  "config": [
+    "config/r2g4.json",
+    "config/submission_r2g4.json"
+  ],
+  "diagnostics_quality": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_q875_junkclear_only_20260904",
+  "diagnostics_efficiency": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_B_PREP_20260904/EFF_ASR_CASCADE_TEST_RECEIPT_20260904.json"
+}

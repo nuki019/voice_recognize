@@ -1,0 +1,53 @@
+{
+  "artifact_type": "XH202615_R2G1_WAKE_MULTISCALE_WINDOW_REPAIR_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "candidate_family": "R2G1_wake_multiscale_window",
+  "plan": {
+    "path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g1_wake_multiscale_window_repair_plan_2026-08-25.md",
+    "sha256": "B93836FDFE185BD832DA9118716281A220FAEA73A9130DA3DB97886AE8FA9B5E"
+  },
+  "frozen_design": {
+    "long_window_seconds": 2.0,
+    "long_hop_seconds": 1.0,
+    "short_window_seconds": 1.0,
+    "short_hop_seconds": 0.5,
+    "short_sensitivity_window_seconds": 0.8,
+    "short_sensitivity_hop_seconds": 0.4,
+    "separator_input_seconds": 2.0,
+    "local_track_capacity": 2,
+    "global_identity_capacity": 4,
+    "maximum_carrier_hypotheses": 2,
+    "maximum_interferer_prototypes": 3,
+    "known_wake_text_alignment": true,
+    "simultaneous_more_than_two_speakers_solved": false
+  },
+  "verified_wake_duration_census": {
+    "rows": 1838,
+    "median_seconds": 1.81,
+    "rows_le_2_seconds": 1259,
+    "fraction_le_2_seconds": 0.6850,
+    "p90_seconds": 2.48,
+    "p95_seconds": 2.77,
+    "maximum_seconds": 4.78
+  },
+  "source_config_hashes": {
+    "configs/multitrack_a_domain_r1_separation.json": "32BAF60E8150B6EE7C91306DBB63250EF493A3643E504EB1E53A91D46E961F4F",
+    "configs/multitrack_a_domain_r1_association.json": "664E709AA297C949B0DF87C93F596A4850BA06A9DB97DF23EDB6AFD7FB865869",
+    "configs/multitrack_a_domain_r1_enrollment.json": "7A2EEE9C27CB4997F91A267352755379FEA267FA4E06F67642A4D26F2298D461"
+  },
+  "git_commit": "22f15374c5fe78faf63a68c452e52cca89445d69",
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "new_separator_started": false,
+  "new_embedding_started": false,
+  "new_ctc_started": false,
+  "new_asr_started": false,
+  "new_qwen_started": false,
+  "new_prediction_seal_started": false,
+  "new_cer_rr_evaluation": false,
+  "formal_default_modified": false,
+  "evidence_class": "A_ADAPTED_POSTHOC_DIAGNOSTIC_PLAN"
+}

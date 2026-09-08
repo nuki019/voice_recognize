@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "artifact_type": "LIVING_ITERATION",
+  "iteration_id": "20260904_junkclear_latin",
+  "profile": "r2g3_track_fixed",
+  "threshold": 0.45,
+  "status": "RUNTIME_PORTED_HOLDOUT_PREFERRED",
+  "evidence_class": "A_ADAPTED_CACHE_REPLAY_HOLDOUT_CHECKED_NOT_B",
+  "b_score_claimed": false,
+  "formal_default_modified": false,
+  "w2_in_runtime": false,
+  "parent_iteration": "20260831_phonetic_enroll_rescue",
+  "supersedes": "20260904_triple_junkclear",
+  "why_supersede_triple": "triple_agree_fill raises full-A Q but lowers holdout Q; junk+latin preferred for B stability",
+  "cache_a_metrics": {
+    "cer": 0.1911269974768713,
+    "rr": 0.9430379746835443,
+    "quality": 0.8759554886033365,
+    "error_chars": 1818,
+    "false_accepts": 27
+  },
+  "holdout_metrics": {
+    "quality": 0.878084105529887,
+    "note": "pair-hash holdout; not speaker-disjoint"
+  },
+  "compare": {
+    "P3_holdout_q": 0.8698,
+    "triple_full_q": 0.8763,
+    "triple_holdout_q": 0.8726
+  },
+  "postprocess": {
+    "phonetic_enroll_rescue": true,
+    "triple_agree_fill": false,
+    "junk_long_clear": true,
+    "latin_long_clear": true
+  },
+  "diagnostics_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_q875_junkclear_only_20260904",
+  "overfit_audit": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_B_PREP_20260904/OVERFIT_AUDIT.json"
+}

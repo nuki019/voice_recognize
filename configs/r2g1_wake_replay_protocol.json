@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_R2G1_WAKE_REPLAY_PROTOCOL",
+  "protocol_id": "XH-202615-R2G1-WAKE-REPLAY-20260826",
+  "status": "PREREGISTERED_BEFORE_LABEL_JOIN",
+  "evidence_class": "A_ADAPTED_POSTHOC_DIAGNOSTIC",
+  "dataset_a_label_access": 0,
+  "new_cer_rr": false,
+  "formal_default_modified": false,
+  "r2_gate_config": "configs/multitrack_a_domain_r2_gate_recall.json",
+  "r2g1_protocol": {
+    "path": "configs/r2g1_wake_multiscale_window_protocol.json",
+    "sha256": "25282481D6A336E590BC6D4E7DCBE78AF01E7891B53546BF900D29194D5ED46F",
+    "freeze_receipt": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_WAKE_MULTISCALE_FREEZE_RECEIPT_V4.json",
+    "freeze_receipt_sha256": "8B41E987F19090420A7BAE771178F6A254CE0A8457D1324BAF0FA41E5D78EAA3"
+  },
+  "candidates": [
+    "W0_current_2s",
+    "W1_short_1s_only",
+    "W2_dualscale_2s_1s",
+    "W3_dualscale_ctc_top2",
+    "W4_dualscale_ctc_k4_i3",
+    "W5_short_08s_sensitivity"
+  ],
+  "r2g1": {
+    "association_receipt": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_WAKE_ASSOCIATION_RECEIPT.json",
+    "track_manifest_receipt": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_WAKE_TRACK_MANIFEST_RECEIPT.json",
+    "campp_embedding_receipt": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/embeddings/campp/EMBEDDING_RECEIPT.json",
+    "eres2netv2_embedding_receipt": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/embeddings/eres2netv2/EMBEDDING_RECEIPT.json",
+    "candidate_banks": {
+      "W0_current_2s": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W0_current_2s_ENROLLMENT_BANK.jsonl",
+      "W1_short_1s_only": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W1_short_1s_only_ENROLLMENT_BANK.jsonl",
+      "W2_dualscale_2s_1s": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W2_dualscale_2s_1s_ENROLLMENT_BANK.jsonl",
+      "W3_dualscale_ctc_top2": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W3_dualscale_ctc_top2_ENROLLMENT_BANK.jsonl",
+      "W4_dualscale_ctc_k4_i3": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W4_dualscale_ctc_k4_i3_ENROLLMENT_BANK.jsonl",
+      "W5_short_08s_sensitivity": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_multiscale_window_20260825/R2G1_W5_short_08s_sensitivity_ENROLLMENT_BANK.jsonl"
+    }
+  },
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_replay_20260826",
+  "outputs": {
+    "writer_lock": "R2G1_WAKE_REPLAY_WRITER.lock",
+    "trace_pattern": "{candidate}_SCORE_TRACE.jsonl",
+    "receipt_pattern": "{candidate}_SCORE_TRACE_RECEIPT.json",
+    "total_receipt": "R2G1_WAKE_REPLAY_RECEIPT.json"
+  }
+}

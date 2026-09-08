@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-09-01",
+  "note": "群公告要求镜像内附参赛报名表一份。采用盖章扫描件（团委章、全员名单），不用未盖章电子填写版。不是 B 成绩。",
+  "files": [
+    {
+      "file": "参赛报名表.pdf",
+      "kind": "stamped_scan",
+      "source_download": "扫描件_260622_114445.pdf",
+      "downloaded_at": "2026-09-01T15:19:45+08:00",
+      "bytes": 1475734,
+      "pages": 3,
+      "sha256": "94280E7AB4BD2DC2B5269CC10B28A06EF4EAD6469BE91D7735A752C7934B1831"
+    }
+  ]
+}

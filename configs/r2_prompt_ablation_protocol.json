@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_R2_PROMPT_ABLATION_APPEND_ONLY",
+  "protocol_id": "XH-202615-R2-PROMPT-ABLATION-20260825",
+  "status": "PREREGISTERED_BEFORE_NEW_RUN",
+  "evidence_class": "A_ADAPTED_POSTHOC_DIAGNOSTIC",
+  "source_protocol": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/qwen_r2/A_DOMAIN_R2_RESTRICTED_QWEN_FREEZE_RECEIPT.json",
+  "source_is_read_only": true,
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_PROMPT_ABLATION",
+  "dataset_a_label_access_before_seal": 0,
+  "formal_default_modified": false,
+  "candidate_matrix": {
+    "P0_D0_current_control": {"prompt": "current_scaffold", "decision": "hard_empty"},
+    "P1_D0_prompt_only": {"prompt": "keep_biased", "decision": "hard_empty"},
+    "P2_D0_examples_only": {"prompt": "examples_only", "decision": "hard_empty"},
+    "P3_D0_self_doubt_only": {"prompt": "self_doubt", "decision": "hard_empty"},
+    "P1_D1_fixed_fallback": {"prompt": "keep_biased", "decision": "fixed_fallback"},
+    "P3_D3_conflict_only": {"prompt": "self_doubt", "decision": "conflict_only"}
+  },
+  "decision_rules": {
+    "hard_empty": "all_binary_reject_to_empty",
+    "fixed_fallback": "all_binary_reject_to_corresponding_full_fixed",
+    "conflict_only": "high_consensus_or_explicit_intent_use_fixed;_qwen_only_low_overlap_conflict"
+  },
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  },
+  "acceptance": {"semantic_zero_keep_error_characters_reduction": 0.40, "min_chars_recovered_per_new_false_accept": 40.14, "prediction_rows": 1838}
+}

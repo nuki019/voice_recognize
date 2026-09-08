@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "errors": [],
+  "official_rows": 1838,
+  "submitted_rows": 1838,
+  "first_official_id": 0,
+  "first_official_id_type": "int",
+  "first_submitted_id": 0,
+  "first_submitted_id_type": "int",
+  "ids_equal_including_type_and_order": true,
+  "avg_cer": 0.191127,
+  "avg_rr": 0.943038,
+  "duration": 37606133.960443,
+  "avg_dur": 20460.3558,
+  "cpu_mem": 10433.3633,
+  "gpu_mem": 8181.1514
+}

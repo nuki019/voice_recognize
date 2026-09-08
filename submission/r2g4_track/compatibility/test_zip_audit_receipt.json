@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "artifact_type": "OFFICIAL_TEST_ZIP_COMPATIBILITY_AUDIT",
+  "status": "AUDITED_SOURCE_NOT_MODIFIED",
+  "source_path": "C:/Users/wfy/Documents/xwechat_files/wxid_47q2t8a956h222_a785/msg/file/2026-08/test.zip",
+  "sha256": "EF2088CCBA4C10CC511282F00CFF215441D52E4BB9A1D649F3C477B1DE4A4965",
+  "members": ["demo.sh", "run_test.py"],
+  "known_issues": [
+    "official run_test.py syntax error around lines 187-188",
+    "archive entry demo.sh differs from公告 demo_run_test.sh",
+    "comments contain encoding corruption",
+    "sample IDs can be numeric while a legacy validator expects strings",
+    "profile records average duration/current memory but not P50/P95/peak",
+    "archive has no test audio or test.jsonl"
+  ],
+  "adaptation": {
+    "new_entrypoint": "demo_run_test.sh",
+    "compatibility_alias": "demo.sh",
+    "id_policy": "preserve JSON scalar type; internal comparison uses str(id)",
+    "output_policy": "result.results rows with id/content, blank final_cer and duration",
+    "profile_policy": "accept boolean --profile and emit result.avg_dur/cpu_mem/gpu_mem plus extended runtime P50/P95/peak fields",
+    "offline_policy": true
+  }
+}

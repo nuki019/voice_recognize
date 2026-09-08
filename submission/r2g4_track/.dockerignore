@@ -1,0 +1,10 @@
+__pycache__/
+**/__pycache__/
+*.pyc
+**/*.pyc
+*.partial
+/*.tar
+.DS_Store
+/.git/
+**/.git/
+tests/

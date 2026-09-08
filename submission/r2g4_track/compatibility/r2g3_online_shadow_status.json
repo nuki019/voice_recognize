@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "artifact_type": "R2G3_ONLINE_A_SHADOW_STATUS_RECEIPT",
+  "status": "NO_GO_INCOMPLETE_ONLINE_A_SHADOW",
+  "evaluation_class": "A_ADAPTED_NOT_B_CLEAN",
+  "candidate": "R2G3_track_fixed",
+  "historical_selection": {
+    "status": "SELECTED_FOR_SUBMISSION_A_ONLY_EVIDENCE",
+    "all_equal_weight_quality": 0.8125512344167527,
+    "holdout_equal_weight_quality": 0.8073056468719526,
+    "receipt": "compatibility/r2g3_selection_receipt.json",
+    "test_set_b_score_claimed": false
+  },
+  "current_online_shadow": {
+    "root": "work/submission_a_shadow/20260826_r2g3_online",
+    "manifest_rows": 1838,
+    "rows_completed": 15,
+    "batch_size": 1,
+    "device": "cuda:0",
+    "dataset_a_label_access": 0,
+    "status": "INTERRUPTED_BEFORE_SEAL",
+    "reason": "当前本机在线路径约 20 秒/条，继续运行预计超过十小时；保留 checkpoint，未读取标签。",
+    "note": "2026-08-28: cache replay candidate r2g3_raw_fr_challenger completed full-A seal+evaluate (Q=0.8498). That is not this online GPU shadow.",
+    "partial_predictions": {
+      "V5_clean_fallback": {
+        "path": "work/submission_a_shadow/20260826_r2g3_online/raw_predictions/V5_clean_fallback.jsonl.partial.00000015",
+        "sha256": "25DB440284E290893BB355FC9540F21EF18E97AF91F05057CD51788B8FD021EE"
+      },
+      "R2G3_track_fixed": {
+        "path": "work/submission_a_shadow/20260826_r2g3_online/raw_predictions/R2G3_track_fixed.jsonl.partial.00000015",
+        "sha256": "F2BB7B781352633CDD45434EA172E499D8D57AF570E1A82E49180EE23127060F"
+      },
+      "R2G4_track_fixed": {
+        "path": "work/submission_a_shadow/20260826_r2g3_online/raw_predictions/R2G4_track_fixed.jsonl.partial.00000015",
+        "sha256": "16CA9CA9CD81E7F0B0C0924A16D51D917E07E35AA2BBB08CA65422A493C7FE7E"
+      }
+    }
+  },
+  "latest_single_sample_smoke": {
+    "receipt": "compatibility/r2g3_gpu_smoke_receipt.json",
+    "status": "COMPLETE",
+    "device": "cuda:0",
+    "rows": 1,
+    "inference_seconds": 20.460355800023535,
+    "fallback_count": 0,
+    "full_shadow_substitute": false
+  },
+  "prior_online_no_go": {
+    "receipt": "work/submission_a_shadow/20260825_r2g4_matrix_full/matrix_evaluation_receipt.json",
+    "r2g3_equal_weight_quality": 0.5562937599585511,
+    "reason": "旧 neutral manifest 的唤醒文本为空；该结果不代表修复后的 runtime。"
+  },
+  "submission_boundary": {
+    "formal_v5_entrypoint_modified": false,
+    "online_full_a_shadow_completed": false,
+    "test_set_b_score_claimed": false,
+    "next_required_step": "在目标 GPU/容器中完成 1838 条 raw、三候选 seal、一次性标签 join 和 2000 次 paired speaker-cluster bootstrap。"
+  }
+}

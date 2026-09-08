@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" width="1180" height="640">
+  <title>现有技术路线：R2G3 研究/提交链</title>
+  <desc>唤醒注册 → MossFormer2 双轨 → G3 门控 → 多引擎选句。正式默认仍是 v5_post_block。A 诊断非 B。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="arrow-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#8a8a8a"/>
+    </marker>
+  </defs>
+  <rect width="1180" height="640" fill="#ffffff"/>
+  <text x="24" y="28" fill="#1a1a1a" font-size="16" font-family="sans-serif" font-weight="700">现有技术路线：唤醒注册 → 双轨分离 → G3 门控 → 多引擎选句</text>
+  <text x="24" y="48" fill="#555555" font-size="11" font-family="sans-serif">R2G3 提交链（r2g4_track / r2g3_track_fixed）。缓存最优 A：CER 0.2075 / RR 0.907 / FA 44 / Q 0.850。正式默认仍是 v5_post_block。</text>
+
+  <rect x="20" y="64" width="208" height="28" rx="4" fill="#1f6feb"/>
+  <text x="124" y="83" text-anchor="middle" fill="#ffffff" font-size="12" font-family="sans-serif" font-weight="700">1  官方输入</text>
+  <rect x="248" y="64" width="208" height="28" rx="4" fill="#1f6feb"/>
+  <text x="352" y="83" text-anchor="middle" fill="#ffffff" font-size="12" font-family="sans-serif" font-weight="700">2  分离</text>
+  <rect x="476" y="64" width="228" height="28" rx="4" fill="#1f6feb"/>
+  <text x="590" y="83" text-anchor="middle" fill="#ffffff" font-size="12" font-family="sans-serif" font-weight="700">3  目标人与门控</text>
+  <rect x="724" y="64" width="208" height="28" rx="4" fill="#1f6feb"/>
+  <text x="828" y="83" text-anchor="middle" fill="#ffffff" font-size="12" font-family="sans-serif" font-weight="700">4  ASR 文本池</text>
+  <rect x="952" y="64" width="208" height="28" rx="4" fill="#1f6feb"/>
+  <text x="1056" y="83" text-anchor="middle" fill="#ffffff" font-size="12" font-family="sans-serif" font-weight="700">5  选句与输出</text>
+
+  <rect x="20" y="108" width="208" height="52" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="124" y="130" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">唤醒音频</text>
+  <text x="124" y="148" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">不要求识别，只用来注册</text>
+  <rect x="20" y="172" width="208" height="52" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="124" y="194" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">唤醒文本</text>
+  <text x="124" y="212" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">覆盖选 carrier，不是标签</text>
+  <rect x="20" y="236" width="208" height="52" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="124" y="258" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">待识别音频</text>
+  <text x="124" y="276" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">唯一有标签的字段（仅评估）</text>
+
+  <rect x="248" y="108" width="208" height="116" rx="6" fill="#ffffff" stroke="#8a9199"/>
+  <text x="352" y="132" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">ClearVoice MossFormer2</text>
+  <text x="352" y="152" text-anchor="middle" fill="#555555" font-size="11" font-family="sans-serif">SS_16K · 固定双轨</text>
+  <text x="352" y="176" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif">唤醒切窗 → 双轨</text>
+  <text x="352" y="196" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif">命令切窗 → 双轨</text>
+  <rect x="248" y="236" width="208" height="52" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="352" y="258" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif" font-weight="700">2.0 s 接口</text>
+  <text x="352" y="276" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">逻辑窗右补零，禁止两轨各自归一化</text>
+
+  <rect x="476" y="108" width="228" height="72" rx="6" fill="#ffffff" stroke="#8a9199"/>
+  <text x="590" y="130" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">coverage_top1 载体</text>
+  <text x="590" y="150" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">轨上 ASR 覆盖唤醒词，取最高覆盖轨</text>
+  <text x="590" y="166" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">CAM++ + ERes2NetV2 原型</text>
+  <rect x="476" y="192" width="228" height="56" rx="6" fill="#ffffff" stroke="#8a9199"/>
+  <text x="590" y="214" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">命令轨余弦分</text>
+  <text x="590" y="232" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">邻窗证据 · orig_score</text>
+  <rect x="476" y="260" width="228" height="72" rx="6" fill="#e7f6ee" stroke="#8a9199"/>
+  <text x="590" y="284" text-anchor="middle" fill="#1a1a1a" font-size="13" font-family="sans-serif" font-weight="700">G3 阈值 0.45</text>
+  <text x="590" y="304" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">过门：进入文本池</text>
+  <text x="590" y="320" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">不过：默认空（拒识）</text>
+
+  <rect x="724" y="108" width="208" height="224" rx="6" fill="#ffffff" stroke="#8a9199"/>
+  <text x="828" y="132" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">目标轨优先 FireRed AED</text>
+  <line x1="740" y1="146" x2="916" y2="146" stroke="#d0d5da"/>
+  <text x="828" y="168" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif">SenseVoice</text>
+  <text x="828" y="188" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif">Paraformer</text>
+  <line x1="740" y1="202" x2="916" y2="202" stroke="#d0d5da"/>
+  <text x="828" y="224" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="sans-serif" font-weight="700">Raw 混音 FireRed</text>
+  <text x="828" y="244" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">仅 junk 已接受句 challenger</text>
+  <text x="828" y="264" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">领域分 ≥ 0.55 才换</text>
+  <text x="828" y="292" text-anchor="middle" fill="#8a8a8a" font-size="10" font-family="sans-serif">无过滤 full 池已否决</text>
+  <text x="828" y="308" text-anchor="middle" fill="#8a8a8a" font-size="10" font-family="sans-serif">Qwen scaffold 本轮排除</text>
+
+  <rect x="952" y="108" width="208" height="88" rx="6" fill="#ffffff" stroke="#8a9199"/>
+  <text x="1056" y="132" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">过门选句</text>
+  <text x="1056" y="152" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">FireRed 簇 → 领域语法最高句</text>
+  <text x="1056" y="168" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">→ 词典纠正（非 A 标签词典）</text>
+  <text x="1056" y="184" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">junk 则 Raw challenger</text>
+  <rect x="952" y="208" width="208" height="72" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="1056" y="230" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">灰区填空（仅缓存）</text>
+  <text x="1056" y="248" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">adj≤2 或 W2 分差≥0.10</text>
+  <text x="1056" y="264" text-anchor="middle" fill="#555555" font-size="10" font-family="sans-serif">或 G1 领域分 ≥ 0.7</text>
+  <rect x="952" y="292" width="208" height="40" rx="6" fill="#e7f6ee" stroke="#8a9199"/>
+  <text x="1056" y="316" text-anchor="middle" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">一句文本 或 空</text>
+
+  <line x1="228" y1="164" x2="248" y2="164" stroke="#1a1a1a" marker-end="url(#arrow)"/>
+  <line x1="456" y1="164" x2="476" y2="164" stroke="#1a1a1a" marker-end="url(#arrow)"/>
+  <line x1="704" y1="296" x2="724" y2="220" stroke="#1a1a1a" marker-end="url(#arrow)"/>
+  <line x1="932" y1="220" x2="952" y2="152" stroke="#1a1a1a" marker-end="url(#arrow)"/>
+  <path d="M590 332 L590 380 L828 380 L828 332" fill="none" stroke="#8a8a8a" stroke-dasharray="5 4" marker-end="url(#arrow-muted)"/>
+  <text x="710" y="372" fill="#8a8a8a" font-size="10" font-family="sans-serif">不过门 → 默认为空</text>
+
+  <rect x="20" y="360" width="1140" height="88" rx="6" fill="#fdeeee" stroke="#e2c4c4"/>
+  <text x="40" y="386" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">失败回退（必须保留）</text>
+  <text x="40" y="408" fill="#555555" font-size="11" font-family="sans-serif">单条异常 / 超时 / OOM / 模型加载失败 → 该条回退 V5 clean（无 Dataset A 词典）</text>
+  <text x="40" y="428" fill="#555555" font-size="11" font-family="sans-serif">候选全局不可用 → 原子切回 v5_post_block，禁止半行 JSON 或错位 ID</text>
+
+  <rect x="20" y="464" width="560" height="152" rx="6" fill="#f4f6f8" stroke="#c8cdd3"/>
+  <text x="36" y="490" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">已进提交 runtime</text>
+  <text x="36" y="512" fill="#555555" font-size="11" font-family="sans-serif">MossFormer2 · CAM++ / ERes2NetV2 · G3=0.45</text>
+  <text x="36" y="530" fill="#555555" font-size="11" font-family="sans-serif">FireRed / SenseVoice / Paraformer · 失败回退 V5</text>
+  <text x="36" y="548" fill="#555555" font-size="11" font-family="sans-serif">代码：runtime/r2g4_runtime.py</text>
+  <text x="36" y="574" fill="#8a8a8a" font-size="11" font-family="sans-serif">证据类 A_ADAPTED_NOT_B_CLEAN · 冻结 R2G3 A：CER 0.3116 / RR 0.937</text>
+  <text x="36" y="592" fill="#8a8a8a" font-size="11" font-family="sans-serif">正式默认未改：run_final.ps1 -Profile v5_post_block</text>
+
+  <rect x="600" y="464" width="560" height="152" rx="6" fill="#ffffff" stroke="#1f6feb"/>
+  <text x="616" y="490" fill="#1a1a1a" font-size="12" font-family="sans-serif" font-weight="700">仅缓存封存，尚未写入 runtime</text>
+  <text x="616" y="512" fill="#555555" font-size="11" font-family="sans-serif">灰区 adj≤2 / W2 分差填空 / G1 领域分≥0.7</text>
+  <text x="616" y="530" fill="#555555" font-size="11" font-family="sans-serif">领域语法选句 · Raw FireRed challenger（36 句，−144 错字）</text>
+  <text x="616" y="548" fill="#555555" font-size="11" font-family="sans-serif">工具：tools/r2g3_gray_firered_replay.py</text>
+  <text x="616" y="574" fill="#8a8a8a" font-size="11" font-family="sans-serif">缓存最优 A：CER 0.2075 / RR 0.907 / FA 44 / 误拒 118 / Q 0.850</text>
+  <text x="616" y="592" fill="#8a8a8a" font-size="11" font-family="sans-serif">不覆盖历史 receipt · 不降 G3 · 空输出不填 SATS 全文</text>
+</svg>

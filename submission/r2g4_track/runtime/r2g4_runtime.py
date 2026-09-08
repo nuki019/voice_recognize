@@ -34,21 +34,41 @@ import numpy as np
 
 try:
     from .text_postprocess import (
+        accept_empty_rescue_text,
         is_junk_track_text,
+        maybe_junk_long_clear,
+        maybe_latin_long_clear,
         maybe_raw_challenger,
+        maybe_triple_agree_fill,
+        nonempty,
+        phonetic_coverage,
+        phonetic_dual_keep_n,
+        phonetic_energy_veto,
+        phonetic_pair_ok,
         pick_max_domain,
         pick_prefer_track_firered,
         score_domain,
         should_decode,
+        wake_logical_samples,
     )
 except ImportError:  # pragma: no cover
     from text_postprocess import (
+        accept_empty_rescue_text,
         is_junk_track_text,
+        maybe_junk_long_clear,
+        maybe_latin_long_clear,
         maybe_raw_challenger,
+        maybe_triple_agree_fill,
+        nonempty,
+        phonetic_coverage,
+        phonetic_dual_keep_n,
+        phonetic_energy_veto,
+        phonetic_pair_ok,
         pick_max_domain,
         pick_prefer_track_firered,
         score_domain,
         should_decode,
+        wake_logical_samples,
     )
 
 
@@ -100,6 +120,19 @@ def _sha256(path: Path) -> str:
         for block in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest().upper()
+
+
+def _path_cache_token(path: Path) -> str:
+    """Cheap stable key for in-request ASR/embedding caches.
+
+    Full-file SHA256 was burning IO on every wake/command track wav. Temp
+    files are write-once; size+mtime(+path) is enough within one predict().
+    """
+    try:
+        st = path.stat()
+        return f"{path.resolve()}::{st.st_size}::{getattr(st, 'st_mtime_ns', int(st.st_mtime * 1e9))}"
+    except OSError:
+        return str(path)
 
 
 def _normalise_device(requested: str) -> str:
@@ -352,7 +385,7 @@ class _FireRed:
 
 
 class _Separator:
-    def __init__(self, runtime_dir: str, device: str) -> None:
+    def __init__(self, runtime_dir: str, device: str, *, use_amp: bool = False) -> None:
         runtime = Path(runtime_dir).expanduser().resolve()
         if not runtime.is_dir():
             raise RuntimeUnavailable(f"ClearVoice runtime unavailable: {runtime}")
@@ -375,6 +408,7 @@ class _Separator:
         finally:
             os.chdir(previous)
         self.device = device
+        self.use_amp = bool(use_amp and str(device).startswith("cuda"))
         # ClearVoice's YAML defaults to CUDA whenever a GPU exists.  Override
         # the wrapper's device flags so an explicit CPU request really runs
         # the same file-mode decoder on CPU instead of sending tensors to a
@@ -416,7 +450,17 @@ class _Separator:
 
         tensor = torch.from_numpy(np.asarray(chunks, dtype=np.float32)).to(self.device)
         with torch.inference_mode():
-            value = self.model(tensor)
+            if self.use_amp:
+                # MossFormer2_SS_16K AMP: ClearerVoice-style mixed precision
+                # (~1.8x sep reported publicly). Autocast keeps sensitive ops in FP32.
+                with torch.cuda.amp.autocast(dtype=torch.float16):
+                    value = self.model(tensor)
+            else:
+                value = self.model(tensor)
+        if hasattr(value, "detach"):
+            value = value.detach().float()
+        elif isinstance(value, (list, tuple)):
+            value = [item.detach().float() if hasattr(item, "detach") else item for item in value]
         return self._normalise(value, len(chunks), chunks.shape[1])
 
     @staticmethod
@@ -721,9 +765,69 @@ class R2G4Engine:
         self.gray_fill = _truthy(post.get("gray_fill"), True)
         self.gray_low = _safe_float(post.get("gray_low"), 0.42)
         self.gray_max_adjacent = int(post.get("gray_max_adjacent", 2) or 2)
+        self.long_adj_reject = _truthy(post.get("long_adj_reject"), False)
+        self.long_adj_score_max = _safe_float(post.get("long_adj_score_max"), 0.48)
+        self.long_adj_min = int(post.get("long_adj_min", 4) or 4)
         self.raw_challenger = _truthy(post.get("raw_challenger"), True)
         self.raw_domain_min = _safe_float(post.get("raw_domain_min"), 0.55)
         self.g1_domain_min = _safe_float(post.get("g1_domain_min"), 0.70)
+        self.empty_u1_rescue = _truthy(post.get("empty_u1_rescue"), False)
+        self.empty_u1_orig_max = _safe_float(post.get("empty_u1_orig_max"), 0.36)
+        self.empty_u1_new_min = _safe_float(post.get("empty_u1_new_min"), 0.45)
+        self.empty_u1_domain_min = _safe_float(post.get("empty_u1_domain_min"), 0.55)
+        self.phonetic_enroll_rescue = _truthy(post.get("phonetic_enroll_rescue"), False)
+        self.phonetic_dual_enroll = _truthy(post.get("phonetic_dual_enroll"), True)
+        self.phonetic_gray_ctc = _truthy(post.get("phonetic_gray_ctc"), True)
+        self.phonetic_gray_ctc_margin = _safe_float(post.get("phonetic_gray_ctc_margin"), 1.0)
+        self.phonetic_gray_low = _safe_float(post.get("phonetic_gray_low"), 0.42)
+        self.triple_agree_fill = _truthy(post.get("triple_agree_fill"), False)
+        self.triple_agree_orig_max = _safe_float(post.get("triple_agree_orig_max"), 0.50)
+        self.triple_agree_domain_min = _safe_float(post.get("triple_agree_domain_min"), 0.55)
+        self.junk_long_clear = _truthy(post.get("junk_long_clear"), False)
+        self.junk_long_clear_len_min = int(post.get("junk_long_clear_len_min", 11) or 11)
+        self.junk_long_clear_adj_min = int(post.get("junk_long_clear_adj_min", 2) or 2)
+        self.junk_long_clear_orig_max = _safe_float(post.get("junk_long_clear_orig_max"), 0.62)
+        self.junk_long_clear_domain_max = _safe_float(post.get("junk_long_clear_domain_max"), 0.55)
+        self.latin_long_clear = _truthy(post.get("latin_long_clear"), False)
+        self.latin_long_clear_ratio_min = _safe_float(post.get("latin_long_clear_ratio_min"), 0.5)
+        self.latin_long_clear_len_min = int(post.get("latin_long_clear_len_min", 20) or 20)
+        # Efficiency cascade (20260904): confidence-style gating — skip SE when
+        # unnecessary; ASR escalate only on empty/junk. Inspired by SE↔ASR
+        # confidence-gate practice (e.g. multi-confidence SE+ASR gates) and
+        # ClearerVoice guidance that MossFormer2 SS is for overlap, not every turn.
+        eff = dict(self.config.get("efficiency") or {})
+        self.eff_wake_separate = _truthy(eff.get("wake_separate"), True)
+        self.eff_command_separate = _truthy(eff.get("command_separate"), True)
+        wake_asr = eff.get("wake_asr_engines")
+        cmd_asr = eff.get("command_asr_engines")
+        self.eff_wake_asr_engines = tuple(
+            str(x) for x in (wake_asr if isinstance(wake_asr, (list, tuple)) and wake_asr else ("firered", "sensevoice", "paraformer"))
+        )
+        self.eff_command_asr_engines = tuple(
+            str(x) for x in (cmd_asr if isinstance(cmd_asr, (list, tuple)) and cmd_asr else ("firered", "sensevoice", "paraformer"))
+        )
+        self.eff_command_asr_escalate_on_junk = _truthy(eff.get("command_asr_escalate_on_junk"), True)
+        self.eff_escalate_engines = tuple(
+            str(x)
+            for x in (
+                eff.get("escalate_asr_engines")
+                if isinstance(eff.get("escalate_asr_engines"), (list, tuple)) and eff.get("escalate_asr_engines")
+                else ("sensevoice", "paraformer")
+            )
+        )
+        self.eff_lazy_secondary_asr = _truthy(eff.get("lazy_secondary_asr"), False)
+        self.eff_command_sep_probe = _truthy(eff.get("command_sep_probe"), False)
+        self.eff_command_sep_probe_min = _safe_float(eff.get("command_sep_probe_min"), 0.52)
+        # Batch wake+command fixed windows in one MossFormer2 forward (ClearVoice
+        # numpy batch path). Same per-window math as two calls; lower launch overhead.
+        self.eff_joint_window_separate = _truthy(eff.get("joint_window_separate"), False)
+        # MossFormer2 CUDA autocast FP16 (sep ~41% of latency). Text may drift — a50 gate.
+        # Full-A online NO_GO without fp32 fallback (mass V5); keep default false.
+        self.eff_separator_amp = _truthy(eff.get("separator_amp"), False)
+        self.eff_batch_speaker_embed = _truthy(eff.get("batch_speaker_embed"), False)
+        self.eff_cuda_tf32 = _truthy(eff.get("cuda_tf32"), False)
+        self._asr_lazy_specs: dict[str, dict[str, Any]] = {}
+        self._model_root_resolved: Path | None = None
         self.separator: _Separator | None = None
         self.campp: _FunASR | None = None
         self.eres: _FunASR | None = None
@@ -731,6 +835,7 @@ class R2G4Engine:
         self.firered: _FireRed | None = None
         self._embedding_cache: dict[tuple[str, str], np.ndarray] = {}
         self._asr_cache: dict[tuple[str, str], str] = {}
+        self._wake_candidates: list[dict[str, Any]] = []
         self.last_trace: dict[str, Any] = {}
 
     def _path(self, value: Any, root: Path) -> str:
@@ -746,6 +851,15 @@ class R2G4Engine:
         os.environ.setdefault("MODELSCOPE_OFFLINE", "1")
         random.seed(int(self.config.get("seed", 20260825)))
         np.random.seed(int(self.config.get("seed", 20260825)))
+        if self.eff_cuda_tf32 and str(self.device).startswith("cuda"):
+            try:
+                import torch
+
+                torch.backends.cuda.matmul.allow_tf32 = True
+                torch.backends.cudnn.allow_tf32 = True
+                torch.backends.cudnn.benchmark = True
+            except Exception:
+                pass
         separator_spec = dict(models.get("separator") or {})
         speaker = dict(models.get("speaker") or {})
         campp_path = speaker.get("campp") or models.get("campp")
@@ -760,7 +874,11 @@ class R2G4Engine:
         _require_local_model_payload(Path(self._path(eres_path, root)), "ERes2NetV2 model")
         # The separator is the only CUDA-sensitive component in the frozen R2 route.
         if separator_spec:
-            self.separator = _Separator(self._path(separator_spec["runtime"], root), self.device)
+            self.separator = _Separator(
+                self._path(separator_spec["runtime"], root),
+                self.device,
+                use_amp=self.eff_separator_amp,
+            )
 
         if campp_path:
             self.campp = _FunASR(
@@ -774,48 +892,124 @@ class R2G4Engine:
             )
 
         asr = dict(models.get("asr") or {})
-        if asr.get("sensevoice"):
-            self.asr["sensevoice"] = _FunASR(
-                self._path(asr["sensevoice"], root), self.device,
-                model_id=str(asr.get("sensevoice_model_id") or "iic/SenseVoiceSmall"),
-                trust_remote_code=True, language="zh",
-            )
-        if asr.get("paraformer"):
-            self.asr["paraformer"] = _FunASR(
-                self._path(asr["paraformer"], root), self.device,
-                model_id=str(asr.get("paraformer_model_id") or "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch"),
-            )
+        self._model_root_resolved = root
+        # Optionally defer SenseVoice/Paraformer construction until first escalate.
+        # FireRed stays eager (primary path). Peak VRAM drops when escalate is rare.
+        for name, key, model_id_key, default_id, extra in (
+            (
+                "sensevoice",
+                "sensevoice",
+                "sensevoice_model_id",
+                "iic/SenseVoiceSmall",
+                {"trust_remote_code": True, "language": "zh"},
+            ),
+            (
+                "paraformer",
+                "paraformer",
+                "paraformer_model_id",
+                "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+                {},
+            ),
+        ):
+            if not asr.get(key):
+                continue
+            spec = {
+                "path": self._path(asr[key], root),
+                "model_id": str(asr.get(model_id_key) or default_id),
+                "extra": extra,
+            }
+            _require_local_model_payload(Path(spec["path"]), f"{name} model")
+            if self.eff_lazy_secondary_asr:
+                self._asr_lazy_specs[name] = spec
+            else:
+                self.asr[name] = _FunASR(
+                    spec["path"], self.device, model_id=spec["model_id"], **spec["extra"],
+                )
         fire = dict(models.get("firered") or {})
         if fire.get("code_root") and fire.get("model_root"):
             self.firered = _FireRed(self._path(fire["code_root"], root), self._path(fire["model_root"], root), fire.get("decode", {}), self.device)
         if self.separator is None or self.campp is None or self.eres is None:
             raise RuntimeUnavailable("R2G4 requires separator, CAM++ and ERes2NetV2 local models")
-        if not self.asr and self.firered is None:
+        if not self.asr and self.firered is None and not self._asr_lazy_specs:
             raise RuntimeUnavailable("R2G4 has no ASR backend")
 
+    def _ensure_asr(self, name: str) -> Any:
+        if name == "firered":
+            return self.firered
+        if name in self.asr and self.asr[name] is not None:
+            return self.asr[name]
+        spec = self._asr_lazy_specs.get(name)
+        if not spec:
+            return None
+        self.asr[name] = _FunASR(
+            spec["path"], self.device, model_id=spec["model_id"], **dict(spec.get("extra") or {}),
+        )
+        self.last_trace.setdefault("lazy_asr_loads", []).append(name)
+        return self.asr[name]
+
+    def _command_sep_probe_skip(
+        self, command: np.ndarray, wake_cam: np.ndarray, wake_eres: np.ndarray, temporary: Path,
+    ) -> tuple[bool, float]:
+        """Cheap mono probe: if raw command already matches wake well, skip MossFormer2 on command.
+
+        Uses one padded window + CAM++/ERes only (no separator). Returns (skip_sep, score).
+        """
+        if self.campp is None or self.eres is None:
+            return False, 0.0
+        import soundfile as sf
+
+        window = _pad_window(command, 0, self.window_samples).astype(np.float32)
+        path = temporary / "cmd_sep_probe.wav"
+        sf.write(path, window, self.sample_rate, subtype="PCM_16")
+        cam = self._embed(self.campp, path, "campp")
+        eres = self._embed(self.eres, path, "eres")
+        cam_s = _cosine(np.asarray(wake_cam), np.asarray(cam))
+        eres_s = _cosine(np.asarray(wake_eres), np.asarray(eres))
+        score = 0.5 * (float(cam_s) + float(eres_s))
+        return bool(score >= self.eff_command_sep_probe_min), float(score)
+
     def _embed(self, backend: _FunASR, path: Path, kind: str) -> np.ndarray:
-        key = (kind, _sha256(path))
+        key = (kind, _path_cache_token(path))
         if key not in self._embedding_cache:
             self._embedding_cache[key] = backend.embedding(path)
         return self._embedding_cache[key]
 
     def _embed_many(self, backend: _FunASR, paths: Sequence[Path], kind: str) -> list[np.ndarray]:
-        # The organizer measures batch=1.  Keep every model invocation at one
-        # audio file even when a window contains two separated tracks; this
-        # makes GPU memory and latency reports comparable to evaluation.
-        values: list[np.ndarray] = []
-        for path in paths:
-            key = (kind, _sha256(path))
-            if key not in self._embedding_cache:
-                self._embedding_cache[key] = backend.embedding(path)
-            values.append(self._embedding_cache[key])
-        return values
+        """Embed many paths; optionally one FunASR generate for the miss set.
+
+        Contest batch=1 is one wake/command sample. Window-level speaker
+        batching matches already-audited MossFormer window batching and cuts
+        launch overhead in wake_carrier / command_paths.
+        """
+        if not paths:
+            return []
+        values: list[np.ndarray | None] = [None] * len(paths)
+        missing_idx: list[int] = []
+        missing_paths: list[Path] = []
+        for index, path in enumerate(paths):
+            key = (kind, _path_cache_token(path))
+            cached = self._embedding_cache.get(key)
+            if cached is not None:
+                values[index] = cached
+            else:
+                missing_idx.append(index)
+                missing_paths.append(path)
+        if missing_paths:
+            if self.eff_batch_speaker_embed and len(missing_paths) > 1:
+                embedded = backend.embedding_many(missing_paths)
+            else:
+                embedded = [backend.embedding(path) for path in missing_paths]
+            for index, path, vector in zip(missing_idx, missing_paths, embedded, strict=True):
+                key = (kind, _path_cache_token(path))
+                self._embedding_cache[key] = vector
+                values[index] = vector
+        return [np.asarray(item, dtype=np.float32) for item in values]  # type: ignore[arg-type]
 
     def _asr_one(self, name: str, path: Path) -> str:
-        key = (name, _sha256(path))
+        key = (name, _path_cache_token(path))
         if key in self._asr_cache:
             return self._asr_cache[key]
-        backend = self.firered if name == "firered" else self.asr.get(name)
+        backend = self.firered if name == "firered" else self._ensure_asr(name)
         if backend is None:
             return ""
         text = backend.transcribe(path)
@@ -858,7 +1052,13 @@ class R2G4Engine:
         return np.nan_to_num(output, copy=False).astype(np.float32)
 
     def _separate_windows(
-        self, audio: np.ndarray, starts: Sequence[int], temporary: Path, prefix: str,
+        self,
+        audio: np.ndarray,
+        starts: Sequence[int],
+        temporary: Path,
+        prefix: str,
+        *,
+        force_identity: bool = False,
     ) -> tuple[np.ndarray, list[Path], str]:
         """Separate one request's windows with the frozen tensor path by default.
 
@@ -867,6 +1067,10 @@ class R2G4Engine:
         contract and avoids paying ClearVoice's file wrapper startup once per
         window.  ``separation_mode=official_file`` remains available for older
         ClearVoice builds that do not expose the tensor call.
+
+        ``force_identity`` duplicates the mono window onto both tracks (no
+        MossFormer2). Used by the efficiency cascade when wake is treated as
+        single-talker enrollment audio.
         """
 
         import soundfile as sf
@@ -879,7 +1083,7 @@ class R2G4Engine:
             path = temporary / f"{prefix}_{index:04d}.wav"
             sf.write(path, window, self.sample_rate, subtype="PCM_16")
             paths.append(path)
-        if self.separator is None:
+        if force_identity or self.separator is None:
             return np.stack([np.stack([window, window]) for window in chunks]).astype(np.float32), paths, "identity"
 
         mode = str(self.config.get("separation_mode", "tensor_batch")).strip().lower()
@@ -909,6 +1113,65 @@ class R2G4Engine:
             raise RuntimeUnavailable("no separated windows")
         return np.stack(all_tracks).astype(np.float32), paths, "official_file"
 
+    def _separate_wake_command_joint(
+        self,
+        wake: np.ndarray,
+        wake_starts: Sequence[int],
+        command: np.ndarray,
+        command_starts: Sequence[int],
+        temporary: Path,
+    ) -> tuple[np.ndarray, list[Path], str, np.ndarray, list[Path], str]:
+        """One MossFormer2 forward for wake+command windows; split results.
+
+        Window-level separation is independent across batch items, so concatenating
+        wake and command windows matches two sequential ``separate`` calls while
+        paying model setup once (ClearVoice/MossFormer2 batching practice).
+        """
+        import soundfile as sf
+
+        wake_chunks = np.stack(
+            [_pad_window(wake, int(start), self.window_samples) for start in wake_starts]
+        ).astype(np.float32)
+        cmd_chunks = np.stack(
+            [_pad_window(command, int(start), self.window_samples) for start in command_starts]
+        ).astype(np.float32)
+        wake_paths: list[Path] = []
+        for index, window in enumerate(wake_chunks):
+            path = temporary / f"wake_input_{index:04d}.wav"
+            sf.write(path, window, self.sample_rate, subtype="PCM_16")
+            wake_paths.append(path)
+        cmd_paths: list[Path] = []
+        for index, window in enumerate(cmd_chunks):
+            path = temporary / f"command_input_{index:04d}.wav"
+            sf.write(path, window, self.sample_rate, subtype="PCM_16")
+            cmd_paths.append(path)
+
+        if self.separator is None:
+            wake_tracks = np.stack([np.stack([w, w]) for w in wake_chunks]).astype(np.float32)
+            cmd_tracks = np.stack([np.stack([w, w]) for w in cmd_chunks]).astype(np.float32)
+            return wake_tracks, wake_paths, "identity", cmd_tracks, cmd_paths, "identity"
+
+        merged = np.concatenate([wake_chunks, cmd_chunks], axis=0)
+        mode = str(self.config.get("separation_mode", "tensor_batch")).strip().lower()
+        if mode not in {"tensor", "tensor_batch", "batch"} or not hasattr(self.separator, "separate"):
+            # Fall back to sequential official path.
+            wake_tracks, _, wake_mode = self._separate_windows(wake, wake_starts, temporary, "wake_input")
+            cmd_tracks, _, cmd_mode = self._separate_windows(command, command_starts, temporary, "command_input")
+            return wake_tracks, wake_paths, wake_mode, cmd_tracks, cmd_paths, cmd_mode
+        try:
+            tracks = np.asarray(self.separator.separate(merged), dtype=np.float32)
+        except Exception as exc:
+            self.last_trace.setdefault("separator_errors", []).append(
+                f"joint:tensor_batch:{type(exc).__name__}:{exc}"
+            )
+            wake_tracks, _, wake_mode = self._separate_windows(wake, wake_starts, temporary, "wake_input")
+            cmd_tracks, _, cmd_mode = self._separate_windows(command, command_starts, temporary, "command_input")
+            return wake_tracks, wake_paths, wake_mode, cmd_tracks, cmd_paths, cmd_mode
+        n_wake = len(wake_chunks)
+        wake_tracks = tracks[:n_wake]
+        cmd_tracks = tracks[n_wake:]
+        return wake_tracks, wake_paths, "tensor_batch_joint", cmd_tracks, cmd_paths, "tensor_batch_joint"
+
     def _wake_carrier(
         self, wake_tracks: np.ndarray, wake_starts: Sequence[int], wake_files: Sequence[Path], wake_text: str,
         temporary: Path, audio_length: int,
@@ -918,25 +1181,27 @@ class R2G4Engine:
         import soundfile as sf
 
         nodes: list[dict[str, Any]] = []
+        track_paths_all: list[Path] = []
+        track_meta: list[tuple[int, int]] = []
         for window_index in range(len(wake_starts)):
-            track_paths: list[Path] = []
             for track_index in range(2):
                 path = temporary / f"wake_track_{window_index:04d}_{track_index}.wav"
                 sf.write(path, wake_tracks[window_index, track_index], self.sample_rate, subtype="PCM_16")
-                track_paths.append(path)
-            cam_values = self._embed_many(self.campp, track_paths, "campp")
-            eres_values = self._embed_many(self.eres, track_paths, "eres")
-            for track_index, path in enumerate(track_paths):
-                nodes.append({
-                    "node_id": f"wake_{window_index}_{track_index}",
-                    "window_index": window_index,
-                    "start": int(wake_starts[window_index]),
-                    "track_index": track_index,
-                    "wave": wake_tracks[window_index, track_index],
-                    "campp": cam_values[track_index],
-                    "eres": eres_values[track_index],
-                    "wave": wake_tracks[window_index, track_index],
-                })
+                track_paths_all.append(path)
+                track_meta.append((window_index, track_index))
+        cam_values = self._embed_many(self.campp, track_paths_all, "campp")
+        eres_values = self._embed_many(self.eres, track_paths_all, "eres")
+        for flat_index, (window_index, track_index) in enumerate(track_meta):
+            path = track_paths_all[flat_index]
+            nodes.append({
+                "node_id": f"wake_{window_index}_{track_index}",
+                "window_index": window_index,
+                "start": int(wake_starts[window_index]),
+                "track_index": track_index,
+                "wave": wake_tracks[window_index, track_index],
+                "campp": cam_values[flat_index],
+                "eres": eres_values[flat_index],
+            })
         nodes = _clean_nodes(nodes, self.sample_rate)
         clusters = _cluster_online(nodes, self.window_samples, self.hop_samples)
         candidates: list[dict[str, Any]] = []
@@ -954,7 +1219,7 @@ class R2G4Engine:
             sf.write(global_path, reconstructed, self.sample_rate, subtype="PCM_16")
             texts: dict[str, str] = {}
             statuses: dict[str, str] = {}
-            for name in ("firered", "sensevoice", "paraformer"):
+            for name in self.eff_wake_asr_engines:
                 try:
                     value = self._asr_one(name, global_path)
                     texts[name] = value
@@ -966,16 +1231,19 @@ class R2G4Engine:
             coverage = max((_text_coverage(wake_text, value) for value in nonempty), default=0.0)
             active_seconds = float(sum(float(node["activity_seconds"]) for node in cluster_nodes))
             energy = float(np.mean([float(node["energy"]) for node in cluster_nodes]))
+            asr_text = max(nonempty, key=lambda value: _text_coverage(wake_text, value)) if nonempty else ""
             candidates.append({
                 "global_track_uid": str(cluster["global_id"]),
                 "campp": cam.astype(np.float32),
                 "eres": eres.astype(np.float32),
                 "coverage": float(coverage),
+                "phonetic_coverage": float(phonetic_coverage(str(wake_text), asr_text)) if asr_text else 0.0,
                 "energy": energy,
                 "activity_seconds": active_seconds,
                 "asr_ok": bool(nonempty),
-                "asr_text": max(nonempty, key=lambda value: _text_coverage(wake_text, value)) if nonempty else "",
+                "asr_text": asr_text,
                 "asr_statuses": statuses,
+                "global_path": str(global_path),
                 "nodes": cluster_nodes,
             })
         if not candidates:
@@ -991,6 +1259,7 @@ class R2G4Engine:
         # acceptance fallback when wake ASR is absent.
         eligible.sort(key=lambda row: (-float(row["coverage"]), -float(row["energy"]), str(row["global_track_uid"])))
         carrier = eligible[0]
+        self._wake_candidates = list(eligible)
         return np.asarray(carrier["campp"]), np.asarray(carrier["eres"]), {
             "selected_uid": str(carrier["global_track_uid"]),
             "coverage": round(float(carrier["coverage"]), 6),
@@ -1075,6 +1344,8 @@ class R2G4Engine:
                 "global_track_uid": str(cluster["global_id"]),
                 "states": states,
                 "score": float(score),
+                "campp": cam.astype(np.float32),
+                "eres": eres.astype(np.float32),
                 "campp_similarity": float(cam_score),
                 "eres_similarity": float(eres_score),
                 "persistent_support_windows": int(longest),
@@ -1084,7 +1355,323 @@ class R2G4Engine:
         paths.sort(key=lambda row: (-float(row["score"]), str(row["global_track_uid"])))
         return paths
 
+    def _short_wake_enroll(
+        self, wake: np.ndarray, wake_text: str, temporary: Path,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        import soundfile as sf
+
+        logical, hop = wake_logical_samples(str(wake_text), self.sample_rate)
+        starts = _window_starts(len(wake), logical, hop)
+        chunks = []
+        for start in starts:
+            logical_chunk = _pad_window(wake, int(start), logical)
+            padded = np.zeros(self.window_samples, dtype=np.float32)
+            padded[: min(logical, logical_chunk.size)] = logical_chunk[:logical]
+            chunks.append(padded)
+        batch = np.stack(chunks).astype(np.float32)
+        if self.separator is None or not hasattr(self.separator, "separate"):
+            raise RuntimeUnavailable("separator unavailable for empty-u1 rescue")
+        separated = np.asarray(self.separator.separate(batch), dtype=np.float32)[:, :, :logical]
+        energies = np.sqrt(np.mean(separated * separated, axis=2) + 1e-12)
+        chosen = [int(np.argmax(energies[index])) for index in range(len(starts))]
+        other = [1 - index for index in chosen]
+        recon = self._reconstruct(separated, starts, chosen, len(wake))
+        alt = self._reconstruct(separated, starts, other, len(wake))
+        recon_path = temporary / "empty_u1_wake_energy.wav"
+        alt_path = temporary / "empty_u1_wake_other.wav"
+        sf.write(recon_path, recon, self.sample_rate, subtype="PCM_16")
+        sf.write(alt_path, alt, self.sample_rate, subtype="PCM_16")
+        cam_values = self._embed_many(self.campp, [recon_path, alt_path], "campp")
+        eres_values = self._embed_many(self.eres, [recon_path, alt_path], "eres")
+        return cam_values, eres_values
+
+    def _command_cluster_vectors(self, path: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray]:
+        valid = [node for node in path.get("states") or [] if node is not None]
+        if not valid:
+            raise RuntimeUnavailable("empty command path")
+        cam = np.mean(np.stack([np.asarray(node["campp"]) for node in valid]), axis=0)
+        eres = np.mean(np.stack([np.asarray(node["eres"]) for node in valid]), axis=0)
+        cam = cam / max(float(np.linalg.norm(cam)), 1e-8)
+        eres = eres / max(float(np.linalg.norm(eres)), 1e-8)
+        return cam.astype(np.float32), eres.astype(np.float32)
+
+    def _try_empty_u1_rescue(
+        self,
+        wake: np.ndarray,
+        wake_text: str,
+        command_tracks: np.ndarray,
+        starts: Sequence[int],
+        command_length: int,
+        top1: Mapping[str, Any],
+        orig_score: float,
+        temporary: Path,
+    ) -> str:
+        if not self.empty_u1_rescue:
+            return ""
+        if orig_score >= self.empty_u1_orig_max:
+            return ""
+        try:
+            cam_pair, eres_pair = self._short_wake_enroll(wake, wake_text, temporary)
+            command_cam, command_eres = self._command_cluster_vectors(top1)
+            new_scores = [
+                0.5 * (_cosine(cam_pair[index], command_cam) + _cosine(eres_pair[index], command_eres))
+                for index in range(2)
+            ]
+            new_score = max(new_scores)
+            self.last_trace["empty_u1"] = {
+                "orig_score": round(float(orig_score), 6),
+                "new_score": round(float(new_score), 6),
+                "logical": wake_logical_samples(str(wake_text), self.sample_rate),
+            }
+            if new_score < self.empty_u1_new_min:
+                self.last_trace["empty_u1"]["status"] = "new_below"
+                return ""
+            states = [None if node is None else int(node["track_index"]) for node in top1["states"]]
+            reconstructed = self._reconstruct(command_tracks, starts, states, command_length)
+            target = temporary / "empty_u1_command.wav"
+            import soundfile as sf
+            sf.write(target, reconstructed, self.sample_rate, subtype="PCM_16")
+            text = clean_text(self._asr_one("firered", target))
+            ok = accept_empty_rescue_text(text, self.empty_u1_domain_min)
+            self.last_trace["empty_u1"]["text"] = text
+            self.last_trace["empty_u1"]["status"] = "fill" if ok else "cover_reject"
+            return text if ok else ""
+        except Exception as exc:
+            self.last_trace["empty_u1"] = {"status": "error", "error": f"{type(exc).__name__}:{exc}"}
+            return ""
+
+    def _pair_commands_with_wakes(
+        self, wakes: Sequence[Mapping[str, Any]], command_paths: Sequence[Mapping[str, Any]],
+    ) -> dict[str, Any]:
+        per_command: list[dict[str, Any]] = []
+        for command in command_paths:
+            if not bool(command.get("support_ok")) or not bool(command.get("path_integrity")):
+                continue
+            pairs = []
+            for wake in wakes:
+                campp = _cosine(np.asarray(wake["campp"]), np.asarray(command["campp"]))
+                eres = _cosine(np.asarray(wake["eres"]), np.asarray(command["eres"]))
+                pairs.append({
+                    "score": 0.5 * (campp + eres),
+                    "wake_uid": str(wake.get("global_track_uid") or ""),
+                    "command": command,
+                })
+            if not pairs:
+                continue
+            pairs.sort(key=lambda row: (-float(row["score"]), str(row["wake_uid"])))
+            per_command.append(pairs[0])
+        per_command.sort(
+            key=lambda row: (-float(row["score"]), str(row["command"].get("global_track_uid") or "")),
+        )
+        if not per_command:
+            return {"score": None, "adj": None, "command": None, "wake_uid": None}
+        top = per_command[0]
+        command = top["command"]
+        return {
+            "score": float(top["score"]),
+            "adj": int(command.get("persistent_support_windows") or 0),
+            "command": command,
+            "wake_uid": top["wake_uid"],
+        }
+
+    def _sensevoice_ctc_score(self, wav_path: str, wake_text: str) -> float | None:
+        wrapper = self.asr.get("sensevoice") if isinstance(self.asr, dict) else None
+        auto = getattr(wrapper, "model", None)
+        if auto is None:
+            return None
+        try:
+            import torch
+            from funasr.models.sense_voice.utils.ctc_alignment import ctc_forced_align
+            from funasr.utils.load_utils import extract_fbank, load_audio_text_image_video
+        except Exception:
+            return None
+        kwargs = getattr(auto, "kwargs", None)
+        tokenizer = kwargs.get("tokenizer") if isinstance(kwargs, dict) else getattr(auto, "tokenizer", None)
+        frontend = kwargs.get("frontend") if isinstance(kwargs, dict) else getattr(auto, "frontend", None)
+        sv = getattr(auto, "model", None)
+        if tokenizer is None or frontend is None or sv is None:
+            return None
+        try:
+            tokens = tokenizer.text2tokens(str(wake_text or ""))
+            ids = tokenizer.tokens2ids(tokens)
+            flat: list[int] = []
+            if ids and isinstance(ids[0], list):
+                for part in ids:
+                    if part:
+                        flat.extend(part)
+                    else:
+                        flat.append(124)
+            else:
+                flat = [int(x) for x in ids if x is not None]
+            ids = [int(x) for x in flat if int(x) >= 0]
+            if not ids:
+                return None
+            device = str(getattr(sv, "device", self.device) or self.device)
+            with torch.no_grad():
+                audio_sample_list = load_audio_text_image_video(
+                    wav_path, fs=frontend.fs, audio_fs=16000, data_type="sound",
+                )
+                speech, speech_lengths = extract_fbank(
+                    audio_sample_list, data_type="sound", frontend=frontend,
+                )
+                speech = speech.to(device)
+                speech_lengths = speech_lengths.to(device)
+                language_query = sv.embed(torch.LongTensor([[0]]).to(device)).repeat(speech.size(0), 1, 1)
+                event_emo_query = sv.embed(torch.LongTensor([[1, 2]]).to(device)).repeat(speech.size(0), 1, 1)
+                speech = torch.cat((language_query, event_emo_query, speech), dim=1)
+                speech_lengths = speech_lengths + 3
+                encoder_out, encoder_out_lens = sv.encoder(speech, speech_lengths)
+                if isinstance(encoder_out, tuple):
+                    encoder_out = encoder_out[0]
+                logits = sv.ctc.log_softmax(encoder_out)
+                t = int(encoder_out_lens[0].item())
+                speech_logits = logits[:, 4:t, :]
+                t_speech = speech_logits.size(1)
+                if t_speech < 2:
+                    return None
+                targets = torch.tensor([ids], dtype=torch.long, device=device)
+                if targets.size(1) >= t_speech:
+                    targets = targets[:, : max(1, t_speech - 1)]
+                align = ctc_forced_align(
+                    speech_logits.float(),
+                    targets,
+                    torch.tensor([t_speech], dtype=torch.long, device=device),
+                    torch.tensor([targets.size(1)], dtype=torch.long, device=device),
+                    blank=int(getattr(sv, "blank_id", 0)),
+                    ignore_id=int(getattr(sv, "ignore_id", -1)),
+                )
+                path = align[0, :t_speech]
+                gathered = speech_logits[0, torch.arange(t_speech, device=speech_logits.device), path]
+                finite = gathered[torch.isfinite(gathered)]
+                if finite.numel() == 0:
+                    return None
+                return float(finite.mean().item())
+        except Exception:
+            return None
+
+    def _phonetic_ctc_margin(self, wakes: Sequence[Mapping[str, Any]], wake_text: str) -> float:
+        scores: list[float] = []
+        for wake in wakes:
+            path = str(wake.get("global_path") or "")
+            if not path:
+                continue
+            value = self._sensevoice_ctc_score(path, wake_text)
+            if value is not None:
+                scores.append(float(value))
+        if len(scores) < 2:
+            return 0.0
+        scores.sort(reverse=True)
+        return float(scores[0] - scores[1])
+
+    def _try_phonetic_enroll_rescue(
+        self,
+        wake_text: str,
+        command_tracks: np.ndarray,
+        starts: Sequence[int],
+        command_length: int,
+        command_paths: Sequence[Mapping[str, Any]],
+        temporary: Path,
+    ) -> str:
+        if not self.phonetic_enroll_rescue:
+            return ""
+        ranked = sorted(
+            list(self._wake_candidates or []),
+            key=lambda row: (
+                -float(row.get("phonetic_coverage") or 0.0),
+                -float(row.get("energy") or 0.0),
+                str(row.get("global_track_uid") or ""),
+            ),
+        )
+        if not ranked:
+            self.last_trace["phonetic_rescue"] = {"status": "no_wake"}
+            return ""
+        e1 = float(ranked[0].get("energy") or 0.0)
+        e2 = float(ranked[1].get("energy") or 0.0) if len(ranked) > 1 else None
+        if phonetic_energy_veto(e1, e2):
+            self.last_trace["phonetic_rescue"] = {"status": "energy_veto"}
+            return ""
+        p1 = self._pair_commands_with_wakes(ranked[:1], command_paths)
+        pair = p1
+        if self.phonetic_dual_enroll:
+            keep_n = phonetic_dual_keep_n(
+                float(ranked[0].get("phonetic_coverage") or 0.0),
+                None if len(ranked) < 2 else float(ranked[1].get("phonetic_coverage") or 0.0),
+            )
+            p4 = self._pair_commands_with_wakes(ranked[:keep_n], command_paths)
+            s1 = p1.get("score")
+            s4 = p4.get("score")
+            if s4 is None:
+                pair = p1
+            elif s1 is None or float(s4) >= float(s1) - 1e-12:
+                pair = p4
+            else:
+                pair = p1
+        ok, reason = phonetic_pair_ok(
+            pair.get("score"),
+            pair.get("adj"),
+            threshold=self.threshold,
+            long_adj_reject=self.long_adj_reject,
+            long_adj_score_max=self.long_adj_score_max,
+            long_adj_min=self.long_adj_min,
+        )
+        gray_used = False
+        score = pair.get("score")
+        if (
+            (not ok)
+            and self.phonetic_gray_ctc
+            and score is not None
+            and self.phonetic_gray_low <= float(score) < self.threshold
+        ):
+            margin = self._phonetic_ctc_margin(ranked, wake_text)
+            long_blocked = False
+            if pair.get("adj") is not None:
+                long_blocked = (
+                    self.long_adj_reject
+                    and float(self.threshold) < self.long_adj_score_max
+                    and int(pair["adj"]) >= self.long_adj_min
+                )
+            if margin >= self.phonetic_gray_ctc_margin and not long_blocked:
+                ok, reason, gray_used = True, "gray_ctc_break", True
+            self.last_trace["phonetic_ctc_margin"] = round(float(margin), 6)
+        trace = {
+            "status": "keep_empty" if not ok else "fill_attempt",
+            "reason": reason,
+            "score": None if score is None else round(float(score), 6),
+            "adj": pair.get("adj"),
+            "wake_uid": pair.get("wake_uid"),
+            "gray_ctc": gray_used,
+            "phonetic_top1": round(float(ranked[0].get("phonetic_coverage") or 0.0), 6),
+        }
+        if not ok or pair.get("command") is None:
+            self.last_trace["phonetic_rescue"] = trace
+            return ""
+        command = pair["command"]
+        try:
+            states = [None if node is None else int(node["track_index"]) for node in command["states"]]
+            reconstructed = self._reconstruct(command_tracks, starts, states, command_length)
+            target = temporary / "phonetic_rescue_command.wav"
+            import soundfile as sf
+            sf.write(target, reconstructed, self.sample_rate, subtype="PCM_16")
+            text = clean_text(self._asr_one("firered", target))
+        except Exception as exc:
+            trace["status"] = "error"
+            trace["error"] = f"{type(exc).__name__}:{exc}"
+            self.last_trace["phonetic_rescue"] = trace
+            return ""
+        trace["text"] = text
+        if not nonempty(text) or is_junk_track_text(text):
+            trace["status"] = "junk_or_empty_text"
+            self.last_trace["phonetic_rescue"] = trace
+            return ""
+        trace["status"] = "fill"
+        self.last_trace["phonetic_rescue"] = trace
+        return text
+
     def predict(self, sample: Mapping[str, Any]) -> str:
+        # Per-sample caches only; clearing avoids cross-sample key growth and
+        # stale hits if temp paths ever collided across TemporaryDirectory.
+        self._embedding_cache.clear()
+        self._asr_cache.clear()
         wake_value = sample.get("wake_audio_path") or sample.get("wake_audio")
         command_value = sample.get("command_audio_path") or sample.get("command_audio")
         wake_text = sample.get("wake_text") or sample.get("唤醒文本") or ""
@@ -1096,70 +1683,208 @@ class R2G4Engine:
         command = _load_audio(command_path, self.sample_rate)
         wake_starts = _window_starts(len(wake), self.window_samples, self.hop_samples)
         starts = _window_starts(len(command), self.window_samples, self.hop_samples)
-        with tempfile.TemporaryDirectory(prefix="r2g4_online_") as temporary:
-            temp = Path(temporary)
+
+        def _run_once(temporary: Path, *, recover: bool) -> str:
+            temp = temporary
             import soundfile as sf
+            if recover:
+                try:
+                    import torch
+
+                    if str(self.device).startswith("cuda") and torch.cuda.is_available():
+                        torch.cuda.empty_cache()
+                        torch.cuda.synchronize()
+                except Exception:
+                    pass
+                self._embedding_cache.clear()
+                self._asr_cache.clear()
             self.last_trace = {"profile": self.profile, "threshold": self.threshold, "window_count": len(starts)}
-            wake_tracks, wake_files, wake_mode = self._separate_windows(wake, wake_starts, temp, "wake_input")
-            command_tracks, command_files, command_mode = self._separate_windows(command, starts, temp, "command_input")
-            wake_cam, wake_eres, wake_trace = self._wake_carrier(
-                wake_tracks, wake_starts, wake_files, str(wake_text), temp, len(wake)
+            if recover:
+                self.last_trace["carrier_recover_attempt"] = True
+            self._wake_candidates = []
+            cmd_force_identity = not self.eff_command_separate
+            cmd_probe_score = None
+            use_joint = (
+                self.eff_joint_window_separate
+                and self.eff_wake_separate
+                and self.eff_command_separate
+                and not self.eff_command_sep_probe
             )
-            command_track_files: list[list[Path]] = []
-            for window_index in range(len(starts)):
-                pair: list[Path] = []
-                for track_index in range(2):
-                    path = temp / f"command_track_{window_index:04d}_{track_index}.wav"
-                    sf.write(path, command_tracks[window_index, track_index], self.sample_rate, subtype="PCM_16")
-                    pair.append(path)
-                command_track_files.append(pair)
-            paths = self._command_paths(command_tracks, starts, command_track_files, wake_cam, wake_eres)
-            eligible = [path for path in paths if bool(path["support_ok"]) and bool(path["path_integrity"])]
-            top1 = eligible[0] if eligible else None
-            top2 = eligible[1] if len(eligible) > 1 else None
-            score = None if top1 is None else float(top1["score"])
-            adjacent = 99 if top1 is None else int(top1["persistent_support_windows"])
-            decode, decode_reason = should_decode(
-                score,
-                adjacent,
-                threshold=self.threshold,
-                gray_fill=self.gray_fill,
-                gray_low=self.gray_low,
-                gray_max_adjacent=self.gray_max_adjacent,
+            if use_joint:
+                (
+                    wake_tracks,
+                    wake_files,
+                    wake_mode,
+                    command_tracks,
+                    command_files,
+                    command_mode,
+                ) = self._separate_wake_command_joint(wake, wake_starts, command, starts, temp)
+                wake_cam, wake_eres, wake_trace = self._wake_carrier(
+                    wake_tracks, wake_starts, wake_files, str(wake_text), temp, len(wake)
+                )
+            else:
+                wake_tracks, wake_files, wake_mode = self._separate_windows(
+                    wake, wake_starts, temp, "wake_input", force_identity=not self.eff_wake_separate,
+                )
+                wake_cam, wake_eres, wake_trace = self._wake_carrier(
+                    wake_tracks, wake_starts, wake_files, str(wake_text), temp, len(wake)
+                )
+                if self.eff_command_separate and self.eff_command_sep_probe:
+                    skip_sep, cmd_probe_score = self._command_sep_probe_skip(command, wake_cam, wake_eres, temp)
+                    if skip_sep:
+                        cmd_force_identity = True
+                command_tracks, command_files, command_mode = self._separate_windows(
+                    command, starts, temp, "command_input", force_identity=cmd_force_identity,
+                )
+            # Continue with the remainder of the original predict body via helper.
+            return self._predict_after_separate(
+                wake=wake,
+                command=command,
+                wake_text=str(wake_text),
+                command_path=command_path,
+                temp=temp,
+                wake_tracks=wake_tracks,
+                wake_mode=wake_mode,
+                wake_cam=wake_cam,
+                wake_eres=wake_eres,
+                wake_trace=wake_trace,
+                command_tracks=command_tracks,
+                command_mode=command_mode,
+                starts=starts,
+                cmd_force_identity=cmd_force_identity,
+                cmd_probe_score=cmd_probe_score,
             )
-            accepted = decode_reason == "accepted"
-            self.last_trace.update({
-                "separator_mode": {"wake": wake_mode, "command": command_mode},
-                "wake_carrier": wake_trace,
-                "paths": [
-                    {
-                        "global_track_uid": str(path["global_track_uid"]),
-                        "score": round(float(path["score"]), 6),
-                        "campp_similarity": round(float(path["campp_similarity"]), 6),
-                        "eres2netv2_similarity": round(float(path["eres_similarity"]), 6),
-                        "persistent_support_windows": int(path["persistent_support_windows"]),
-                        "support_ok": bool(path["support_ok"]),
-                    }
-                    for path in paths[:4]
-                ],
-                "aggregate_score": None if top1 is None else round(float(top1["score"]), 6),
-                "accepted": accepted,
-                "decode_reason": decode_reason,
-                "iteration_id": str(self.config.get("iteration_id") or ""),
-            })
-            if not decode or top1 is None:
-                return ""
+
+        # First attempt; on wake-carrier collapse retry once after CUDA scrub.
+        # Long full-A runs on 3090 showed session drift: a50 IDs that pass in
+        # isolation become empty mid full-A (living cascade control too).
+        with tempfile.TemporaryDirectory(prefix="r2g4_online_") as temporary:
+            try:
+                return _run_once(Path(temporary), recover=False)
+            except RuntimeUnavailable as exc:
+                msg = str(exc)
+                if "ASR-eligible carrier" not in msg and "no carrier" not in msg:
+                    raise
+        with tempfile.TemporaryDirectory(prefix="r2g4_online_recover_") as temporary:
+            return _run_once(Path(temporary), recover=True)
+
+    def _predict_after_separate(
+        self,
+        *,
+        wake: np.ndarray,
+        command: np.ndarray,
+        wake_text: str,
+        command_path: Path,
+        temp: Path,
+        wake_tracks: np.ndarray,
+        wake_mode: str,
+        wake_cam: np.ndarray,
+        wake_eres: np.ndarray,
+        wake_trace: Mapping[str, Any],
+        command_tracks: np.ndarray,
+        command_mode: str,
+        starts: Sequence[int],
+        cmd_force_identity: bool,
+        cmd_probe_score: float | None,
+    ) -> str:
+        import soundfile as sf
+
+        command_len = int(len(command))
+        command_track_files: list[list[Path]] = []
+        for window_index in range(len(starts)):
+            pair: list[Path] = []
+            for track_index in range(2):
+                path = temp / f"command_track_{window_index:04d}_{track_index}.wav"
+                sf.write(path, command_tracks[window_index, track_index], self.sample_rate, subtype="PCM_16")
+                pair.append(path)
+            command_track_files.append(pair)
+        paths = self._command_paths(command_tracks, starts, command_track_files, wake_cam, wake_eres)
+        eligible = [path for path in paths if bool(path["support_ok"]) and bool(path["path_integrity"])]
+        top1 = eligible[0] if eligible else None
+        top2 = eligible[1] if len(eligible) > 1 else None
+        score = None if top1 is None else float(top1["score"])
+        adjacent = 99 if top1 is None else int(top1["persistent_support_windows"])
+        decode, decode_reason = should_decode(
+            score,
+            adjacent,
+            threshold=self.threshold,
+            gray_fill=self.gray_fill,
+            gray_low=self.gray_low,
+            gray_max_adjacent=self.gray_max_adjacent,
+            long_adj_reject=self.long_adj_reject,
+            long_adj_score_max=self.long_adj_score_max,
+            long_adj_min=self.long_adj_min,
+        )
+        accepted = decode_reason == "accepted"
+        self.last_trace.update({
+            "separator_mode": {"wake": wake_mode, "command": command_mode},
+            "efficiency": {
+                "wake_separate": self.eff_wake_separate,
+                "command_separate": self.eff_command_separate,
+                "wake_asr_engines": list(self.eff_wake_asr_engines),
+                "command_asr_engines": list(self.eff_command_asr_engines),
+                "command_asr_escalate_on_junk": self.eff_command_asr_escalate_on_junk,
+                "lazy_secondary_asr": self.eff_lazy_secondary_asr,
+                "command_sep_probe": self.eff_command_sep_probe,
+                "command_sep_probe_min": self.eff_command_sep_probe_min,
+                "joint_window_separate": self.eff_joint_window_separate,
+                "separator_amp": self.eff_separator_amp,
+                "batch_speaker_embed": self.eff_batch_speaker_embed,
+                "cuda_tf32": self.eff_cuda_tf32,
+                "command_sep_probe_score": None if cmd_probe_score is None else round(float(cmd_probe_score), 6),
+                "command_sep_skipped": bool(cmd_force_identity and self.eff_command_separate),
+            },
+            "wake_carrier": dict(wake_trace),
+            "paths": [
+                {
+                    "global_track_uid": str(path["global_track_uid"]),
+                    "score": round(float(path["score"]), 6),
+                    "campp_similarity": round(float(path["campp_similarity"]), 6),
+                    "eres2netv2_similarity": round(float(path["eres_similarity"]), 6),
+                    "persistent_support_windows": int(path["persistent_support_windows"]),
+                    "support_ok": bool(path["support_ok"]),
+                }
+                for path in paths[:4]
+            ],
+            "aggregate_score": None if top1 is None else round(float(top1["score"]), 6),
+            "accepted": accepted,
+            "decode_reason": decode_reason,
+            "iteration_id": str(self.config.get("iteration_id") or ""),
+        })
+        text = ""
+        hypotheses: list[tuple[str, int, str]] = []
+        if not decode or top1 is None:
+            if top1 is not None and score is not None:
+                rescued = self._try_empty_u1_rescue(
+                    wake, wake_text, command_tracks, starts, command_len, top1, float(score), temp,
+                )
+                if rescued:
+                    decode_reason = "empty_u1_rescue"
+                    text = rescued
+        else:
             selected_paths = [top1]
             if top2 is not None and float(top1["score"]) - float(top2["score"]) < 0.05:
                 selected_paths.append(top2)
-            hypotheses: list[tuple[str, int, str]] = []
             for rank, path in enumerate(selected_paths, start=1):
                 states = [None if node is None else int(node["track_index"]) for node in path["states"]]
-                reconstructed = self._reconstruct(command_tracks, starts, states, len(command))
+                reconstructed = self._reconstruct(command_tracks, starts, states, command_len)
                 target_file = temp / f"target_{rank}.wav"
                 sf.write(target_file, reconstructed, self.sample_rate, subtype="PCM_16")
-                for name in ("firered", "sensevoice", "paraformer"):
+                engines = list(self.eff_command_asr_engines)
+                for name in engines:
                     hypotheses.append((name, rank, self._asr_one(name, target_file)))
+                if self.eff_command_asr_escalate_on_junk:
+                    primary = ""
+                    for name, hyp_rank, value in hypotheses:
+                        if int(hyp_rank) == int(rank) and name == engines[0]:
+                            primary = clean_text(value)
+                            break
+                    need_more = (not primary) or is_junk_track_text(primary)
+                    if need_more:
+                        for name in self.eff_escalate_engines:
+                            if name in engines:
+                                continue
+                            hypotheses.append((name, rank, self._asr_one(name, target_file)))
             track_texts = [clean_text(value) for _name, _rank, value in hypotheses]
             pooled = _pool_track_text(hypotheses)
             cleaned_hyps = [(name, rank, clean_text(value)) for name, rank, value in hypotheses]
@@ -1175,13 +1900,90 @@ class R2G4Engine:
             if self.raw_challenger and text and is_junk_track_text(text):
                 raw = clean_text(self._asr_one("firered", command_path))
                 text = maybe_raw_challenger(text, raw, track_texts, self.raw_domain_min)
-            self.last_trace["decode_reason"] = decode_reason
+            if not text and score is not None and top1 is not None:
+                rescued = self._try_empty_u1_rescue(
+                    wake, wake_text, command_tracks, starts, command_len, top1, float(score), temp,
+                )
+                if rescued:
+                    decode_reason = "empty_u1_rescue"
+                    text = rescued
             self.last_trace["text_pool"] = {
                 "candidate_count": len(hypotheses),
                 "nonempty_count": sum(bool(clean_text(value)) for _name, _rank, value in hypotheses),
                 "ranks": len(selected_paths),
             }
-            return text
+        if not nonempty(text):
+            phonetic = self._try_phonetic_enroll_rescue(
+                wake_text, command_tracks, starts, command_len, paths, temp,
+            )
+            if phonetic:
+                decode_reason = "phonetic_enroll_rescue"
+                text = phonetic
+        if (
+            self.triple_agree_fill
+            and not nonempty(text)
+            and top1 is not None
+            and score is not None
+            and float(score) < self.triple_agree_orig_max
+        ):
+            fr_t = sv_t = pf_t = ""
+            if hypotheses:
+                by_name: dict[str, str] = {}
+                for name, rank, value in hypotheses:
+                    if int(rank) != 1:
+                        continue
+                    cleaned = clean_text(value)
+                    if cleaned and name not in by_name:
+                        by_name[name] = cleaned
+                fr_t = by_name.get("firered", "")
+                sv_t = by_name.get("sensevoice", "")
+                pf_t = by_name.get("paraformer", "")
+            else:
+                states = [None if node is None else int(node["track_index"]) for node in top1["states"]]
+                reconstructed = self._reconstruct(command_tracks, starts, states, command_len)
+                target_file = temp / "target_triple.wav"
+                sf.write(target_file, reconstructed, self.sample_rate, subtype="PCM_16")
+                fr_t = clean_text(self._asr_one("firered", target_file))
+                sv_t = clean_text(self._asr_one("sensevoice", target_file))
+                pf_t = clean_text(self._asr_one("paraformer", target_file))
+            filled = maybe_triple_agree_fill(
+                text,
+                fr_t,
+                sv_t,
+                pf_t,
+                score=score,
+                orig_score_max=self.triple_agree_orig_max,
+                domain_min=self.triple_agree_domain_min,
+            )
+            if nonempty(filled):
+                decode_reason = "triple_agree_fill"
+                text = filled
+        if self.junk_long_clear and nonempty(text):
+            cleared = maybe_junk_long_clear(
+                text,
+                score=score,
+                adjacent=adjacent,
+                enabled=True,
+                len_min=self.junk_long_clear_len_min,
+                adjacent_min=self.junk_long_clear_adj_min,
+                orig_score_max=self.junk_long_clear_orig_max,
+                domain_max=self.junk_long_clear_domain_max,
+            )
+            if not nonempty(cleared):
+                decode_reason = "junk_long_clear"
+                text = ""
+        if self.latin_long_clear and nonempty(text):
+            cleared = maybe_latin_long_clear(
+                text,
+                enabled=True,
+                latin_ratio_min=self.latin_long_clear_ratio_min,
+                len_min=self.latin_long_clear_len_min,
+            )
+            if not nonempty(cleared):
+                decode_reason = "latin_long_clear"
+                text = ""
+        self.last_trace["decode_reason"] = decode_reason
+        return text
 
 
 class V5CleanEngine:

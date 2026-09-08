@@ -1,0 +1,50 @@
+{
+  "at": "2026-09-04T13:26:57.488945+00:00",
+  "evidence_class": "A_ADAPTED_CACHE_REPLAY_OFFICIAL_ENVELOPE_NOT_B",
+  "b_score_claimed": false,
+  "prediction_source": "D:\\XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE\\diagnostics\\R2G3_q875_junkclear_only_20260904\\junkclear_only_predictions.jsonl",
+  "prediction_sha256": "0FE133682A3502E69A13AAAE07268B683133289080CDE83673D3378195482FE7",
+  "join_snapshot": "D:\\XH-202615_V43_V56\\successor_v48_v56_r3\\dataset_a_evaluation\\dataset_a_join_snapshot.jsonl",
+  "official_input": [
+    "C:\\Users\\wfy\\Desktop\\voice_recognize\\datasetA\\pos.jsonl",
+    "C:\\Users\\wfy\\Desktop\\voice_recognize\\datasetA\\neg_new.jsonl"
+  ],
+  "order": "pos.jsonl then neg_new.jsonl",
+  "id_rule": "preserve JSON number/string type from official jsonl; do not stringify",
+  "schema": "weekly_official_with_avg_cer_avg_rr_numeric_duration_and_memory",
+  "duration_note": "duration/avg_dur/cpu_mem/gpu_mem are extrapolated from the historical r2g3_gpu_smoke_receipt single-sample CUDA inference (20.460356s, peak RSS 10940174336, peak VRAM 8578558976), times 1838 rows. Not a completed full-A online GPU wall-clock. duration/avg_dur unit is milliseconds; cpu_mem/gpu_mem unit is MB.",
+  "profile_source": "submission/r2g4_track/compatibility/r2g3_gpu_smoke_receipt.json",
+  "submission": "C:\\Users\\wfy\\Desktop\\voice_recognize\\xh202615_r2g3_official_a_format_20260904_junkclear_latin\\魏凡轶.json",
+  "submission_sha256": "3859664236CBDA6A1EC765741A58FE12079BC18E3816E50BD601929FA804B621",
+  "bytes": 241528,
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "official_rows": 1838,
+    "submitted_rows": 1838,
+    "first_official_id": 0,
+    "first_official_id_type": "int",
+    "first_submitted_id": 0,
+    "first_submitted_id_type": "int",
+    "ids_equal_including_type_and_order": true,
+    "avg_cer": 0.191127,
+    "avg_rr": 0.943038,
+    "duration": 37606133.960443,
+    "avg_dur": 20460.3558,
+    "cpu_mem": 10433.3633,
+    "gpu_mem": 8181.1514
+  },
+  "a_metrics": {
+    "positive": 1364,
+    "negative": 474,
+    "missing_ids": 0,
+    "error_chars": 1818,
+    "ref_chars": 9512,
+    "cer": 0.1911269974768713,
+    "rr": 0.9430379746835443,
+    "false_accepts": 27,
+    "positive_rejects": 104,
+    "quality_equal": 0.8759554886033365,
+    "note": "A diagnostic after official-id reorder. Not Dataset B."
+  }
+}

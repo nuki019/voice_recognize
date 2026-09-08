@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "status": "STAGED_LOCAL_PAYLOADS",
+  "profile": "r2g3_track_fixed",
+  "source_policy": "仅使用本机已缓存模型；构建脚本不会联网下载权重。",
+  "inventory_file": "model_inventory.generated.json",
+  "inventory": {
+    "file_count": 169,
+    "total_bytes": 7452679308,
+    "sha256": "2E5DB65CF8ACC26F081C9E8F24689839E90404810846169DFBD16EDB29104E90"
+  },
+  "required_directories": [
+    {"name": "clearvoice_runtime", "purpose": "MossFormer2_SS_16K separation runtime", "license": "随目录 README/上游许可证核验"},
+    {"name": "campp", "purpose": "iic/speech_campplus_sv_zh-cn_16k-common", "license": "随目录 README/上游许可证核验"},
+    {"name": "eres2netv2", "purpose": "iic/speech_eres2netv2_sv_zh-cn_16k-common", "license": "随目录 README/上游许可证核验"},
+    {"name": "sensevoice", "purpose": "iic/SenseVoiceSmall", "license": "随目录 README/上游许可证核验"},
+    {"name": "paraformer", "purpose": "iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch", "license": "随目录 README/上游许可证核验"},
+    {"name": "firered_code", "purpose": "FireRedASR2S source", "license": "目录 LICENSE/README"},
+    {"name": "firered_model", "purpose": "FireRedASR2-AED weights", "license": "随目录 README/上游许可证核验"}
+  ],
+  "sha256_policy": "model_inventory.generated.json 记录每个 staged 文件的相对路径、字节数和 SHA256；复制或修改权重后必须重新生成。"
+}

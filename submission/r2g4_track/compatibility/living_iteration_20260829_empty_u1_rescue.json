@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "iteration_id": "20260829_empty_u1_rescue",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "formal_default_modified": false,
+  "w2_in_runtime": false,
+  "postprocess": {
+    "domain_select": false,
+    "prefer_track_firered": true,
+    "gray_fill": true,
+    "raw_challenger": true,
+    "empty_u1_rescue": true,
+    "empty_u1_orig_max": 0.36,
+    "empty_u1_new_min": 0.45,
+    "empty_u1_domain_min": 0.55
+  },
+  "a_cache_diagnostic": {
+    "baseline": "20260828_firered_no_maxdomain",
+    "cer": 0.19627838519764508,
+    "rr": 0.9071729957805907,
+    "quality": 0.855447434819176,
+    "error_chars": 1867,
+    "false_accepts": 44,
+    "delta_error_chars": 68,
+    "note": "Cache+subset enroll replay with online-legal text filters. Runtime uses live short-window MossFormer enroll vs command cluster, not the R1 prototype cache."
+  },
+  "unfiltered_cover_rejected": {
+    "false_accepts": 53,
+    "reason": "AC-temperature commands from non-target speakers pass domain>=0.55"
+  }
+}

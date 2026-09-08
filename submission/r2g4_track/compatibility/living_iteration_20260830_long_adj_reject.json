@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "iteration_id": "20260830_long_adj_reject",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "formal_default_modified": false,
+  "w2_in_runtime": false,
+  "postprocess": {
+    "domain_select": false,
+    "prefer_track_firered": true,
+    "gray_fill": true,
+    "gray_low": 0.42,
+    "gray_max_adjacent": 2,
+    "long_adj_reject": true,
+    "long_adj_score_max": 0.48,
+    "long_adj_min": 4,
+    "raw_challenger": true,
+    "empty_u1_rescue": true,
+    "empty_u1_orig_max": 0.36,
+    "empty_u1_new_min": 0.45,
+    "empty_u1_domain_min": 0.55
+  },
+  "a_cache_diagnostic": {
+    "baseline": "20260829_empty_u1_rescue",
+    "rule": "keep empty-U1 texts; extra-empty if mean_score<0.48 and longest_adjacent_windows>=4",
+    "cer": 0.19985281749369218,
+    "rr": 0.9282700421940928,
+    "quality": 0.8642086123502003,
+    "error_chars": 1901,
+    "false_accepts": 34,
+    "positive_rejects": 113,
+    "delta_error_chars": -34,
+    "delta_false_accepts": -10,
+    "cleared_rows": 15,
+    "note": "A cache diagnostic on empty-U1 predictions. Not Dataset B. Not full online GPU. G3 threshold stays 0.45; gray fill unchanged. v5_post_block not modified."
+  }
+}

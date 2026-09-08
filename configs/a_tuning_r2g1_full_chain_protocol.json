@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_A_TUNING_R2G1_FULL_CHAIN_PROTOCOL",
+  "protocol_id": "XH-202615-A-TUNING-R2G1-FULL-CHAIN-20260827-R3",
+  "policy_version": "A_TUNING_POLICY_V2",
+  "status": "PREREGISTERED_CONTROLLED_A_TUNING",
+  "scope": {
+    "dataset": "Dataset_A",
+    "evidence_class": "A_TUNED_DEVELOPMENT",
+    "synthetic_data": false,
+    "new_model_download": false,
+    "new_model_training": false,
+    "formal_default_modified": false,
+    "b_clean_claim": false
+  },
+  "inputs": {
+    "r2g1_replay_total_receipt": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G1_wake_replay_20260826/R2G1_WAKE_REPLAY_RECEIPT.json",
+      "sha256": "3D27EBBC282E3494AB7F350D94AB56BD4E710D475ACFDE9E5A9BB03F0CC57E1E"
+    },
+    "r2_text_pool_spec": {
+      "path": "configs/multitrack_a_domain_r2_text_pool.json",
+      "sha256": "32E4E597D4594C0C816660AA90073C9CF7D8327E494526E55B5B645EE4C119FF"
+    },
+    "r2_gate_spec": {
+      "path": "configs/multitrack_a_domain_r2_gate_recall.json",
+      "sha256": "206521B788903445421681095F7F6CE37AA000DC7BAFD40EF8E4537615B58002"
+    },
+    "evaluation_snapshot": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/A_DOMAIN_R1_EVALUATION_SNAPSHOT.jsonl",
+      "sha256": "0E498D2FDF76A4A891783213624450918A0B265275116FC249DDC3C865EFF0B4",
+      "rows": 1838
+    },
+    "v5_prediction": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/baseline/V5/predictions_sealed.jsonl",
+      "sha256": "59FCD8A6E6C8256BEBDED043A7035CE79D7B8E0EEBD948F18CC8AB4553278DBE",
+      "rows": 1838
+    },
+    "v5_seal": {
+      "path": "D:/XH-202615_MULTITRACK_A_ADAPTED_R1_SEPARATION/evaluation_r1/baseline/V5/prediction_seal_receipt.json",
+      "sha256": "DB41FEFFDB119EF90D144AE5025E8406DE03DD0E3750EC0F75DFFF63540C9381"
+    }
+  },
+  "candidate_axes": {
+    "wake": [
+      "W0_current_2s",
+      "W1_short_1s_only",
+      "W2_dualscale_2s_1s",
+      "W5_short_08s_sensitivity"
+    ],
+    "gate": [
+      "G1_high_recall",
+      "G2_fpr20",
+      "G3_utility40",
+      "G4_balanced"
+    ],
+    "pool": [
+      "track_fixed",
+      "full_fixed"
+    ],
+    "expected_count": 32,
+    "candidate_id_format": "{wake}__{gate}__{pool}",
+    "wake_alias_audit": {
+      "W3_dualscale_ctc_top2": "W2_dualscale_2s_1s",
+      "W4_dualscale_ctc_k4_i3": "W2_dualscale_2s_1s",
+      "require_byte_identical": false,
+      "comparison": "composed_final_prediction_bytes"
+    },
+    "excluded_stage": "qwen_scaffold"
+  },
+  "split": {
+    "basis": "existing_pair_hash_order",
+    "speaker_disjoint": false,
+    "dev_counts": {"positive": 955, "negative": 332, "total": 1287},
+    "holdout_counts": {"positive": 409, "negative": 142, "total": 551}
+  },
+  "selection": {
+    "primary": "lowest_dev_cer",
+    "rr_floor": 0.9,
+    "tie_break": ["higher_equal_weight_quality", "higher_rr", "lower_false_accepts", "lower_runtime_seconds", "candidate_id"],
+    "technical_failures_allowed": false
+  },
+  "holdout": {
+    "evaluate": ["winner", "V5"],
+    "cer_absolute_improvement_min": 0.03,
+    "rr_floor": 0.9,
+    "quality_ci_lower_min": 0.0,
+    "quality_bad_probability_max": 0.05,
+    "chars_recovered_per_added_false_accept_min": 40.14,
+    "auto_promote_only_after_batch1_smoke": true
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "seed": 20260826,
+    "unit": "cluster_id",
+    "confidence": 0.95
+  },
+  "outputs": {
+    "output_root": "D:/XH-202615_A_TUNING_R2G1_V2_20260827_R3",
+    "writer_lock": "A_TUNING_R2G1_V2_WRITER.lock",
+    "audit_receipt": "A_TUNING_AUDIT_RECEIPT.json",
+    "freeze_receipt": "A_TUNING_FREEZE_RECEIPT.json",
+    "compose_receipt": "A_TUNING_COMPOSE_RECEIPT.json",
+    "seal_receipt": "A_TUNING_SEAL_RECEIPT.json",
+    "label_join_started": "A_TUNING_LABEL_JOIN_STARTED_RECEIPT.json",
+    "joined_dev": "A_TUNING_JOINED_DEV.jsonl",
+    "joined_holdout": "A_TUNING_JOINED_HOLDOUT.jsonl",
+    "label_join_receipt": "A_TUNING_LABEL_JOIN_RECEIPT.json",
+    "dev_selection_receipt": "A_TUNING_DEV_SELECTION_RECEIPT.json",
+    "holdout_receipt": "A_TUNING_HOLDOUT_CONFIRMATION_RECEIPT.json",
+    "verify_receipt": "A_TUNING_VERIFY_RECEIPT.json",
+    "batch1_smoke_receipt": "A_TUNING_BATCH1_SMOKE_RECEIPT.json",
+    "no_go_receipt": "A_TUNING_NO_GO_RECEIPT.json",
+    "prediction_root": "predictions",
+    "prediction_pattern": "{candidate}.jsonl",
+    "candidate_seal_pattern": "{candidate}.seal.json",
+    "experiment_matrix": "experiment_matrix.csv",
+    "promotion_profile": "configs/a_tuned_r2g1_v2_profile.json",
+    "promotion_receipt": "A_TUNING_PROMOTION_RECEIPT.json"
+  },
+  "forbidden_trace_keys": [
+    "split", "partition", "reference", "reference_text", "label", "cer", "pos", "neg",
+    "class", "original_id", "condition", "speaker", "target", "interferer", "source", "expected"
+  ],
+  "protected_files": {
+    "src/infer.py": "09AB7A48B7E90666A9A97391F907117B559F5EF68E11B7859D704B52E1C3B87B",
+    "run_final.ps1": "1C4B364CE5A6E84974E4D6D91971A6715FBD4A293FDF4F04AFC63462339E524F",
+    "configs/speaker_aware_v5_post_block.yaml": "D2F84522D7646B3F2907B005243C69D29C908B6E6641963A4CCB075C2692C82B"
+  }
+}

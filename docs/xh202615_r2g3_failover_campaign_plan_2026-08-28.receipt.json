@@ -1,0 +1,21 @@
+{
+  "artifact_type": "XH202615_R2G3_FAILOVER_CAMPAIGN_PLAN_RECEIPT",
+  "status": "PLAN_RECORDED_NO_EXECUTION",
+  "decision": "FAIL_OVER_QUEUE_THEN_ALWAYS_DOCKER_PACK_CHAMPION",
+  "date": "2026-08-28",
+  "plan_path": "C:\\Users\\wfy\\Desktop\\voice_recognize\\docs\\xh202615_r2g3_failover_campaign_plan_2026-08-28.md",
+  "plan_sha256": "2CAC7127B852D17893EA02E85C46C0BBF1D9A834E48A2DBFE0D806018305EE44",
+  "bytes": 12943,
+  "orchestrator": "tools/r2g3_failover_campaign.py",
+  "launcher": "scripts/run_r2g3_failover_campaign.ps1",
+  "output_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_failover_campaign_20260828/",
+  "b_clean_claim": false,
+  "formal_default_modified": false,
+  "runtime_modified": false,
+  "new_inference_started": false,
+  "new_cer_rr_evaluation": false,
+  "protect_legacy_tar": "submission/r2g4_track/魏凡轶.tar",
+  "new_tar_pattern": "魏凡轶_failover_YYYYMMDD_HHMM.tar",
+  "champion_seed": "20260828_firered_no_maxdomain",
+  "evidence_class": "PLAN_ONLY_NOT_METRICS"
+}

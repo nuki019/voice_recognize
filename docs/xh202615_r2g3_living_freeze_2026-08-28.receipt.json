@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "artifact_type": "XH202615_R2G3_LIVING_FREEZE",
+  "status": "FROZEN_A_DIAGNOSTIC_NO_NEW_INFERENCE",
+  "date": "2026-08-28",
+  "evidence_class": "A_ADAPTED_NOT_B_CLEAN",
+  "b_score_claimed": false,
+  "b_score_on_leaderboard_017_097": false,
+  "formal_v5_script_modified": false,
+  "pause_reason": "incremental_gains_too_small_vs_leaderboard_cer_rr_0.17_0.97",
+  "frozen": {
+    "name": "firered_no_max_domain_plus_gray_g1_raw_challenger",
+    "includes_w2_cache": true,
+    "w2_in_runtime": false,
+    "cer": 0.20342724978973928,
+    "rr": 0.9071729957805907,
+    "quality_equal": 0.8518728729954257,
+    "error_chars": 1935,
+    "false_accepts": 44,
+    "positive_rejects": 118,
+    "n_pos": 1364,
+    "n_neg": 474,
+    "ref_chars": 9512
+  },
+  "comparators_not_this_freeze": {
+    "parent_challenger_with_max_domain": {
+      "cer": 0.20752733389402858,
+      "rr": 0.9071729957805907,
+      "quality_equal": 0.8498228309432811,
+      "error_chars": 1974,
+      "false_accepts": 44
+    },
+    "bare_r2g3_track_fixed": {
+      "cer": 0.3116063919259882,
+      "rr": 0.9367088607594937,
+      "quality_equal": 0.8125512344167527,
+      "error_chars": 2964,
+      "false_accepts": 30
+    },
+    "formal_v5": {
+      "cer": 0.3940285955,
+      "rr": 0.9303797468,
+      "error_chars": 3748,
+      "false_accepts": 33
+    }
+  },
+  "b_pack": {
+    "path": "submission/r2g4_track/",
+    "iteration_id": "20260828_firered_no_maxdomain",
+    "threshold": 0.45,
+    "postprocess": {
+      "domain_select": false,
+      "prefer_track_firered": true,
+      "gray_fill": true,
+      "raw_challenger": true
+    }
+  },
+  "paths": {
+    "predictions": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_selector_replay_20260828/firered_no_max_domain_predictions.jsonl",
+    "selector_eval": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_selector_replay_20260828/EVAL_RECEIPT.json",
+    "copy_root": "D:/XH-202615_MULTITRACK_A_ADAPTED_R2_RECALL_GATE/diagnostics/R2G3_living_freeze_20260828/",
+    "doc": "docs/xh202615_r2g3_living_freeze_2026-08-28.md"
+  },
+  "stopped_this_round": [
+    "campp_crop_firered_STOP",
+    "dicow_v3_3_STOP_chinese_gibberish",
+    "qwen3asr_mix_STOP",
+    "moss_sats_STOP",
+    "sv_backbone_swap_no_gain",
+    "raise_rr_by_dropping_gray_or_g1_hurts_Q"
+  ],
+  "new_inference": false,
+  "new_cer_rr_evaluation": false
+}
