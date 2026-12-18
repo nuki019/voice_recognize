@@ -109,7 +109,7 @@ docker save -o APPLICANT_NAME.tar r2g3-track:20260825
 
 本次已在 Docker Desktop 4.88.1 / Engine 29.7.2（`desktop-linux`）完成实际
 build、save、load 和容器 stub smoke。镜像标签为 `r2g3-track:20260826`，归档为
-`魏凡轶.tar`；对应大小和 SHA256 记录在 `compatibility/package_verification_receipt.json`。
+`<APPLICANT_NAME>.tar`；对应大小和 SHA256 记录在 `compatibility/package_verification_receipt.json`。
 正式提交时如申请人姓名变化，请将构建参数 `-ApplicantName`（或 `APPLICANT_NAME`）替换为
 组织方登记的申请人姓名。模型目录已 staged，
 `model/model_inventory.generated.json` 已记录逐文件 SHA256；各模型的许可证说明随其
